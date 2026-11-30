@@ -6,7 +6,7 @@ INSTRUCCIÓN PARA ASISTENTES DE GENERACIÓN DE CÓDIGO - Al generar cualquier so
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Unidad 3 de DWEC: objetos, tipos primitivos, arrays, fecha y hora, colecciones, JSON, objetos del navegador y gestión avanzada de eventos.">
+<meta name="description" content="Unidad 3 de DWEC: objetos, tipos primitivos, arrays, fecha y hora, colecciones, JSON, objetos del navegador, gestión avanzada de eventos, clases y prototipos.">
 <title>UD03 Objetos, estructuras de datos y eventos — 2º DAW</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,6 +31,17 @@ a:focus-visible, pre:focus-visible, .table-scroll:focus-visible { outline:3px so
 .unit-navigation { display:flex; flex-wrap:wrap; gap:12px 24px; margin-top:24px; }
 @media(max-width:700px) { body{padding-right:10px;padding-left:10px} .document-container{padding:26px 16px} pre{padding:14px} }
 @media print { pre{white-space:pre-wrap} pre code{white-space:pre-wrap;overflow-wrap:anywhere} .table-scroll{overflow:visible} .table-scroll table{min-width:0} }
+.study-note p + p { margin-top:10px; }
+.practice-box { margin:28px 0; padding:16px 20px; border:1px solid var(--border-color); border-left:5px solid #7c3aed; border-radius:8px; background:#faf5ff; }
+.practice-box > p { text-align:left; }
+.practice-box .practice-label { margin:0 0 8px; font:700 .78rem 'Inter',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#6d28d9; }
+.practice-box details, .exercise-list details { margin-top:10px; }
+.practice-box summary, .exercise-list summary { cursor:pointer; font-weight:600; color:var(--primary-color); }
+.practice-box summary:focus-visible, .exercise-list summary:focus-visible { outline:3px solid var(--accent-color); outline-offset:3px; border-radius:4px; }
+.exercise-list { padding-left:1.4em; }
+.exercise-list > li { margin-bottom:18px; }
+.exercise-list > li > p { text-align:left; }
+.badge-ampliacion { display:inline-block; margin-left:8px; padding:2px 9px; border:1px solid #fcd34d; border-radius:999px; background:#fef3c7; color:#92400e; font:600 .68rem/1.6 'Inter',sans-serif; letter-spacing:.05em; text-transform:uppercase; vertical-align:middle; }
 </style>
 <style id="unit-toc-styles">
 .toc-toggle { position:fixed; top:20px; left:12px; z-index:10000; padding:10px 16px; border:1px solid #fff; border-radius:7px; background:var(--primary-color); color:#fff; font:600 .9rem 'Inter',sans-serif; cursor:pointer; }
@@ -57,14 +68,15 @@ body { padding-top:60px; }
 </head>
 <body>
 <button class="toc-toggle" type="button" aria-expanded="false" aria-controls="unit-toc">Índice</button>
-<nav class="sidebar-toc" id="unit-toc" aria-label="Índice de la unidad"><h4>Contenidos</h4><ul><li><details class="toc-group"><summary><a href="#sec1">1. Objetos: definición y construcción</a></summary><ul><li><a href="#sec1_1" class="subsection-link">1.1. Objetos literales</a></li><li><a href="#sec1_2" class="subsection-link">1.2. Referencias y copia</a></li><li><a href="#sec1_3" class="subsection-link">1.3. Métodos y <code>this</code></a></li><li><a href="#sec1_4" class="subsection-link">1.4. Encadenamiento opcional <code>?.</code></a></li><li><a href="#sec1_5" class="subsection-link">1.5. Funciones constructoras y <code>new</code></a></li><li><a href="#sec1_6" class="subsection-link">1.6. Prototipos y herencia</a></li><li><a href="#sec1_7" class="subsection-link">1.7. Clases</a></li><li><a href="#sec1_8" class="subsection-link">1.8. Desestructuración</a></li><li><a href="#sec1_9" class="subsection-link">1.9. Recorrer un objeto: claves, valores y entradas</a></li></ul></details></li>
-<li><details class="toc-group"><summary><a href="#sec2">2. Tipos primitivos y sus objetos</a></summary><ul><li><a href="#sec2_1" class="subsection-link">2.1. Objetos envoltorio</a></li><li><a href="#sec2_2" class="subsection-link">2.2. Números y <code>Math</code></a></li><li><a href="#sec2_3" class="subsection-link">2.3. Cadenas</a></li><li><a href="#sec2_4" class="subsection-link">2.4. Expresiones regulares</a></li></ul></details></li>
-<li><details class="toc-group"><summary><a href="#sec3">3. Arrays</a></summary><ul><li><a href="#sec3_1" class="subsection-link">3.1. Estructura y recorrido</a></li><li><a href="#sec3_2" class="subsection-link">3.2. Modificar</a></li><li><a href="#sec3_3" class="subsection-link">3.3. Buscar</a></li><li><a href="#sec3_4" class="subsection-link">3.4. Transformar</a></li></ul></details></li>
-<li><details class="toc-group"><summary><a href="#sec4">4. Fecha y hora</a></summary><ul><li><a href="#sec4_1" class="subsection-link">4.1. Crear fechas y leer sus componentes</a></li><li><a href="#sec4_2" class="subsection-link">4.2. Operar con fechas</a></li><li><a href="#sec4_3" class="subsection-link">4.3. Mostrar fechas</a></li></ul></details></li>
-<li><details class="toc-group"><summary><a href="#sec5">5. Iterables y colecciones</a></summary><ul><li><a href="#sec5_1" class="subsection-link">5.1. Iterables</a></li><li><a href="#sec5_2" class="subsection-link">5.2. <code>Map</code></a></li><li><a href="#sec5_3" class="subsection-link">5.3. <code>Set</code></a></li><li><a href="#sec5_4" class="subsection-link">5.4. <code>WeakMap</code> y <code>WeakSet</code> — Ampliación</a></li></ul></details></li>
-<li><details class="toc-group"><summary><a href="#sec6">6. JSON</a></summary><ul><li><a href="#sec6_1" class="subsection-link">6.1. Convertir objetos en texto y viceversa</a></li><li><a href="#sec6_2" class="subsection-link">6.2. Gestionar errores: <code>try...catch...finally</code> y <code>throw</code></a></li><li><a href="#sec6_3" class="subsection-link">6.3. Personalizar la conversión: <code>toJSON()</code> y <code>reviver</code></a></li><li><a href="#sec6_4" class="subsection-link">6.4. Caso de uso: conservar datos con <code>localStorage</code></a></li></ul></details></li>
-<li><details class="toc-group"><summary><a href="#sec7">7. Objetos del navegador</a></summary><ul><li><a href="#sec7_1" class="subsection-link">7.1. <code>window</code> y temporizadores</a></li><li><a href="#sec7_2" class="subsection-link">7.2. <code>location</code> e <code>history</code></a></li><li><a href="#sec7_3" class="subsection-link">7.3. <code>navigator</code> y <code>screen</code></a></li></ul></details></li>
-<li><details class="toc-group"><summary><a href="#sec8">8. Gestión avanzada de eventos</a></summary><ul><li><a href="#sec8_1" class="subsection-link">8.1. Crear y eliminar nodos</a></li><li><a href="#sec8_2" class="subsection-link">8.2. Propagación: burbujeo, captura y <code>stopPropagation()</code></a></li><li><a href="#sec8_3" class="subsection-link">8.3. Delegación de eventos</a></li><li><a href="#sec8_4" class="subsection-link">8.4. Eventos personalizados</a></li></ul></details></li></ul></nav>
+<nav class="sidebar-toc" id="unit-toc" aria-label="Índice de la unidad"><h4>Contenidos</h4><ul><li><details class="toc-group"><summary><a href="#sec1">1. Objetos: definición y uso</a></summary><ul><li><a href="#sec1_1" class="subsection-link">1.1. Objetos literales</a></li><li><a href="#sec1_2" class="subsection-link">1.2. Referencias y copia</a></li><li><a href="#sec1_3" class="subsection-link">1.3. Métodos y <code>this</code></a></li><li><a href="#sec1_4" class="subsection-link">1.4. Encadenamiento opcional <code>?.</code></a></li><li><a href="#sec1_5" class="subsection-link">1.5. Desestructuración</a></li><li><a href="#sec1_6" class="subsection-link">1.6. Recorrer un objeto: claves, valores y entradas</a></li><li><a href="#sec1_rep" class="subsection-link">1.7. Repaso y ejercicios</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#sec2">2. Tipos primitivos y sus objetos</a></summary><ul><li><a href="#sec2_1" class="subsection-link">2.1. Objetos envoltorio</a></li><li><a href="#sec2_2" class="subsection-link">2.2. Números y <code>Math</code></a></li><li><a href="#sec2_3" class="subsection-link">2.3. Cadenas</a></li><li><a href="#sec2_4" class="subsection-link">2.4. Expresiones regulares</a></li><li><a href="#sec2_rep" class="subsection-link">2.5. Repaso y ejercicios</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#sec3">3. Arrays</a></summary><ul><li><a href="#sec3_1" class="subsection-link">3.1. Estructura y recorrido</a></li><li><a href="#sec3_2" class="subsection-link">3.2. Modificar</a></li><li><a href="#sec3_3" class="subsection-link">3.3. Buscar</a></li><li><a href="#sec3_4" class="subsection-link">3.4. Transformar</a></li><li><a href="#sec3_rep" class="subsection-link">3.5. Repaso y ejercicios</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#sec4">4. Fecha y hora</a></summary><ul><li><a href="#sec4_1" class="subsection-link">4.1. Crear fechas y leer sus componentes</a></li><li><a href="#sec4_2" class="subsection-link">4.2. Operar con fechas</a></li><li><a href="#sec4_3" class="subsection-link">4.3. Mostrar fechas</a></li><li><a href="#sec4_rep" class="subsection-link">4.4. Repaso y ejercicios</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#sec5">5. Iterables y colecciones</a></summary><ul><li><a href="#sec5_1" class="subsection-link">5.1. Iterables</a></li><li><a href="#sec5_2" class="subsection-link">5.2. <code>Map</code></a></li><li><a href="#sec5_3" class="subsection-link">5.3. <code>Set</code></a></li><li><a href="#sec5_4" class="subsection-link">5.4. <code>WeakMap</code> y <code>WeakSet</code> — Ampliación</a></li><li><a href="#sec5_rep" class="subsection-link">5.5. Repaso y ejercicios</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#sec6">6. JSON</a></summary><ul><li><a href="#sec6_1" class="subsection-link">6.1. Convertir objetos en texto y viceversa</a></li><li><a href="#sec6_2" class="subsection-link">6.2. Gestionar errores: <code>try...catch...finally</code> y <code>throw</code></a></li><li><a href="#sec6_3" class="subsection-link">6.3. Personalizar la conversión: <code>toJSON()</code> y <code>reviver</code> — Ampliación</a></li><li><a href="#sec6_4" class="subsection-link">6.4. Caso de uso: conservar datos con <code>localStorage</code></a></li><li><a href="#sec6_rep" class="subsection-link">6.5. Repaso y ejercicios</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#sec7">7. Objetos del navegador</a></summary><ul><li><a href="#sec7_1" class="subsection-link">7.1. <code>window</code> y temporizadores</a></li><li><a href="#sec7_2" class="subsection-link">7.2. <code>location</code> e <code>history</code></a></li><li><a href="#sec7_3" class="subsection-link">7.3. <code>navigator</code> y <code>screen</code></a></li><li><a href="#sec7_rep" class="subsection-link">7.4. Repaso y ejercicios</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#sec8">8. Gestión avanzada de eventos</a></summary><ul><li><a href="#sec8_1" class="subsection-link">8.1. Crear y eliminar nodos</a></li><li><a href="#sec8_2" class="subsection-link">8.2. Propagación: burbujeo, captura y <code>stopPropagation()</code></a></li><li><a href="#sec8_3" class="subsection-link">8.3. Delegación de eventos</a></li><li><a href="#sec8_4" class="subsection-link">8.4. Eventos personalizados</a></li><li><a href="#sec8_rep" class="subsection-link">8.5. Repaso y ejercicios</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#sec9">9. Clases y prototipos</a></summary><ul><li><a href="#sec9_1" class="subsection-link">9.1. Funciones constructoras y <code>new</code></a></li><li><a href="#sec9_2" class="subsection-link">9.2. Prototipos y herencia</a></li><li><a href="#sec9_3" class="subsection-link">9.3. Clases</a></li><li><a href="#sec9_rep" class="subsection-link">9.4. Repaso y ejercicios</a></li></ul></details></li></ul></nav>
 <div class="document-wrapper">
 <main class="document-container">
 <header class="header-banner">
@@ -72,9 +84,9 @@ body { padding-top:60px; }
 <h1>UD03. Objetos, estructuras de datos y eventos</h1>
 <p class="header-subtitle">Organizar datos y construir interfaces que responden al usuario</p>
 </header>
-<aside class="study-note" aria-label="Cómo trabajar los ejemplos"><p><strong>Practica escribiendo el código.</strong> La copia de contenido está desactivada, como en las demás unidades de DWEC. Escribe los ejemplos en tu editor y comprueba sus resultados. Los bloques que continúan un ejemplo se ejecutan juntos; los ejemplos independientes se prueban por separado.</p></aside>
+<aside class="study-note" aria-label="Cómo trabajar los ejemplos"><p><strong>Practica escribiendo el código.</strong> La copia de contenido está desactivada, como en las demás unidades de DWEC. Escribe los ejemplos en tu editor y comprueba sus resultados. Los bloques que continúan un ejemplo se ejecutan juntos; los ejemplos independientes se prueban por separado.</p><p><strong>Ejecuta los ejemplos como módulo</strong>, con <code>&lt;script type=&quot;module&quot; src=&quot;app.js&quot;&gt;&lt;/script&gt;</code>. Los módulos funcionan siempre en <strong>modo estricto</strong>, y los resultados de la unidad lo dan por supuesto. En un script clásico o en la consola de DevTools, algunos ejemplos se comportan de otra forma; lo indicamos donde ocurre.</p><p><strong>Cómo está organizada la unidad.</strong> Los recuadros <em>Predice la salida</em> te piden anticipar un resultado antes de comprobarlo: escribe tu respuesta y después despliega la solución. Cada sección termina con un <em>Repaso y ejercicios</em>. Los apartados marcados como <span class="badge-ampliacion">Ampliación</span> profundizan en el tema; puedes dejarlos para una segunda lectura.</p></aside>
 <section aria-labelledby="sec1">
-<h2 id="sec1">1. Objetos: definición y construcción</h2>
+<h2 id="sec1">1. Objetos: definición y uso</h2>
 <p>Una aplicación necesita representar entidades: usuarios, productos, reservas o tareas. Cada una reúne datos relacionados y puede tener operaciones propias.</p>
 <p>Podríamos representar un producto con variables independientes:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const nombre = &quot;Teclado&quot;;
@@ -90,7 +102,7 @@ const stock = 8;
 </code></pre>
 <p>Cada dato es una <strong>propiedad</strong>, formada por una clave y un valor. Cuando una propiedad contiene una función, hablamos de un <strong>método</strong>.</p>
 <p>Ya hemos utilizado objetos como <code>document</code>: leemos propiedades y llamamos a métodos para trabajar con la página. Ahora aprenderemos a construir nuestros propios objetos.</p>
-<p>Los ejemplos de cada subapartado son independientes. Ejecútalos por separado para evitar repetir declaraciones con <code>const</code> o nombres de clases.</p>
+<p>Los ejemplos de cada subapartado son independientes. Ejecútalos por separado para evitar repetir declaraciones con <code>const</code>.</p>
 <h3 id="sec1_1">1.1. Objetos literales</h3>
 <p>Un objeto literal se crea escribiendo sus propiedades entre llaves. Las propiedades se separan con comas y cada clave se separa de su valor mediante dos puntos.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = {
@@ -122,6 +134,25 @@ delete producto.disponible;   // Elimina una propiedad.
 
 // producto = {};    // Error: no podemos reasignar una constante.
 </code></pre>
+<h4>Impedir cambios con <code>Object.freeze()</code></h4>
+<p>Si necesitamos que el propio objeto no cambie, podemos congelarlo:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const configuracion = Object.freeze({
+  iva: 0.21,
+  moneda: { codigo: &quot;EUR&quot; }
+});
+
+console.log(Object.isFrozen(configuracion)); // true
+
+// configuracion.iva = 0.10;
+// TypeError en un módulo: la propiedad no puede modificarse.
+
+configuracion.moneda.codigo = &quot;USD&quot;; // Permitido: el objeto anidado no está congelado.
+
+console.log(configuracion.iva);           // 0.21
+console.log(configuracion.moneda.codigo); // USD
+</code></pre>
+<p><code>Object.freeze()</code> impide añadir, eliminar y modificar propiedades. En modo estricto, el intento lanza un <code>TypeError</code>; en un script clásico se ignora sin avisar.</p>
+<p>Como la copia con <code>...</code>, la congelación es <strong>superficial</strong>: los objetos anidados siguen siendo modificables. En resumen, <code>const</code> protege la variable y <code>Object.freeze()</code>, el objeto. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze">Referencia: <code>Object.freeze()</code>, MDN</a>.</p>
 <h4>Propiedades abreviadas</h4>
 <p>Si la clave y la variable que aporta el valor tienen el mismo nombre, podemos escribirlo una sola vez:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const nombre = &quot;Ratón&quot;;
@@ -203,8 +234,33 @@ copia.proveedor.ciudad = &quot;Málaga&quot;;
 
 console.log(original.proveedor.ciudad); // Granada
 </code></pre>
-<p>No es una herramienta universal para duplicar cualquier objeto: no admite funciones ni nodos del DOM, y no conserva los prototipos personalizados como los de nuestras clases. Aquí la utilizaremos con objetos de datos. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone">Referencia: <code>structuredClone()</code>, MDN</a>.</p>
+<p>No es una herramienta universal para duplicar cualquier objeto: no admite funciones ni nodos del DOM, y no conserva los prototipos personalizados, como los de las clases que estudiaremos en la sección 9. Aquí la utilizaremos con objetos de datos. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone">Referencia: <code>structuredClone()</code>, MDN</a>.</p>
 <p><strong>Al pasar un objeto a una función</strong>, también se copia el valor de su referencia. La función puede modificar el objeto compartido; reasignar su parámetro no reasigna la variable del código que la llamó.</p>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>Escribe los tres valores que mostrará la consola antes de desplegar la respuesta.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const pedido = {
+  id: 7,
+  lineas: [{ producto: &quot;Ratón&quot;, unidades: 1 }]
+};
+
+const copia = { ...pedido, id: 8 };
+
+copia.lineas[0].unidades = 3;
+copia.lineas.push({ producto: &quot;Teclado&quot;, unidades: 1 });
+
+console.log(pedido.id);
+console.log(pedido.lineas.length);
+console.log(pedido.lineas[0].unidades);
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">7
+2
+3
+</code></pre>
+<p><code>id</code> es un primitivo copiado en el objeto nuevo, por lo que el original conserva el <code>7</code>. En cambio, <code>lineas</code> es una referencia compartida: el <code>push()</code> y el cambio de unidades se observan desde ambos objetos. Con <code>structuredClone(pedido)</code>, el original no cambiaría.</p>
+</details>
+</div>
 <h3 id="sec1_3">1.3. Métodos y <code>this</code></h3>
 <p>Un método reúne una operación con los datos sobre los que actúa.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = {
@@ -236,6 +292,7 @@ console.log(otroProducto.calcularTotal(3)); // 30
 // calcular(3);
 // En modo estricto, this sería undefined y el acceso a precio fallaría.
 </code></pre>
+<p>En un módulo obtenemos un <code>TypeError</code>, que señala el problema. En un script clásico sin modo estricto, <code>this</code> sería el objeto global <code>window</code>: <code>window.precio</code> es <code>undefined</code> y <code>calcular(3)</code> devolvería <code>NaN</code> sin ningún error que avise. Es una de las razones para trabajar con módulos.</p>
 <p>Esto también importa al utilizar métodos como callbacks. Una función flecha puede conservar explícitamente la llamada que necesitamos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const calcularTres = () =&gt; producto.calcularTotal(3);
 
@@ -279,195 +336,7 @@ panel.cerrar?.(); // No llama al método porque no existe.
 </code></pre>
 <p><code>cerrar?.()</code> no comprueba que cualquier valor sea una función: si <code>cerrar</code> existe pero contiene, por ejemplo, un número, la llamada falla.</p>
 <p>Utiliza <code>?.</code> cuando la ausencia sea una situación prevista. No sustituye la validación de datos obligatorios, no permite acceder a variables sin declarar y no puede colocarse como destino de una asignación. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining">Referencia: encadenamiento opcional, MDN</a>.</p>
-<h3 id="sec1_5">1.5. Funciones constructoras y <code>new</code></h3>
-<p>Un objeto literal resuelve bien un caso concreto. Si necesitamos crear muchos objetos con la misma estructura, podemos definir cómo se construyen.</p>
-<p>Una <strong>función constructora</strong> inicializa los datos de cada objeto. Por convenio, su nombre comienza con mayúscula:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function Producto(nombre, precio) {
-  this.nombre = nombre;
-  this.precio = precio;
-}
-
-const teclado = new Producto(&quot;Teclado&quot;, 35);
-const raton = new Producto(&quot;Ratón&quot;, 20);
-
-console.log(teclado.nombre); // Teclado
-console.log(raton.nombre);   // Ratón
-</code></pre>
-<p>Para una constructora como esta, <code>new</code>:</p>
-<ol>
-<li>Crea un objeto.</li>
-<li>Lo enlaza con el prototipo de la constructora.</li>
-<li>Ejecuta la función utilizando el objeto como <code>this</code>.</li>
-<li>Devuelve el objeto creado.</li>
-</ol>
-<p>Cada objeto construido es una <strong>instancia</strong> y mantiene sus propios datos:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">teclado.precio = 40;
-
-console.log(raton.precio); // 20
-</code></pre>
-<p>Las constructoras ayudan a entender el funcionamiento del lenguaje y aparecen en código existente. Para definir tipos con datos y métodos, también disponemos de la sintaxis <code>class</code>, que estudiaremos después de los prototipos.</p>
-<p><strong>No omitas <code>new</code></strong>: una llamada normal no realiza estos pasos y, en modo estricto, este constructor fallaría al intentar escribir en <code>this</code>.</p>
-<h3 id="sec1_6">1.6. Prototipos y herencia</h3>
-<p>Si todos los productos necesitan calcular un total, no hace falta crear una función distinta dentro de cada objeto. Podemos compartirla mediante un <strong>prototipo</strong>.</p>
-<p>Un prototipo es otro objeto al que JavaScript recurre cuando no encuentra una propiedad en el objeto consultado.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function Producto(nombre, precio) {
-  this.nombre = nombre;
-  this.precio = precio;
-}
-
-Producto.prototype.calcularTotal = function (unidades) {
-  return this.precio * unidades;
-};
-
-const teclado = new Producto(&quot;Teclado&quot;, 35);
-const raton = new Producto(&quot;Ratón&quot;, 20);
-
-console.log(teclado.calcularTotal(2)); // 70
-console.log(raton.calcularTotal(2));   // 40
-
-console.log(
-  teclado.calcularTotal === raton.calcularTotal
-); // true: comparten la función.
-</code></pre>
-<p>Al evaluar <code>teclado.calcularTotal</code>, JavaScript busca primero en <code>teclado</code>. Como allí no encuentra el método, continúa en <code>Producto.prototype</code>.</p>
-<p>La búsqueda puede continuar por más prototipos hasta llegar a <code>null</code>. Esta secuencia se denomina <strong>cadena de prototipos</strong> y permite la herencia.</p>
-<h4>Propiedad propia y propiedad heredada</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Object.hasOwn(teclado, &quot;nombre&quot;));        // true
-console.log(Object.hasOwn(teclado, &quot;calcularTotal&quot;)); // false
-
-console.log(&quot;calcularTotal&quot; in teclado); // true
-</code></pre>
-<p><code>Object.hasOwn()</code> comprueba si la propiedad pertenece directamente al objeto. <code>in</code> también tiene en cuenta las heredadas.</p>
-<h4>Crear un objeto con un prototipo concreto</h4>
-<p><code>Object.create()</code> permite elegir directamente el prototipo:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const funcionesProducto = {
-  describir() {
-    return `${this.nombre}: ${this.precio} €`;
-  }
-};
-
-const producto = Object.create(funcionesProducto);
-producto.nombre = &quot;Monitor&quot;;
-producto.precio = 180;
-
-console.log(producto.describir()); // Monitor: 180 €
-</code></pre>
-<p>Para consultar el prototipo utilizamos <code>Object.getPrototypeOf()</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(
-  Object.getPrototypeOf(producto) === funcionesProducto
-); // true
-</code></pre>
-<p>No confundas <code>Producto.prototype</code>, la propiedad de la constructora que se utiliza al crear instancias, con el enlace interno al prototipo que tiene cada instancia.</p>
-<h3 id="sec1_7">1.7. Clases</h3>
-<p>Una clase reúne la inicialización y los métodos de un tipo de objeto en una definición.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Producto {
-  constructor(nombre, precio) {
-    this.nombre = nombre;
-    this.precio = precio;
-  }
-
-  calcularTotal(unidades) {
-    return this.precio * unidades;
-  }
-}
-
-const producto = new Producto(&quot;Teclado&quot;, 35);
-
-console.log(producto.calcularTotal(2)); // 70
-</code></pre>
-<p><code>constructor()</code> se ejecuta al crear una instancia con <code>new</code>. Los métodos de instancia definidos así se comparten mediante el prototipo.</p>
-<p>JavaScript sigue utilizando prototipos: las clases ofrecen una sintaxis para trabajar con ese modelo. Sus métodos se ejecutan en modo estricto. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_classes">Referencia: clases, MDN</a>.</p>
-<h4>Getters y setters</h4>
-<p>Permiten ejecutar código al leer o asignar una propiedad. Sirven, por ejemplo, para calcular un valor o controlar una modificación.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Producto {
-  #precio = 0;
-
-  constructor(nombre, precio) {
-    this.nombre = nombre;
-    this.precio = precio; // Utiliza el setter.
-  }
-
-  get precio() {
-    return this.#precio;
-  }
-
-  set precio(nuevoPrecio) {
-    if (typeof nuevoPrecio === &quot;number&quot; &amp;&amp;
-        nuevoPrecio &gt;= 0 &amp;&amp;
-        nuevoPrecio &lt; Infinity) {
-      this.#precio = nuevoPrecio;
-    }
-  }
-
-  get precioConIVA() {
-    return this.#precio * 1.21;
-  }
-}
-
-const producto = new Producto(&quot;Teclado&quot;, 100);
-
-console.log(producto.precio);       // 100
-console.log(producto.precioConIVA); // 121
-
-producto.precio = 200;
-console.log(producto.precioConIVA); // 242
-
-producto.precio = -5;
-console.log(producto.precio);       // 200
-</code></pre>
-<p><code>#precio</code> es un campo privado: solo puede accederse a él desde el cuerpo de la clase. El setter controla los cambios y, en este ejemplo, conserva el valor anterior cuando recibe un dato no válido.</p>
-<p>Los getters y setters se utilizan <strong>como propiedades, sin paréntesis</strong>.</p>
-<p>El setter escribe en <code>this.#precio</code>. Si escribiera en <code>this.precio</code>, volvería a invocarse a sí mismo indefinidamente.</p>
-<h4>Miembros estáticos</h4>
-<p>Un miembro estático pertenece a la clase. Resulta útil para operaciones o valores comunes que no necesitan una instancia concreta.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Producto {
-  static IVA = 0.21;
-
-  static calcularPrecioFinal(precio) {
-    return precio * (1 + Producto.IVA);
-  }
-}
-
-console.log(Producto.IVA);                    // 0.21
-console.log(Producto.calcularPrecioFinal(100)); // 121
-</code></pre>
-<p>Se accede a ellos mediante <code>Producto</code>, sin crear un objeto con <code>new</code>. <code>static</code> no significa que el valor sea constante.</p>
-<h4>Herencia con <code>extends</code> y <code>super</code></h4>
-<p>La herencia permite definir una especialización de otra clase. Por ejemplo, un producto digital es un producto que, además, tiene una dirección de descarga:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Producto {
-  constructor(nombre, precio) {
-    this.nombre = nombre;
-    this.precio = precio;
-  }
-
-  describir() {
-    return `${this.nombre}: ${this.precio} €`;
-  }
-}
-
-class ProductoDigital extends Producto {
-  constructor(nombre, precio, urlDescarga) {
-    super(nombre, precio);
-    this.urlDescarga = urlDescarga;
-  }
-
-  describir() {
-    return `${super.describir()} · Descarga digital`;
-  }
-}
-
-const curso = new ProductoDigital(
-  &quot;Curso de JavaScript&quot;,
-  30,
-  &quot;/descargas/curso.zip&quot;
-);
-
-console.log(curso.describir());
-// Curso de JavaScript: 30 € · Descarga digital
-</code></pre>
-<p><code>extends</code> establece la herencia. <code>super(...)</code> ejecuta el constructor de la clase base y debe llamarse antes de utilizar <code>this</code> en el constructor derivado. <code>super.describir()</code> reutiliza su método.</p>
-<p>Utiliza herencia cuando exista una relación clara de especialización. Si un objeto simplemente <strong>contiene</strong> otro —un pedido contiene productos—, represéntalo mediante propiedades.</p>
-<h3 id="sec1_8">1.8. Desestructuración</h3>
+<h3 id="sec1_5">1.5. Desestructuración</h3>
 <p>La desestructuración permite extraer valores y guardarlos en variables mediante un patrón. Evita repetir accesos cuando necesitamos varios datos.</p>
 <h4>Desestructurar objetos</h4>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = {
@@ -536,7 +405,22 @@ configurarPanel();                  // claro false
 configurarPanel({ tema: &quot;oscuro&quot; }); // oscuro false
 </code></pre>
 <p>Desestructurar no crea copias profundas: si extraemos un objeto anidado, conservamos una referencia a él. Tampoco podemos desestructurar directamente <code>null</code> o <code>undefined</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring">Referencia: desestructuración, MDN</a>.</p>
-<h3 id="sec1_9">1.9. Recorrer un objeto: claves, valores y entradas</h3>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>¿Qué valores mostrará la consola?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const datos = { precio: null, stock: 0 };
+
+const { precio = 10, stock = 5, descuento = 0 } = datos;
+
+console.log(precio, stock, descuento);
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">null 0 0
+</code></pre>
+<p>El valor predeterminado solo se aplica cuando el dato es <code>undefined</code>. <code>precio</code> vale <code>null</code> y <code>stock</code> vale <code>0</code>: ambos existen, así que se conservan. Solo <code>descuento</code>, que no existe, recibe su valor predeterminado.</p>
+</details>
+</div>
+<h3 id="sec1_6">1.6. Recorrer un objeto: claves, valores y entradas</h3>
 <p>A veces necesitamos procesar todas las propiedades de un objeto: mostrar una ficha, revisar una configuración o construir una tabla.</p>
 <p>Estas operaciones convierten sus propiedades propias enumerables con clave de texto en arrays:</p>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 1" tabindex="0"><table>
@@ -595,8 +479,25 @@ console.log(Object.entries(producto));
 // precio: 35
 // stock: 8
 </code></pre>
+<h4>Reconstruir un objeto con <code>Object.fromEntries()</code></h4>
+<p><code>Object.fromEntries()</code> realiza la operación inversa de <code>Object.entries()</code>: construye un objeto a partir de parejas <code>[clave, valor]</code>. Combinados, permiten aplicar a un objeto los métodos de array:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const stock = { teclado: 8, raton: 0, monitor: 3 };
+
+const disponibles = Object.fromEntries(
+  Object.entries(stock).filter(([, unidades]) =&gt; unidades &gt; 0)
+);
+
+const pedidoDoble = Object.fromEntries(
+  Object.entries(disponibles).map(([clave, unidades]) =&gt; [clave, unidades * 2])
+);
+
+console.log(disponibles); // { teclado: 8, monitor: 3 }
+console.log(pedidoDoble); // { teclado: 16, monitor: 6 }
+console.log(stock.raton); // 0: el original no cambia.
+</code></pre>
+<p>El proceso tiene tres pasos: convertir el objeto en un array de parejas, transformarlo con <code>filter()</code> o <code>map()</code> y reconstruir un objeto nuevo. <code>Object.fromEntries()</code> acepta cualquier iterable de parejas, como el <code>Map</code> que estudiaremos en el apartado 5. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries">Referencia: <code>Object.fromEntries()</code>, MDN</a>.</p>
 <h4>Diferencia con <code>for...in</code></h4>
-<p><code>for...in</code> también recorre claves de texto enumerables, pero incluye las heredadas. Si queremos únicamente las propias, debemos filtrarlas:</p>
+<p><code>for...in</code> también recorre claves de texto enumerables, pero incluye las <strong>heredadas</strong>: las que un objeto obtiene de otro que le sirve de modelo, su prototipo, que estudiaremos en la sección 9. Si queremos únicamente las propias, debemos filtrarlas con <code>Object.hasOwn(objeto, clave)</code>, que comprueba si la propiedad pertenece directamente al objeto:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const clave in producto) {
   if (Object.hasOwn(producto, clave)) {
     console.log(clave, producto[clave]);
@@ -605,7 +506,43 @@ console.log(Object.entries(producto));
 </code></pre>
 <p>Para recorrer los datos propios de un objeto, <code>Object.keys()</code>, <code>Object.values()</code> y <code>Object.entries()</code> expresan directamente qué necesitamos.</p>
 <p>Un objeto literal corriente no puede recorrerse directamente con <code>for...of</code>. En estos ejemplos, <code>for...of</code> recorre los arrays que devuelven esos métodos.</p>
-
+<h3 id="sec1_rep">1.7. Repaso y ejercicios</h3>
+<h4>Resumen de la sección</h4>
+<div class="table-scroll" role="region" aria-label="Resumen de la sección 1" tabindex="0"><table>
+<thead>
+<tr><th>Necesidad</th><th>Herramienta</th></tr>
+</thead>
+<tbody>
+<tr><td>Agrupar los datos de una entidad</td><td>Objeto literal</td></tr>
+<tr><td>Acceder a una propiedad cuyo nombre está en una variable</td><td>Corchetes: <code>objeto[campo]</code></td></tr>
+<tr><td>Copiar el objeto exterior</td><td><code>{ ...objeto }</code> (copia superficial)</td></tr>
+<tr><td>Copiar también los datos anidados</td><td><code>structuredClone()</code></td></tr>
+<tr><td>Impedir que cambien las propiedades</td><td><code>Object.freeze()</code> (superficial)</td></tr>
+<tr><td>Asociar operaciones a los datos de un objeto</td><td>Métodos y <code>this</code></td></tr>
+<tr><td>Leer datos que pueden faltar</td><td><code>?.</code> combinado con <code>??</code></td></tr>
+<tr><td>Extraer varios datos en variables</td><td>Desestructuración</td></tr>
+<tr><td>Recorrer o transformar las propiedades</td><td><code>Object.entries()</code> y <code>Object.fromEntries()</code></td></tr>
+</tbody></table></div>
+<p>Para crear muchos objetos del mismo tipo con clases y herencia, consulta la sección 9.</p>
+<h4>Ejercicios</h4>
+<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<ol class="exercise-list">
+<li><p><strong>Duplicar un pedido.</strong> Escribe <code>duplicarPedido(pedido, nuevoId)</code>. Recibe un objeto como <code>{ id: 7, cliente: { nombre: &quot;Lucía&quot; }, lineas: [{ producto: &quot;Ratón&quot;, unidades: 1 }] }</code> y devuelve una copia con el nuevo identificador. Modificar el cliente o las líneas de la copia no debe afectar al original.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> una copia con <code>...</code> comparte los objetos anidados. Piensa qué herramienta del apartado 1.2 copia también lo anidado, y combínala con la expansión para cambiar el <code>id</code>.</p>
+<p><strong>Pruebas:</strong> después de <code>const copia = duplicarPedido(pedido, 8)</code>, <code>copia.id</code> vale <code>8</code> y <code>pedido.id</code> sigue en <code>7</code>. Tras <code>copia.lineas[0].unidades = 5</code> y <code>copia.cliente.nombre = &quot;Eva&quot;</code>, el original conserva <code>1</code> y <code>&quot;Lucía&quot;</code>.</p>
+</details></li>
+<li><p><strong>Actualizar precios.</strong> Escribe <code>actualizarPrecios(precios, porcentaje)</code>. Recibe un objeto como <code>{ teclado: 35, raton: 20 }</code> y devuelve otro con los precios incrementados en ese porcentaje y redondeados a dos decimales. El objeto original no debe cambiar.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> combina <code>Object.entries()</code>, <code>map()</code> y <code>Object.fromEntries()</code>. Para redondear, <code>Math.round(valor * 100) / 100</code>.</p>
+<p><strong>Pruebas:</strong> <code>actualizarPrecios({ teclado: 35, raton: 20 }, 10)</code> devuelve <code>{ teclado: 38.5, raton: 22 }</code>, y el objeto que pasaste conserva <code>35</code> y <code>20</code>.</p>
+</details></li>
+<li><p><strong>Ficha de contacto.</strong> Escribe <code>describirContacto(usuario)</code>, que devuelve <code>&quot;Nombre (email)&quot;</code>. Si falta el email, o el objeto <code>contacto</code> que lo contiene, muestra <code>&quot;sin email&quot;</code>. Desestructura el parámetro.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> en la desestructuración puedes anidar patrones y dar valores predeterminados, como en <code>{ contacto: { email } = {} }</code>.</p>
+<p><strong>Pruebas:</strong> <code>{ nombre: &quot;Lucía&quot;, contacto: { email: &quot;lucia@example.com&quot; } }</code> → <code>&quot;Lucía (lucia@example.com)&quot;</code>; <code>{ nombre: &quot;Marcos&quot; }</code> → <code>&quot;Marcos (sin email)&quot;</code>.</p>
+</details></li>
+</ol>
 </section>
 
 <section aria-labelledby="sec2">
@@ -828,8 +765,36 @@ console.log(area.toFixed(2)); // &quot;28.27&quot;
 console.log(dado); // Un entero entre 1 y 6.
 </code></pre>
 <p>Multiplicar por seis produce un valor desde <code>0</code> hasta menos de <code>6</code>; <code>floor()</code> obtiene un entero entre <code>0</code> y <code>5</code>; sumar uno desplaza el intervalo a <code>1</code>–<code>6</code>.</p>
-<p>Es adecuado para juegos y simulaciones sencillas. No debe utilizarse para generar contraseñas o tokens de seguridad.</p>
+<p>Es adecuado para juegos y simulaciones sencillas. No debe utilizarse para generar contraseñas o tokens de seguridad: sus valores pueden llegar a predecirse.</p>
+<h4>Valores aleatorios para seguridad: <code>crypto</code></h4>
+<p>El navegador ofrece un generador criptográficamente seguro mediante el objeto <code>crypto</code>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const id = crypto.randomUUID();
+
+console.log(id);
+// Por ejemplo: &quot;3b241101-e2bb-4255-8caf-4136c566a962&quot;
+</code></pre>
+<p><code>randomUUID()</code> devuelve un identificador aleatorio de 36 caracteres. Resulta útil, por ejemplo, para identificar tareas sin mantener un contador. Solo está disponible en <strong>contextos seguros</strong>: páginas servidas mediante HTTPS o desde <code>localhost</code>, como el servidor de desarrollo.</p>
+<p>Si necesitamos números aleatorios seguros, <code>crypto.getRandomValues()</code> rellena un array de enteros con valores de ese generador. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto">Referencia: <code>Crypto</code>, MDN</a>.</p>
 <p>Las operaciones numéricas y las funciones matemáticas forman parte de las herramientas estándar del lenguaje. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings">Referencia: números y cadenas, MDN</a>.</p>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>Anota los cinco resultados. El último suele sorprender.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Number(&quot;&quot;));
+console.log(Number.parseInt(&quot;08 de marzo&quot;, 10));
+console.log(Math.round(-2.5));
+console.log(Math.trunc(-2.5));
+console.log((1.005).toFixed(2));
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">0
+8
+-2
+-2
+&quot;1.00&quot;
+</code></pre>
+<p>Una cadena vacía se convierte en <code>0</code>. <code>parseInt()</code> interpreta el prefijo numérico. En el empate, <code>Math.round()</code> va hacia más infinito, así que <code>-2.5</code> pasa a <code>-2</code>, y <code>trunc()</code> también da <code>-2</code> porque elimina los decimales. <code>1.005</code> no puede almacenarse exactamente: su valor real es ligeramente menor, de modo que <code>toFixed(2)</code> produce <code>&quot;1.00&quot;</code>. La consola muestra el texto sin comillas; las indicamos para recordar que es una cadena.</p>
+</details>
+</div>
 <h3 id="sec2_3">2.3. Cadenas</h3>
 <p>Una cadena representa texto. Podemos escribirla con comillas simples, dobles o plantillas de cadena:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const nombre = &quot;Lucía&quot;;
@@ -961,6 +926,28 @@ console.log(numero.padEnd(3, &quot;.&quot;));   // &quot;7..&quot;
 </code></pre>
 <p>Resultan útiles para presentar códigos o numeraciones. Si la cadena ya alcanza esa longitud, no la recortan.</p>
 <p>La inmutabilidad y la representación UTF-16 son importantes para interpretar correctamente estas operaciones. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String">Referencia: <code>String</code>, MDN</a>.</p>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>¿Qué mostrará cada línea?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let codigo = &quot; dwec-2026 &quot;;
+
+codigo.trim();
+codigo.toUpperCase();
+
+console.log(`[${codigo}]`);
+console.log(&quot;DWEC-2026&quot;.slice(-4).padStart(6, &quot;0&quot;));
+console.log(&quot;a,b,,c&quot;.split(&quot;,&quot;));
+console.log(&quot;Mañana&quot;.indexOf(&quot;m&quot;));
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">[ dwec-2026 ]
+002026
+[&quot;a&quot;, &quot;b&quot;, &quot;&quot;, &quot;c&quot;]
+-1
+</code></pre>
+<p>Las cadenas son inmutables: <code>trim()</code> y <code>toUpperCase()</code> devuelven resultados nuevos que nadie guarda, así que <code>codigo</code> no cambia. <code>slice(-4)</code> obtiene <code>&quot;2026&quot;</code> y <code>padStart()</code> lo completa hasta seis caracteres. Dos separadores seguidos producen una cadena vacía en el array. <code>indexOf()</code> distingue mayúsculas: <code>&quot;Mañana&quot;</code> no contiene ninguna <code>m</code> minúscula.</p>
+</details>
+</div>
 <div class="activity-card activity-callout activity-optional" id="actividad-conversor-binario"><p><strong>3.1. Conversor binario para SSII — Actividad voluntaria</strong></p><p>Programa un conversor de uno a ocho bits. Una entrada válida contiene exclusivamente ceros y unos.</p><figure id="interfaz-conversor-binario" style="margin:1.25rem 0">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 430" role="img" style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto">
 <title>Conversor binario a decimal: ejemplo con 1010</title>
@@ -1147,13 +1134,55 @@ if (resultado !== null) {
 }
 </code></pre>
 <p><code>exec()</code> devuelve información de una coincidencia o <code>null</code>. Los grupos permiten trabajar por separado con las partes reconocidas.</p>
+<h4>Grupos con nombre</h4>
+<p>Si un patrón tiene varios grupos, acceder a ellos por posición dificulta la lectura. Con <code>(?&lt;nombre&gt;...)</code> damos un nombre a cada grupo:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const resultado = /^(?&lt;serie&gt;[A-Z]{3})-(?&lt;anio&gt;\d{4})$/.exec(&quot;ABC-2026&quot;);
+
+if (resultado !== null) {
+  const { serie, anio } = resultado.groups;
+
+  console.log(serie); // ABC
+  console.log(anio);  // 2026
+}
+</code></pre>
+<p>Los grupos con nombre se reúnen en la propiedad <code>groups</code>, que podemos desestructurar. Si el patrón cambia y se añade otro grupo delante, el código que usa los nombres sigue funcionando.</p>
+<h4>Recorrer todas las coincidencias con <code>matchAll()</code></h4>
+<p><code>match()</code> con la bandera <code>g</code> devuelve solo los textos encontrados. <code>matchAll()</code> devuelve un iterador con la información completa de cada coincidencia, incluidos sus grupos:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = &quot;Pedido 125: 3 teclados. Pedido 130: 2 monitores.&quot;;
+const patron = /Pedido (?&lt;numero&gt;\d+): (?&lt;unidades&gt;\d+)/g;
+
+for (const coincidencia of texto.matchAll(patron)) {
+  const { numero, unidades } = coincidencia.groups;
+
+  console.log(`${numero} → ${unidades} unidades`);
+}
+
+// 125 → 3 unidades
+// 130 → 2 unidades
+</code></pre>
+<p><code>matchAll()</code> exige la bandera <code>g</code>: sin ella lanza un <code>TypeError</code>. Trabaja con una copia del patrón, de modo que no le afecta el problema de <code>lastIndex</code> que veremos a continuación. Estudiaremos los iteradores en el apartado 5; por ahora basta con recorrerlos con <code>for...of</code>.</p>
+<h4>Letras de cualquier idioma: <code>\p{L}</code> y la bandera <code>u</code></h4>
+<p>Como vimos en la tabla, <code>[A-Z]</code> no incluye la <code>Ñ</code> ni las letras acentuadas. Con la bandera <code>u</code>, <code>\p{L}</code> representa una letra de cualquier alfabeto:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const soloAZ = /^[A-Za-z]+$/;
+const soloLetras = /^\p{L}+$/u;
+
+console.log(soloAZ.test(&quot;Begoña&quot;));       // false
+console.log(soloLetras.test(&quot;Begoña&quot;));   // true
+console.log(soloLetras.test(&quot;Ana María&quot;)); // false: el espacio no es una letra.
+
+const nombreCompleto = /^\p{L}+(?: \p{L}+)*$/u;
+
+console.log(nombreCompleto.test(&quot;Ana María&quot;)); // true
+console.log(nombreCompleto.test(&quot;Ana  María&quot;)); // false: dos espacios.
+</code></pre>
+<p><code>(?: \p{L}+)*</code> admite cero o más palabras adicionales precedidas de un espacio. <code>(?:...)</code> agrupa sin capturar: lo utilizamos cuando solo necesitamos aplicar una repetición al grupo. Sin la bandera <code>u</code>, <code>\p</code> no tiene este significado.</p>
 <h4>Dos errores frecuentes</h4>
 <p>Al construir el patrón desde una cadena, la barra inversa debe escaparse también en la cadena:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const literal = /^\d{4}$/;
-const constructor = new RegExp(&quot;^\\d{4}$&quot;);
+const desdeCadena = new RegExp(&quot;^\\d{4}$&quot;);
 
 console.log(literal.test(&quot;2026&quot;));     // true
-console.log(constructor.test(&quot;2026&quot;)); // true
+console.log(desdeCadena.test(&quot;2026&quot;)); // true
 </code></pre>
 <p>Además, las expresiones con <code>g</code> conservan una posición de búsqueda en <code>lastIndex</code>. Reutilizarlas con <code>test()</code> puede producir resultados distintos entre llamadas:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const patron = /\d/g;
@@ -1167,7 +1196,63 @@ console.log(patron.test(&quot;7&quot;)); // false
 console.log(patron.test(&quot;7&quot;)); // true
 console.log(patron.test(&quot;7&quot;)); // true
 </code></pre>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>¿Qué devuelve cada línea?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(/^\d{3}$/.test(&quot;1234&quot;));
+console.log(/\d{3}/.test(&quot;1234&quot;));
+console.log(&quot;A1 B22 C333&quot;.match(/\d+/g));
+console.log(&quot;ñandú&quot;.replace(/[a-z]/g, &quot;*&quot;));
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">false
+true
+[&quot;1&quot;, &quot;22&quot;, &quot;333&quot;]
+ñ***ú
+</code></pre>
+<p>Con <code>^</code> y <code>$</code>, el texto completo debe tener exactamente tres cifras. Sin límites, basta con encontrar tres cifras seguidas en cualquier parte. <code>match()</code> con <code>g</code> devuelve todos los textos encontrados. <code>[a-z]</code> no incluye la <code>ñ</code> ni la <code>ú</code>, así que solo se sustituyen <code>a</code>, <code>n</code> y <code>d</code>.</p>
+</details>
+</div>
 <p>Una expresión regular comprueba un patrón textual. Si un código coincide con <code>ABC-2026</code>, eso no demuestra que exista en nuestra aplicación. La comprobación del formato y la comprobación del significado son tareas distintas. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions">Referencia: expresiones regulares, MDN</a>.</p>
+<h3 id="sec2_rep">2.5. Repaso y ejercicios</h3>
+<h4>Resumen de la sección</h4>
+<div class="table-scroll" role="region" aria-label="Resumen de la sección 2" tabindex="0"><table>
+<thead>
+<tr><th>Necesidad</th><th>Herramienta</th></tr>
+</thead>
+<tbody>
+<tr><td>Convertir un texto completo en número</td><td><code>Number()</code></td></tr>
+<tr><td>Extraer un número al principio de un texto</td><td><code>Number.parseInt()</code>, <code>Number.parseFloat()</code></td></tr>
+<tr><td>Comprobar que un valor es un número utilizable</td><td><code>Number.isFinite()</code>, <code>Number.isInteger()</code></td></tr>
+<tr><td>Mostrar un número con decimales fijos</td><td><code>toFixed()</code> (devuelve texto)</td></tr>
+<tr><td>Redondear y operar</td><td><code>Math</code></td></tr>
+<tr><td>Generar un valor aleatorio para un juego</td><td><code>Math.random()</code></td></tr>
+<tr><td>Generar identificadores o valores seguros</td><td><code>crypto.randomUUID()</code>, <code>crypto.getRandomValues()</code></td></tr>
+<tr><td>Limpiar y normalizar texto</td><td><code>trim()</code>, <code>toLowerCase()</code>, <code>toUpperCase()</code></td></tr>
+<tr><td>Buscar un fragmento fijo</td><td><code>includes()</code>, <code>startsWith()</code>, <code>indexOf()</code></td></tr>
+<tr><td>Extraer o dividir</td><td><code>slice()</code>, <code>split()</code></td></tr>
+<tr><td>Validar un formato</td><td>Expresión regular con <code>^</code>, <code>$</code> y <code>test()</code></td></tr>
+<tr><td>Extraer las partes de cada coincidencia</td><td>Grupos con nombre y <code>matchAll()</code></td></tr>
+</tbody></table></div>
+<h4>Ejercicios</h4>
+<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<ol class="exercise-list">
+<li><p><strong>Normalizar un nombre.</strong> Escribe <code>normalizarNombre(texto)</code>: elimina los espacios de los extremos, reduce los espacios interiores repetidos a uno y escribe cada palabra con la inicial en mayúscula y el resto en minúscula.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> primero limpia con <code>trim()</code> y <code>replace(/\s+/g, &quot; &quot;)</code>. Después divide con <code>split()</code>, transforma cada palabra y vuelve a unirlas con <code>join()</code>.</p>
+<p><strong>Pruebas:</strong> <code>&quot;  aNA   maría  &quot;</code> → <code>&quot;Ana María&quot;</code>; <code>&quot;JOSÉ&quot;</code> → <code>&quot;José&quot;</code>; <code>&quot;&quot;</code> → <code>&quot;&quot;</code>.</p>
+</details></li>
+<li><p><strong>Validar una matrícula.</strong> Escribe <code>esMatriculaValida(texto)</code> para el formato actual de las matrículas españolas: cuatro cifras, un espacio y tres consonantes mayúsculas. No se utilizan vocales, <code>Ñ</code> ni <code>Q</code>.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> enumera las consonantes admitidas entre corchetes y ancla el patrón con <code>^</code> y <code>$</code>. Usa un patrón sin la bandera <code>g</code>.</p>
+<p><strong>Pruebas:</strong> <code>&quot;1234 BCD&quot;</code> → <code>true</code>; <code>&quot;1234 BCA&quot;</code>, <code>&quot;123 BCD&quot;</code>, <code>&quot;1234BCD&quot;</code> y <code>&quot;1234 BCQ&quot;</code> → <code>false</code>.</p>
+</details></li>
+<li><p><strong>Extraer importes.</strong> Escribe <code>extraerImportes(texto)</code>, que devuelve un array de números con los importes que aparecen en un texto escrito con coma decimal.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> un patrón como <code>/\d+(?:,\d+)?/g</code> localiza cada importe. Sustituye la coma por un punto antes de convertirlo con <code>Number()</code>.</p>
+<p><strong>Pruebas:</strong> <code>&quot;Teclado 35,50 €; ratón 20 €&quot;</code> → <code>[35.5, 20]</code>; <code>&quot;Sin importes&quot;</code> → <code>[]</code>.</p>
+</details></li>
+</ol>
 
 </section>
 
@@ -1418,6 +1503,26 @@ console.log(actualizados); // [40, 20, 180]
 </code></pre>
 <p><code>toSpliced()</code> devuelve el array resultante de aplicar los cambios, mientras que <code>splice()</code> devuelve los elementos retirados.</p>
 <p>Estas copias son superficiales: los objetos contenidos siguen compartidos. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array">Referencia: arrays y métodos de copia, MDN</a>.</p>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>Fíjate en qué devuelve cada método y en si modifica el array.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const numeros = [10, 1, 5];
+
+const resultado = numeros.push(20);
+const ordenados = numeros.sort();
+
+console.log(resultado);
+console.log(numeros);
+console.log(ordenados === numeros);
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">4
+[1, 10, 20, 5]
+true
+</code></pre>
+<p><code>push()</code> devuelve la nueva longitud, no el array. Sin función de comparación, <code>sort()</code> ordena según el texto: <code>&quot;10&quot;</code> va antes que <code>&quot;20&quot;</code>, que va antes que <code>&quot;5&quot;</code>. Además, <code>sort()</code> modifica el original y devuelve ese mismo array, así que ambas variables apuntan a él.</p>
+</details>
+</div>
 <h3 id="sec3_3">3.3. Buscar</h3>
 <p>Elegimos el método según el resultado que necesitamos: una respuesta booleana, un elemento o su posición.</p>
 <h4>Comprobar si aparece un valor</h4>
@@ -1630,6 +1735,35 @@ console.log(total); // 90
 console.log(modulos.join(&quot;, &quot;)); // DWEC, DIW, SSII
 </code></pre>
 <p>Es útil para presentar una lista como texto. Si no indicamos separador, utiliza una coma.</p>
+<h4>Agrupar elementos con <code>Object.groupBy()</code></h4>
+<p>Para clasificar una colección según un criterio, <code>Object.groupBy()</code> crea un objeto con un array por cada grupo. El callback devuelve el nombre del grupo de cada elemento:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const productos = [
+  { nombre: &quot;Teclado&quot;, categoria: &quot;periféricos&quot;, precio: 35 },
+  { nombre: &quot;Monitor&quot;, categoria: &quot;pantallas&quot;, precio: 180 },
+  { nombre: &quot;Ratón&quot;, categoria: &quot;periféricos&quot;, precio: 20 }
+];
+
+const porCategoria = Object.groupBy(
+  productos,
+  producto =&gt; producto.categoria
+);
+
+console.log(Object.keys(porCategoria));
+// [&quot;periféricos&quot;, &quot;pantallas&quot;]
+
+console.log(porCategoria[&quot;periféricos&quot;].map(producto =&gt; producto.nombre));
+// [&quot;Teclado&quot;, &quot;Ratón&quot;]
+
+const porGama = Object.groupBy(
+  productos,
+  producto =&gt; producto.precio &gt;= 100 ? &quot;alta&quot; : &quot;básica&quot;
+);
+
+console.log(porGama.alta.length);   // 1
+console.log(porGama.básica.length); // 2
+</code></pre>
+<p>El criterio puede calcularse, como en <code>porGama</code>. Los arrays de cada grupo contienen referencias a los mismos objetos: no son copias.</p>
+<p>El objeto devuelto no hereda de <code>Object.prototype</code>, de modo que no tiene métodos como <code>hasOwnProperty()</code>. Para recorrerlo utilizamos <code>Object.keys()</code> u <code>Object.entries()</code>. Está disponible en los navegadores actuales desde 2024. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy">Referencia: <code>Object.groupBy()</code>, MDN</a>.</p>
 <h4>Combinar operaciones</h4>
 <p>Cada método expresa una tarea. Podemos encadenarlos cuando el resultado de uno sirve como entrada del siguiente:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const productos = [
@@ -1647,6 +1781,27 @@ const listado = productos
 console.log(listado); // Teclado, Monitor
 </code></pre>
 <p>El proceso selecciona los productos disponibles, los ordena por precio, extrae sus nombres y construye el texto final.</p>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>Cada línea tiene una trampa distinta.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const notas = [7, 4, 9];
+
+console.log(notas.map(nota =&gt; { nota * 2; }));
+console.log(notas.filter(nota =&gt; nota &gt; 10));
+console.log(notas.find(nota =&gt; nota &gt; 10));
+console.log(notas.forEach(nota =&gt; nota * 2));
+console.log([].reduce((total, nota) =&gt; total + nota, 0));
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">[undefined, undefined, undefined]
+[]
+undefined
+undefined
+0
+</code></pre>
+<p>Con llaves y sin <code>return</code>, cada llamada del callback de <code>map()</code> devuelve <code>undefined</code>. <code>filter()</code> siempre devuelve un array, aunque esté vacío; <code>find()</code> devuelve <code>undefined</code> si no encuentra nada. <code>forEach()</code> no construye resultados: devuelve <code>undefined</code>. Gracias al valor inicial, <code>reduce()</code> sobre un array vacío devuelve <code>0</code> en lugar de fallar.</p>
+</details>
+</div>
 <h4>Elegir según la pregunta</h4>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 3" tabindex="0"><table>
 <thead>
@@ -1696,6 +1851,27 @@ console.log(listado); // Teclado, Monitor
 <td><code>join()</code></td>
 </tr>
 </tbody></table></div>
+<h3 id="sec3_rep">3.5. Repaso y ejercicios</h3>
+<p>La tabla <em>Elegir según la pregunta</em> del apartado 3.4 resume los métodos de búsqueda y transformación, y la tabla de <em>Alternativas que conservan el original</em> (3.2) indica cuáles modifican el array.</p>
+<h4>Ejercicios</h4>
+<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<ol class="exercise-list">
+<li><p><strong>Carrito.</strong> Con un carrito como <code>[{ nombre: &quot;Teclado&quot;, precio: 35, unidades: 2 }, { nombre: &quot;Monitor&quot;, precio: 180, unidades: 1 }, { nombre: &quot;Alfombrilla&quot;, precio: 8, unidades: 3 }]</code>, escribe <code>calcularTotal(carrito)</code> y <code>productosDesde(carrito, minimo)</code>. La segunda devuelve, en orden alfabético, los nombres de los productos cuyo precio unitario es igual o superior al mínimo. Ninguna de las dos puede modificar el carrito.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> <code>reduce()</code> con valor inicial para el total. Para la lista, encadena <code>filter()</code>, <code>map()</code> y <code>toSorted()</code> con <code>localeCompare()</code>.</p>
+<p><strong>Pruebas:</strong> <code>calcularTotal(carrito)</code> → <code>274</code>; <code>calcularTotal([])</code> → <code>0</code>; <code>productosDesde(carrito, 30)</code> → <code>[&quot;Monitor&quot;, &quot;Teclado&quot;]</code>. El carrito conserva su orden original.</p>
+</details></li>
+<li><p><strong>Actualizar sin modificar.</strong> Escribe <code>cambiarUnidades(carrito, nombre, unidades)</code>, que devuelve un carrito nuevo con las unidades actualizadas para ese producto, y <code>quitarProducto(carrito, nombre)</code>, que devuelve un carrito nuevo sin él. Ni el array ni sus objetos originales deben cambiar.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> <code>map()</code> que devuelve <code>{ ...linea, unidades }</code> solo para la línea buscada; <code>filter()</code> para quitar.</p>
+<p><strong>Pruebas:</strong> después de <code>const nuevo = cambiarUnidades(carrito, &quot;Teclado&quot;, 5)</code>, <code>nuevo[0].unidades</code> vale <code>5</code>, <code>carrito[0].unidades</code> sigue en <code>2</code> y <code>nuevo[1] === carrito[1]</code> es <code>true</code>.</p>
+</details></li>
+<li><p><strong>Estadísticas de notas.</strong> Escribe <code>estadisticas(notas)</code>, que devuelve un objeto con <code>media</code>, <code>maxima</code>, <code>minima</code> y <code>aprobados</code> (notas mayores o iguales que 5). Si el array está vacío, devuelve <code>null</code>.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> <code>Math.max(...notas)</code> obtiene el máximo. Comprueba la longitud antes de dividir.</p>
+<p><strong>Pruebas:</strong> <code>estadisticas([4, 7, 9, 3, 5])</code> → <code>{ media: 5.6, maxima: 9, minima: 3, aprobados: 3 }</code>; <code>estadisticas([])</code> → <code>null</code>.</p>
+</details></li>
+</ol>
 
 </section>
 
@@ -1977,6 +2153,25 @@ console.log(fecha.getDate());  // 3.
 </code></pre>
 <p>Al intentar mantener el día 31 en febrero, la fecha desborda a marzo.</p>
 <p>Para una cuota mensual, puede que la regla correcta sea utilizar el último día de febrero. Esa decisión pertenece a la aplicación: no debemos asumir que <code>setMonth()</code> la aplica automáticamente.</p>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>Supón que el entorno usa la zona horaria de Madrid. ¿Qué se mostrará?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fecha = new Date(2026, 11, 31);
+
+fecha.setDate(fecha.getDate() + 1);
+
+console.log(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+console.log(fecha.getDay());
+console.log(new Date(2026, 1, 29).getMonth());
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">2027 0 1
+5
+2
+</code></pre>
+<p>El mes <code>11</code> es diciembre. Sumar un día al 31 de diciembre pasa al 1 de enero (mes <code>0</code>) de 2027. El 1 de enero de 2027 es viernes, y <code>getDay()</code> numera desde el domingo (<code>0</code>), así que devuelve <code>5</code>. 2026 no es bisiesto: el 29 de febrero se normaliza al 1 de marzo, mes <code>2</code>.</p>
+</details>
+</div>
 <h3 id="sec4_3">4.3. Mostrar fechas</h3>
 <p>Una fecha debe presentarse de forma comprensible para quien utiliza la aplicación. El orden de día, mes y año, los nombres de los meses y el formato horario dependen del idioma y de la región.</p>
 <h4>Presentación local sencilla</h4>
@@ -2065,6 +2260,53 @@ console.log(plazoAbierto ? &quot;Plazo abierto&quot; : &quot;Plazo cerrado&quot;
 </code></pre>
 <p>La comparación utiliza marcas temporales y la presentación utiliza una zona explícita. Así, el límite representa el mismo instante aunque quien abra la página tenga otra configuración horaria.</p>
 <p>En una aplicación real, esta comprobación sirve para informar en la interfaz. La aceptación de una entrega debe comprobarse también en el servidor, porque el reloj del dispositivo del usuario puede ser incorrecto.</p>
+<h4>Una API nueva: <code>Temporal</code> <span class="badge-ampliacion">Ampliación</span></h4>
+<p>Los problemas de este apartado (meses que empiezan en cero, objetos que se modifican y zonas horarias implícitas) han llevado a diseñar una API nueva, <code>Temporal</code>. Ofrece un tipo para cada necesidad: <code>Temporal.PlainDate</code> para una fecha de calendario sin hora, <code>Temporal.Instant</code> para un instante y <code>Temporal.ZonedDateTime</code> para un instante en una zona concreta. Sus objetos son inmutables: cada operación devuelve un objeto nuevo.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const inicio = Temporal.PlainDate.from(&quot;2026-01-31&quot;);
+const siguiente = inicio.add({ months: 1 });
+
+console.log(siguiente.toString()); // 2026-02-28
+console.log(inicio.toString());    // 2026-01-31: no se modifica.
+console.log(siguiente.month);      // 2: los meses empiezan en 1.
+</code></pre>
+<p>Compáralo con el ejemplo de <code>setMonth()</code>: por defecto, si el día no existe en el mes resultante, <code>Temporal</code> lo ajusta al último día válido en lugar de desbordar a marzo.</p>
+<p>Firefox lo incorpora desde la versión 139, y Chrome y Edge desde la 144. Safari todavía no lo ofrece en sus versiones estables al preparar estos apuntes, así que una aplicación pública aún necesita <code>Date</code> o un <em>polyfill</em>. Comprueba la compatibilidad actual antes de utilizarlo. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal">Referencia: <code>Temporal</code>, MDN</a>.</p>
+<h3 id="sec4_rep">4.4. Repaso y ejercicios</h3>
+<h4>Resumen de la sección</h4>
+<div class="table-scroll" role="region" aria-label="Resumen de la sección 4" tabindex="0"><table>
+<thead>
+<tr><th>Necesidad</th><th>Herramienta</th></tr>
+</thead>
+<tbody>
+<tr><td>Obtener el instante actual</td><td><code>Date.now()</code> (número) o <code>new Date()</code> (objeto)</td></tr>
+<tr><td>Crear un instante sin ambigüedad</td><td>Texto ISO con <code>Z</code> o con desplazamiento</td></tr>
+<tr><td>Crear una fecha local por componentes</td><td><code>new Date(año, mes, día)</code>, con el mes desde <code>0</code></td></tr>
+<tr><td>Detectar una fecha no válida</td><td><code>Number.isNaN(fecha.getTime())</code></td></tr>
+<tr><td>Comparar instantes o calcular duraciones</td><td><code>getTime()</code> y restas en milisegundos</td></tr>
+<tr><td>Sumar días de calendario</td><td>Copia y <code>setDate(getDate() + n)</code></td></tr>
+<tr><td>Sumar una duración exacta</td><td>Sumar milisegundos a la marca temporal</td></tr>
+<tr><td>Mostrar una fecha a una persona</td><td><code>Intl.DateTimeFormat</code> con idioma y <code>timeZone</code></td></tr>
+<tr><td>Intercambiar un instante entre aplicaciones</td><td><code>toISOString()</code></td></tr>
+</tbody></table></div>
+<h4>Ejercicios</h4>
+<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<ol class="exercise-list">
+<li><p><strong>Validar una fecha introducida.</strong> Escribe <code>esFechaValida(anio, mes, dia)</code>, con el mes de <code>1</code> a <code>12</code> como lo escribe una persona. Debe rechazar fechas inexistentes, aunque <code>Date</code> las normalice.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> crea la fecha con <code>new Date(anio, mes - 1, dia)</code> y comprueba que sus componentes coinciden con los recibidos.</p>
+<p><strong>Pruebas:</strong> <code>(2026, 2, 29)</code> → <code>false</code>; <code>(2028, 2, 29)</code> → <code>true</code>; <code>(2026, 13, 1)</code> → <code>false</code>; <code>(2026, 11, 30)</code> → <code>true</code>.</p>
+</details></li>
+<li><p><strong>Mostrar un plazo.</strong> Escribe <code>formatearPlazo(textoISO)</code>, que devuelve la fecha y hora del plazo en español y con la hora de Madrid, sea cual sea la zona del usuario. Si el texto no representa una fecha válida, devuelve <code>&quot;Fecha no válida&quot;</code>.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> <code>Intl.DateTimeFormat</code> con <code>dateStyle: &quot;full&quot;</code>, <code>timeStyle: &quot;short&quot;</code> y <code>timeZone: &quot;Europe/Madrid&quot;</code>.</p>
+<p><strong>Pruebas:</strong> <code>&quot;2026-11-30T22:59:00Z&quot;</code> → <code>&quot;lunes, 30 de noviembre de 2026, 23:59&quot;</code> (el formato exacto puede variar ligeramente entre navegadores); <code>&quot;mañana&quot;</code> → <code>&quot;Fecha no válida&quot;</code>.</p>
+</details></li>
+<li><p><strong>Tiempo restante.</strong> Escribe <code>tiempoRestante(limite, ahora)</code>, que recibe dos objetos <code>Date</code> y devuelve <code>{ dias, horas, minutos }</code> completos hasta el límite, o <code>null</code> si ya ha pasado. Recibir <code>ahora</code> como parámetro permite probar la función con valores fijos.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> calcula la diferencia en milisegundos y ve extrayendo cada unidad con <code>Math.floor()</code> y el operador resto <code>%</code>.</p>
+<p><strong>Pruebas:</strong> <code>tiempoRestante(new Date(&quot;2026-12-01T10:00:00Z&quot;), new Date(&quot;2026-11-30T08:30:00Z&quot;))</code> → <code>{ dias: 1, horas: 1, minutos: 30 }</code>; con las fechas intercambiadas → <code>null</code>.</p>
+</details></li>
+</ol>
 
 </section>
 
@@ -2128,7 +2370,7 @@ console.log(letras); // [&quot;W&quot;, &quot;e&quot;, &quot;b&quot;]
 // const datos = [...producto];
 // Error: requiere que producto sea iterable.
 </code></pre>
-<h4>Cómo funciona el recorrido</h4>
+<h4>Cómo funciona el recorrido <span class="badge-ampliacion">Ampliación</span></h4>
 <p>Un iterable proporciona un método identificado mediante <code>Symbol.iterator</code>. Este devuelve un <strong>iterador</strong>, cuyo método <code>next()</code> permite solicitar el siguiente elemento.</p>
 <p>No necesitamos implementar este mecanismo para utilizar las colecciones habituales, pero podemos observarlo:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const modulos = [&quot;DWEC&quot;, &quot;DIW&quot;];
@@ -2300,6 +2542,27 @@ console.log(recuento.get(&quot;SSII&quot;)); // 1
 </code></pre>
 <p>Si todavía no existe la clave, <code>get()</code> devuelve <code>undefined</code> y <code>?? 0</code> proporciona el valor inicial.</p>
 <p>Un objeto resulta natural para representar una entidad con propiedades conocidas; un <code>Map</code>, para gestionar asociaciones cuyas claves añadimos, consultamos o eliminamos durante la ejecución. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map">Referencia: <code>Map</code>, MDN</a>.</p>
+<h4>Agrupar en un <code>Map</code></h4>
+<p><code>Map.groupBy()</code> funciona como <code>Object.groupBy()</code> (apartado 3.4), pero devuelve un <code>Map</code>. Así, las claves conservan su tipo y pueden ser objetos:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const pedidos = [
+  { id: 1, cliente: &quot;Lucía&quot;, total: 35 },
+  { id: 2, cliente: &quot;Marcos&quot;, total: 20 },
+  { id: 3, cliente: &quot;Lucía&quot;, total: 180 },
+  { id: 4, cliente: &quot;Marcos&quot;, total: 50 }
+];
+
+const porCliente = Map.groupBy(pedidos, pedido =&gt; pedido.cliente);
+
+for (const [cliente, lista] of porCliente) {
+  const total = lista.reduce((suma, pedido) =&gt; suma + pedido.total, 0);
+
+  console.log(`${cliente}: ${lista.length} pedidos, ${total} €`);
+}
+
+// Lucía: 2 pedidos, 215 €
+// Marcos: 2 pedidos, 70 €
+</code></pre>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/groupBy">Referencia: <code>Map.groupBy()</code>, MDN</a>.</p>
 <h3 id="sec5_3">5.3. <code>Set</code></h3>
 <p>Un <code>Set</code> almacena <strong>valores únicos</strong>. Es útil cuando necesitamos evitar duplicados o comprobar si un valor pertenece a una colección.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const etiquetas = new Set();
@@ -2450,6 +2713,7 @@ const grupoB = new Set([&quot;Luis&quot;, &quot;Eva&quot;]);
 console.log([...comunes]); // [&quot;Luis&quot;]
 console.log(grupoA.size);  // 3: el original se conserva.
 </code></pre>
+<h4>Comprobar relaciones entre conjuntos <span class="badge-ampliacion">Ampliación</span></h4>
 <p>También podemos comprobar relaciones:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const seleccion = new Set([&quot;Ana&quot;, &quot;Luis&quot;]);
 
@@ -2467,6 +2731,26 @@ console.log(grupoA.isDisjointFrom(grupoB));  // false
   [...grupoA].filter(nombre =&gt; grupoB.has(nombre))
 );
 </code></pre>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>¿Qué mostrará la consola?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const etiquetas = new Set([&quot;js&quot;, &quot;JS&quot;, &quot;css&quot;, &quot;js&quot;]);
+const mapa = new Map([[&quot;1&quot;, &quot;texto&quot;], [1, &quot;número&quot;]]);
+
+console.log(etiquetas.size);
+console.log(mapa.get(1));
+console.log(mapa.size);
+console.log([...new Set(&quot;banana&quot;)].join(&quot;&quot;));
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">3
+número
+2
+ban
+</code></pre>
+<p>El conjunto distingue mayúsculas: <code>&quot;js&quot;</code> y <code>&quot;JS&quot;</code> son valores distintos, y solo se descarta el segundo <code>&quot;js&quot;</code>. En el mapa, la cadena <code>&quot;1&quot;</code> y el número <code>1</code> son claves diferentes. Una cadena es iterable: el conjunto recibe sus letras y conserva la primera aparición de cada una.</p>
+</details>
+</div>
 <h3 id="sec5_4">5.4. <code>WeakMap</code> y <code>WeakSet</code> — Ampliación</h3>
 <p>Un programa crea objetos y deja de necesitarlos. El motor de JavaScript puede liberar su memoria cuando ya no son alcanzables desde el código activo: este proceso se denomina <strong>recolección de basura</strong>.</p>
 <p>Las colecciones normales conservan referencias a sus objetos. Por ejemplo, guardar un objeto en un <code>Set</code> puede mantenerlo en memoria aunque hayamos dejado de utilizarlo en otras partes del programa.</p>
@@ -2556,6 +2840,27 @@ procesar(tarea); // No vuelve a procesarla.
 </tr>
 </tbody></table></div>
 <p>Utiliza las colecciones débiles cuando necesites ese comportamiento de memoria. Si necesitas listar, contar o mostrar sus elementos, utiliza <code>Map</code> o <code>Set</code>.</p>
+<h3 id="sec5_rep">5.5. Repaso y ejercicios</h3>
+<p>La tabla final del apartado 5.4 resume qué estructura elegir según la necesidad.</p>
+<h4>Ejercicios</h4>
+<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<ol class="exercise-list">
+<li><p><strong>Frecuencia de palabras.</strong> Escribe <code>frecuencias(texto)</code>, que devuelve un <code>Map</code> con cada palabra en minúsculas y el número de veces que aparece. Ignora signos de puntuación y admite letras con tilde y <code>ñ</code>.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> <code>matchAll(/\p{L}+/gu)</code> o <code>match(/\p{L}+/gu)</code> obtiene las palabras; el patrón <code>get(clave) ?? 0</code> del apartado 5.2 lleva la cuenta.</p>
+<p><strong>Pruebas:</strong> <code>frecuencias(&quot;Hola, hola. ¿Adiós?&quot;)</code> → un <code>Map</code> con <code>&quot;hola&quot; → 2</code> y <code>&quot;adiós&quot; → 1</code>, en ese orden; <code>frecuencias(&quot;&quot;)</code> → un <code>Map</code> vacío.</p>
+</details></li>
+<li><p><strong>Inscripciones a talleres.</strong> Dados los arrays de inscritos de dos talleres, que pueden contener repetidos, escribe <code>analizarTalleres(a, b)</code>. Devuelve un objeto con tres arrays: <code>ambos</code>, <code>soloPrimero</code> y <code>todos</code> (sin repeticiones).</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> convierte cada array en un <code>Set</code> y utiliza <code>intersection()</code>, <code>difference()</code> y <code>union()</code>. Convierte los resultados con <code>[...conjunto]</code>.</p>
+<p><strong>Pruebas:</strong> <code>analizarTalleres([&quot;Ana&quot;, &quot;Luis&quot;, &quot;Ana&quot;], [&quot;Luis&quot;, &quot;Eva&quot;])</code> → <code>{ ambos: [&quot;Luis&quot;], soloPrimero: [&quot;Ana&quot;], todos: [&quot;Ana&quot;, &quot;Luis&quot;, &quot;Eva&quot;] }</code>.</p>
+</details></li>
+<li><p><strong>Índice de productos.</strong> Escribe <code>indexarPorId(productos)</code>, que devuelve un <code>Map</code> de identificador a producto, e <code>idsRepetidos(productos)</code>, que devuelve los identificadores que aparecen más de una vez.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> recorre los productos con dos conjuntos: uno con los identificadores vistos y otro con los repetidos.</p>
+<p><strong>Pruebas:</strong> con <code>[{ id: 1, nombre: &quot;Teclado&quot; }, { id: 2, nombre: &quot;Ratón&quot; }, { id: 1, nombre: &quot;Monitor&quot; }]</code>, <code>idsRepetidos()</code> → <code>[1]</code>, y <code>indexarPorId()</code> devuelve un mapa de tamaño <code>2</code>. Explica en un comentario qué producto conserva tu versión para el <code>id</code> 1.</p>
+</details></li>
+</ol>
 
 </section>
 
@@ -2697,7 +3002,27 @@ const recuperados = new Map(JSON.parse(texto));
 console.log(recuperados.get(&quot;Teclado&quot;)); // 35
 </code></pre>
 <p>En este ejemplo las claves son cadenas. Si fueran objetos, los objetos reconstruidos tendrían identidades nuevas.</p>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>¿Qué texto produce <code>JSON.stringify()</code>?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const datos = {
+  nombre: &quot;Teclado&quot;,
+  etiquetas: new Set([&quot;oferta&quot;]),
+  creado: new Date(&quot;2026-11-30T09:00:00Z&quot;),
+  ultimaVenta: undefined,
+  valoracion: NaN
+};
+
+console.log(JSON.stringify(datos));
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">{&quot;nombre&quot;:&quot;Teclado&quot;,&quot;etiquetas&quot;:{},&quot;creado&quot;:&quot;2026-11-30T09:00:00.000Z&quot;,&quot;valoracion&quot;:null}
+</code></pre>
+<p>Un <code>Set</code> sin preparar se convierte en <code>{}</code> y se pierden sus valores. La fecha se convierte en su texto ISO. La propiedad con valor <code>undefined</code> desaparece y <code>NaN</code> pasa a <code>null</code>.</p>
+</details>
+</div>
 <h3 id="sec6_2">6.2. Gestionar errores: <code>try...catch...finally</code> y <code>throw</code></h3>
+<p>Presentamos este mecanismo con JSON porque es un caso habitual, pero <strong>sirve para cualquier operación que pueda lanzar una excepción</strong>: acceder a <code>localStorage</code>, validar datos de un formulario o, más adelante en el módulo, comunicarse con un servidor.</p>
 <p>Un texto recibido puede estar incompleto o mal formado. Si <code>JSON.parse()</code> no puede interpretarlo, lanza una <strong>excepción</strong>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = &#39;{&quot;nombre&quot;: &quot;Teclado&quot;,}&#39;;
 
@@ -2817,12 +3142,42 @@ try {
 </code></pre>
 <p>Puede utilizarse para restablecer un estado o volver a habilitar un control después de una operación.</p>
 <p><code>finally</code> es opcional. No debemos colocar en él mensajes de éxito, porque también se ejecuta cuando hay un error. Evita además <code>return</code> o <code>throw</code> dentro de <code>finally</code>: pueden sustituir un resultado o error anterior. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch">Referencia: <code>try...catch...finally</code>, MDN</a>.</p>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>¿Qué letras se muestran, y en qué orden, en cada llamada?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function probar(texto) {
+  try {
+    console.log(&quot;A&quot;);
+    JSON.parse(texto);
+    console.log(&quot;B&quot;);
+  } catch (error) {
+    console.log(&quot;C&quot;);
+  } finally {
+    console.log(&quot;D&quot;);
+  }
+}
+
+probar(&quot;[1, 2]&quot;);
+probar(&quot;[1, 2,]&quot;);
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">A
+B
+D
+A
+C
+D
+</code></pre>
+<p>En la primera llamada no hay error: se ejecuta todo el <code>try</code> y después <code>finally</code>. En la segunda, la coma final provoca un <code>SyntaxError</code>: se omite <code>B</code>, se ejecuta <code>catch</code> y, en ambos casos, <code>finally</code>.</p>
+</details>
+</div>
 <h4>Cuándo utilizar cada mecanismo</h4>
 <p>Una condición con <code>if</code> es suficiente para situaciones normales, como un campo vacío que queremos señalar al usuario. <code>throw</code> permite que una función comunique que no puede completar su trabajo.</p>
 <p>Captura errores donde puedas darles una respuesta útil. Un <code>catch</code> vacío oculta el problema y dificulta encontrarlo.</p>
-<h3 id="sec6_3">6.3. Personalizar la conversión: <code>toJSON()</code> y <code>reviver</code></h3>
+<h3 id="sec6_3">6.3. Personalizar la conversión: <code>toJSON()</code> y <code>reviver</code> — Ampliación</h3>
 <p>A veces la representación que necesitamos guardar no coincide exactamente con el objeto utilizado durante la ejecución.</p>
 <p>Por ejemplo, una instancia puede tener métodos, datos internos y propiedades que no queremos incluir en el texto.</p>
+<p>Los ejemplos de este apartado utilizan la sintaxis <code>class</code> y el operador <code>instanceof</code>, que se explican en la sección 9. Basta con saber que <code>class</code> define un tipo de objeto, <code>new</code> crea un objeto de ese tipo e <code>instanceof</code> comprueba si un valor es de un tipo concreto.</p>
 <h4>Elegir la representación con <code>toJSON()</code></h4>
 <p>Si un objeto tiene un método <code>toJSON()</code>, <code>JSON.stringify()</code> utiliza el valor que devuelve:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Producto {
@@ -2928,9 +3283,9 @@ console.log(entrega.enviadaEn.getUTCFullYear());  // 2026
 <td>Eliminar todas las entradas del origen</td>
 </tr>
 </tbody></table></div>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">localStorage.setItem(&quot;dwec:tema&quot;, &quot;oscuro&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">localStorage.setItem(&quot;dwec:ud03:tema&quot;, &quot;oscuro&quot;);
 
-const tema = localStorage.getItem(&quot;dwec:tema&quot;);
+const tema = localStorage.getItem(&quot;dwec:ud03:tema&quot;);
 
 console.log(tema); // oscuro
 </code></pre>
@@ -2941,7 +3296,7 @@ console.log(tema); // oscuro
 };
 
 localStorage.setItem(
-  &quot;dwec:preferencias&quot;,
+  &quot;dwec:ud03:preferencias&quot;,
   JSON.stringify(preferencias)
 );
 </code></pre>
@@ -2950,6 +3305,13 @@ localStorage.setItem(
 <p>El almacenamiento pertenece al <strong>origen</strong>, definido por protocolo, dominio y puerto. Las rutas del mismo origen comparten <code>localStorage</code>.</p>
 <p>Por ejemplo, distintas páginas de <code>https://igarciafp.github.io</code> comparten ese espacio. Utilizar claves como <code>&quot;dwec:ud03:preferencias&quot;</code> ayuda a evitar colisiones.</p>
 <p>Los datos normalmente sobreviven a las recargas y al cierre del navegador, pero el usuario puede borrarlos. Tampoco se sincronizan automáticamente con otros dispositivos.</p>
+<h4>Datos de la pestaña: <code>sessionStorage</code></h4>
+<p><code>sessionStorage</code> ofrece las mismas operaciones, pero sus datos pertenecen a la <strong>pestaña</strong>: se conservan al recargar y desaparecen al cerrarla. Cada pestaña tiene su propio espacio, aunque muestre el mismo origen.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">sessionStorage.setItem(&quot;dwec:ud03:paso&quot;, &quot;2&quot;);
+
+console.log(sessionStorage.getItem(&quot;dwec:ud03:paso&quot;)); // 2
+</code></pre>
+<p>Resulta adecuado para estados temporales, como el paso actual de un formulario largo. Para preferencias que deben mantenerse entre visitas, utilizamos <code>localStorage</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage">Referencia: <code>sessionStorage</code>, MDN</a>.</p>
 <p>El acceso puede fallar por restricciones del navegador o falta de espacio. Prueba los ejemplos desde el servidor de desarrollo, no abriendo el HTML mediante <code>file://</code>, cuyo comportamiento de almacenamiento no está definido de forma uniforme. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage">Referencia: <code>localStorage</code>, MDN</a>.</p>
 <h4>Ejemplo completo: guardar y recuperar preferencias</h4>
 <p>Este ejemplo distingue tres situaciones: todavía no hay datos, existen datos válidos o se produce un error.</p>
@@ -3053,6 +3415,42 @@ if (guardado) {
 <h4>Límites de uso</h4>
 <p><code>localStorage</code> es síncrono: sus operaciones se realizan durante la ejecución del código y no es adecuado para grandes volúmenes de datos.</p>
 <p>Tampoco es una copia de seguridad ni un almacén de secretos. El usuario y los scripts del mismo origen pueden acceder a sus datos. Al recuperarlos, debemos validarlos antes de utilizarlos, aunque los haya escrito previamente nuestra aplicación.</p>
+<h3 id="sec6_rep">6.5. Repaso y ejercicios</h3>
+<h4>Resumen de la sección</h4>
+<div class="table-scroll" role="region" aria-label="Resumen de la sección 6" tabindex="0"><table>
+<thead>
+<tr><th>Necesidad</th><th>Herramienta</th></tr>
+</thead>
+<tbody>
+<tr><td>Convertir datos en texto</td><td><code>JSON.stringify()</code></td></tr>
+<tr><td>Recuperar datos de un texto</td><td><code>JSON.parse()</code> dentro de <code>try...catch</code></td></tr>
+<tr><td>Comunicar que unos datos no son válidos</td><td><code>throw new TypeError()</code> o <code>RangeError()</code></td></tr>
+<tr><td>Ejecutar una acción tanto si hay error como si no</td><td><code>finally</code></td></tr>
+<tr><td>Guardar un <code>Set</code> o un <code>Map</code></td><td>Convertirlo antes en array: <code>[...coleccion]</code></td></tr>
+<tr><td>Elegir qué se guarda de un objeto</td><td><code>toJSON()</code></td></tr>
+<tr><td>Reconstruir valores al recuperar, como fechas</td><td>Función <code>reviver</code> de <code>JSON.parse()</code></td></tr>
+<tr><td>Conservar datos entre visitas</td><td><code>localStorage</code> y JSON</td></tr>
+<tr><td>Conservar datos solo en la pestaña</td><td><code>sessionStorage</code></td></tr>
+</tbody></table></div>
+<h4>Ejercicios</h4>
+<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<ol class="exercise-list">
+<li><p><strong>Validar una tarea.</strong> Escribe <code>leerTarea(texto)</code>. Recibe un texto JSON y devuelve un objeto <code>{ titulo, hecha }</code>. Lanza un <code>TypeError</code> si no es un objeto, si <code>titulo</code> no es una cadena con contenido o si <code>hecha</code> no es booleano. Un JSON mal formado debe dejar pasar el <code>SyntaxError</code> original.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> sigue el modelo de <code>leerProducto()</code> del apartado 6.2 y devuelve un objeto nuevo solo con las dos propiedades esperadas.</p>
+<p><strong>Pruebas:</strong> <code>'{&quot;titulo&quot;:&quot;Repasar&quot;,&quot;hecha&quot;:false,&quot;extra&quot;:1}'</code> → <code>{ titulo: &quot;Repasar&quot;, hecha: false }</code>; <code>'{&quot;titulo&quot;:&quot;&quot;,&quot;hecha&quot;:false}'</code> → <code>TypeError</code>; <code>'[1,2]'</code> → <code>TypeError</code>; <code>'{titulo:1}'</code> → <code>SyntaxError</code>.</p>
+</details></li>
+<li><p><strong>Persistir una lista de tareas.</strong> Escribe <code>guardarTareas(tareas)</code> y <code>cargarTareas()</code> con la clave <code>&quot;dwec:ud03:tareas&quot;</code>. <code>cargarTareas()</code> devuelve <code>[]</code> si no hay datos o si están dañados, y descarta las tareas que no superen la validación del ejercicio anterior.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> valida cada elemento con <code>filter()</code>. Para reutilizar la validación, separa en otra función la comprobación de un objeto ya interpretado.</p>
+<p><strong>Pruebas:</strong> guarda dos tareas, recarga la página y comprueba que <code>cargarTareas()</code> las devuelve. Después escribe a mano <code>&quot;[1,{&quot;</code> en la clave desde DevTools y comprueba que obtienes <code>[]</code> y un mensaje en la consola.</p>
+</details></li>
+<li><p><strong>Favoritos en un conjunto.</strong> Escribe <code>guardarFavoritos(conjunto)</code> y <code>cargarFavoritos()</code>, que guardan y recuperan un <code>Set</code> de identificadores numéricos.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> <code>JSON.stringify([...conjunto])</code> al guardar y <code>new Set(array)</code> al recuperar. Comprueba con <code>Array.isArray()</code> y <code>Number.isInteger()</code> lo que recuperas.</p>
+<p><strong>Pruebas:</strong> después de guardar <code>new Set([3, 7])</code> y recargar, <code>cargarFavoritos().has(7)</code> devuelve <code>true</code>. Si no hay datos, devuelve un <code>Set</code> vacío.</p>
+</details></li>
+</ol>
 
 </section>
 
@@ -3231,6 +3629,25 @@ const intervalo = setInterval(() =&gt; {
 }, 250);
 </code></pre>
 <p>El temporizador decide cuándo actualizamos la información; la diferencia entre marcas temporales determina cuánto tiempo queda. Este ejemplo depende del reloj del dispositivo.</p>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>¿En qué orden aparecen los números?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(1);
+
+setTimeout(() =&gt; console.log(2), 0);
+const id = setTimeout(() =&gt; console.log(3), 0);
+
+console.log(4);
+clearTimeout(id);
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">1
+4
+2
+</code></pre>
+<p>El código inmediato termina antes de que se ejecute cualquier temporizador, aunque su retraso sea cero: primero <code>1</code> y <code>4</code>. <code>clearTimeout(id)</code> se ejecuta antes de que el navegador atienda los temporizadores, así que el <code>3</code> nunca aparece.</p>
+</details>
+</div>
 <h3 id="sec7_2">7.2. <code>location</code> e <code>history</code></h3>
 <p>Ambos objetos están relacionados con la navegación, pero resuelven tareas diferentes: <code>location</code> representa la dirección actual y <code>history</code> permite trabajar con las entradas del historial.</p>
 <h4>Consultar la URL con <code>location</code></h4>
@@ -3326,7 +3743,7 @@ history.go(-2);    // Retrocede dos entradas.
 </code></pre>
 <p>Estas llamadas pueden abandonar la página. Si no existe una entrada en la dirección solicitada, no se produce el desplazamiento.</p>
 <p><code>history.length</code> indica el número de entradas del historial de sesión, pero no proporciona sus direcciones ni permite consultar libremente el historial del usuario.</p>
-<h4>Cambiar la URL sin recargar</h4>
+<h4>Cambiar la URL sin recargar <span class="badge-ampliacion">Ampliación</span></h4>
 <p>Una aplicación puede representar su estado en la dirección sin cargar otro documento:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const url = new URL(location.href);
 url.searchParams.set(&quot;categoria&quot;, &quot;teclados&quot;);
@@ -3351,7 +3768,7 @@ url.searchParams.set(&quot;orden&quot;, &quot;precio&quot;);
 history.replaceState({ orden: &quot;precio&quot; }, &quot;&quot;, url);
 </code></pre>
 <p>Podemos consultar el estado de la entrada activa mediante <code>history.state</code>.</p>
-<h4>Responder a Atrás y Adelante</h4>
+<h4>Responder a Atrás y Adelante <span class="badge-ampliacion">Ampliación</span></h4>
 <p>Al recorrer entradas del mismo documento, el evento <code>popstate</code> permite actualizar la interfaz:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function mostrarCategoriaActual() {
   const parametros = new URLSearchParams(location.search);
@@ -3505,6 +3922,27 @@ consulta.addEventListener(&quot;change&quot;, informarModo);
 <td><code>matchMedia()</code></td>
 </tr>
 </tbody></table></div>
+<h3 id="sec7_rep">7.4. Repaso y ejercicios</h3>
+<p>La tabla <em>Elegir la herramienta según la necesidad</em> del apartado 7.3 resume la sección.</p>
+<h4>Ejercicios</h4>
+<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<ol class="exercise-list">
+<li><p><strong>Reloj con controles.</strong> Crea una página con un párrafo y los botones <em>Iniciar</em> y <em>Detener</em>. El párrafo muestra la hora actual con horas, minutos y segundos, y se actualiza cada segundo mientras el reloj está activo. Pulsar varias veces <em>Iniciar</em> no debe crear más intervalos.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> parte de las funciones <code>iniciar()</code> y <code>detener()</code> del apartado 7.1. Actualiza también la hora al iniciar, sin esperar al primer intervalo.</p>
+<p><strong>Pruebas:</strong> pulsa <em>Iniciar</em> cinco veces seguidas y comprueba que la hora cambia una vez por segundo. Tras <em>Detener</em>, deja de cambiar; al volver a iniciar, se actualiza de nuevo.</p>
+</details></li>
+<li><p><strong>Opciones desde la URL.</strong> Escribe <code>leerOpciones(textoBusqueda)</code>, que recibe un texto como <code>location.search</code> y devuelve <code>{ pagina, orden }</code>. <code>pagina</code> es un entero mayor o igual que 1, con <code>1</code> como valor predeterminado. <code>orden</code> solo admite <code>&quot;nombre&quot;</code> o <code>&quot;precio&quot;</code>, con <code>&quot;nombre&quot;</code> como predeterminado.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> <code>new URLSearchParams(textoBusqueda)</code> y la validación de <code>pagina</code> del apartado 7.2. Para <code>orden</code>, comprueba si el valor está en un array de opciones admitidas.</p>
+<p><strong>Pruebas:</strong> <code>&quot;?pagina=3&amp;orden=precio&quot;</code> → <code>{ pagina: 3, orden: &quot;precio&quot; }</code>; <code>&quot;?pagina=-2&amp;orden=x&quot;</code> → <code>{ pagina: 1, orden: &quot;nombre&quot; }</code>; <code>&quot;&quot;</code> → <code>{ pagina: 1, orden: &quot;nombre&quot; }</code>.</p>
+</details></li>
+<li><p><strong>Aviso de conexión.</strong> Muestra en un elemento con <code>role=&quot;status&quot;</code> el texto «Sin conexión» cuando el navegador indique que no hay red, y vacíalo cuando la recupere. El estado debe ser correcto también al cargar la página.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> consulta <code>navigator.onLine</code> al iniciar y escucha los eventos <code>online</code> y <code>offline</code> de <code>window</code> con una misma función.</p>
+<p><strong>Pruebas:</strong> en DevTools, en la pestaña <em>Network</em>, activa <em>Offline</em>: aparece el aviso. Desactívalo: desaparece. Recarga en modo sin conexión desde el servidor de desarrollo y comprueba el estado inicial.</p>
+</details></li>
+</ol>
 
 </section>
 
@@ -3643,7 +4081,7 @@ boton.addEventListener(&quot;click&quot;, () =&gt; {
 Panel
 </code></pre>
 <p>El segundo manejador se ejecuta porque el evento burbujea hasta el panel.</p>
-<h4>Escuchar durante la captura</h4>
+<h4>Escuchar durante la captura <span class="badge-ampliacion">Ampliación</span></h4>
 <p>Utilizamos la opción <code>capture: true</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">panel.addEventListener(&quot;click&quot;, () =&gt; {
   console.log(&quot;Panel: captura&quot;);
@@ -3701,6 +4139,37 @@ Panel
 <p>Por ejemplo, detener la propagación de un clic en un enlace no evita por sí mismo la navegación. Para eso se utiliza <code>preventDefault()</code>.</p>
 <h4>No todos los eventos burbujean</h4>
 <p><code>click</code> y <code>input</code> burbujean. <code>focus</code> y <code>blur</code> no lo hacen; para observar cambios de foco desde un antecesor podemos utilizar <code>focusin</code> y <code>focusout</code>, que sí burbujean, o escuchar durante la captura.</p>
+<div class="practice-box" role="note" aria-label="Predice la salida">
+<p class="practice-label">Predice la salida</p>
+<p>Con este HTML, ¿qué mensajes aparecen al pulsar <em>Comprar</em>?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;div id=&quot;tarjeta&quot;&gt;
+  &lt;button id=&quot;comprar&quot; type=&quot;button&quot;&gt;Comprar&lt;/button&gt;
+&lt;/div&gt;
+</code></pre>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const tarjeta = document.querySelector(&quot;#tarjeta&quot;);
+const comprar = document.querySelector(&quot;#comprar&quot;);
+
+tarjeta.addEventListener(&quot;click&quot;, () =&gt; console.log(&quot;Tarjeta&quot;));
+
+tarjeta.addEventListener(&quot;click&quot;, () =&gt; {
+  console.log(&quot;Tarjeta: captura&quot;);
+}, { capture: true });
+
+comprar.addEventListener(&quot;click&quot;, (evento) =&gt; {
+  console.log(&quot;Botón 1&quot;);
+  evento.stopPropagation();
+});
+
+comprar.addEventListener(&quot;click&quot;, () =&gt; console.log(&quot;Botón 2&quot;));
+</code></pre>
+<details><summary>Ver la respuesta</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">Tarjeta: captura
+Botón 1
+Botón 2
+</code></pre>
+<p>La captura llega a la tarjeta antes que al botón, y <code>stopPropagation()</code> no puede deshacerla. Detener la propagación tampoco impide el segundo manejador del mismo botón: para eso existe <code>stopImmediatePropagation()</code>. Lo que sí se evita es el burbujeo, así que el mensaje <code>Tarjeta</code> no aparece.</p>
+</details>
+</div>
 <h4>Controlar la duración de los manejadores</h4>
 <p>Podemos registrar una acción que se ejecute una sola vez:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">boton.addEventListener(&quot;click&quot;, () =&gt; {
@@ -3718,6 +4187,23 @@ boton.addEventListener(&quot;click&quot;, informar);
 boton.removeEventListener(&quot;click&quot;, informar);
 </code></pre>
 <p>Una función nueva, aunque tenga el mismo código, no elimina la anterior. Al retirar el manejador también debe coincidir la opción de captura con la utilizada al registrarlo. <a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener">Referencia: <code>addEventListener()</code>, MDN</a>.</p>
+<h4>Retirar varios manejadores con <code>AbortController</code> <span class="badge-ampliacion">Ampliación</span></h4>
+<p>Cuando una parte de la interfaz registra varios manejadores y después deja de utilizarse, podemos asociarlos a una misma <strong>señal</strong> y retirarlos todos a la vez:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const controlador = new AbortController();
+const { signal } = controlador;
+
+boton.addEventListener(&quot;click&quot;, () =&gt; {
+  console.log(&quot;Clic&quot;);
+}, { signal });
+
+window.addEventListener(&quot;keydown&quot;, (evento) =&gt; {
+  console.log(`Tecla: ${evento.key}`);
+}, { signal });
+
+// Cuando esa parte de la interfaz deja de utilizarse:
+controlador.abort();
+</code></pre>
+<p><code>abort()</code> retira todos los manejadores registrados con esa señal. No necesitamos conservar cada función, por lo que también sirve con funciones flecha. Una señal abortada no puede reutilizarse: para registrar de nuevo los manejadores, creamos otro <code>AbortController</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController">Referencia: <code>AbortController</code>, MDN</a>.</p>
 <h3 id="sec8_3">8.3. Delegación de eventos</h3>
 <p>Si una lista contiene muchos botones, podríamos registrar un manejador en cada uno. Sin embargo, los botones que añadamos después necesitarían su propio registro.</p>
 <p>La <strong>delegación de eventos</strong> consiste en registrar un manejador en un antecesor estable y utilizar el destino del evento para decidir qué elemento atender.</p>
@@ -3764,7 +4250,7 @@ lista.addEventListener(&quot;click&quot;, (evento) =&gt; {
 </code></pre>
 <p>El manejador realiza cuatro comprobaciones:</p>
 <ol>
-<li>El destino permite utilizar métodos de elementos.</li>
+<li>El destino permite utilizar métodos de elementos: <code>instanceof Element</code> comprueba que es un elemento del DOM (veremos <code>instanceof</code> en el apartado 9.3).</li>
 <li>El clic procede de un botón de eliminar o de alguno de sus descendientes.</li>
 <li>El botón pertenece a la lista.</li>
 <li>La tarea es un hijo directo de esta lista.</li>
@@ -3878,7 +4364,7 @@ console.log(&quot;C&quot;);
 // C
 </code></pre>
 <p>Los manejadores se ejecutan antes de que continúe la instrucción posterior a <code>dispatchEvent()</code>. Esto es diferente de programar una función con <code>setTimeout()</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent">Referencia: <code>dispatchEvent()</code>, MDN</a>.</p>
-<h4>Solicitar una acción que pueda cancelarse</h4>
+<h4>Solicitar una acción que pueda cancelarse <span class="badge-ampliacion">Ampliación</span></h4>
 <p>Un evento puede anunciar algo que ya ha ocurrido o solicitar una acción que todavía podemos impedir.</p>
 <p>Para permitir la cancelación, utilizamos <code>cancelable: true</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">gestor.addEventListener(&quot;tarea:antes-de-eliminar&quot;, (evento) =&gt; {
@@ -3923,6 +4409,328 @@ if (tarea !== null) {
 <h4>Elegir entre una función y un evento</h4>
 <p>Utiliza una llamada directa cuando una parte del programa necesita ejecutar una operación concreta y obtener su resultado.</p>
 <p>Utiliza un evento personalizado cuando una parte anuncia un suceso y otras pueden reaccionar de forma independiente. El evento expresa lo ocurrido; cada manejador decide qué hacer con esa información.</p>
+<h3 id="sec8_rep">8.5. Repaso y ejercicios</h3>
+<h4>Resumen de la sección</h4>
+<div class="table-scroll" role="region" aria-label="Resumen de la sección 8" tabindex="0"><table>
+<thead>
+<tr><th>Necesidad</th><th>Herramienta</th></tr>
+</thead>
+<tbody>
+<tr><td>Crear e insertar un elemento</td><td><code>createElement()</code> y <code>append()</code>, <code>prepend()</code>, <code>before()</code>, <code>after()</code></td></tr>
+<tr><td>Mostrar texto que escribe el usuario</td><td><code>textContent</code>, no <code>innerHTML</code></td></tr>
+<tr><td>Eliminar un elemento o vaciar un contenedor</td><td><code>remove()</code>, <code>replaceChildren()</code></td></tr>
+<tr><td>Responder a elementos creados después</td><td>Delegación con <code>closest()</code></td></tr>
+<tr><td>Saber dónde se originó un evento</td><td><code>target</code> frente a <code>currentTarget</code></td></tr>
+<tr><td>Evitar que el evento llegue a los antecesores</td><td><code>stopPropagation()</code>, solo cuando sea necesario</td></tr>
+<tr><td>Cancelar la acción predeterminada del navegador</td><td><code>preventDefault()</code></td></tr>
+<tr><td>Escuchar una sola vez</td><td>Opción <code>{ once: true }</code></td></tr>
+<tr><td>Retirar manejadores</td><td><code>removeEventListener()</code> o <code>AbortController</code></td></tr>
+<tr><td>Anunciar un suceso propio</td><td><code>CustomEvent</code> y <code>dispatchEvent()</code></td></tr>
+</tbody></table></div>
+<h4>Ejercicios</h4>
+<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<ol class="exercise-list">
+<li><p><strong>Lista de la compra.</strong> Crea un formulario con un campo de texto y una lista. Al enviarlo, añade un elemento con el texto y un botón <em>Eliminar</em>. Los productos se guardan también en un array, que debe coincidir siempre con lo que se ve. Cuando la lista quede vacía, muestra «No hay productos».</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> un único manejador en la lista para todos los botones (delegación). Identifica cada producto con <code>data-id</code> y <code>crypto.randomUUID()</code>, y actualiza el array antes de tocar el DOM.</p>
+<p><strong>Pruebas:</strong> añade tres productos, incluido uno con el texto <code>&lt;b&gt;pan&lt;/b&gt;</code>, que debe verse literalmente. Elimina el del medio y comprueba en la consola que el array tiene dos elementos. Elimina el resto: aparece el mensaje.</p>
+</details></li>
+<li><p><strong>Marcar como comprado.</strong> Amplía el ejercicio anterior: al pulsar sobre el texto de un producto, este alterna la clase <code>comprado</code>. Pulsar <em>Eliminar</em> no debe marcarlo. Hazlo sin <code>stopPropagation()</code>.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> en el mismo manejador delegado, comprueba primero si el clic procede del botón con <code>closest()</code> y termina con <code>return</code>.</p>
+<p><strong>Pruebas:</strong> pulsar el texto alterna la clase; pulsar <em>Eliminar</em> lo borra sin marcarlo; los productos añadidos después también responden.</p>
+</details></li>
+<li><p><strong>Anunciar cambios.</strong> Cada vez que la lista cambie, emite desde ella un evento <code>compra:cambiada</code> que burbujee, con <code>detail: { total }</code>. Un párrafo con <code>role=&quot;status&quot;</code>, gestionado desde un antecesor, muestra «N productos».</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> crea una función que emita el evento y llámala tras cada alta o baja. El manejador del antecesor no debe consultar el array: utiliza <code>evento.detail.total</code>.</p>
+<p><strong>Pruebas:</strong> el contador se actualiza al añadir y al eliminar. Registra un segundo manejador que escriba el total en la consola y comprueba que no has tenido que modificar las funciones de alta y baja.</p>
+</details></li>
+</ol>
+
+</section>
+<section aria-labelledby="sec9">
+<h2 id="sec9">9. Clases y prototipos</h2>
+<p>A lo largo de la unidad hemos creado objetos literales para representar productos, tareas o pedidos. Cuando una aplicación necesita muchos objetos con la misma estructura y las mismas operaciones, conviene definir una sola vez cómo se construyen y qué pueden hacer.</p>
+<p>En esta sección veremos cómo lo resuelve JavaScript: primero con funciones constructoras y prototipos, el mecanismo del lenguaje, y después con la sintaxis <code>class</code>, que es la que utilizaremos habitualmente.</p>
+<p>Los ejemplos de cada subapartado son independientes. Ejecútalos por separado para evitar repetir declaraciones con <code>const</code> o nombres de clases.</p>
+<h3 id="sec9_1">9.1. Funciones constructoras y <code>new</code></h3>
+<p>Un objeto literal resuelve bien un caso concreto. Si necesitamos crear muchos objetos con la misma estructura, podemos definir cómo se construyen.</p>
+<p>Una <strong>función constructora</strong> inicializa los datos de cada objeto. Por convenio, su nombre comienza con mayúscula:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function Producto(nombre, precio) {
+  this.nombre = nombre;
+  this.precio = precio;
+}
+
+const teclado = new Producto(&quot;Teclado&quot;, 35);
+const raton = new Producto(&quot;Ratón&quot;, 20);
+
+console.log(teclado.nombre); // Teclado
+console.log(raton.nombre);   // Ratón
+</code></pre>
+<p>Para una constructora como esta, <code>new</code>:</p>
+<ol>
+<li>Crea un objeto.</li>
+<li>Lo enlaza con el prototipo de la constructora.</li>
+<li>Ejecuta la función utilizando el objeto como <code>this</code>.</li>
+<li>Devuelve el objeto creado.</li>
+</ol>
+<p>Cada objeto construido es una <strong>instancia</strong> y mantiene sus propios datos:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">teclado.precio = 40;
+
+console.log(raton.precio); // 20
+</code></pre>
+<p>Las constructoras ayudan a entender el funcionamiento del lenguaje y aparecen en código existente. Para definir tipos con datos y métodos, también disponemos de la sintaxis <code>class</code>, que estudiaremos después de los prototipos.</p>
+<p><strong>No omitas <code>new</code></strong>: una llamada normal no realiza estos pasos. En modo estricto, <code>this</code> es <code>undefined</code> y el constructor falla al intentar escribir en él. En un script clásico, <code>this</code> sería <code>window</code>: <code>Producto(&quot;Teclado&quot;, 35)</code> crearía las variables globales <code>nombre</code> y <code>precio</code> y devolvería <code>undefined</code> sin avisar.</p>
+<h3 id="sec9_2">9.2. Prototipos y herencia</h3>
+<p>Si todos los productos necesitan calcular un total, no hace falta crear una función distinta dentro de cada objeto. Podemos compartirla mediante un <strong>prototipo</strong>.</p>
+<p>Un prototipo es otro objeto al que JavaScript recurre cuando no encuentra una propiedad en el objeto consultado.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function Producto(nombre, precio) {
+  this.nombre = nombre;
+  this.precio = precio;
+}
+
+Producto.prototype.calcularTotal = function (unidades) {
+  return this.precio * unidades;
+};
+
+const teclado = new Producto(&quot;Teclado&quot;, 35);
+const raton = new Producto(&quot;Ratón&quot;, 20);
+
+console.log(teclado.calcularTotal(2)); // 70
+console.log(raton.calcularTotal(2));   // 40
+
+console.log(
+  teclado.calcularTotal === raton.calcularTotal
+); // true: comparten la función.
+</code></pre>
+<p>Al evaluar <code>teclado.calcularTotal</code>, JavaScript busca primero en <code>teclado</code>. Como allí no encuentra el método, continúa en <code>Producto.prototype</code>.</p>
+<p>La búsqueda puede continuar por más prototipos hasta llegar a <code>null</code>. Esta secuencia se denomina <strong>cadena de prototipos</strong> y permite la herencia.</p>
+<h4>Propiedad propia y propiedad heredada</h4>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Object.hasOwn(teclado, &quot;nombre&quot;));        // true
+console.log(Object.hasOwn(teclado, &quot;calcularTotal&quot;)); // false
+
+console.log(&quot;calcularTotal&quot; in teclado); // true
+</code></pre>
+<p><code>Object.hasOwn()</code> comprueba si la propiedad pertenece directamente al objeto. <code>in</code> también tiene en cuenta las heredadas.</p>
+<h4>Crear un objeto con un prototipo concreto <span class="badge-ampliacion">Ampliación</span></h4>
+<p><code>Object.create()</code> permite elegir directamente el prototipo:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const funcionesProducto = {
+  describir() {
+    return `${this.nombre}: ${this.precio} €`;
+  }
+};
+
+const producto = Object.create(funcionesProducto);
+producto.nombre = &quot;Monitor&quot;;
+producto.precio = 180;
+
+console.log(producto.describir()); // Monitor: 180 €
+</code></pre>
+<p>Para consultar el prototipo utilizamos <code>Object.getPrototypeOf()</code>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(
+  Object.getPrototypeOf(producto) === funcionesProducto
+); // true
+</code></pre>
+<p>No confundas <code>Producto.prototype</code>, la propiedad de la constructora que se utiliza al crear instancias, con el enlace interno al prototipo que tiene cada instancia.</p>
+<h3 id="sec9_3">9.3. Clases</h3>
+<p>Una clase reúne la inicialización y los métodos de un tipo de objeto en una definición.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Producto {
+  constructor(nombre, precio) {
+    this.nombre = nombre;
+    this.precio = precio;
+  }
+
+  calcularTotal(unidades) {
+    return this.precio * unidades;
+  }
+}
+
+const producto = new Producto(&quot;Teclado&quot;, 35);
+
+console.log(producto.calcularTotal(2)); // 70
+</code></pre>
+<p><code>constructor()</code> se ejecuta al crear una instancia con <code>new</code>. Los métodos de instancia definidos así se comparten mediante el prototipo.</p>
+<p>JavaScript sigue utilizando prototipos: las clases ofrecen una sintaxis para trabajar con ese modelo. Sus métodos se ejecutan en modo estricto. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_classes">Referencia: clases, MDN</a>.</p>
+<h4>Campos y métodos privados</h4>
+<p>Un nombre que empieza por <code>#</code> declara un miembro <strong>privado</strong>: solo puede utilizarse dentro del cuerpo de la clase. Así protegemos datos internos que deben cambiar únicamente mediante los métodos previstos.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Producto {
+  #stock = 0;
+
+  constructor(nombre) {
+    this.nombre = nombre;
+  }
+
+  reponer(unidades) {
+    if (this.#esCantidadValida(unidades)) {
+      this.#stock += unidades;
+    }
+  }
+
+  consultarStock() {
+    return this.#stock;
+  }
+
+  #esCantidadValida(unidades) {
+    return Number.isInteger(unidades) &amp;&amp; unidades &gt; 0;
+  }
+}
+
+const teclado = new Producto(&quot;Teclado&quot;);
+
+teclado.reponer(5);
+teclado.reponer(-3); // Se ignora: no es una cantidad válida.
+
+console.log(teclado.consultarStock()); // 5
+console.log(teclado.stock);            // undefined
+console.log(Object.keys(teclado));     // [&quot;nombre&quot;]
+
+// teclado.#stock = 100;
+// SyntaxError: #stock solo es accesible dentro de la clase.
+</code></pre>
+<ul>
+<li>Los campos privados se declaran en el cuerpo de la clase, como <code>#stock = 0</code>.</li>
+<li>Un método privado, como <code>#esCantidadValida()</code>, organiza el código interno sin formar parte de lo que ofrece la clase.</li>
+<li>Acceder a <code>#stock</code> desde fuera no es un error de ejecución: es un error de sintaxis, y el archivo completo no llega a ejecutarse.</li>
+<li>No aparecen en <code>Object.keys()</code> ni en <code>JSON.stringify()</code>, y tampoco son accesibles desde una clase derivada.</li>
+</ul>
+<p>Un nombre como <code>_stock</code> es solo un convenio: indica que no debería usarse desde fuera, pero no lo impide. La consola de DevTools permite inspeccionar los campos privados para depurar; el código de la página, no. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_properties">Referencia: propiedades privadas, MDN</a>.</p>
+<h4>Getters y setters</h4>
+<p>Permiten ejecutar código al leer o asignar una propiedad. Sirven, por ejemplo, para calcular un valor o controlar una modificación.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Producto {
+  #precio = 0;
+
+  constructor(nombre, precio) {
+    this.nombre = nombre;
+    this.precio = precio; // Utiliza el setter.
+  }
+
+  get precio() {
+    return this.#precio;
+  }
+
+  set precio(nuevoPrecio) {
+    if (typeof nuevoPrecio === &quot;number&quot; &amp;&amp;
+        nuevoPrecio &gt;= 0 &amp;&amp;
+        nuevoPrecio &lt; Infinity) {
+      this.#precio = nuevoPrecio;
+    }
+  }
+
+  get precioConIVA() {
+    return this.#precio * 1.21;
+  }
+}
+
+const producto = new Producto(&quot;Teclado&quot;, 100);
+
+console.log(producto.precio);       // 100
+console.log(producto.precioConIVA); // 121
+
+producto.precio = 200;
+console.log(producto.precioConIVA); // 242
+
+producto.precio = -5;
+console.log(producto.precio);       // 200
+</code></pre>
+<p><code>#precio</code> es un campo privado, como vimos en el apartado anterior. El setter controla los cambios y, en este ejemplo, conserva el valor anterior cuando recibe un dato no válido.</p>
+<p>Los getters y setters se utilizan <strong>como propiedades, sin paréntesis</strong>.</p>
+<p>El setter escribe en <code>this.#precio</code>. Si escribiera en <code>this.precio</code>, volvería a invocarse a sí mismo indefinidamente.</p>
+<h4>Miembros estáticos</h4>
+<p>Un miembro estático pertenece a la clase. Resulta útil para operaciones o valores comunes que no necesitan una instancia concreta.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Producto {
+  static IVA = 0.21;
+
+  static calcularPrecioFinal(precio) {
+    return precio * (1 + Producto.IVA);
+  }
+}
+
+console.log(Producto.IVA);                    // 0.21
+console.log(Producto.calcularPrecioFinal(100)); // 121
+</code></pre>
+<p>Se accede a ellos mediante <code>Producto</code>, sin crear un objeto con <code>new</code>. <code>static</code> no significa que el valor sea constante.</p>
+<h4>Herencia con <code>extends</code> y <code>super</code></h4>
+<p>La herencia permite definir una especialización de otra clase. Por ejemplo, un producto digital es un producto que, además, tiene una dirección de descarga:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Producto {
+  constructor(nombre, precio) {
+    this.nombre = nombre;
+    this.precio = precio;
+  }
+
+  describir() {
+    return `${this.nombre}: ${this.precio} €`;
+  }
+}
+
+class ProductoDigital extends Producto {
+  constructor(nombre, precio, urlDescarga) {
+    super(nombre, precio);
+    this.urlDescarga = urlDescarga;
+  }
+
+  describir() {
+    return `${super.describir()} · Descarga digital`;
+  }
+}
+
+const curso = new ProductoDigital(
+  &quot;Curso de JavaScript&quot;,
+  30,
+  &quot;/descargas/curso.zip&quot;
+);
+
+console.log(curso.describir());
+// Curso de JavaScript: 30 € · Descarga digital
+</code></pre>
+<p><code>extends</code> establece la herencia. <code>super(...)</code> ejecuta el constructor de la clase base y debe llamarse antes de utilizar <code>this</code> en el constructor derivado. <code>super.describir()</code> reutiliza su método.</p>
+<p>Utiliza herencia cuando exista una relación clara de especialización. Si un objeto simplemente <strong>contiene</strong> otro —un pedido contiene productos—, represéntalo mediante propiedades.</p>
+<h4>Comprobar el tipo con <code>instanceof</code></h4>
+<p>Continuando el ejemplo anterior, <code>instanceof</code> comprueba si un objeto se ha creado con una clase o con alguna de sus derivadas:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const teclado = new Producto(&quot;Teclado&quot;, 35);
+const datos = { nombre: &quot;Teclado&quot;, precio: 35 };
+
+console.log(curso instanceof ProductoDigital);   // true
+console.log(curso instanceof Producto);          // true: hereda de Producto.
+console.log(teclado instanceof ProductoDigital); // false
+console.log(datos instanceof Producto);          // false
+</code></pre>
+<p><code>instanceof</code> recorre la cadena de prototipos: comprueba si <code>Producto.prototype</code> aparece en ella. Por eso <code>curso</code> es también un <code>Producto</code>.</p>
+<p>Un objeto literal con las mismas propiedades no es una instancia: no se creó con la clase. Ya lo hemos utilizado para comprobar si un dato recuperado es un <code>Date</code> (apartado 6.3) o si el destino de un evento es un <code>Element</code> (apartado 8.3). Para los arrays, recuerda que existe <code>Array.isArray()</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/instanceof">Referencia: <code>instanceof</code>, MDN</a>.</p>
+<h3 id="sec9_rep">9.4. Repaso y ejercicios</h3>
+<h4>Resumen de la sección</h4>
+<div class="table-scroll" role="region" aria-label="Resumen de la sección 9" tabindex="0"><table>
+<thead>
+<tr><th>Necesidad</th><th>Herramienta</th></tr>
+</thead>
+<tbody>
+<tr><td>Crear muchos objetos con la misma estructura</td><td><code>class</code> y <code>new</code></td></tr>
+<tr><td>Compartir métodos entre instancias</td><td>El prototipo (automático en las clases)</td></tr>
+<tr><td>Distinguir propiedades propias y heredadas</td><td><code>Object.hasOwn()</code> frente a <code>in</code></td></tr>
+<tr><td>Proteger datos internos</td><td>Campos y métodos privados con <code>#</code></td></tr>
+<tr><td>Calcular o controlar una propiedad</td><td><code>get</code> y <code>set</code></td></tr>
+<tr><td>Valores u operaciones de la propia clase</td><td><code>static</code></td></tr>
+<tr><td>Definir una especialización</td><td><code>extends</code> y <code>super</code></td></tr>
+<tr><td>Comprobar con qué clase se creó un objeto</td><td><code>instanceof</code></td></tr>
+</tbody></table></div>
+<h4>Ejercicios</h4>
+<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<ol class="exercise-list">
+<li><p><strong>De constructora a clase.</strong> Escribe una función constructora <code>Alumno(nombre, notas)</code> con un método <code>media()</code> compartido mediante el prototipo. Después reescríbela como clase y comprueba que ambas versiones se comportan igual.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> en la versión con constructora, el método se añade a <code>Alumno.prototype</code>; en la clase, basta con declararlo en su cuerpo. Usa <code>reduce()</code> para la media.</p>
+<p><strong>Pruebas:</strong> en ambas versiones, <code>new Alumno(&quot;Ana&quot;, [6, 8, 10]).media()</code> devuelve <code>8</code>. Con dos alumnos <code>a</code> y <code>b</code>, <code>a.media === b.media</code> es <code>true</code>, y <code>Object.hasOwn(a, &quot;media&quot;)</code> es <code>false</code>.</p>
+</details></li>
+<li><p><strong>Cuenta bancaria.</strong> Define la clase <code>CuentaBancaria</code> con un titular público y un saldo privado que empieza en cero. Añade <code>ingresar(cantidad)</code>, <code>retirar(cantidad)</code> y un getter <code>saldo</code>. Las cantidades deben ser números finitos positivos, y <code>retirar()</code> no puede dejar el saldo en negativo. Ambos métodos devuelven <code>true</code> si realizan la operación y <code>false</code> en caso contrario.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> guarda el saldo en <code>#saldo</code> y escribe un método privado que valide la cantidad, para no repetir la comprobación.</p>
+<p><strong>Pruebas:</strong> tras <code>ingresar(100)</code> y <code>retirar(30)</code>, <code>saldo</code> vale <code>70</code>. <code>retirar(500)</code> e <code>ingresar(-5)</code> devuelven <code>false</code> y el saldo sigue en <code>70</code>. <code>Object.keys(cuenta)</code> devuelve <code>[&quot;titular&quot;]</code>.</p>
+</details></li>
+<li><p><strong>Cuenta de ahorro.</strong> Crea <code>CuentaAhorro</code>, que hereda de <code>CuentaBancaria</code> y recibe además un tipo de interés (por ejemplo, <code>0.02</code>). Su método <code>aplicarInteres()</code> ingresa el interés correspondiente al saldo actual, redondeado a céntimos.</p>
+<details><summary>Pista y pruebas</summary>
+<p><strong>Pista:</strong> la subclase no puede leer <code>#saldo</code>: utiliza el getter <code>saldo</code> y el método <code>ingresar()</code> heredados.</p>
+<p><strong>Pruebas:</strong> con un saldo de <code>1000</code> y un interés de <code>0.02</code>, después de <code>aplicarInteres()</code> el saldo es <code>1020</code>. La instancia es a la vez <code>instanceof CuentaAhorro</code> e <code>instanceof CuentaBancaria</code>.</p>
+</details></li>
+</ol>
 
 </section>
 <footer class="document-footer"><p>DAW / DWEC · © Ignacio García</p><nav class="unit-navigation" aria-label="Navegación de unidades"><a href="u02_es.html">← UD02. Fundamentos de JavaScript</a><a href="#sec1">Volver al inicio de la unidad</a></nav></footer>
