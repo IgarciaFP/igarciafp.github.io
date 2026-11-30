@@ -120,9 +120,21 @@ async function boot(saved={}){
  app.$('guard-continue').click();await until(()=>!app.$('answer-fields').disabled);
  assert.equal(focusState().returnRemainingMs,9000,'descuenta el tiempo sin foco');
  app.d.hasFocus=()=>false;poll();await until(()=>focusState().count===2);
- now+=9001;poll();await until(()=>app.$('delivery-stage').dataset.state==='success');
+ now+=9001;poll();await until(()=>focusState().pending==='penalty');
+ for(let n=1;n<=3;n++){
+  assert.equal(app.downloads.length,0,'No se entrega al agotar los márgenes con penalización disponible');
+  assert.ok(app.w.localStorage.getItem(app.key(email)),'La penalización conserva el borrador');
+  app.d.hasFocus=()=>true;app.w.dispatchEvent(new app.w.Event('focus'));
+  await until(()=>app.$('guard-warning').open&&!app.$('guard-continue').disabled);
+  app.$('guard-continue').click();await until(()=>!app.$('answer-fields').disabled);
+  assert.equal(focusState().returnPenalties,n);assert.equal(focusState().returnRemainingMs,(12-3*n)*1000);
+  app.d.hasFocus=()=>false;poll();await until(()=>focusState().pending==='resume');
+  now+=(12-3*n)*1000+1;poll();
+  if(n<3)await until(()=>focusState().pending==='penalty');
+ }
+ await until(()=>app.$('delivery-stage').dataset.state==='success');
  await until(()=>app.downloads.length===1);await tick();
- assert.equal(app.w.localStorage.getItem(app.key(email)),null,'entrega al agotar el margen detectado por sondeo');
+ assert.equal(app.w.localStorage.getItem(app.key(email)),null,'entrega al agotar el último margen detectado por sondeo');
  app.close();
  console.log('OK: autoguardado silencioso, cierre, reloj congelado, pausa con entrega.txt, varios alumnos, limpieza manual/automática, límite y reenvío pendiente.');
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -148,13 +148,15 @@ La lista de IP está en `contenido/redes.json`, no en cada actividad. Se compara
 
 ## Guardado, entrega y revisión
 
-### Penalización opcional al agotar el margen de regreso
+### Pérdida de foco: comportamiento predeterminado
 
-`"penalizacionSalidaPorcentaje": 25` en el `config.json` de una actividad muestra un aviso al agotar el margen de regreso. Al pulsar Aceptar y recuperar pantalla completa, se descuenta el 25 % del tiempo que quede en ese momento; se conservan las respuestas y se reanuda el intento. Si quedan 40 minutos se descuentan 10; si quedan 20, se descuentan 5.
+Todas las actividades de base4, actuales y nuevas, heredan este comportamiento de `contenido/config.json`: el margen inicial para regresar tras perder foco, visibilidad o pantalla completa es de 12 segundos. Al agotarlo aparece un aviso. Al pulsar Aceptar y recuperar pantalla completa, se descuenta el 25 % del tiempo que quede en ese momento; se conservan las respuestas y se reanuda el mismo intento. Si quedan 40 minutos se descuentan 10; si quedan 20, se descuentan 5. No hay que añadir opciones al `config.json` de cada actividad para activarlo.
 
 El margen completo disminuye 3 segundos tras cada penalización: 12 → 9 → 6 → 3 segundos. Si se agotan esos últimos 3 segundos, se genera la entrega automática, sin otra penalización. El descuento y el margen se conservan al recargar. El reloj normal del examen continúa contando durante los avisos.
 
-La opción está desactivada si se omite o vale cero. Las actividades que ya utilizan `penalizacionSalidaMinutos` conservan el descuento fijo; el porcentaje tiene prioridad cuando se configura. En las actividades cifradas, estos ajustes se leen del `config.json` público, sin regenerar las preguntas cifradas.
+Omitir `penalizacionSalidaPorcentaje` hereda el porcentaje común, actualmente 25. Un valor explícito permite configurar una excepción: `0` conserva la entrega automática anterior al agotar el margen, y otro porcentaje cambia el descuento. Un `penalizacionSalidaMinutos` positivo explícito conserva el descuento fijo si no se ha indicado porcentaje; un porcentaje positivo explícito tiene prioridad. No añadas excepciones al generar actividades salvo indicación expresa del profesor. Un valor de minutos `0` por sí solo no desactiva la política común.
+
+Las actividades cifradas también heredan la configuración común. Sus excepciones se leen del `config.json` público, sin regenerar las preguntas cifradas. El cambio no modifica versiones de actividades, borradores, límites de intentos, entregas ni notas existentes. El motor compartido sigue utilizando las opciones de cada aplicación: base3 y los demás laboratorios conservan su configuración.
 
 ### Comprobación de JavaScript al ejecutar
 

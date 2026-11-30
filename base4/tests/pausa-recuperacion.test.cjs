@@ -6,7 +6,7 @@ async function until(check){for(let i=0;i<150;i++){if(check())return;await tick(
 async function boot(module,kind,{saved={},pause=true}={}){
  const key=module+'/'+slug,folder='/base4/actividades/'+key+'/',files=new Map(),errors=[],downloads=[];
  const definitions={webcode:{id:'codigo',tipo:'webcode',titulo:'Programar',archivos:['html','css','js']},qa:{id:'explica',tipo:'qa',titulo:'Explicar'},test:{id:'elige',tipo:'test',titulo:'Elegir'}};
- const config={title:'02-01-Prueba de pausa',version:'1',guardar:pause,duracion:10,entregas:1,penalizacionSalidaPorcentaje:25};
+ const config={title:'02-01-Prueba de pausa',version:'1',guardar:pause,duracion:10,entregas:1};
  const kinds=kind==='mixta'?['webcode','qa','test']:[kind];if(kind!=='legacy')config.apartados=kinds.map(type=>definitions[type]);
  files.set('config.json',JSON.stringify(config));files.set('enunciado.html','<p>Completa la actividad.</p>');files.set('codigo.html','<p>Inicial</p>');
  for(const type of kinds){const section=definitions[type];if(!section)continue;const base='apartados/'+section.id+'/';files.set(base+'enunciado.html','<p>Completa el apartado.</p>');

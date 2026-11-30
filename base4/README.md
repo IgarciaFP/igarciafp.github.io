@@ -109,7 +109,11 @@ Abrir `http://localhost:8000/base4/?a=diw/01-01-tarjeta-de-presentacion`.
 
 El icono de pin de «Resultado» abre la vista previa en un modal redimensionable. Arrastra su esquina inferior derecha o utiliza las flechas con el control de tamaño enfocado. Esc o el botón de cierre devuelven el resultado a su posición sin recargarlo; el indicador muestra el ancho y el alto reales de la vista previa. El CSS responde al ancho del propio resultado.
 
-`guard.returnSeconds` en `contenido/config.json` fija el plazo de regreso (actualmente 12 segundos acumulados por práctica). Al perder pantalla completa, visibilidad o foco, se bloquea el editor y aparece una cuenta atrás roja al volver a la página. Pulsa «Continuar en pantalla completa» antes del vencimiento. Si se agota, se conserva el código y se genera y envía la entrega automáticamente. Cada salida consume el tiempo restante; continuar, pausar o recuperar no repone los segundos consumidos. Las incidencias se registran sin límite de tres. Pausar detiene la práctica sin iniciar este plazo. Con la página abierta, una pestaña suspendida comprueba el vencimiento al reactivarse. Tras cerrar el navegador se retoma el tiempo guardado en el último borrador.
+La política común de `contenido/config.json` se aplica por defecto a todas las actividades actuales y nuevas: `guard.returnSeconds` vale 12 y `guard.returnPenaltyPercent` vale 25. Al perder pantalla completa, visibilidad o foco se bloquea el editor y se consume el margen vigente para regresar. Si se agota, aparece un aviso; al aceptar y recuperar pantalla completa se descuenta el 25 % del tiempo restante y se conserva el mismo intento con sus respuestas. El reloj normal continúa durante el aviso.
+
+Después de cada penalización aceptada, el margen se repone con 3 segundos menos: 12 → 9 → 6 → 3. Al agotar los últimos 3 segundos se entrega automáticamente, sin otra aceptación. El descuento solo se aplica una vez por aceptación y se conserva al recargar o recuperar un borrador. El final del tiempo de trabajo sigue provocando la entrega automática. Pausar detiene el trabajo sin iniciar el margen; tras cerrar se retoma el tiempo guardado en el último borrador.
+
+No se necesitan opciones en cada actividad. Las excepciones explícitas y la compatibilidad con el descuento fijo están descritas en [Apartados y herramientas](README-apartados.md#pérdida-de-foco-comportamiento-predeterminado). El cifrado no impide heredar esta política ni exige regenerar el paquete. No cambies la versión de las actividades para activar este valor común.
 
 El receptor actualizado y `profesor.html` reconocen `guardPolicy: "return-timeout"` y `finishReason: "return-timeout"`. Actualiza la implementación de Apps Script para que la hoja muestre el nuevo motivo de cierre y el contador sin «/3».
 
@@ -146,6 +150,7 @@ Cada carpeta `actividades/MODULO/ACTIVIDAD/` incluye un único **config.json** c
 | duracion | Minutos disponibles; número positivo, hasta 1440 | 15 |
 | entregas | Máximo de intentos por correo y actividad; entero no negativo; 0 impide comenzar hasta autorización del profesor | 1 |
 | reiniciar | Mostrar y habilitar el botón Reiniciar | false |
+| penalizacionSalidaPorcentaje | Descuento al aceptar el aviso por pérdida de foco; se hereda del ajuste común si se omite | 25 |
 
 `title` y `version` son obligatorios. Los demás campos omitidos toman su valor predeterminado. Si falta config.json (404), la actividad no se abre. Un archivo inválido o un fallo de conexión produce un error; no se interpreta como ausencia. Los antiguos parámetros `guardar` y `duracion` de la URL ya no modifican la configuración.
 
