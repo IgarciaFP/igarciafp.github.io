@@ -2503,6 +2503,54 @@ Hosts/Net: 14</pre>
 </section>
 <section class="learning-section"><h2 id="practicas-servicios">9. Prácticas de servicios de red</h2><p>Relaciona los protocolos con los programas que los implementan, prueba sus servicios y aplica lo aprendido a una situación de empresa.</p><div class="activity-card activity-callout" id="actividad-protocolo-programa"><h4>02-11 · Actividad: del protocolo al programa servidor</h4><p class="activity-duration"><strong>Tiempo estimado:</strong> 40 minutos.</p><p>Un protocolo define reglas; un programa las implementa. Para HTTP, DNS, DHCP y SSH, busca un programa servidor que utilice cada protocolo.</p><p>Indica <strong>protocolo, necesidad que resuelve, programa, capa TCP/IP y enlace a su documentación oficial</strong>. Explica por qué cambiar de programa no implica necesariamente cambiar de protocolo. Entrega únicamente texto.</p><div class="card-actions activity-submit"><a class="resource-link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfeD0nYyiE2bhmtoDXCIGh-ZNNQyJN4Vi6YXZrRD9cLuaJMSQ/viewform?usp=sf_link" target="_blank" rel="noopener noreferrer">Entregar actividad</a></div></div>
 <div class="activity-card activity-callout" id="actividad-servicios-packet"><h4>02-12 · Práctica de ampliación: DHCP, HTTP y DNS en Packet Tracer</h4><p class="activity-duration"><strong>Tiempo estimado:</strong> 75 minutos.</p><p>Continúa tras la primera red de Packet Tracer. La finalidad es observar tres servicios distintos: <strong>DHCP configura clientes, DNS resuelve nombres y HTTP sirve páginas</strong>. Utiliza esta versión adaptada de las fichas del curso.</p><ol><li>Conecta cuatro PC y un Server-PT a un switch. Configura el servidor con <code>10.0.0.2</code> y máscara <code>255.255.255.0</code>. La red es aislada: no necesita router ni una puerta de enlace ficticia.</li><li>En <strong>Services → DHCP</strong>, activa un pool con inicio <code>10.0.0.10</code>, máscara <code>255.255.255.0</code>, máximo de 91 usuarios y DNS <code>10.0.0.2</code>. Mantén la puerta de enlace sin configurar (o <code>0.0.0.0</code> si el simulador requiere un valor). Selecciona DHCP en los clientes y registra sus direcciones.</li><li>Activa HTTP en el servidor y edita la página inicial. Desde un cliente abre <code>http://10.0.0.2</code> y comprueba la respuesta.</li><li>En <strong>Services → DNS</strong>, crea un registro A para <code>www.aula.test</code> con dirección <code>10.0.0.2</code>. Abre <code>http://www.aula.test</code> en el cliente y compara con el acceso por IP.</li><li>En modo Simulation, observa DHCP, DNS y HTTP. Ejecuta también <code>ping 10.0.0.2</code>: utiliza ICMP, no UDP, y no demuestra por sí solo que HTTP funcione.</li><li>Desactiva solo HTTP y compara ping con la apertura de la web. Restáuralo; desactiva DNS y repite acceso por IP y nombre. Si el nombre sigue funcionando, considera la caché y prueba con un cliente que no lo haya resuelto antes. Restaura los servicios al terminar.</li></ol><p><strong>Entrega:</strong> configuración, pruebas, resultados y explicación en texto. No se requieren capturas ni archivos de simulación.</p><div class="card-actions activity-submit"><a class="resource-link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfeD0nYyiE2bhmtoDXCIGh-ZNNQyJN4Vi6YXZrRD9cLuaJMSQ/viewform?usp=sf_link" target="_blank" rel="noopener noreferrer">Entregar actividad</a></div></div>
+<div class="activity-card activity-callout" id="actividad-lan-departamento">
+<h4>02-12.1 · Práctica de Packet Tracer: Red de un departamento</h4>
+<p>El departamento de Administración tiene seis PC y prevé incorporar dos más. Diseña la subred más pequeña que pueda alojarlos a partir de <code>192.168.10.0/24</code>.</p>
+<ol>
+<li>Calcula el prefijo, la máscara, la dirección de red, el rango de hosts y el broadcast. Indica cuántas direcciones se pueden asignar.</li>
+<li>Conecta los seis PC a un switch en Packet Tracer. Asigna una IPv4 estática distinta a cada equipo y revisa la configuración con <code>ipconfig</code>.</li>
+<li>Haz <code>ping</code> del primer PC al último y después a <code>192.168.10.20</code>. Explica los resultados y por qué no puedes asignar la dirección de broadcast a un PC.</li>
+</ol>
+<p><strong>Entrega:</strong> cálculo de la subred, tabla de direcciones y resultado razonado de las dos pruebas.</p>
+<div class="card-actions"><a class="resource-link-btn" href="https://apuntes-sergio.github.io/sin/04_03_ejercicios_lan/#ejercicio-1-red-de-un-departamento-pequeno" target="_blank" rel="noopener noreferrer">Consultar el ejercicio 1 de Sergio Rey Martínez</a></div>
+<div class="card-actions activity-submit"><a class="resource-link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfeD0nYyiE2bhmtoDXCIGh-ZNNQyJN4Vi6YXZrRD9cLuaJMSQ/viewform?usp=sf_link" target="_blank" rel="noopener noreferrer">Entregar actividad</a></div>
+</div>
+<div class="activity-card activity-callout" id="actividad-lan-dos-departamentos">
+<h4>02-12.2 · Práctica de Packet Tracer: Dos subredes en un mismo switch</h4>
+<p>Desarrollo tiene ocho PC y Dirección tiene tres. Ambos departamentos comparten un switch de capa 2, sin router. Usa el bloque <code>172.16.0.0/24</code> para asignarles dos subredes de distinto tamaño.</p>
+<ol>
+<li>Reserva primero la subred que requiere más hosts. Calcula la máscara, el rango y el broadcast de cada subred y comprueba que los bloques no se solapan.</li>
+<li>Monta la topología y asigna manualmente las direcciones y máscaras. Deja la puerta de enlace sin configurar.</li>
+<li>Haz un <code>ping</code> entre dos equipos de Desarrollo, otro entre dos de Dirección y otro entre departamentos. Explica por qué compartir un switch no basta para comunicar ambas subredes IPv4.</li>
+</ol>
+<p><strong>Entrega:</strong> tabla de subredes, asignación de direcciones y explicación de las tres pruebas.</p>
+<div class="card-actions"><a class="resource-link-btn" href="https://apuntes-sergio.github.io/sin/04_03_ejercicios_lan/#ejercicio-2-dos-departamentos-una-misma-red-fisica" target="_blank" rel="noopener noreferrer">Consultar el ejercicio 2 de Sergio Rey Martínez</a></div>
+<div class="card-actions activity-submit"><a class="resource-link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfeD0nYyiE2bhmtoDXCIGh-ZNNQyJN4Vi6YXZrRD9cLuaJMSQ/viewform?usp=sf_link" target="_blank" rel="noopener noreferrer">Entregar actividad</a></div>
+</div>
+<div class="activity-card activity-callout" id="actividad-lan-servidores">
+<h4>02-12.3 · Práctica de Packet Tracer: Red con servidores y equipos de administración</h4>
+<p>Diseña una única subred que empiece en <code>10.0.1.0</code> para cuatro servidores y dos PC de administración. Deja margen para dos equipos más.</p>
+<ol>
+<li>Calcula la máscara, el rango de hosts y el broadcast. Asigna las direcciones más bajas a los servidores y otras más altas a los PC.</li>
+<li>Conecta cuatro dispositivos <strong>Server-PT</strong> y dos PC a un switch y configura sus IPv4 estáticas. Si has elegido un switch 2960, comprueba qué puertos admiten Gigabit Ethernet y justifica qué conexiones priorizarías.</li>
+<li>Comprueba con <code>ping</code> la comunicación de un PC con un servidor y la comunicación entre dos servidores. Explica qué tendrías que comprobar aparte para confirmar que un servicio como HTTP funciona.</li>
+</ol>
+<p><strong>Entrega:</strong> plan de direccionamiento, resultados de los dos pings y explicación de la comprobación de HTTP.</p>
+<div class="card-actions"><a class="resource-link-btn" href="https://apuntes-sergio.github.io/sin/04_03_ejercicios_lan/#ejercicio-3-red-con-servidor" target="_blank" rel="noopener noreferrer">Consultar el ejercicio 3 de Sergio Rey Martínez</a></div>
+<div class="card-actions activity-submit"><a class="resource-link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfeD0nYyiE2bhmtoDXCIGh-ZNNQyJN4Vi6YXZrRD9cLuaJMSQ/viewform?usp=sf_link" target="_blank" rel="noopener noreferrer">Entregar actividad</a></div>
+</div>
+<div class="activity-card activity-callout" id="actividad-lan-diagnostico">
+<h4>02-12.4 · Práctica de Packet Tracer: Diagnóstico de una red LAN</h4>
+<p>Por parejas, preparad una red con cuatro PC y un switch en <code>192.168.5.0/26</code>. Cada persona guardará una copia que funcione, introducirá dos fallos en otra copia e intercambiará ese archivo <code>.pkt</code> con su pareja.</p>
+<ol>
+<li>Elige dos fallos distintos para la copia: enlace desconectado, máscara incorrecta, IP duplicada, IP fuera de rango o broadcast asignado a un PC.</li>
+<li>En el archivo que recibas, revisa los enlaces. Consulta <code>ipconfig</code> en cada PC, calcula el rango válido de la subred y registra qué pruebas de <code>ping</code> fallan.</li>
+<li>Corrige los problemas de uno en uno. Repite las pruebas después de cada cambio y comprueba al final la comunicación entre los cuatro equipos.</li>
+</ol>
+<p><strong>Entrega:</strong> describe cada fallo, cómo lo detectaste, qué cambiaste y qué resultado obtuviste al repetir la prueba.</p>
+<div class="card-actions"><a class="resource-link-btn" href="https://apuntes-sergio.github.io/sin/04_03_ejercicios_lan/#ejercicio-4-deteccion-y-correccion-de-errores" target="_blank" rel="noopener noreferrer">Consultar el ejercicio 4 de Sergio Rey Martínez</a></div>
+<div class="card-actions activity-submit"><a class="resource-link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfeD0nYyiE2bhmtoDXCIGh-ZNNQyJN4Vi6YXZrRD9cLuaJMSQ/viewform?usp=sf_link" target="_blank" rel="noopener noreferrer">Entregar actividad</a></div>
+</div>
 <div class="activity-card activity-callout" id="practica24"><h4>02-13 · Práctica: Investiga y explica un servicio de red</h4><p class="activity-duration"><strong>Tiempo estimado:</strong> 120 minutos.</p><p>En grupos de dos o tres, elegid DNS, DHCP, proxy inverso, balanceo de carga o IDS/IPS. Investigad qué necesidad resuelve, cómo funciona, un caso práctico y su relación con lo estudiado.</p><p>Consultad al menos tres fuentes para el trabajo, incluida una documentación oficial o técnica primaria. Anotad enlaces, fecha y aportación de cada fuente. Redactad con vuestras palabras y preparad una exposición.</p><p><strong>Entrega:</strong> informe y guion en texto, con integrantes y reparto de tareas. Se valorarán claridad, corrección técnica, ejemplo práctico y uso de fuentes.</p><div class="card-actions activity-submit"><a class="resource-link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfeD0nYyiE2bhmtoDXCIGh-ZNNQyJN4Vi6YXZrRD9cLuaJMSQ/viewform?usp=sf_link" target="_blank" rel="noopener noreferrer">Entregar actividad</a></div></div>
 <div class="activity-card activity-callout" id="actividad-rescate-tienda">
 <h4>02-14 · Actividad: rescata la tienda online</h4><p class="activity-duration"><strong>Tiempo estimado:</strong> 60 minutos.</p>
