@@ -101,23 +101,6 @@ function summary(entry){
    });
    table.append(body);panel.append(table);
   }
-  // Lista única de fallos, para no tener que abrir apartado por apartado.
-  const failing=a.sections.flatMap(s=>s.items.filter(i=>['incorrect','partial','unanswered'].includes(i.status)).map(i=>({section:s,item:i})));
-  if(failing.length){
-   const box=element('details',undefined,'review-fail-list');box.open=true;
-   box.append(element('summary','Fallos detectados ('+failing.length+')'));
-   const list=element('ul');
-   for(const {section,item} of failing){
-    const li=element('li',undefined,'review-fail '+item.status),head=element('div',undefined,'review-fail-head');
-    head.append(badge(item.status),element('strong',item.title),element('span',shortPoints(item.score)+' pts','review-points'));
-    if(entry.item.reviewSections?.length){const def=entry.item.reviewSections.find(d=>d.id===section.id);const go=element('button','Ver en «'+(def?.title||section.title)+'»','review-link');go.type='button';go.addEventListener('click',()=>goTo(section.id));head.append(go);}
-    li.append(head);
-    const reasons=item.errors.length?item.errors:item.summary?[item.summary]:[];
-    if(reasons.length){const ul=element('ul');for(const r of reasons)ul.append(element('li',r));li.append(ul);}
-    list.append(li);
-   }
-   box.append(list);panel.append(box);
-  }else if(all.every(i=>i.status==='correct'))panel.append(element('p','No se han detectado fallos.','review-all-ok'));
   if(a.bonus){const base=a.sections.some(s=>s.score.earned===null)?'Pendiente':a.sections.reduce((sum,s)=>sum+s.score.earned,0);panel.append(element('p','Nota base: '+base+' / '+a.score.max+' · Extra: +'+a.bonus.points+' · '+a.bonus.reason+' · Máximo final: '+a.score.max,'review-detail-note'));}
   if(a.identity)panel.append(element('p','Identidad confirmada por el profesor: '+a.identity.studentId+'; el documento original figura como '+a.identity.sourceStudentId+'. '+a.identity.reason,'review-detail-note'));
   panel.append(element('p','Revisión IA'+(a.generatedAt?' · '+a.generatedAt:'')+' · Rúbrica '+(a.rubricVersion||'sin versión indicada'), 'review-detail-note'));
