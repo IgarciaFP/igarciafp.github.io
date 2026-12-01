@@ -30,7 +30,6 @@
 
   // ------------------------------------------------------------ Tarjetas
   const icons = {
-    checkpoint: 'M5 21V4 M5 4h12l-2.5 4L17 12H5',
     project: 'M5 21V4 M5 4h12l-2.5 4L17 12H5',
     lab: 'M9 3h6 M10 3v6L4 19a1.3 1.3 0 0 0 1.1 2h13.8a1.3 1.3 0 0 0 1.1-2L14 9V3 M7 15h10',
     table: 'M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11',
@@ -44,8 +43,7 @@
   function kindOf(card) {
     if (card.matches('.modal-table')) return 'table';
     if (card.matches('.project-step, .project-card')) return 'project';
-    if (card.matches('.activity-callout')) return 'activity';
-    if (card.matches('.checkpoint-card')) return 'checkpoint';
+    if (card.matches('.activity-callout, .checkpoint-card')) return 'activity';
     if (isLabCard(card)) return 'lab';
     if (card.matches('.curiosity-card')) return 'curiosity';
     if (card.matches('.objectives-box, .key-note')) return 'key';

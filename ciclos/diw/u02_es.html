@@ -724,7 +724,7 @@ li::marker { color: #0f766e; }
 </details></article>
 <h3 id="comprueba-3">Comprueba antes de seguir</h3>
 <div class="section-check"><p>Responde de memoria y despliega después cada respuesta. Si fallas una, vuelve al apartado antes de continuar.</p><details><summary>Una <code>.tarjeta</code> tiene <code>font-size: 1.5em</code> y dentro hay otra <code>.tarjeta</code>. ¿Qué tamaño de letra tiene la interior? ¿Y con <code>1.5rem</code>?</summary><p>Con <code>em</code>, 1,5 × 1,5 = 2,25 veces el tamaño de partida, porque cada <code>em</code> se calcula sobre el elemento padre. Con <code>rem</code>, las dos miden 1,5 veces la fuente raíz.</p></details><details><summary>Has declarado <code>:root { --acento: #b45309; }</code> y el botón, con <code>background-color: --acento;</code>, sigue sin color. ¿Qué falta?</summary><p>La función <code>var()</code>: <code>background-color: var(--acento);</code>. Sin ella la declaración no es válida y el navegador la descarta sin avisar. La verás tachada en el inspector.</p></details><details><summary>En <code>border-color: var(--borde, #64748b)</code>, ¿cuándo se usa el segundo valor? Relaciónalo con la herencia del apartado 1.4.</summary><p>Cuando <code>--borde</code> no está definida para ese elemento. Las variables se heredan: basta con que la declare un antepasado, como <code>:root</code>, para que el valor de reserva no se utilice.</p></details></div>
-<p><a class="card-launch checkpoint-warning" data-kind="checkpoint" id="checkpoint-01" href="https://igarciafp.github.io/base3/?a=diw/02-01-prueba-css-adaptable" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4 M5 4h12l-2.5 4L17 12H5"></path></svg><span>Checkpoint 01 · Prueba de CSS adaptable</span></a></p>
+<p><a class="card-launch checkpoint-warning" data-kind="activity" id="checkpoint-01" href="https://igarciafp.github.io/base3/?a=diw/02-01-prueba-css-adaptable" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 15.8 4.7l3.5 3.5L7.5 20 3 21z M13.5 7l3.5 3.5"></path></svg><span>Checkpoint 01 · Prueba de CSS adaptable</span></a></p>
 </section>
 <section id="cajas"><h2>4. El modelo de caja</h2>
 <h3 id="caja-y-display">Antes de medir: ¿a qué afecta el modelo de caja?</h3>
@@ -1648,7 +1648,70 @@ h1 { font-size: clamp(1.5rem, 1rem + 2vw, 3rem); }</code></pre>
 </div>
 </section>
 <section id="caja-position"><h2>6. Posicionamiento y apilamiento</h2>
+<p>Dominar el posicionamiento en CSS es el paso que separa colocar cajas por ensayo y error de construir interfaces predecibles y mantenibles. En este apartado estudiaremos cómo alterar la ubicación de los elementos respecto al <strong>flujo normal del documento</strong>, cómo funcionan las <strong>coordenadas de desplazamiento</strong> y cómo se organizan las capas en el <strong>eje Z</strong> mediante contextos de apilamiento (<em>stacking contexts</em>).</p>
 <p id="pos-guide-intro">La propiedad <code>position</code> determina <strong>cómo se ubica un elemento</strong> dentro de la página y qué <strong>punto de referencia</strong> utiliza cuando intentas moverlo con las propiedades de desplazamiento (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>) o cambiar su profundidad con <code>z-index</code>.</p>
+<h3 id="posicion-flujo-normal">Punto de partida: el flujo normal (<em>normal flow</em>)</h3>
+<p>Antes de aplicar reglas de posicionamiento, el navegador organiza los elementos siguiendo el <strong>flujo normal del documento</strong>.</p>
+<ul>
+<li><strong>Elementos de bloque (<code>display: block</code>).</strong> En el flujo habitual, se apilan uno debajo de otro y, con ancho automático, suelen ocupar el ancho disponible. Ejemplos: <code>&lt;div&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;p&gt;</code> y <code>&lt;h1&gt;</code>.</li>
+<li><strong>Elementos en línea (<code>display: inline</code> o <code>inline-block</code>).</strong> Comparten la misma línea mientras haya espacio. <code>&lt;span&gt;</code>, <code>&lt;a&gt;</code> y <code>&lt;strong&gt;</code> son ejemplos habituales de elementos <code>inline</code>.</li>
+</ul>
+<details class="table-disclosure">
+<summary>Elementos en el flujo normal</summary>
+<div class="table-wrap">
+<table>
+<caption>Elementos en el flujo normal</caption>
+<thead><tr><th scope="col">Tipo de caja</th><th scope="col">Elementos habituales</th><th scope="col">Comportamiento</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>block</code></th><td><code>&lt;div&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;h1&gt;</code></td><td>Empieza en una línea nueva. Con ancho automático, suele ocupar el ancho disponible.</td></tr>
+<tr><th scope="row"><code>inline</code></th><td><code>&lt;span&gt;</code>, <code>&lt;a&gt;</code>, <code>&lt;strong&gt;</code></td><td>Comparte línea con el texto y otros elementos en línea.</td></tr>
+<tr><th scope="row"><code>inline-block</code></th><td>Por ejemplo, un <code>&lt;span&gt;</code> con <code>display: inline-block</code>.</td><td>Comparte línea y admite ancho y alto propios.</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<div data-tabla-propiedades data-props="display" data-titulo="Propiedad display en el flujo normal"></div>
+<p>Cuando cambies la propiedad <code>position</code>, hazte estas <strong>tres preguntas</strong>:</p>
+<ol>
+<li><strong>¿Sigue ocupando su espacio original en el flujo normal?</strong> Observa si los elementos hermanos respetan su hueco o se mueven para ocuparlo.</li>
+<li><strong>¿Cuál es su referencia?</strong> Identifica la posición original de la caja o el bloque contenedor (<em>containing block</em>) que sirve de referencia a <code>top</code>, <code>right</code>, <code>bottom</code> y <code>left</code>, según el valor de <code>position</code>.</li>
+<li><strong>¿Cómo responde al hacer scroll?</strong> Comprueba si se mueve con la página, permanece fija en la ventana o se adhiere al llegar a un umbral.</li>
+</ol>
+<h3 id="posicion-desplazamientos">Coordenadas de desplazamiento y la propiedad <code>inset</code></h3>
+<p><code>position</code> establece cómo se calcula el posicionamiento. Las coordenadas indican cuánto se desplaza la caja y desde qué borde se mide.</p>
+<ul>
+<li><strong>Propiedades físicas:</strong> <code>top</code>, <code>right</code>, <code>bottom</code> y <code>left</code>.</li>
+<li><strong>Propiedad abreviada <code>inset</code>:</strong> reúne las cuatro coordenadas en el mismo orden que <code>margin</code> y <code>padding</code> (arriba, derecha, abajo e izquierda).</li>
+</ul>
+<div data-tabla-propiedades data-props="top,inset" data-titulo="Coordenadas de desplazamiento e inset"></div>
+<pre data-example-title="Cuatro coordenadas equivalentes a inset: 0"><code class="language-css">/* Forma clásica */
+.capa-completa {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+/* Forma abreviada equivalente */
+.capa-completa {
+  position: absolute;
+  inset: 0; /* Un valor para los cuatro lados; dos para vertical y horizontal */
+}</code></pre>
+<p class="example-note"><strong>¿Cómo funciona el signo?</strong> Un desplazamiento positivo se mide hacia dentro desde el borde de referencia. Por ejemplo, <code>top: 20px</code> baja la caja <code>20px</code>. Un valor negativo va en sentido contrario: <code>top: -10px</code> la sube <code>10px</code>.</p>
+<h4 id="posicion-bordes-opuestos">¿Qué pasa al definir desplazamientos en bordes opuestos?</h4>
+<ul>
+<li>En <strong><code>relative</code></strong>, si defines a la vez <code>top</code> y <code>bottom</code>, prevalece <code>top</code>. Con <code>direction: ltr</code>, prevalece <code>left</code> sobre <code>right</code>.</li>
+<li>En <strong><code>absolute</code> y <code>fixed</code></strong>, una caja con tamaño automático en un eje puede estirarse entre sus dos bordes. Por ejemplo, una capa vacía con ancho y alto automáticos puede cubrir su bloque contenedor con <code>inset: 0</code>. Si la caja tiene un tamaño propio menor que el espacio disponible, los márgenes automáticos reparten el espacio sobrante y la centran.</li>
+</ul>
+<p class="example-intro">Este ejemplo centra una modal de hasta <code>480px</code> de ancho y ajusta su altura al contenido:</p>
+<pre data-example-title="Centrar una modal con inset y márgenes automáticos"><code class="language-css">.modal-centrada {
+  position: fixed;
+  inset: 0;
+  width: min(90vw, 480px);
+  height: fit-content;
+  margin: auto;
+}</code></pre>
 <aside id="laboratorio-guia-posicion" class="box-lab position-guide-card" data-no-code aria-label="Laboratorio en vivo">
 <p class="card-label">Laboratorio interactivo</p>
 <details class="card-disclosure">
@@ -1835,60 +1898,11 @@ h1 { font-size: clamp(1.5rem, 1rem + 2vw, 3rem); }</code></pre>
     </div>
 </details>
 </aside>
+<div id="pos-guide-tabla">
+<div data-tabla-propiedades data-props="position" data-titulo="Propiedad position"></div>
+<div data-tabla-valores="position"></div>
+</div>
 <div class="position-guide position-guide-theory unit-subsection">
-<div id="pos-guide-tabla" class="scroll-mt-24">
-      <div class="mb-6">
-        <h4 class="text-2xl sm:text-3xl font-bold text-slate-900">Tabla comparativa de los 5 valores</h4>
-        <p class="text-slate-600 mt-1">Resumen rápido para consultar de un vistazo cómo se comporta cada valor.</p>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table aria-label="Comparativa de los cinco valores de position" class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100/80 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600">
-                <th scope="col" class="py-4 px-5 font-bold">Valor</th>
-                <th scope="col" class="py-4 px-5 font-bold">¿Sale del flujo normal?</th>
-                <th scope="col" class="py-4 px-5 font-bold">Punto de referencia</th>
-                <th scope="col" class="py-4 px-5 font-bold">¿Acepta <code>top</code>/<code>left</code>/<code>z-index</code>?</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200 text-sm">
-              <tr class="hover:bg-slate-50 transition">
-                <td class="py-4 px-5 font-mono font-bold text-slate-800">static</td>
-                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">No</span></td>
-                <td class="py-4 px-5 text-slate-600">Flujo normal del documento</td>
-                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">No</span></td>
-              </tr>
-              <tr class="hover:bg-slate-50 transition">
-                <td class="py-4 px-5 font-mono font-bold text-indigo-700">relative</td>
-                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">No (conserva su espacio)</span></td>
-                <td class="py-4 px-5 text-slate-600">Su propia posición original</td>
-                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Sí</span></td>
-              </tr>
-              <tr class="hover:bg-slate-50 transition">
-                <td class="py-4 px-5 font-mono font-bold text-rose-700">absolute</td>
-                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Sí</span></td>
-                <td class="py-4 px-5 text-slate-600">El ancestro posicionado más cercano (o <code>&lt;html&gt;</code>)</td>
-                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Sí</span></td>
-              </tr>
-              <tr class="hover:bg-slate-50 transition">
-                <td class="py-4 px-5 font-mono font-bold text-purple-700">fixed</td>
-                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Sí</span></td>
-                <td class="py-4 px-5 text-slate-600">La ventana del navegador (<em>viewport</em>)</td>
-                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Sí</span></td>
-              </tr>
-              <tr class="hover:bg-slate-50 transition">
-                <td class="py-4 px-5 font-mono font-bold text-emerald-700">sticky</td>
-                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">No (híbrido)</span></td>
-                <td class="py-4 px-5 text-slate-600">Su contenedor con <em>scroll</em></td>
-                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Sí</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
 <div id="pos-guide-valores" class="scroll-mt-24 space-y-6">
       <div>
         <h3 id="posicion-indicar" class="text-2xl sm:text-3xl font-bold text-slate-900">6.1. Los cinco valores de <code>position</code></h3>
@@ -2149,6 +2163,8 @@ h1 { font-size: clamp(1.5rem, 1rem + 2vw, 3rem); }</code></pre>
       </div>
     </div>
 </div>
+<div data-tabla-propiedades data-props="z-index,isolation" data-titulo="Orden de capas y aislamiento"></div>
+<div data-tabla-propiedades data-props="scroll-margin-top,overflow" data-titulo="Anclas y desbordamiento en elementos adherentes"></div>
 <aside class="extension-card" id="position-parallax" aria-labelledby="position-parallax-title">
 <p class="card-label">Ampliación</p>
 <details class="card-disclosure">
@@ -2309,6 +2325,9 @@ h1 { font-size: clamp(1.5rem, 1rem + 2vw, 3rem); }</code></pre>
 
       </div>
     </div>
+<div class="card" data-kind="table" data-launch data-title="Propiedades del parallax">
+<div data-tabla-propiedades data-props="background-attachment,perspective,transform-style,transform" data-titulo="Propiedades del parallax"></div>
+</div>
 </details>
 </aside>
 <p>Practica el posicionamiento con estos recursos y actividades:</p>

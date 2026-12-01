@@ -161,10 +161,15 @@ const propiedades = [
 
   // ── Posicionamiento ────────────────────────────────────────────
   { n: 'position', f: 'posicion', nivel: 'basica', sec: 'caja-position', c: 'Cómo se coloca la caja: en el flujo, desplazada, fuera del flujo, fija o adherida (tabla de valores).', v: `${C('static')}, ${C('relative')}, ${C('absolute')}, ${C('fixed')}, ${C('sticky')}`, i: C('static'), h: false, e: 'position: relative;' },
-  { n: ['top', 'right', 'bottom', 'left'], f: 'posicion', nivel: 'basica', sec: 'posicion-indicar', c: 'Distancia desde cada lado de la referencia. Solo actúan en cajas posicionadas.', v: `${C('auto')}, ${L} o ${P}`, i: C('auto'), h: false, e: 'top: 0;' },
+  { n: ['top', 'right', 'bottom', 'left'], f: 'posicion', nivel: 'basica', sec: 'posicion-desplazamientos', c: 'Distancia desde cada lado de la referencia. Solo actúan en cajas posicionadas.', v: `${C('auto')}, ${L} o ${P}`, i: C('auto'), h: false, e: 'top: 0;' },
   { n: 'z-index', f: 'posicion', nivel: 'basica', sec: 'posicion-z-index', c: 'Qué caja posicionada se dibuja delante cuando se solapan, dentro del mismo contexto de apilamiento.', v: `${C('auto')} o un número entero`, i: C('auto'), h: false, e: 'z-index: 2;' },
-  { n: 'inset', f: 'posicion', nivel: 'ampliada', sec: 'posicion-indicar', c: 'Reúne <code>top</code>, <code>right</code>, <code>bottom</code> y <code>left</code>.', v: 'De uno a cuatro valores, como ' + C('margin'), i: C('auto'), h: false, e: 'inset: 0;', ab: 'shorthand-posicion' },
+  { n: 'inset', f: 'posicion', nivel: 'basica', sec: 'posicion-desplazamientos', c: 'Reúne <code>top</code>, <code>right</code>, <code>bottom</code> y <code>left</code>.', v: 'De uno a cuatro valores, como ' + C('margin'), i: C('auto'), h: false, e: 'inset: 0;', ab: 'posicion-desplazamientos' },
   { n: ['inset-inline', 'inset-block', 'inset-inline-start', 'inset-inline-end', 'inset-block-start', 'inset-block-end'], f: 'posicion', nivel: 'ampliada', sec: 'posicion-indicar', c: 'Desplazamientos según la dirección de escritura: los dos extremos de un eje o uno solo.', v: `${C('auto')}, ${L} o ${P}`, i: C('auto'), h: false, e: 'inset-inline-end: 1rem;' },
+  { n: 'isolation', f: 'posicion', nivel: 'basica', sec: 'posicion-z-index', c: 'Con isolate, la caja crea su propio contexto de apilamiento y sus capas internas se ordenan dentro de él.', v: `${C('auto')} o ${C('isolate')}`, i: C('auto'), h: false, e: 'isolation: isolate;' },
+  { n: 'scroll-margin-top', f: 'posicion', nivel: 'basica', sec: 'posicion-sticky', c: 'Añade una separación superior al desplazar la vista hasta un elemento, por ejemplo al seguir un enlace a un ancla.', v: L, i: C('0'), h: false, e: 'scroll-margin-top: 5rem;' },
+  { n: 'perspective', f: 'posicion', nivel: 'ampliada', sec: 'position-parallax', c: 'Fija la distancia de observación de las transformaciones 3D de sus descendientes.', v: `${C('none')} o ${L} no negativa`, i: C('none'), h: false, e: 'perspective: 10px;' },
+  { n: 'transform-style', f: 'posicion', nivel: 'ampliada', sec: 'position-parallax', c: 'Determina si los hijos conservan su posición en el espacio 3D o se aplanan en el plano del elemento.', v: `${C('flat')} o ${C('preserve-3d')}`, i: C('flat'), h: false, e: 'transform-style: preserve-3d;' },
+  { n: 'transform', f: 'posicion', nivel: 'ampliada', sec: 'position-parallax', c: 'Aplica transformaciones visuales. En el parallax 3D, translateZ cambia la profundidad y scale compensa el cambio de tamaño aparente.', v: `${C('none')} o funciones como ${C('translateZ()')} y ${C('scale()')}`, i: C('none'), h: false, e: 'transform: translateZ(-10px) scale(2);' },
 ];
 
 const valores = {
@@ -191,12 +196,12 @@ const valores = {
     [C('color'), 'Color de la sombra; admite alfa.', C('rgb(0 0 0 / .2)')],
     [C('inset'), 'Dibuja la sombra dentro de la caja.', C('inset')] ] },
   'display': { titulo: 'Valores de display', columnas: ['Valor', 'Efecto', 'Dimensiones y separación'], filas: null },  // filas tomadas del HTML original (ver más abajo)
-  'position': { titulo: 'Valores de position', columnas: ['Valor', 'Efecto', '¿Conserva su espacio?'], filas: [
-    [C('static'), 'Valor inicial. Sigue el flujo normal; <code>top</code>, <code>right</code>, <code>bottom</code> y <code>left</code> no la desplazan.', 'Sí.'],
-    [C('relative'), 'Se desplaza desde donde estaría normalmente.', 'Sí, en su posición original.'],
-    [C('absolute'), 'Se sitúa normalmente respecto al antepasado más cercano con <code>position</code> distinto de <code>static</code>.', 'No.'],
-    [C('fixed'), 'Normalmente se fija a la ventana y permanece visible al desplazar la página.', 'No.'],
-    [C('sticky'), 'Se desplaza con el contenido hasta alcanzar un límite, como <code>top: 0</code>; entonces queda adherida a la zona de desplazamiento mientras su contenedor lo permita.', 'Sí.'] ] },
+  'position': { titulo: 'Comparativa de los cinco valores de position', columnas: ['Valor', '¿Conserva su espacio?', 'Referencia', '¿Admite desplazamientos?'], filas: [
+    [C('static'), 'Sí.', 'Su lugar en el flujo normal.', 'No.'],
+    [C('relative'), 'Sí, en su posición original.', 'La posición que ocuparía en el flujo.', 'Sí.'],
+    [C('absolute'), 'No.', 'Su bloque contenedor, a menudo el ancestro posicionado más cercano.', 'Sí.'],
+    [C('fixed'), 'No.', 'Normalmente, la ventana del navegador (viewport).', 'Sí.'],
+    [C('sticky'), 'Sí.', 'El área de desplazamiento más cercana, dentro de los límites de su contenedor.', 'Sí.'] ] },
 };
 
 window.U02_PROPIEDADES = { familias, propiedades, valores };
