@@ -148,7 +148,7 @@
 #review-grade-comment{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 #review-grade-status{font-size:.85rem;color:var(--muted)}#review-grade-status:empty{display:none}
 </style>
-<link rel="stylesheet" href="motor/revision-detallada.css?v=20261201190000-base4">
+<link rel="stylesheet" href="motor/revision-detallada.css?v=20261201193000-base4">
 </head>
 <body>
 <main id="review-app" class="revision">
@@ -180,13 +180,6 @@
     </aside>
     <div id="mesa" class="mesa" hidden>
       <section class="detalle">
-      <section class="review-grade" aria-label="Calificación de la entrega">
-        <h3>Calificación</h3>
-        <div class="review-grade-body"><div><span>Nota</span><output id="review-grade-value">—</output></div>
-        <div><h4>Comentario</h4><p id="review-grade-comment"></p></div></div>
-        <p id="review-grade-status" role="status" aria-live="polite">Selecciona una entrega.</p>
-      </section>
-      <details class="review-meta delivery-info" open><summary>Datos y registro de la entrega</summary><ul id="ficha" class="ficha"></ul></details>
       <div class="review-work">
       <nav id="review-sections" aria-label="Apartados" hidden></nav>
       <p id="review-status" role="status" hidden></p>
@@ -230,12 +223,12 @@
 
 <script src="motor/contenido-cifrado.js?v=20261201122004-base4"></script>
 <script src="motor/revision-modelo.js?v=20261201122004-base4"></script>
-<script src="motor/revision-detallada.js?v=20261201190000-base4"></script>
+<script src="motor/revision-detallada.js?v=20261201193000-base4"></script>
 <script src="motor/rutas-actividades.js?v=20261201122004-base4"></script>
 <script src="motor/apartados.js?v=20261201122004-base4"></script>
 <script src="motor/examen-modelo.js?v=20261201122004-base4"></script>
 <script src="motor/herramientas.js?v=20261201122004-base4"></script>
-<script src="motor/revisor.js?v=20261201122004-base4"></script>
+<script src="motor/revisor.js?v=20261201193000-base4"></script>
 <script>
 (async () => {
 'use strict';
@@ -632,7 +625,7 @@ function renderSections(item,chosen){
   button.addEventListener('click',()=>renderSections(item,section.id));nav.append(button);
  }
  showStatement(selected.statement,selected.path);
- status.hidden=false;status.textContent='Apartado '+(sections.indexOf(selected)+1)+' de '+sections.length+' · '+progress(selected)+'.';
+ status.hidden=false;status.textContent='Apartado '+(sections.indexOf(selected)+1)+' de '+sections.length+' · '+selected.title+' · '+progress(selected)+'.';
  if(item.known&&String(item.activityVersion)!==String(item.known.version))status.textContent+=' Las instrucciones y el código de partida corresponden a la versión publicada actualmente.';
  if(selected.type==='webcode'){
   item.start=selected.code;item.code=state.values[selected.id];item.modified=TABS.filter(t=>item.code[t]!==item.start[t]);
@@ -688,7 +681,7 @@ function select(id){
  const blocked=Object.entries(item.actionCounts||{}).map(([k,v])=>k+' ×'+v).join(', ');
  if(blocked)chips.push(chip('Acciones bloqueadas: '+blocked));
  chips.push(chip(item.sectionData?item.reviewSections.length+' apartado(s) · '+[...new Set(item.reviewSections.map(s=>s.type==='qa'?'QA':s.type))].join(', '):item.modified.length?'Modificado: '+item.modified.map(t=>NAMES[t]).join(', '):'No modificó nada',item.sectionData||item.modified.length?'':'mal'));
- $('ficha').replaceChildren(...chips);
+ $('ficha')?.replaceChildren(...chips);
  if(!item.modified.includes(tab))tab=item.modified.find(t=>t!=='txt')||item.modified[0]||'html';
  if(item.sectionData)renderSections(item);else{renderSections(item);renderCode();renderResult();}
  window.dispatchEvent(new CustomEvent('review-selection',{detail:{reviewItem:item,id:item.id,intact:item.intact,draft:!!item.draft,module:item.reviewModule,user:String(item.email).split('@')[0],attemptId:item.attemptId,activity:item.activity,activityTitle:item.activityTitle,label:item.label}}));

@@ -49,7 +49,7 @@ async function loadSolution(entry){
 // Ir a un apartado desde el resumen: se reutiliza el botón de navegación de la página.
 function goTo(sectionId){
  const button=[...document.querySelectorAll('#review-sections button')].find(b=>b.dataset.section===sectionId);
- if(button){button.click();document.getElementById('review-sections')?.scrollIntoView({behavior:'smooth',block:'start'});}
+ if(button){button.click();document.getElementById('review-status')?.scrollIntoView({behavior:'smooth',block:'start'});}
 }
 // Tarjeta de corrección de una pregunta o criterio: veredicto, fallos primero y el resto plegable.
 function feedback(item){
@@ -90,7 +90,7 @@ function summary(entry){
    const body=element('tbody');
    const defs=entry.item.reviewSections||[];
    a.sections.forEach((section,index)=>{
-    const status=sectionStatus(section),row=element('tr',undefined,'review-row '+status),def=defs.find(d=>d.id===section.id);
+    const status=sectionStatus(section),row=element('tr',undefined,'review-row '+status),def=defs.find(d=>d.id===section.id);row.dataset.section=section.id;
     const name=element('td');const order=def?defs.indexOf(def)+1:index+1;
     if(defs.length){const link=element('button',order+'. '+(def?.title||section.title),'review-link');link.type='button';link.addEventListener('click',()=>goTo(section.id));name.append(link);}else name.textContent=section.title;
     const res=element('td');res.append(badge(status));
@@ -128,6 +128,11 @@ function summary(entry){
 // Marca cada botón de apartado con su resultado.
 function nav(entry){
  if(selected!==entry.item.id)return;
+ // Con análisis, la tabla del resumen hace de navegación y los botones sobran; sin análisis se mantienen.
+ const covered=!!entry.analysis&&!!entry.item.reviewSections?.length;
+ document.getElementById('review-sections')?.classList.toggle('review-nav-covered',covered);
+ const current=entry.item.reviewSelectedSection;
+ for(const row of document.querySelectorAll('#review-detail-summary tr[data-section]'))row.setAttribute('aria-current',String(row.dataset.section===current));
  for(const button of document.querySelectorAll('#review-sections button[data-section]')){
   button.querySelector(':scope > .review-badge')?.remove();
   button.classList.remove('correct','partial','incorrect','unanswered','unverified');

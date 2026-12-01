@@ -38,6 +38,7 @@ function findGrade(rows,item){
 }
 window.addEventListener('review-selection',async event=>{
  const turn=++serial,item=event.detail;
+ if(!$('review-grade-value'))return; // revisor.html ya no muestra el panel de calificación
  controller?.abort();controller=new AbortController();
  $('review-grade-value').textContent='—';$('review-grade-comment').textContent='';
  const status=$('review-grade-status');
@@ -66,5 +67,5 @@ window.addEventListener('review-selection',async event=>{
    :'No se pudo leer la hoja pública. Vuelve a seleccionar la entrega para reintentar.';
  }finally{clearTimeout(timer);}
 });
-$('review-close').addEventListener('click',()=>{++serial;controller?.abort();window.close();location.replace('about:blank');});
+$('review-close')?.addEventListener('click',()=>{++serial;controller?.abort();window.close();location.replace('about:blank');});
 })();
