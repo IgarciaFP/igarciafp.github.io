@@ -39,7 +39,7 @@ const server=http.createServer(async(req,res)=>{
   encrypted=mode==='cifrado';noSolution=false;const context=await browser.newContext({viewport:{width:1700,height:1050}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('https://docs.google.com/**',route=>route.fulfill({body:'ID entrega,ID,Nombre actividad,Enlace,Nota,Comentario a la nota\n'+report.attemptId+',alumno,02-01-Prueba,,8,Nota manual',contentType:'text/csv'}));
   await page.goto(base+'/base4/'+pageName+'#entrega='+(mode==='antiguo'?receipt:wrapped));await page.waitForFunction(()=>window.reviewReady);
-  await page.locator('#review-open-solution').waitFor({state:'visible'});assert.equal(await page.locator('#review-model-code').count(),0);
+  await page.locator('#review-open-solution').waitFor({state:'visible'});assert.match(await page.locator('#vista').getAttribute('sandbox'),/allow-forms/);assert.equal(await page.locator('#review-model-code').count(),0);
   await page.locator('#review-open-solution').click();assert.match(await page.locator('#review-solution-dialog pre').textContent(),/Modelo/);
   await page.locator('#review-solution-dialog [data-solution-tab=css]').click();assert.match(await page.locator('#review-solution-dialog pre').textContent(),/color:blue/);await page.keyboard.press('Escape');
   if(mode!=='antiguo'){await page.locator('#review-open-analysis').click();assert.match(await page.locator('#review-analysis-dialog').textContent(),/3 \/ 5 puntos/);await page.keyboard.press('Escape');}else assert.equal(await page.locator('#review-open-analysis').isVisible(),false);
