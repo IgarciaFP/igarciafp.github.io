@@ -74,7 +74,7 @@ body { padding-top:90px; }
 #top { scroll-margin-top:90px; }
 .search-target { outline:3px solid #f59e0b; outline-offset:4px; border-radius:4px; }
 .tb-btn { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border:1px solid var(--border-color); border-radius:8px; background:#fff; color:#1e293b; font:600 .88rem 'Inter',sans-serif; cursor:pointer; }
-.tb-btn:hover, .tb-btn[aria-expanded="true"] { background:#f1f5f9; }
+.tb-btn[aria-expanded="true"] { background-color:transparent; }
 .tb-tools { display:flex; align-items:center; gap:10px; }
 .tb-seg { display:inline-flex; padding:3px; border:1px solid var(--border-color); border-radius:9px; background:#f1f5f9; }
 .tb-seg button { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:4px 10px; border:0; border-radius:6px; background:transparent; color:#475569; font:600 .8rem 'Inter',sans-serif; cursor:pointer; }
@@ -173,6 +173,7 @@ html .document-container .activity-callout a.resource-link-btn:hover:not(:focus-
 html body :is(.tb-btn, .tb-seg button, .document-container .resource-link-btn):active { box-shadow:inset 0 .16rem .32rem #0005, inset 0 -.06rem #fff4; }
 @media (hover:hover) and (forced-colors:none) {
   html body :is(.tb-btn, .tb-seg button, .document-container .resource-link-btn):hover {
+    background-color:transparent;
     background-image:linear-gradient(110deg, transparent 35%, var(--shine-color) 50%, transparent 65%), var(--button-surface, none);
     background-size:250% 100%, 100% 100%;
     box-shadow:0 0 .35rem var(--shine-near), 0 0 .85rem var(--shine-far);
@@ -278,6 +279,51 @@ html[data-theme="dark"] :focus-visible { outline-color:#ffdf89; }
 }
 @media print {
   html[data-theme="dark"] { color-scheme:light; }
+}
+
+/* Botones de cristal translúcido. */
+:root {
+  --ctl-fill: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.2));
+  --ctl-fill-hover: linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,.32));
+  --ctl-edge: rgba(100,116,139,.3);
+  --ctl-track: rgba(226,232,240,.32);
+  --ctl-on-fill: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.5));
+  --ctl-on-fill-hover: linear-gradient(180deg, #fff, rgba(255,255,255,.62));
+  --ctl-on-edge: rgba(100,116,139,.36);
+  --ctl-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(15,23,42,.05), 0 2px 10px rgba(15,23,42,.08);
+  --glass-blur: blur(12px) saturate(170%);
+}
+html[data-theme="dark"] {
+  --ctl-fill: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.035));
+  --ctl-fill-hover: linear-gradient(180deg, rgba(255,255,255,.19), rgba(255,255,255,.06));
+  --ctl-edge: rgba(234,209,144,.3);
+  --ctl-ink: #f3dba1;
+  --ctl-track: rgba(255,255,255,.035);
+  --ctl-on-fill: linear-gradient(180deg, rgba(252,246,186,.3), rgba(191,149,63,.12));
+  --ctl-on-fill-hover: linear-gradient(180deg, rgba(252,246,186,.4), rgba(191,149,63,.18));
+  --ctl-on-edge: rgba(234,209,144,.6);
+  --ctl-on-ink: #fff3c4;
+  --ctl-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.35), 0 4px 16px rgba(0,0,0,.35);
+  --shine-color: rgba(255,240,190,.2);
+  --shine-near: rgba(255,221,135,.45);
+  --shine-far: rgba(231,185,81,.3);
+}
+.tb-btn, .tb-seg, .document-container .resource-link-btn { -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); }
+.topbar { background:rgba(255,255,255,.6); -webkit-backdrop-filter:blur(16px) saturate(180%); backdrop-filter:blur(16px) saturate(180%); }
+.tb-search input { background-color:rgba(255,255,255,.5); border-color:var(--ctl-edge); }
+html[data-theme="dark"] .topbar { background:rgba(22,24,30,.58); }
+html[data-theme="dark"] .tb-search input { background-color:rgba(255,255,255,.06); border-color:var(--ctl-edge); }
+@media (max-width:1180px) {
+  .tb-search { background:rgba(255,255,255,.78); -webkit-backdrop-filter:blur(16px) saturate(180%); backdrop-filter:blur(16px) saturate(180%); }
+  html[data-theme="dark"] .tb-search { background:rgba(22,24,30,.8); }
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .topbar { background:rgba(255,255,255,.97); }
+  html[data-theme="dark"] .topbar { background:rgba(22,24,30,.97); }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .topbar { background:rgba(255,255,255,.97); }
+  html[data-theme="dark"] .topbar { background:rgba(22,24,30,.97); }
 }
 </style>
 </head>
