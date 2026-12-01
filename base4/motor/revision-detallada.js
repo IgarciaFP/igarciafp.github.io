@@ -233,7 +233,9 @@ function code(entry){
   sol.addEventListener('click',()=>{const section=codeEntry&&webcode(codeEntry).solution;solutionTab=section&&!section.code[codeEntry.tab]?['html','css','js'].find(k=>section.code[k])||'html':['html','css','js'].includes(codeEntry?.tab)?codeEntry.tab:'html';paintSolution();dialog('review-solution-dialog').showModal();});
   const ana=element('button',undefined,'secondary');ana.type='button';ana.id='review-open-analysis';
   ana.addEventListener('click',()=>{paintAnalysis();dialog('review-analysis-dialog').showModal();});
-  bar.append(sol,ana);panels.before(bar);
+  bar.append(sol,ana);
+  // Dentro de la cabecera del panel de código, a la izquierda de «Copiar código completo».
+  const copy=document.getElementById('copy-code');if(copy)copy.before(bar);else panels.before(bar);
  }
  codeEntry=entry;
  const {solution,analysed}=webcode(entry);
