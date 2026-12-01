@@ -669,17 +669,255 @@ html:root body #contenido :is(a.checkpoint-warning, button.card-launch[data-reso
 
 .checkpoint-card{background:#fff1f2;border-color:#fca5a5;--lab-blue:#b91c1c}.checkpoint-card .card-label,.checkpoint-card :is(h3,h4){color:#991b1b}.checkpoint-card .delivery-trigger{background:#b91c1c;color:#fff;border-color:#991b1b}
 
-.position-guide-frame {
-  display: block;
-  width: 100%;
-  height: clamp(22rem, 76vh, 52rem);
-  margin: 0 0 1.5rem;
-  border: 1px solid #94a3b8;
+/* Posicionamiento y apilamiento */
+.position-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .75rem;
+  margin-block: 1rem 1.5rem;
+}
+.position-values > div,
+.position-demo {
+  padding: 1rem;
+  border: 1px solid var(--border-color, #cbd5e1);
   border-radius: .75rem;
+  background: var(--primary-light, #eff6ff);
+}
+.position-values dt { font-weight: 700; }
+.position-values dd { margin: .35rem 0 0; }
+.position-demo { margin-block: 1rem; }
+.position-demo > h4 { margin-block: 0 .5rem; }
+.position-sim-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 1rem;
+}
+.position-sim-viewport {
+  --offset-top: 20px;
+  --offset-left: 30px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 2px solid #94a3b8;
+  border-radius: .65rem;
+  background: var(--bg-card, #fff);
+}
+.position-sim-scroll {
+  height: 17rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.position-sim-scroll:focus-visible { outline-offset: -.3rem; }
+.position-sim-parent {
+  position: relative;
+  min-height: 23rem;
+  padding: .8rem;
+  border: 2px dashed #94a3b8;
+}
+.position-demo-caption { color: var(--text-muted, #475569); font-size: .85rem; }
+.position-sim-box,
+.position-sim-slot {
+  width: min(13rem, 75%);
+  margin-block: .65rem;
+  border-radius: .35rem;
+}
+.position-sim-box {
+  padding: .55rem .7rem;
+  border: 1px solid #94a3b8;
+  background: #e2e8f0;
+  color: #172033;
+  font-weight: 650;
+}
+.position-sim-slot > .position-sim-box { margin: 0; }
+.position-sim-moving { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.position-sim-viewport:is([data-mode="static"], [data-mode="relative"], [data-mode="sticky"]) .position-sim-moving { width: 100%; }
+.position-sim-viewport[data-mode="relative"] .position-sim-slot { outline: 2px dashed #64748b; }
+.position-sim-viewport[data-mode="relative"] .position-sim-moving {
+  position: relative;
+  top: var(--offset-top);
+  left: var(--offset-left);
+}
+.position-sim-viewport[data-mode="absolute"] .position-sim-slot { display: contents; }
+.position-sim-viewport[data-mode="fixed"] .position-sim-slot { display: none; }
+.position-sim-viewport:is([data-mode="absolute"], [data-mode="fixed"]) .position-sim-moving {
+  position: absolute;
+  top: var(--offset-top);
+  left: var(--offset-left);
+  z-index: 1;
+  margin: 0;
+}
+.position-sim-viewport[data-mode="fixed"] .position-sim-moving { pointer-events: none; }
+.position-sim-viewport[data-mode="sticky"] .position-sim-slot {
+  position: sticky;
+  top: var(--offset-top);
+  left: var(--offset-left);
+}
+.position-sim-end { min-height: 15rem; padding: 1rem; }
+.position-sim-status { margin-block: 0 .75rem; }
+.position-sim-code {
+  display: block;
+  padding: .75rem;
+  border-radius: .45rem;
+  overflow-x: auto;
+  white-space: pre;
+  background: var(--editor-bg, #122036);
+  color: var(--editor-text, #fff);
+  font: .9rem/1.5 ui-monospace, monospace;
+}
+.position-product-example { margin: 1rem 0; }
+.position-product {
+  position: relative;
+  box-sizing: border-box;
+  width: min(18rem, 100%);
+  padding: 2.8rem 1rem 1rem;
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: .65rem;
+}
+.position-product-badge {
+  position: absolute;
+  top: .55rem;
+  right: .55rem;
+  padding: .2rem .55rem;
+  border-radius: .25rem;
+  background: #b91c1c;
+  color: #fff;
+  font-weight: 700;
+}
+.position-layer-stage {
+  position: relative;
+  isolation: isolate;
+  height: 13rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: .55rem;
+  background: var(--bg-card, #fff);
+}
+.position-layer {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+  width: min(10rem, 48%);
+  height: 6rem;
+  padding: .5rem .7rem;
+  border: 2px solid #fff;
+  border-radius: .55rem;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 .25rem .7rem #0f172a30;
+}
+.position-layer-a { top: .75rem; left: 5%; background: #3730a3; }
+.position-layer-b { top: 3.2rem; left: 23%; background: #0f766e; }
+.position-layer-c { top: 5.65rem; left: 41%; background: #92400e; }
+.position-layer-controls { margin-block-end: 0; }
+.position-lab-frame {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 70dvh;
+  min-height: 16rem;
+  border: 1px solid #94a3b8;
+  border-radius: .55rem;
+  background: #fff;
+}
+.unit-card-dialog:has(.position-lab-frame) { width: min(76rem, 96vw); }
+.position-parallax-window {
+  display: grid;
+  place-items: center;
+  min-height: 15rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  border-radius: .75rem;
+  background:
+    linear-gradient(165deg, transparent 57%, #21344f 57.4%),
+    linear-gradient(198deg, transparent 56%, #4b6180 56.4%),
+    radial-gradient(circle at 72% 21%, #ffdc72 0 5%, transparent 5.5%),
+    linear-gradient(#1e3a8a, #5c93c8 67%, #e49363);
+  background-attachment: fixed;
+  background-position: center;
+  background-size: cover;
+}
+.position-parallax-window figcaption,
+.position-depth-foreground > span {
+  width: fit-content;
+  max-width: 24rem;
+  padding: .65rem .85rem;
+  border-radius: .4rem;
+  background: #0f172a;
+  color: #fff;
+}
+.position-panel-demo,
+.position-depth-demo {
+  box-sizing: border-box;
+  height: 16rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  border-radius: .7rem;
+}
+.position-panel-stack > div {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 16rem;
+  padding: 1rem;
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+}
+.position-panel-stack > :nth-child(1) { background: #3730a3; }
+.position-panel-stack > :nth-child(2) { background: #0f766e; }
+.position-panel-stack > :nth-child(3) { background: #9a3412; }
+.position-depth-demo {
+  perspective: 10px;
+  perspective-origin: center top;
+  background: #172554;
+}
+.position-depth-scene {
+  position: relative;
+  min-height: 29rem;
+  transform-style: preserve-3d;
+}
+.position-depth-background,
+.position-depth-midground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: center top;
+}
+.position-depth-background {
+  transform: translateZ(-10px) scale(2);
+  background:
+    linear-gradient(160deg, transparent 55%, #4338ca 55.5%),
+    radial-gradient(circle at 75% 16%, #facc15 0 5%, transparent 5.5%),
+    linear-gradient(#312e81, #7c66bc);
+}
+.position-depth-midground {
+  transform: translateZ(-5px) scale(1.5);
+  background: linear-gradient(198deg, transparent 65%, #1e1b4b 65.5%);
+}
+.position-depth-foreground {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-height: 29rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.2rem;
+}
+@media (max-width: 42rem) {
+  .position-sim-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .position-parallax-window { background-attachment: scroll; }
+  .position-depth-background, .position-depth-midground { transform: none; }
 }
 @media print {
-  .position-guide-frame { display: none; }
+  .position-lab-frame, .position-demo .box-lab-controls { display: none; }
 }
+
 </style></head><body><a class="skip" href="#contenido">Saltar al contenido</a><div class="reading-rail" role="group" aria-label="Controles de lectura"><button type="button" id="unit-index" class="toc-toggle">Índice</button><button class="toc-toggle theme-toggle" id="theme-toggle" type="button">Dark</button><button class="toc-toggle route-toggle" type="button" data-route-toggle>Ampliar</button><a class="toc-toggle language-switch" href="https://igarciafp.github.io/ciclos/diw/u02_en.html" hreflang="en" lang="en">English</a><button class="rail-handle" type="button" aria-label="Mostrar controles de lectura"></button></div><div class="document-wrapper"><main class="document-container" id="contenido"><header class="header-banner"><div class="header-top-row"><span class="module-tag">Diseño de Interfaces Web · 2º DAW</span></div><h1>UD02. Fundamentos de CSS</h1><p class="lead">Cómo decide el navegador qué estilo aplicar y cómo dar forma a cajas, colores y texto.</p></header><figure aria-label="Portada del tema: Fundamentos de CSS" class="css-cover">
 <svg aria-labelledby="cover-css-title cover-css-desc" height="460" role="img" viewbox="0 0 1000 460" width="1000" xmlns="http://www.w3.org/2000/svg">
 <title id="cover-css-title">CSS: reglas que dan forma al HTML</title><desc id="cover-css-desc">Una hoja CSS conecta con una página de escritorio y una pantalla móvil. Los mismos colores y componentes se reorganizan según el espacio disponible.</desc>
@@ -2304,10 +2542,178 @@ h1 { font-size: clamp(1.5rem, 1rem + 2vw, 3rem); }</code></pre>
 </div>
 </section>
 <section id="caja-position"><h2>6. Posicionamiento y apilamiento</h2>
-<h3 id="posicion-indicar">Guía visual de posicionamiento CSS y parallax</h3>
-<p><a href="u02_posicionamiento_es.html" target="_blank" rel="noopener noreferrer">Abrir la guía en una pestaña aparte ↗</a></p>
-<iframe class="position-guide-frame" src="u02_posicionamiento_es.html" title="Guía interactiva de posicionamiento CSS y parallax" loading="lazy" allow="clipboard-write"></iframe>
-<aside class="extension-card" id="laboratorio-position"><p class="card-label">Laboratorio interactivo</p><details class="card-disclosure"><summary><h5>Experimenta con position</h5></summary><p>Compara static, relative, absolute, fixed y sticky. Cambia los desplazamientos y la referencia del contenedor, y observa el apilamiento.</p><a href="../../labs/diw-posicionamiento.html" rel="noopener noreferrer" target="_blank">Abrir laboratorio de position ↗</a></details></aside>
+<p><code>position</code> determina dónde se coloca una caja, si conserva su hueco en el flujo normal y qué referencia usan <code>top</code>, <code>right</code>, <code>bottom</code> e <code>left</code> para desplazarla. <code>z-index</code> ayuda a decidir qué capa se dibuja encima cuando varias se solapan.</p>
+<h3 id="posicion-indicar">6.1. Los cinco valores de <code>position</code></h3>
+<div class="table-wrap">
+<table>
+<caption>Comparativa de los valores de <code>position</code></caption>
+<thead><tr><th scope="col">Valor</th><th scope="col">¿Sale del flujo?</th><th scope="col">Referencia</th><th scope="col">¿Admite desplazamientos?</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>static</code></th><td>No</td><td>Su sitio en el flujo normal.</td><td>No</td></tr>
+<tr><th scope="row"><code>relative</code></th><td>No, conserva su hueco.</td><td>Su posición original.</td><td>Sí</td></tr>
+<tr><th scope="row"><code>absolute</code></th><td>Sí</td><td>El bloque contenedor, a menudo su ancestro posicionado más cercano.</td><td>Sí</td></tr>
+<tr><th scope="row"><code>fixed</code></th><td>Sí</td><td>Normalmente, la ventana del navegador.</td><td>Sí</td></tr>
+<tr><th scope="row"><code>sticky</code></th><td>No, conserva su hueco.</td><td>El área de desplazamiento más cercana, dentro de los límites de su contenedor.</td><td>Sí</td></tr>
+</tbody>
+</table>
+</div>
+<p>Imagina tres cajas en fila. Cambia la posición de la caja 2 y fíjate en dos cosas. ¿La caja 3 ocupa su hueco? ¿Desde dónde se miden los desplazamientos?</p>
+<dl class="position-values">
+  <div><dt><code>static</code> · La fila normal</dt><dd>La caja 2 conserva su sitio entre las otras dos. Puedes usarlo en una media query para devolver al flujo un menú que era fijo en escritorio.</dd></div>
+  <div><dt><code>relative</code> · Dar un paso sin perder el turno</dt><dd>La caja 2 se desplaza y la caja 3 conserva su posición. Sirve para ajustar un icono unos píxeles o dar una referencia a una caja hija con <code>absolute</code>.</dd></div>
+  <div><dt><code>absolute</code> · Salirse de la fila</dt><dd>La caja 3 ocupa el hueco de la 2. Usa este valor para poner una insignia en una tarjeta, superponer un botón sobre una imagen o cubrir un contenedor con <code>inset: 0</code>. Sin un ancestro que establezca el bloque contenedor, se usa el bloque contenedor inicial.</dd></div>
+  <div><dt><code>fixed</code> · Una pegatina en el cristal</dt><dd>La caja sale del flujo y normalmente permanece en el mismo sitio de la ventana al desplazarte. Se puede usar para un botón flotante o una barra fija.</dd></div>
+  <div><dt><code>sticky</code> · Pegarse al llegar al borde</dt><dd>La caja empieza en la fila. Al alcanzar un umbral como <code>top: 0</code>, se mantiene cerca del borde del área de desplazamiento hasta llegar al límite de su contenedor. Es útil para cabeceras de tablas, índices alfabéticos y menús de contenidos.</dd></div>
+</dl>
+<div id="position-simulator" class="position-demo" aria-labelledby="position-simulator-title">
+  <h4 id="position-simulator-title">Observa qué ocurre con la caja 2</h4>
+  <p>Compara los cinco modos. Mueve <code>top</code> y <code>left</code> y desplázate dentro del recuadro. La línea discontinua señala el hueco que conserva la caja en el flujo.</p>
+  <div class="box-lab-controls concept-lab-controls position-sim-controls">
+    <label for="position-sim-mode">Valor de <code>position</code><select id="position-sim-mode"><option value="static">static</option><option value="relative" selected>relative</option><option value="absolute">absolute</option><option value="fixed">fixed</option><option value="sticky">sticky</option></select></label>
+    <label for="position-sim-top"><code>top</code> · <output id="position-sim-top-value" for="position-sim-top">20 px</output><input id="position-sim-top" type="range" min="0" max="80" value="20"/></label>
+    <label for="position-sim-left"><code>left</code> · <output id="position-sim-left-value" for="position-sim-left">30 px</output><input id="position-sim-left" type="range" min="0" max="100" value="30"/></label>
+  </div>
+  <div class="position-sim-columns">
+    <div class="position-sim-viewport" data-mode="relative" aria-label="Ventana simulada">
+      <div class="position-sim-scroll" tabindex="0" role="region" aria-label="Demostración de la caja 2, con desplazamiento">
+        <div class="position-sim-parent">
+          <span class="position-demo-caption">Contenedor padre</span>
+          <div class="position-sim-box">Caja 1</div>
+          <div class="position-sim-slot"><div class="position-sim-box position-sim-moving">Caja 2</div></div>
+          <div class="position-sim-box">Caja 3</div>
+        </div>
+        <div class="position-sim-end">Fin del contenedor. Sigue desplazándote para ver cuándo se despega la caja con <code>sticky</code>.</div>
+      </div>
+    </div>
+    <div>
+      <p class="position-sim-status" id="position-sim-status" role="status">La caja 2 se desplaza desde su posición original y conserva su hueco.</p>
+      <output class="position-sim-code" id="position-sim-code" for="position-sim-mode position-sim-top position-sim-left">.caja-2 {
+  position: relative;
+  top: 20px;
+  left: 30px;
+}</output>
+    </div>
+  </div>
+</div>
+<h3 id="posicion-absolute">6.2. Una insignia con <code>relative</code> y <code>absolute</code></h3>
+<p>Para colocar «Nuevo» en la esquina de una tarjeta, dale <code>position: relative</code> a <code>.tarjeta</code> y <code>position: absolute</code> a <code>.etiqueta-nuevo</code>. Los desplazamientos de la insignia se miden desde la tarjeta y el texto conserva su sitio.</p>
+<figure class="position-product-example">
+  <div class="position-product"><span class="position-product-badge">Nuevo</span><strong>Auriculares Pro</strong></div>
+  <figcaption>La tarjeta sirve de referencia a la insignia.</figcaption>
+</figure>
+<pre data-example-title="Posicionar una insignia dentro de una tarjeta"><code>.tarjeta {
+  position: relative; /* Crea el contexto de referencia */
+  width: min(250px, 100%);
+  padding: 20px;
+  border: 1px solid #ccc;
+}
+
+.etiqueta-nuevo {
+  position: absolute; /* Se posiciona respecto a .tarjeta */
+  top: 10px;
+  right: 10px;
+  background: #e63946;
+  color: white;
+  padding: 4px 8px;
+}</code></pre>
+<h3 id="posicion-sticky">6.3. Cabecera adherente y enlaces a anclas</h3>
+<p>Para que una cabecera permanezca visible al desplazarte, usa <code>position: sticky</code> y fija un umbral, como <code>top: 0</code>. Dale fondo para que se pueda leer al pasar por encima del contenido.</p>
+<p>Si la cabecera se va con el resto de la página, revisa el <code>overflow</code> de sus ancestros. Un contenedor con <code>auto</code>, <code>scroll</code> o <code>hidden</code> puede convertirse en su referencia de desplazamiento. Si solo necesitas recortar contenido, puedes usar <code>overflow: clip</code>.</p>
+<h4 id="anclas-desplazamiento">Navegar a anclas sin esconder el título</h4>
+<p>Al seguir un enlace a <code>#horarios</code>, la cabecera puede tapar el título de destino. Aplica <code>scroll-margin-top</code> al título y usa un margen igual o ligeramente superior a la altura de la cabecera.</p>
+<pre data-example-title="Cabecera adherente y margen para el destino"><code>.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+}
+
+#horarios {
+  scroll-margin-top: 5rem;
+}</code></pre>
+<h3 id="posicion-z-index">6.4. Superposición con <code>z-index</code></h3>
+<p>Las tres cajas de esta demostración comparten un contexto de apilamiento. Cambia el valor de cada capa y observa cuál se dibuja delante.</p>
+<div class="position-demo position-layer-demo" id="position-layer-demo">
+  <div class="position-layer-stage" aria-label="Tres capas superpuestas">
+<span class="position-layer position-layer-a" data-position-layer="A" style="z-index: 1">Capa A</span>
+<span class="position-layer position-layer-b" data-position-layer="B" style="z-index: 2">Capa B</span>
+<span class="position-layer position-layer-c" data-position-layer="C" style="z-index: 3">Capa C</span>
+  </div>
+  <div class="box-lab-controls concept-lab-controls position-layer-controls">
+<label for="position-layer-a">Capa A<input id="position-layer-a" data-position-z="A" type="number" min="0" max="20" value="1" inputmode="numeric"/></label>
+<label for="position-layer-b">Capa B<input id="position-layer-b" data-position-z="B" type="number" min="0" max="20" value="2" inputmode="numeric"/></label>
+<label for="position-layer-c">Capa C<input id="position-layer-c" data-position-z="C" type="number" min="0" max="20" value="3" inputmode="numeric"/></label>
+  </div>
+</div>
+<h4 id="contextos-apilamiento">Contextos de apilamiento</h4>
+<p>Imagina una caja A con <code>position: relative; z-index: 1</code> y una caja hermana B con <code>position: relative; z-index: 2</code>. Si A contiene un hijo con <code>z-index: 9999</code>, el hijo queda por debajo de B. El valor del hijo ordena capas dentro de A, y en el contexto común se comparan los valores de A y B.</p>
+<aside class="extension-card" id="laboratorio-position"><p class="card-label">Laboratorio interactivo</p><details class="card-disclosure"><summary><h5>Abrir laboratorio de posicionamiento</h5></summary><p>Compara static, relative, absolute, fixed y sticky. Cambia los desplazamientos y la referencia del contenedor, y observa el apilamiento.</p><iframe class="position-lab-frame" src="../../labs/diw-posicionamiento.html" title="Laboratorio de posicionamiento CSS" loading="lazy"></iframe></details></aside>
+<aside class="extension-card" id="position-parallax" aria-labelledby="position-parallax-title">
+<p class="card-label">Ampliación</p>
+<details class="card-disclosure">
+<summary><h4 id="position-parallax-title">Efecto parallax en CSS</h4></summary>
+<p>Desde la ventanilla de un tren, los árboles cercanos parecen moverse más deprisa que las montañas lejanas. En la web, el parallax crea esa sensación de profundidad al desplazar las capas a velocidades distintas.</p>
+<h5>Fondo fijo con <code>background-attachment</code></h5>
+<p>Al desplazarte por esta página, el recuadro se mueve y el fondo queda anclado a la ventana. Comprueba el resultado en móvil, donde el soporte de <code>fixed</code> puede variar.</p>
+<figure class="position-parallax-window"><figcaption>Observa cómo cambia la parte visible del paisaje al desplazar la página.</figcaption></figure>
+<pre><code>.seccion-parallax {
+  min-height: 20rem;
+  background-image: url("montana.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seccion-parallax {
+    background-attachment: scroll;
+  }
+}</code></pre>
+<h5>Paneles apilados con <code>sticky</code></h5>
+<p>Desplázate dentro del recuadro. Cada panel se queda arriba hasta que el siguiente lo cubre. Las caras se superponen como cartas.</p>
+<div class="position-panel-demo" tabindex="0" role="region" aria-label="Demostración de paneles apilados">
+  <div class="position-panel-stack">
+    <div>Panel 1 · Inicio</div><div>Panel 2 · Cubre al anterior</div><div>Panel 3 · Final</div>
+  </div>
+</div>
+<pre><code>.panel {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}</code></pre>
+<h5>Capas 3D con <code>perspective</code> y <code>translateZ()</code></h5>
+<p><code>perspective</code> establece la distancia de observación. Al alejar el paisaje con <code>translateZ(-10px)</code>, se mueve visualmente más despacio. <code>scale(2)</code> compensa la reducción de tamaño. Desplázate dentro del recuadro para comparar las capas.</p>
+<div class="position-depth-demo" tabindex="0" role="region" aria-label="Demostración de parallax 3D">
+  <div class="position-depth-scene">
+    <div class="position-depth-background" aria-hidden="true"></div>
+    <div class="position-depth-midground" aria-hidden="true"></div>
+    <div class="position-depth-foreground"><span>Primer plano · Z = 0</span><span>Las montañas lejanas se mueven más despacio.</span></div>
+  </div>
+</div>
+<pre><code>.contenedor-parallax {
+  height: 16rem;
+  overflow-y: auto;
+  perspective: 10px;
+}
+
+.escena {
+  position: relative;
+  min-height: 28rem;
+  transform-style: preserve-3d;
+}
+
+.capa-fondo {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(-10px) scale(2);
+}
+
+.capa-contenido {
+  position: relative;
+}</code></pre>
+<p>Con <code>prefers-reduced-motion: reduce</code>, usa <code>background-attachment: scroll</code> para el fondo fijo y elimina la profundidad en la demo 3D. El contenido sigue siendo visible y se desplaza a la misma velocidad.</p>
+</details>
+</aside>
 <p>Practica el posicionamiento con estos recursos y actividades:</p>
 <h3 id="comprueba-10">Comprueba antes de seguir</h3>
 <div class="section-check"><p>Responde de memoria y despliega después cada respuesta. Si fallas una, vuelve al apartado antes de continuar.</p><details><summary>La insignia tiene <code>position: absolute; top: .5rem; right: .5rem;</code> y aparece en la esquina de la página. ¿Qué falta?</summary><p>Un antepasado posicionado. Añade <code>position: relative</code> a la tarjeta para que sea su referencia.</p></details><details><summary>La cabecera tiene <code>position: sticky</code> y se va con el resto de la página. ¿Qué has olvidado?</summary><p>El límite: <code>top: 0</code>. Sin un desplazamiento, la caja no sabe dónde debe quedarse.</p></details><details><summary>Al pulsar un enlace a <code>#horarios</code>, la cabecera fija tapa el título. ¿Qué propiedad lo evita y a qué elemento se aplica?</summary><p><code>scroll-margin-top</code> en el título de destino, con la altura de la cabecera.</p></details><details><summary>Desplazas un aviso 20 px hacia abajo con <code>position: relative</code> y después cambias a <code>position: absolute</code>. ¿Qué diferencia notas en el párrafo siguiente?</summary><p>Con <code>relative</code>, el aviso conserva su hueco original y el párrafo siguiente no se mueve. Con <code>absolute</code>, el aviso sale del flujo normal, deja de ocupar hueco y el párrafo sube a ocupar su lugar.</p></details><details><summary>Dentro de <code>.caja-a</code> (<code>position: relative; z-index: 1</code>) hay un <code>.hijo-a</code> con <code>z-index: 9999</code>, pero <code>.caja-b</code> (<code>position: relative; z-index: 2</code>) lo tapa. ¿Por qué ocurre?</summary><p>Porque <code>.caja-a</code> crea un contexto de apilamiento con <code>z-index: 1</code>. El <code>9999</code> de <code>.hijo-a</code> solo cuenta dentro de ese contexto y nunca puede superar al contexto hermano <code>.caja-b</code> (<code>z-index: 2</code>).</p></details></div>
@@ -3730,6 +4136,60 @@ if(document.querySelector('#flex-direction')){const fd=document.querySelector('#
     dimension.querySelector('#dimension-demo-reset').addEventListener('click',()=>{field('space').value='400';field('width').value='80%';field('content').value='1';for(const name of ['min-width','max-width','min-height'])field(name).checked=true;field('max-height').checked=false;update();});
     new ResizeObserver(update).observe(parent);
     update();
+  }
+})();
+</script>
+<script>
+(() => {
+  const simulator = document.getElementById('position-simulator');
+  const mode = document.getElementById('position-sim-mode');
+  const top = document.getElementById('position-sim-top');
+  const left = document.getElementById('position-sim-left');
+  const topValue = document.getElementById('position-sim-top-value');
+  const leftValue = document.getElementById('position-sim-left-value');
+  const viewport = simulator.querySelector('.position-sim-viewport');
+  const slot = simulator.querySelector('.position-sim-slot');
+  const box = simulator.querySelector('.position-sim-moving');
+  const status = document.getElementById('position-sim-status');
+  const code = document.getElementById('position-sim-code');
+  const descriptions = {
+    static: 'La caja 2 sigue en la fila. Los desplazamientos están desactivados.',
+    relative: 'La caja 2 se desplaza desde su posición original y conserva su hueco.',
+    absolute: 'La caja 2 se mide desde el contenedor padre. La caja 3 ocupa el hueco que deja.',
+    fixed: 'La caja 2 queda anclada a la ventana simulada. La caja 3 ocupa el hueco que deja.',
+    sticky: 'La caja 2 conserva su hueco y se adhiere al llegar al límite indicado. Sigue desplazándote hasta el final de su contenedor.'
+  };
+
+  function updateSimulator() {
+    const position = mode.value;
+    const offsetsApply = position !== 'static';
+    const destination = position === 'fixed' ? viewport : slot;
+    if (box.parentElement !== destination) destination.append(box);
+
+    viewport.dataset.mode = position;
+    viewport.style.setProperty('--offset-top', top.value + 'px');
+    viewport.style.setProperty('--offset-left', left.value + 'px');
+    top.disabled = left.disabled = !offsetsApply;
+    topValue.value = top.value + ' px';
+    leftValue.value = left.value + ' px';
+    if (status.textContent !== descriptions[position]) status.textContent = descriptions[position];
+
+    const declarations = ['  position: ' + position + ';'];
+    if (offsetsApply) declarations.push('  top: ' + top.value + 'px;', '  left: ' + left.value + 'px;');
+    code.value = ['.caja-2 {', ...declarations, '}'].join('\n');
+  }
+
+  for (const control of [mode, top, left]) control.addEventListener('input', updateSimulator);
+  updateSimulator();
+
+  const layerDemo = document.getElementById('position-layer-demo');
+  for (const input of layerDemo.querySelectorAll('[data-position-z]')) {
+    const layer = layerDemo.querySelector('[data-position-layer="' + input.dataset.positionZ + '"]');
+    function updateLayer() {
+      if (input.value !== '' && input.validity.valid) layer.style.zIndex = input.value;
+    }
+    input.addEventListener('input', updateLayer);
+    updateLayer();
   }
 })();
 </script>
