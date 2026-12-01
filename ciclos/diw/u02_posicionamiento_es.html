@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Visual e Interactiva: Posicionamiento en CSS y Efecto Parallax</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Estilos personalizados para demos de Parallax y barras de scroll */
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Demo 1: Parallax Clásico con SVG inline como data URI en CSS */
+    .demo-parallax-classic {
+      background-image:
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.25), rgba(15, 23, 42, 0.65)),
+        radial-gradient(circle at 75% 25%, #fde047 0%, #fb923c 18%, transparent 19%),
+        linear-gradient(165deg, transparent 58%, #334155 58.3%, #1e293b 100%),
+        linear-gradient(195deg, transparent 52%, #475569 52.3%, #0f172a 100%),
+        linear-gradient(to bottom, #1e3a8a, #3b82f6 55%, #f97316 100%);
+      background-attachment: fixed;
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Demo 3: Parallax 3D Real con perspective y translateZ */
+    .parallax-3d-wrapper {
+      height: 300px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      perspective: 10px;
+      position: relative;
+      border-radius: 0.75rem;
+    }
+    .parallax-3d-group {
+      position: relative;
+      height: 520px;
+      transform-style: preserve-3d;
+    }
+    .parallax-3d-back {
+      position: absolute;
+      inset: 0;
+      transform: translateZ(-10px) scale(2.05);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .parallax-3d-mid {
+      position: absolute;
+      inset: 0;
+      transform: translateZ(-5px) scale(1.52);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .parallax-3d-front {
+      position: relative;
+      transform: translateZ(0);
+      z-index: 3;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html.scroll-smooth { scroll-behavior: auto; }
+      .demo-parallax-classic { background-attachment: scroll; }
+      .parallax-3d-back, .parallax-3d-mid { transform: none; }
+    }
+
+    /* Patrón de cuadrícula sutil para el simulador */
+    .bg-grid-pattern {
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- Notificación Toast para copiado al portapapeles (sin usar alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl flex items-center gap-2">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span id="toast-msg" role="status">Código copiado al portapapeles</span>
+  </div>
+
+  <!-- Navegación Sticky Superior -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        <a href="#inicio" class="flex items-center gap-2.5 font-extrabold text-slate-900 tracking-tight shrink-0">
+          <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-mono shadow-sm">CSS</span>
+          <span class="hidden sm:inline">Posicionamiento & Parallax</span>
+        </a>
+        <nav aria-label="Índice de navegación" class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-1 text-xs sm:text-sm font-medium text-slate-600 no-scrollbar">
+          <a href="#tabla" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition whitespace-nowrap">Tabla</a>
+          <a href="#valores" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition whitespace-nowrap">Los 5 Valores</a>
+          <a href="#laboratorio" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition whitespace-nowrap">Laboratorio</a>
+          <a href="#practica" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition whitespace-nowrap">Patrón & z-index</a>
+          <a href="#sticky-y-anclas" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition whitespace-nowrap">Sticky y anclas</a>
+          <a href="#parallax" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition whitespace-nowrap">Parallax</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-20">
+
+    <!-- 1. ENCABEZADO E INTRODUCCIÓN -->
+    <section id="inicio" class="scroll-mt-24">
+      <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
+        <!-- Decoración geométrica de fondo -->
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-16 w-64 h-64 bg-indigo-400/20 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-semibold uppercase tracking-wider mb-4">
+            Guía Visual e Interactiva
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5">
+            Posicionamiento en CSS y Efecto Parallax
+          </h1>
+          <p class="text-indigo-100 text-base sm:text-lg leading-relaxed mb-6">
+            La propiedad <code class="bg-white/15 px-2 py-0.5 rounded-md font-mono text-white text-sm">position</code> determina <strong>cómo se ubica un elemento</strong> dentro de la página y qué <strong>punto de referencia</strong> utiliza cuando intentas moverlo con las propiedades de desplazamiento (<code class="bg-white/15 px-1.5 py-0.5 rounded font-mono text-xs">top</code>, <code class="bg-white/15 px-1.5 py-0.5 rounded font-mono text-xs">right</code>, <code class="bg-white/15 px-1.5 py-0.5 rounded font-mono text-xs">bottom</code>, <code class="bg-white/15 px-1.5 py-0.5 rounded font-mono text-xs">left</code>) o cambiar su profundidad con <code class="bg-white/15 px-1.5 py-0.5 rounded font-mono text-xs">z-index</code>.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#laboratorio" class="inline-flex items-center gap-2 bg-white text-indigo-700 font-semibold px-5 py-3 rounded-xl shadow hover:bg-indigo-50 transition">
+              Probar el Laboratorio en vivo
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </a>
+            <a href="#valores" class="inline-flex items-center gap-2 bg-indigo-500/40 text-white border border-white/20 font-semibold px-5 py-3 rounded-xl hover:bg-indigo-500/60 transition">
+              Ver la analogía de las cajas
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas rápidas de propiedades relacionadas -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">1. Flujo del documento</div>
+          <p class="text-sm text-slate-600">Por defecto los elementos se apilan uno tras otro. Algunos valores sacan el elemento de esta fila y otros conservan su hueco.</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">2. Coordenadas (top, right, bottom, left)</div>
+          <p class="text-sm text-slate-600">Indican cuánto desplazar el elemento desde su punto de referencia. Solo funcionan si <code class="font-mono text-xs bg-slate-100 px-1 rounded">position</code> no es <code class="font-mono text-xs bg-slate-100 px-1 rounded">static</code>.</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-1">3. Profundidad (z-index)</div>
+          <p class="text-sm text-slate-600">Cuando dos capas del mismo contexto de apilamiento se superponen, un <code class="font-mono text-xs bg-slate-100 px-1 rounded">z-index</code> mayor coloca la capa por delante.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TABLA COMPARATIVA -->
+    <section id="tabla" class="scroll-mt-24">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Tabla comparativa de los 5 valores</h2>
+        <p class="text-slate-600 mt-1">Resumen rápido para consultar de un vistazo cómo se comporta cada valor.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100/80 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600">
+                <th class="py-4 px-5 font-bold">Valor</th>
+                <th class="py-4 px-5 font-bold">¿Sale del flujo normal?</th>
+                <th class="py-4 px-5 font-bold">Punto de referencia</th>
+                <th class="py-4 px-5 font-bold">¿Acepta <code class="font-mono">top</code>/<code class="font-mono">left</code>/<code class="font-mono">z-index</code>?</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-sm">
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-4 px-5 font-mono font-bold text-slate-800">static</td>
+                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">No</span></td>
+                <td class="py-4 px-5 text-slate-600">Flujo normal del documento</td>
+                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">No</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-4 px-5 font-mono font-bold text-indigo-700">relative</td>
+                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">No (conserva su espacio)</span></td>
+                <td class="py-4 px-5 text-slate-600">Su propia posición original</td>
+                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Sí</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-4 px-5 font-mono font-bold text-rose-700">absolute</td>
+                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Sí</span></td>
+                <td class="py-4 px-5 text-slate-600">El ancestro posicionado más cercano (o <code class="font-mono text-xs bg-slate-100 px-1 rounded">&lt;html&gt;</code>)</td>
+                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Sí</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-4 px-5 font-mono font-bold text-purple-700">fixed</td>
+                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Sí</span></td>
+                <td class="py-4 px-5 text-slate-600">La ventana del navegador (<em>viewport</em>)</td>
+                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Sí</span></td>
+              </tr>
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-4 px-5 font-mono font-bold text-emerald-700">sticky</td>
+                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">No (híbrido)</span></td>
+                <td class="py-4 px-5 text-slate-600">Su contenedor con <em>scroll</em></td>
+                <td class="py-4 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Sí</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EXPLICACIÓN DE LOS 5 VALORES (ANALOGÍA + CASOS DE USO) -->
+    <section id="valores" class="scroll-mt-24 space-y-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">6.1. Los cinco valores de <code>position</code></h2>
+        <p class="text-slate-600 mt-2 max-w-3xl">
+          Imagina que tu página web es una <strong>fila de tres cajas</strong> vista a través de una <strong>ventana</strong> (la pantalla de tu móvil u ordenador). Así se comporta la Caja 2 en cada modo:
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- STATIC -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-lg font-bold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg">position: static</span>
+              <span class="text-xs font-semibold text-slate-500 uppercase">Por defecto</span>
+            </div>
+            <p class="text-sm font-semibold text-indigo-700 mb-2">Analogía: La fila normal</p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              Las tres cajas van una debajo de otra, en orden estricto. Ignora por completo cualquier valor de <code class="font-mono text-xs bg-slate-100 px-1 rounded">top</code>, <code class="font-mono text-xs bg-slate-100 px-1 rounded">left</code> o <code class="font-mono text-xs bg-slate-100 px-1 rounded">z-index</code>.
+            </p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Caso de uso típico</h4>
+            <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+              <li><strong>Botón de "reset" en diseño responsivo:</strong> En <em>media queries</em> para móvil, permite devolver al flujo normal un menú que en escritorio era <code class="font-mono text-xs">fixed</code> o <code class="font-mono text-xs">absolute</code>.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- RELATIVE -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-lg font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-lg">position: relative</span>
+              <span class="text-xs font-semibold text-indigo-600 uppercase">Conserva hueco</span>
+            </div>
+            <p class="text-sm font-semibold text-indigo-700 mb-2">Analogía: Dar un paso al lado sin perder tu sitio</p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              La Caja 2 se mueve respecto a donde <em>debería</em> estar, pero <strong>su hueco original sigue reservado</strong>. La Caja 3 no sube a ocupar ese espacio vacío.
+            </p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Casos de uso típicos</h4>
+            <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+              <li><strong>Contexto de referencia:</strong> Se aplica al padre para que sus hijos <code class="font-mono text-xs">absolute</code> se ubiquen respecto a él.</li>
+              <li><strong>Micro-ajustes visuales:</strong> Mover un icono 2px hacia abajo para alinearlo ópticamente sin empujar nada.</li>
+              <li><strong>Activar <code class="font-mono text-xs">z-index</code>:</strong> Permite elevar un elemento sin sacarlo del flujo.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- ABSOLUTE -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-lg font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-lg">position: absolute</span>
+              <span class="text-xs font-semibold text-rose-600 uppercase">Sale del flujo</span>
+            </div>
+            <p class="text-sm font-semibold text-rose-700 mb-2">Analogía: Salirse de la fila y flotar</p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              La Caja 2 sale de la fila y la Caja 3 sube de inmediato a ocupar su lugar. Se posiciona respecto a su <strong>ancestro posicionado más cercano</strong> (distinto de <code class="font-mono text-xs bg-slate-100 px-1 rounded">static</code>); si no hay ninguno, usa toda la página.
+            </p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Casos de uso típicos</h4>
+            <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+              <li><strong>Insignias (badges) y contadores</strong> en esquinas de iconos.</li>
+              <li><strong>Capas sobre imágenes (overlays)</strong> como títulos o botones de Play.</li>
+              <li><strong>Tooltips y menús desplegables</strong> que flotan sin empujar el contenido.</li>
+              <li><strong>Cubrir un contenedor completo</strong> usando <code class="font-mono text-xs">inset: 0;</code>.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- FIXED -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-lg font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-lg">position: fixed</span>
+              <span class="text-xs font-semibold text-purple-600 uppercase">Anclado a ventana</span>
+            </div>
+            <p class="text-sm font-semibold text-purple-700 mb-2">Analogía: Una pegatina en el cristal</p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              Sale del flujo normal y se pega directamente a la ventana del navegador (<em>viewport</em>). Aunque hagas <em>scroll</em>, nunca se mueve de ese punto de la pantalla.
+            </p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Casos de uso típicos</h4>
+            <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+              <li><strong>Barras de navegación fijas</strong> en la parte superior.</li>
+              <li><strong>Botones flotantes (FAB)</strong> como chat de soporte o "Volver arriba".</li>
+              <li><strong>Modales y fondos oscuros (backdrops)</strong> con <code class="font-mono text-xs">fixed; inset: 0;</code>.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- STICKY (ancho completo en md) -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm md:col-span-2">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-lg font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg">position: sticky</span>
+                <span class="text-xs font-semibold text-emerald-600 uppercase">Híbrido</span>
+              </div>
+              <p class="text-sm font-semibold text-emerald-700 mb-2">Analogía: Pegajoso al llegar arriba</p>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                Empieza comportándose como una caja normal de la fila, pero al hacer <em>scroll</em> y alcanzar el umbral definido (por ejemplo <code class="font-mono text-xs bg-slate-100 px-1 rounded">top: 0</code>), se queda "pegada" al borde superior mientras su contenedor padre siga visible.
+              </p>
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Casos de uso típicos</h4>
+                <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                  <li><strong>Encabezados de tablas extensas</strong> (<code class="font-mono text-xs">&lt;th&gt;</code>) siempre visibles.</li>
+                  <li><strong>Índices alfabéticos</strong> (como las letras en una agenda de contactos).</li>
+                  <li><strong>Tablas de contenido laterales</strong> que acompañan la lectura de artículos.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Cuadro de aviso destacado sobre la trampa de sticky -->
+            <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-2xl p-5 h-full flex flex-col justify-center">
+              <div class="flex items-center gap-2 text-amber-800 font-bold text-sm mb-2">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                ¡Cuidado con la trampa habitual de sticky!
+              </div>
+              <p class="text-sm text-amber-900/90 leading-relaxed mb-3">
+                <code class="font-mono text-xs bg-amber-100 px-1.5 py-0.5 rounded font-semibold">position: sticky</code> se adhiere respecto al antepasado más cercano que crea un contenedor de desplazamiento. Si ese antepasado tiene <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">overflow: hidden</code>, <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">overflow: auto</code> o <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">overflow: scroll</code>, la caja puede dejar de adherirse al desplazarte por la página.
+              <p class="text-sm text-amber-900 font-medium">
+                Si ese contenedor solo necesita recortar el contenido, puedes sustituir <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-amber-200">overflow: hidden</code> por <code class="font-mono text-xs bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-bold">overflow: clip</code> en el contenedor padre.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. SIMULADOR INTERACTIVO ("LABORATORIO EN VIVO") -->
+    <section id="laboratorio" class="scroll-mt-24">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Interactivo</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Laboratorio en vivo</h2>
+        <p class="text-slate-600 mt-1">Cambia de modo, mueve los controles y desliza el <strong>Scroll</strong> para ver al instante qué pasa con la Caja 2, su hueco original y su punto de referencia.</p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+        <!-- Barra superior de selección de modo -->
+        <div class="p-4 sm:p-6 bg-slate-50 border-b border-slate-200">
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="Modos de posicionamiento">
+            <button data-mode="static" class="mode-btn px-4 py-2 rounded-xl text-sm font-mono font-semibold transition border">static</button>
+            <button data-mode="relative" class="mode-btn px-4 py-2 rounded-xl text-sm font-mono font-semibold transition border">relative</button>
+            <button data-mode="absolute" class="mode-btn px-4 py-2 rounded-xl text-sm font-mono font-semibold transition border">absolute</button>
+            <button data-mode="fixed" class="mode-btn px-4 py-2 rounded-xl text-sm font-mono font-semibold transition border">fixed</button>
+            <button data-mode="sticky" class="mode-btn px-4 py-2 rounded-xl text-sm font-mono font-semibold transition border">sticky</button>
+            <button data-mode="parallax" class="mode-btn px-4 py-2 rounded-xl text-sm font-mono font-semibold transition border">parallax</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Panel izquierdo: Controles y estado -->
+          <div class="lg:col-span-5 p-6 border-b lg:border-b-0 lg:border-r border-slate-200 space-y-6 flex flex-col justify-between">
+            <div class="space-y-5">
+              <!-- Explicación rápida del modo activo -->
+              <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-1">
+                  <span id="sim-mode-title" class="font-mono font-bold text-indigo-800 text-base">position: relative</span>
+                  <span id="sim-flow-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">Conserva hueco</span>
+                </div>
+                <p id="sim-mode-desc" class="text-sm text-slate-700 leading-relaxed"></p>
+                <div class="mt-3 pt-2.5 border-t border-indigo-200/60 flex items-center gap-2 text-xs text-indigo-900">
+                  <span class="font-bold uppercase tracking-wider">Referencia activa:</span>
+                  <span id="sim-ref-label" class="font-semibold bg-white px-2 py-0.5 rounded border border-indigo-200">Posición original</span>
+                </div>
+              </div>
+
+              <!-- Controles deslizadores -->
+              <div class="space-y-4">
+                <div>
+                  <div class="flex justify-between text-sm font-medium mb-1">
+                    <label for="slider-top" class="font-mono text-slate-700">top</label>
+                    <span id="val-top" class="font-mono text-indigo-600 font-semibold">20px</span>
+                  </div>
+                  <input id="slider-top" type="range" min="0" max="80" value="20" class="w-full accent-indigo-600 cursor-pointer" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-sm font-medium mb-1">
+                    <label for="slider-left" class="font-mono text-slate-700">left</label>
+                    <span id="val-left" class="font-mono text-indigo-600 font-semibold">30px</span>
+                  </div>
+                  <input id="slider-left" type="range" min="0" max="100" value="30" class="w-full accent-indigo-600 cursor-pointer" />
+                </div>
+
+                <p id="slider-disabled-note" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                  En este modo los controles <code class="font-mono">top</code> y <code class="font-mono">left</code> están deshabilitados.
+                </p>
+
+                <div class="pt-2 border-t border-slate-100">
+                  <div class="flex justify-between text-sm font-medium mb-1">
+                    <label for="slider-scroll" class="text-slate-800 font-semibold">Simular Scroll</label>
+                    <span id="val-scroll" class="font-mono text-emerald-600 font-semibold">0%</span>
+                  </div>
+                  <input id="slider-scroll" type="range" min="0" max="100" value="0" class="w-full accent-emerald-600 cursor-pointer" />
+                  <p class="text-xs text-slate-500 mt-1">También puedes hacer scroll directamente dentro de la ventana de la derecha.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- CSS Equivalente en vivo -->
+            <div class="bg-slate-900 rounded-2xl p-4 text-slate-100 relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase tracking-wider text-slate-400">CSS equivalente</span>
+                <button type="button" onclick="copyCode('sim-css-code')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg transition">Copiar</button>
+              </div>
+              <pre id="sim-css-code" class="font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+            </div>
+          </div>
+
+          <!-- Panel derecho: Ventana de navegador simulada -->
+          <div class="lg:col-span-7 p-6 bg-slate-100/70 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                <span class="ml-2 text-xs font-mono text-slate-500">viewport-simulado.html</span>
+              </div>
+              <span id="viewport-badge" class="text-xs font-semibold text-slate-500">Ventana (Viewport)</span>
+            </div>
+
+            <!-- Contenedor exterior que actúa como "Viewport" para la simulación de fixed -->
+            <div id="sim-viewport-frame" class="relative h-[380px] bg-white rounded-2xl border-2 border-slate-300 shadow-inner overflow-hidden transition-colors">
+
+              <!-- Capa FIXED simulada (anclada al borde del viewport simulado) -->
+              <div id="sim-fixed-layer" class="hidden absolute inset-0 pointer-events-none z-30">
+                <div id="sim-fixed-box" class="pointer-events-auto w-52 px-4 py-3 rounded-xl bg-purple-600 text-white font-semibold text-sm shadow-lg border-2 border-purple-300 transition-all duration-150">
+                  Caja 2 <span class="text-xs font-normal opacity-90 block">position: fixed</span>
+                </div>
+              </div>
+
+              <!-- Área desplazable real -->
+              <div id="sim-scroll-area" tabindex="0" role="region" aria-label="Área de desplazamiento del simulador" class="h-full overflow-y-auto custom-scroll relative bg-grid-pattern">
+
+                <!-- ESCENA NORMAL (static, relative, absolute, fixed, sticky) -->
+                <div id="sim-boxes-scene" class="p-5 space-y-4 min-h-[760px]">
+                  <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Inicio de la página</div>
+
+                  <!-- Contenedor Padre delimitado -->
+                  <div id="sim-parent" class="relative border-2 border-dashed border-slate-400 bg-white/85 rounded-2xl p-4 space-y-3 min-h-[270px] transition-colors">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-500 mb-1">
+                      <span>.contenedor-padre (position: relative)</span>
+                    </div>
+
+                    <!-- Caja 1 -->
+                    <div class="w-52 px-4 py-3 rounded-xl bg-slate-200 text-slate-700 font-semibold text-sm border border-slate-300">
+                      Caja 1 <span class="text-xs font-normal text-slate-500 block">Flujo normal</span>
+                    </div>
+
+                    <!-- Contenedor de Caja 2 + Hueco punteado -->
+                    <div id="sim-box2-slot" class="relative">
+                      <!-- Hueco original visible en relative -->
+                      <div id="sim-ghost" class="hidden w-52 h-[58px] rounded-xl border-2 border-dashed border-indigo-400 bg-indigo-50/50 flex items-center justify-center text-xs font-mono text-indigo-500">
+                        Hueco reservado
+                      </div>
+                      <!-- Caja 2 real -->
+                      <div id="sim-box2" class="w-52 px-4 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm shadow-md border-2 border-indigo-300 transition-all duration-150">
+                        Caja 2 <span id="sim-box2-sub" class="text-xs font-normal opacity-90 block">Elemento de prueba</span>
+                      </div>
+                    </div>
+
+                    <!-- Caja 3 -->
+                    <div class="w-52 px-4 py-3 rounded-xl bg-slate-200 text-slate-700 font-semibold text-sm border border-slate-300 transition-all duration-200">
+                      Caja 3 <span class="text-xs font-normal text-slate-500 block">Flujo normal</span>
+                    </div>
+                  </div>
+
+                  <!-- Contenido extra para permitir scroll largo -->
+                  <div class="space-y-3 pt-4">
+                    <div class="p-4 rounded-xl bg-white/90 border border-slate-200 text-xs text-slate-500">
+                      Contenido inferior de ejemplo para comprobar cómo reaccionan <code class="font-mono">fixed</code> y <code class="font-mono">sticky</code> al bajar por la página.
+                    </div>
+                    <div class="h-24 rounded-xl bg-slate-200/60 border border-slate-200/80 flex items-center justify-center text-xs text-slate-400">Bloque de relleno 1</div>
+                    <div class="h-24 rounded-xl bg-slate-200/60 border border-slate-200/80 flex items-center justify-center text-xs text-slate-400">Bloque de relleno 2</div>
+                    <div class="h-24 rounded-xl bg-slate-200/60 border border-slate-200/80 flex items-center justify-center text-xs text-slate-400">Fin del contenido</div>
+                  </div>
+                </div>
+
+                <!-- ESCENA PARALLAX -->
+                <div id="sim-parallax-scene" class="hidden relative h-[760px] overflow-hidden bg-gradient-to-b from-sky-900 via-indigo-900 to-slate-900">
+                  <!-- Capa de fondo lenta (0.3x) -->
+                  <div id="sim-px-bg" class="absolute inset-x-0 top-0 h-[520px] pointer-events-none will-change-transform">
+                    <svg viewBox="0 0 800 400" preserveAspectRatio="none" class="w-full h-full">
+                      <circle cx="640" cy="90" r="42" fill="#fde047" opacity="0.9" />
+                      <path d="M0,320 L150,150 L290,260 L450,110 L620,250 L800,140 L800,400 L0,400 Z" fill="#312e81" />
+                      <path d="M0,360 L190,210 L360,310 L540,180 L720,290 L800,230 L800,400 L0,400 Z" fill="#1e1b4b" />
+                    </svg>
+                  </div>
+                  <!-- Capa frontal rápida (1.0x - flujo normal) -->
+                  <div class="relative z-10 p-6 space-y-48">
+                    <div class="bg-white/95 backdrop-blur rounded-2xl p-5 shadow-xl max-w-sm">
+                      <span class="text-xs font-bold uppercase text-indigo-600">Velocidad frontal: 1.0x</span>
+                      <h4 class="font-bold text-slate-900 mt-1">Haz scroll hacia abajo</h4>
+                      <p class="text-xs text-slate-600 mt-1">Observa cómo las montañas del fondo se mueven mucho más despacio (0.3x) que estas tarjetas.</p>
+                    </div>
+                    <div class="bg-white/95 backdrop-blur rounded-2xl p-5 shadow-xl max-w-sm ml-auto">
+                      <span class="text-xs font-bold uppercase text-emerald-600">Sensación de profundidad</span>
+                      <h4 class="font-bold text-slate-900 mt-1">Efecto ventanilla de tren</h4>
+                      <p class="text-xs text-slate-600 mt-1">Al separar velocidades entre fondo y primer plano, el ojo percibe distancia real.</p>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PATRÓN RELATIVE + ABSOLUTE Y EJE Z-INDEX -->
+    <section id="practica" class="scroll-mt-24 space-y-10">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">6.2. Patrón práctico: <code class="font-mono text-indigo-600">relative</code> + <code class="font-mono text-rose-600">absolute</code> y <code class="font-mono text-amber-600">z-index</code></h2>
+        <p class="text-slate-600 mt-1">La combinación más usada en desarrollo web diario y cómo controlar qué elemento se dibuja encima.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Patrón Tarjeta + Etiqueta -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-6">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">1. Tarjeta con etiqueta en la esquina</h3>
+            <p class="text-sm text-slate-600 mb-5">
+              El padre (<code class="font-mono text-xs bg-slate-100 px-1 rounded">.tarjeta</code>) recibe <code class="font-mono text-xs bg-indigo-50 text-indigo-700 px-1 rounded">position: relative</code> para servir de ancla, y la insignia (<code class="font-mono text-xs bg-slate-100 px-1 rounded">.etiqueta-nuevo</code>) usa <code class="font-mono text-xs bg-rose-50 text-rose-700 px-1 rounded">position: absolute</code>.
+            </p>
+
+            <!-- Demo visual en vivo -->
+            <div class="bg-slate-100 rounded-2xl p-6 flex items-center justify-center">
+              <div class="relative w-64 bg-white p-5 rounded-xl border border-slate-200 shadow-md">
+                <span class="absolute top-[10px] right-[10px] bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-md shadow-sm">
+                  NUEVO
+                </span>
+                <div class="h-24 rounded-lg bg-gradient-to-tr from-indigo-500 to-sky-400 mb-4 flex items-center justify-center text-white font-semibold text-sm">
+                  Producto Destacado
+                </div>
+                <h4 class="font-bold text-slate-900 text-base">Auriculares Pro</h4>
+                <p class="text-xs text-slate-500 mt-1">La etiqueta roja no empuja el contenido ni altera la altura de la tarjeta.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Código CSS copiable -->
+          <div class="bg-slate-900 rounded-2xl p-4 text-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono text-slate-400">CSS</span>
+              <button type="button" onclick="copyCode('code-pattern')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg transition">Copiar</button>
+            </div>
+            <pre id="code-pattern" class="font-mono text-xs text-sky-300 overflow-x-auto leading-relaxed">.tarjeta {
+  position: relative; /* Crea el contexto de referencia */
+  width: 250px;
+  padding: 20px;
+  border: 1px solid #ccc;
+}
+
+.etiqueta-nuevo {
+  position: absolute; /* Se posiciona respecto a .tarjeta */
+  top: 10px;
+  right: 10px;
+  background: #e63946;
+  color: white;
+  padding: 4px 8px;
+}</pre>
+          </div>
+        </div>
+
+        <!-- Demo interactiva de z-index -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-6">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">2. El eje de profundidad: <code class="font-mono text-amber-600">z-index</code></h3>
+            <p class="text-sm text-slate-600 mb-5">
+              Las tres cajas de esta demo se comparan dentro del mismo contexto de apilamiento. Ajusta su <code class="font-mono text-xs bg-slate-100 px-1 rounded">z-index</code> para cambiar el orden de las capas.
+            </p>
+
+            <p class="text-sm text-slate-600 mb-5">Si una caja A con <code>position: relative; z-index: 1</code> contiene un hijo con <code>z-index: 9999</code>, todo el contexto de A queda por debajo de una caja hermana B con <code>z-index: 2</code>. El valor del hijo solo ordena capas dentro de A.</p>
+
+            <!-- Escenario de 3 capas superpuestas -->
+            <div class="relative h-52 bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden mb-5">
+              <div id="z-layer-a" style="z-index: 1;" class="absolute top-6 left-8 w-36 h-28 rounded-xl bg-indigo-600 text-white p-3 shadow-lg border-2 border-white transition-all">
+                <span class="font-bold text-sm block">Capa A</span>
+                <span id="z-label-a" class="font-mono text-xs opacity-90">z-index: 1</span>
+              </div>
+              <div id="z-layer-b" style="z-index: 2;" class="absolute top-12 left-24 w-36 h-28 rounded-xl bg-emerald-600 text-white p-3 shadow-lg border-2 border-white transition-all">
+                <span class="font-bold text-sm block">Capa B</span>
+                <span id="z-label-b" class="font-mono text-xs opacity-90">z-index: 2</span>
+              </div>
+              <div id="z-layer-c" style="z-index: 3;" class="absolute top-18 left-40 w-36 h-28 rounded-xl bg-amber-500 text-white p-3 shadow-lg border-2 border-white transition-all" style="top: 4.5rem;">
+                <span class="font-bold text-sm block">Capa C</span>
+                <span id="z-label-c" class="font-mono text-xs opacity-90">z-index: 3</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles de z-index -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-center">
+              <div class="text-xs font-bold text-indigo-800 mb-2">Capa A</div>
+              <div class="flex items-center justify-center gap-2">
+                <button type="button" onclick="changeZ('a', -1)" class="w-7 h-7 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-700 hover:bg-indigo-100">-</button>
+                <span id="z-val-a" class="font-mono font-bold text-sm w-5">1</span>
+                <button type="button" onclick="changeZ('a', 1)" class="w-7 h-7 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-700 hover:bg-indigo-100">+</button>
+              </div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3 text-center">
+              <div class="text-xs font-bold text-emerald-800 mb-2">Capa B</div>
+              <div class="flex items-center justify-center gap-2">
+                <button type="button" onclick="changeZ('b', -1)" class="w-7 h-7 rounded-lg bg-white border border-emerald-200 font-bold text-emerald-700 hover:bg-emerald-100">-</button>
+                <span id="z-val-b" class="font-mono font-bold text-sm w-5">2</span>
+                <button type="button" onclick="changeZ('b', 1)" class="w-7 h-7 rounded-lg bg-white border border-emerald-200 font-bold text-emerald-700 hover:bg-emerald-100">+</button>
+              </div>
+            </div>
+            <div class="bg-amber-50 border border-amber-100 rounded-xl p-3 text-center">
+              <div class="text-xs font-bold text-amber-800 mb-2">Capa C</div>
+              <div class="flex items-center justify-center gap-2">
+                <button type="button" onclick="changeZ('c', -1)" class="w-7 h-7 rounded-lg bg-white border border-amber-200 font-bold text-amber-700 hover:bg-amber-100">-</button>
+                <span id="z-val-c" class="font-mono font-bold text-sm w-5">3</span>
+                <button type="button" onclick="changeZ('c', 1)" class="w-7 h-7 rounded-lg bg-white border border-amber-200 font-bold text-amber-700 hover:bg-amber-100">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sticky-y-anclas" class="scroll-mt-24">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+        <h2 class="text-xl font-bold text-slate-900">6.3. Cabecera adherente y enlaces a anclas</h2>
+        <p class="text-sm text-slate-600">Con <code>position: sticky; top: 0;</code>, la cabecera se queda arriba al llegar al borde del área de desplazamiento. Si un enlace a <code>#horarios</code> desplaza el título debajo de la cabecera, aplica <code>scroll-margin-top</code> al elemento de destino. Usa un margen igual o ligeramente superior a la altura de la cabecera.</p>
+        <pre class="font-mono text-sm bg-slate-900 text-emerald-300 rounded-xl p-4 overflow-x-auto"><code>.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+}
+
+#horarios {
+  scroll-margin-top: 5rem;
+}</code></pre>
+        <p class="text-sm text-slate-600">Pruébalo en esta guía. Los enlaces del menú superior dejan espacio para la cabecera mediante <code>scroll-margin-top</code>.</p>
+      </div>
+    </section>
+
+    <!-- EFECTO PARALLAX -->
+    <section id="parallax" class="scroll-mt-24 space-y-10">
+      <div class="bg-slate-900 text-white rounded-3xl p-8 sm:p-10 shadow-xl">
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Profundidad en movimiento</span>
+        <h2 class="text-2xl sm:text-3xl font-bold mt-1 mb-3">El efecto Parallax en CSS</h2>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+          Imagina que miras por la <strong>ventanilla de un tren en marcha</strong>: los árboles cercanos pasan rapidísimo, pero las montañas lejanas casi ni se mueven. El <strong>parallax</strong> replica esa ilusión en una web haciendo que el fondo se desplace a una velocidad distinta que el contenido en primer plano.
+        </p>
+        <p class="text-slate-300 text-sm mt-3">Con <code>prefers-reduced-motion: reduce</code>, puedes conservar el paisaje y usar <code>background-attachment: scroll</code> para eliminar el desplazamiento a distinta velocidad.</p>
+      </div>
+
+      <!-- Los 3 métodos -->
+      <div class="space-y-8">
+
+        <!-- MÉTODO A: background-attachment: fixed -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <div class="space-y-4">
+              <span class="inline-block text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">Método 1</span>
+              <h3 class="text-xl font-bold text-slate-900">Parallax clásico (<code class="font-mono text-base text-indigo-700">background-attachment: fixed</code>)</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Es la técnica más sencilla: fija la imagen de fondo respecto a la ventana del navegador mientras el contenedor se desliza por encima, creando un efecto de "ventana".
+              </p>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900">
+                <strong>Limitación importante:</strong> Muchos navegadores móviles (especialmente iOS Safari) desactivan <code class="font-mono">background-attachment: fixed</code> por motivos de rendimiento.
+              </div>
+              <div class="bg-slate-900 rounded-2xl p-4 text-slate-100">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-mono text-slate-400">CSS</span>
+                  <button type="button" onclick="copyCode('code-px-1')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg transition">Copiar</button>
+                </div>
+                <pre id="code-px-1" class="font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">.seccion-parallax {
+  height: 500px;
+  background-image: url("montana.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* Fondo fijo al viewport */
+}</pre>
+              </div>
+            </div>
+
+            <!-- Mini Demo A -->
+            <div>
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Demostración (haz scroll en esta página)</div>
+              <div class="demo-parallax-classic h-72 rounded-2xl flex items-center justify-center p-6 text-center shadow-inner border border-slate-200">
+                <div class="bg-slate-900/70 backdrop-blur-sm text-white px-5 py-4 rounded-xl border border-white/15">
+                  <div class="font-bold text-base">Efecto Ventana</div>
+                  <p class="text-xs text-slate-200 mt-1">Al hacer scroll en la página, el paisaje permanece anclado al viewport.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MÉTODO B: position: sticky -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <div class="space-y-4">
+              <span class="inline-block text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">Método 2</span>
+              <h3 class="text-xl font-bold text-slate-900">Capas apiladas (<code class="font-mono text-base text-emerald-700">position: sticky; top: 0;</code>)</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Cada sección ocupa toda la altura disponible y se queda pegada arriba. Al hacer <em>scroll</em>, la siguiente sección sube y cubre a la anterior como si fueran cartas apiladas.
+              </p>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-900">
+                <strong>Ventaja:</strong> Funciona de forma fluida tanto en ordenadores como en móviles sin necesidad de JavaScript.
+              </div>
+              <div class="bg-slate-900 rounded-2xl p-4 text-slate-100">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-mono text-slate-400">CSS</span>
+                  <button type="button" onclick="copyCode('code-px-2')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg transition">Copiar</button>
+                </div>
+                <pre id="code-px-2" class="font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">.panel {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}</pre>
+              </div>
+            </div>
+
+            <!-- Mini Demo B (Desplazable internamente) -->
+            <div>
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Demostración (haz scroll dentro del recuadro)</div>
+              <div tabindex="0" role="region" aria-label="Demostración de paneles adherentes" class="h-72 overflow-y-auto custom-scroll rounded-2xl border border-slate-300 shadow-inner relative">
+                <div class="sticky top-0 h-72 bg-gradient-to-br from-indigo-600 to-indigo-800 text-white p-6 flex flex-col justify-center items-center text-center">
+                  <span class="text-xs font-mono uppercase opacity-75">Panel 1</span>
+                  <h4 class="text-2xl font-bold mt-1">Sección inicial</h4>
+                  <p class="text-xs opacity-90 mt-2">Desliza hacia abajo para ver cómo sube el Panel 2.</p>
+                </div>
+                <div class="sticky top-0 h-72 bg-gradient-to-br from-emerald-600 to-teal-800 text-white p-6 flex flex-col justify-center items-center text-center shadow-2xl">
+                  <span class="text-xs font-mono uppercase opacity-75">Panel 2</span>
+                  <h4 class="text-2xl font-bold mt-1">Cubre al anterior</h4>
+                  <p class="text-xs opacity-90 mt-2">El Panel 1 se queda quieto mientras este sube por encima.</p>
+                </div>
+                <div class="sticky top-0 h-72 bg-gradient-to-br from-slate-800 to-slate-950 text-white p-6 flex flex-col justify-center items-center text-center shadow-2xl">
+                  <span class="text-xs font-mono uppercase opacity-75">Panel 3</span>
+                  <h4 class="text-2xl font-bold mt-1">Última carta apilada</h4>
+                  <p class="text-xs opacity-90 mt-2">100% CSS puro con position: sticky.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MÉTODO C: Parallax 3D Real -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <div class="space-y-4">
+              <span class="inline-block text-xs font-bold uppercase tracking-wider bg-purple-100 text-purple-700 px-3 py-1 rounded-full">Método 3</span>
+              <h3 class="text-xl font-bold text-slate-900">Parallax 3D real (<code class="font-mono text-base text-purple-700">perspective</code> + <code class="font-mono text-base text-purple-700">translateZ</code>)</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Crea un espacio 3D con <code class="font-mono text-xs bg-slate-100 px-1 rounded">perspective</code> y aleja la capa de fondo en el eje Z (<code class="font-mono text-xs bg-slate-100 px-1 rounded">translateZ(-10px)</code>). Al estar más lejos, el navegador la desplaza más despacio al hacer <em>scroll</em>; luego se compensa su tamaño con <code class="font-mono text-xs bg-slate-100 px-1 rounded">scale(2)</code>.
+              </p>
+              <div class="bg-slate-900 rounded-2xl p-4 text-slate-100">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-mono text-slate-400">CSS</span>
+                  <button type="button" onclick="copyCode('code-px-3')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg transition">Copiar</button>
+                </div>
+                <pre id="code-px-3" class="font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">.contenedor-parallax {
+  height: 100vh;
+  overflow-y: auto;
+  perspective: 10px; /* Crea el espacio 3D */
+}
+
+.capa-fondo {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(-10px) scale(2);
+  z-index: -1;
+}
+
+.capa-contenido {
+  position: relative; /* Z = 0, velocidad normal */
+}</pre>
+              </div>
+            </div>
+
+            <!-- Mini Demo C (3D real desplazable) -->
+            <div>
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Demostración 3D (haz scroll dentro del recuadro)</div>
+              <div tabindex="0" role="region" aria-label="Demostración de parallax 3D" class="parallax-3d-wrapper custom-scroll border border-slate-300 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 shadow-inner">
+                <div class="parallax-3d-group">
+                  <!-- Capa lejana -->
+                  <div class="parallax-3d-back flex items-center justify-center">
+                    <svg viewBox="0 0 600 400" preserveAspectRatio="none" class="w-full h-full opacity-80">
+                      <circle cx="480" cy="80" r="35" fill="#facc15" />
+                      <path d="M0,340 L120,160 L260,290 L410,120 L600,270 L600,400 L0,400 Z" fill="#4338ca" />
+                    </svg>
+                  </div>
+                  <!-- Capa intermedia -->
+                  <div class="parallax-3d-mid flex items-end">
+                    <svg viewBox="0 0 600 220" preserveAspectRatio="none" class="w-full h-56 opacity-90">
+                      <path d="M0,220 L90,90 L220,180 L380,60 L510,160 L600,110 L600,220 Z" fill="#1e1b4b" />
+                    </svg>
+                  </div>
+                  <!-- Capa frontal -->
+                  <div class="parallax-3d-front p-6 space-y-44">
+                    <div class="bg-white/95 text-slate-900 p-4 rounded-xl shadow-lg max-w-xs">
+                      <div class="text-xs font-bold text-purple-600 uppercase">Capa Z = 0</div>
+                      <p class="text-xs text-slate-600 mt-1">Baja por este contenedor para ver 3 profundidades distintas en CSS puro.</p>
+                    </div>
+                    <div class="bg-white/95 text-slate-900 p-4 rounded-xl shadow-lg max-w-xs ml-auto">
+                      <div class="text-xs font-bold text-indigo-600 uppercase">translateZ(-10px)</div>
+                      <p class="text-xs text-slate-600 mt-1">El sol y las montañas lejanas se mueven a la mitad de velocidad.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-16 py-8 text-center text-sm text-slate-500">
+    <div class="max-w-6xl mx-auto px-4">
+      Guía interactiva de Posicionamiento CSS y Efecto Parallax — Archivo HTML autocontenido.
+    </div>
+  </footer>
+
+  <!-- LÓGICA JAVASCRIPT -->
+  <script>
+    /**
+     * Utilidad para copiar código al portapapeles usando document.execCommand('copy')
+     * compatible con iframes y entornos locales sin usar alert().
+     */
+    function copyCode(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.innerText;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        const copied = document.execCommand('copy');
+        showToast(copied ? 'Código copiado al portapapeles' : 'No se pudo copiar automáticamente');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-msg');
+      msg.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    /**
+     * DEMO INTERACTIVA DE Z-INDEX
+     */
+    const zState = { a: 1, b: 2, c: 3 };
+    function changeZ(layer, delta) {
+      zState[layer] = Math.max(0, Math.min(20, zState[layer] + delta));
+      const box = document.getElementById(`z-layer-${layer}`);
+      const label = document.getElementById(`z-label-${layer}`);
+      const val = document.getElementById(`z-val-${layer}`);
+      if (box) box.style.zIndex = zState[layer];
+      if (label) label.textContent = `z-index: ${zState[layer]}`;
+      if (val) val.textContent = zState[layer];
+    }
+
+    /**
+     * SIMULADOR INTERACTIVO ("LABORATORIO EN VIVO")
+     */
+    const MODES = {
+      static: {
+        title: 'position: static',
+        flow: 'Flujo normal',
+        ref: 'Flujo del documento',
+        desc: 'La Caja 2 sigue la fila normal entre la Caja 1 y la Caja 3. Ignora los valores de top y left.',
+        allowOffset: false,
+      },
+      relative: {
+        title: 'position: relative',
+        flow: 'Conserva hueco',
+        ref: 'Su posición original',
+        desc: 'La Caja 2 se desplaza desde su sitio original, pero deja su hueco reservado (borde punteado). La Caja 3 no se mueve.',
+        allowOffset: true,
+      },
+      absolute: {
+        title: 'position: absolute',
+        flow: 'Sale del flujo',
+        ref: '.contenedor-padre',
+        desc: 'La Caja 2 sale de la fila (la Caja 3 sube a ocupar su sitio) y se posiciona desde la esquina del contenedor padre.',
+        allowOffset: true,
+      },
+      fixed: {
+        title: 'position: fixed',
+        flow: 'Sale del flujo',
+        ref: 'Ventana (Viewport)',
+        desc: 'La Caja 2 se pega al cristal de la ventana simulada. Prueba a mover el Scroll: ¡permanece siempre en el mismo lugar!',
+        allowOffset: true,
+      },
+      sticky: {
+        title: 'position: sticky',
+        flow: 'Híbrido',
+        ref: 'Borde superior del scroll',
+        desc: 'Empieza en la fila normal, pero al bajar con el Scroll se queda pegada a la distancia "top" mientras su padre siga visible.',
+        allowOffset: true,
+      },
+      parallax: {
+        title: 'Efecto Parallax',
+        flow: 'Capas a distinta velocidad',
+        ref: 'Progreso del Scroll',
+        desc: 'Mueve el control de Scroll: el fondo de montañas se desplaza a 0.3x mientras las tarjetas frontales suben a velocidad normal (1.0x).',
+        allowOffset: false,
+      }
+    };
+
+    let currentMode = 'relative';
+    let isSyncingScroll = false;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const modeButtons = document.querySelectorAll('.mode-btn');
+    const sliderTop = document.getElementById('slider-top');
+    const sliderLeft = document.getElementById('slider-left');
+    const sliderScroll = document.getElementById('slider-scroll');
+    const valTop = document.getElementById('val-top');
+    const valLeft = document.getElementById('val-left');
+    const valScroll = document.getElementById('val-scroll');
+    const disabledNote = document.getElementById('slider-disabled-note');
+
+    const simModeTitle = document.getElementById('sim-mode-title');
+    const simFlowBadge = document.getElementById('sim-flow-badge');
+    const simModeDesc = document.getElementById('sim-mode-desc');
+    const simRefLabel = document.getElementById('sim-ref-label');
+    const simCssCode = document.getElementById('sim-css-code');
+
+    const simViewportFrame = document.getElementById('sim-viewport-frame');
+    const simScrollArea = document.getElementById('sim-scroll-area');
+    const simBoxesScene = document.getElementById('sim-boxes-scene');
+    const simParallaxScene = document.getElementById('sim-parallax-scene');
+    const simPxBg = document.getElementById('sim-px-bg');
+
+    const simParent = document.getElementById('sim-parent');
+    const simBox2Slot = document.getElementById('sim-box2-slot');
+    const simGhost = document.getElementById('sim-ghost');
+    const simBox2 = document.getElementById('sim-box2');
+    const simBox2Sub = document.getElementById('sim-box2-sub');
+    const simFixedLayer = document.getElementById('sim-fixed-layer');
+    const simFixedBox = document.getElementById('sim-fixed-box');
+
+    function updateSimulator() {
+      const cfg = MODES[currentMode];
+      const topPx = parseInt(sliderTop.value, 10);
+      const leftPx = parseInt(sliderLeft.value, 10);
+
+      valTop.textContent = `${topPx}px`;
+      valLeft.textContent = `${leftPx}px`;
+
+      // Actualizar botones activos
+      modeButtons.forEach(btn => {
+        const active = btn.dataset.mode === currentMode;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.className = active
+          ? 'mode-btn px-4 py-2 rounded-xl text-sm font-mono font-semibold transition border bg-indigo-600 text-white border-indigo-600 shadow-sm'
+          : 'mode-btn px-4 py-2 rounded-xl text-sm font-mono font-semibold transition border bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:text-indigo-600';
+      });
+
+      // Textos descriptivos
+      simModeTitle.textContent = cfg.title;
+      simFlowBadge.textContent = cfg.flow;
+      simModeDesc.textContent = currentMode === 'parallax' && reducedMotion.matches
+        ? 'El fondo se desplaza junto al contenido porque está activada la preferencia de movimiento reducido.'
+        : cfg.desc;
+      simRefLabel.textContent = cfg.ref;
+
+      // Habilitar o deshabilitar deslizadores top/left
+      sliderTop.disabled = !cfg.allowOffset;      sliderLeft.disabled = !cfg.allowOffset;
+      sliderTop.classList.toggle('opacity-40', !cfg.allowOffset);
+      sliderLeft.classList.toggle('opacity-40', !cfg.allowOffset);
+      disabledNote.classList.toggle('hidden', cfg.allowOffset);
+
+      // Reset visual de escenas
+      const isParallax = currentMode === 'parallax';
+      simBoxesScene.classList.toggle('hidden', isParallax);
+      simParallaxScene.classList.toggle('hidden', !isParallax);
+      simFixedLayer.classList.add('hidden');
+      simGhost.classList.add('hidden');
+      simBox2Slot.classList.remove('hidden');
+      simBox2.classList.remove('hidden');
+
+      // Reset bordes resaltados de referencia
+      simParent.classList.remove('border-rose-500', 'bg-rose-50/30');
+      simParent.classList.add('border-slate-400');
+      simViewportFrame.classList.remove('border-purple-500', 'border-emerald-500');
+      simViewportFrame.classList.add('border-slate-300');
+
+      // Reset estilos inline de Caja 2
+      simBox2.style.position = 'static';
+      simBox2.style.top = '';
+      simBox2.style.left = '';
+      simBox2.style.zIndex = '';
+      simBox2.className = 'w-52 px-4 py-3 rounded-xl text-white font-semibold text-sm shadow-md border-2 transition-all duration-150';
+
+      if (currentMode === 'static') {
+        simBox2.classList.add('bg-slate-600', 'border-slate-400');
+        simBox2Sub.textContent = 'position: static';
+        simCssCode.textContent = `.caja-2 {\n  position: static;\n  /* top y left se ignoran */\n}`;
+      } else if (currentMode === 'relative') {
+        simGhost.classList.remove('hidden');
+        simBox2.classList.add('bg-indigo-600', 'border-indigo-300');
+        simBox2.style.position = 'absolute'; // Superpuesto al hueco para mantener exactitud visual
+        simBox2.style.top = `${topPx}px`;
+        simBox2.style.left = `${leftPx}px`;
+        simBox2.style.zIndex = '10';
+        simBox2Sub.textContent = `relative (${topPx}px, ${leftPx}px)`;
+        simCssCode.textContent = `.caja-2 {\n  position: relative;\n  top: ${topPx}px;\n  left: ${leftPx}px;\n}`;
+      } else if (currentMode === 'absolute') {
+        simBox2Slot.classList.add('hidden');
+        simParent.classList.remove('border-slate-400');
+        simParent.classList.add('border-rose-500', 'bg-rose-50/30');
+        // Colocamos la caja 2 directamente como hija visual absoluta del padre
+        simBox2Slot.classList.remove('hidden');
+        simBox2Slot.style.position = 'static';
+        simBox2.classList.add('bg-rose-600', 'border-rose-300');
+        simBox2.style.position = 'absolute';
+        simBox2.style.top = `${topPx}px`;
+        simBox2.style.left = `${leftPx}px`;
+        simBox2.style.zIndex = '20';
+        simBox2Sub.textContent = `absolute (${topPx}px, ${leftPx}px)`;
+        simCssCode.textContent = `.contenedor-padre {\n  position: relative;\n}\n.caja-2 {\n  position: absolute;\n  top: ${topPx}px;\n  left: ${leftPx}px;\n}`;
+      } else if (currentMode === 'fixed') {
+        simBox2Slot.classList.add('hidden');
+        simFixedLayer.classList.remove('hidden');
+        simViewportFrame.classList.remove('border-slate-300');
+        simViewportFrame.classList.add('border-purple-500');
+        simFixedBox.style.position = 'absolute';
+        simFixedBox.style.top = `${topPx}px`;
+        simFixedBox.style.left = `${leftPx}px`;
+        simCssCode.textContent = `.caja-2 {\n  position: fixed;\n  top: ${topPx}px;\n  left: ${leftPx}px;\n}`;
+      } else if (currentMode === 'sticky') {
+        simViewportFrame.classList.remove('border-slate-300');
+        simViewportFrame.classList.add('border-emerald-500');
+        simBox2Slot.style.position = 'sticky';
+        simBox2Slot.style.top = `${topPx}px`;
+        simBox2Slot.style.zIndex = '20';
+        simBox2.classList.add('bg-emerald-600', 'border-emerald-300');
+        simBox2.style.position = 'relative';
+        simBox2.style.left = `${leftPx}px`;
+        simBox2Sub.textContent = `sticky (top: ${topPx}px)`;
+        simCssCode.textContent = `.caja-2 {\n  position: sticky;\n  top: ${topPx}px;\n  left: ${leftPx}px;\n}`;
+      } else if (currentMode === 'parallax') {
+        simCssCode.textContent = `/* Fondo más lento (0.3x) que el contenido (1.0x) */\n.capa-fondo {\n  transform: translateY(calc(var(--scroll) * 0.7));\n}`;
+        updateParallaxTransform();
+      }
+
+      // Reset sticky en slot si no es sticky
+      if (currentMode !== 'sticky') {
+        simBox2Slot.style.position = currentMode === 'absolute' ? 'static' : 'relative';
+        simBox2Slot.style.top = '';
+        simBox2Slot.style.zIndex = '';
+      }
+    }
+
+    function updateParallaxTransform() {
+      if (currentMode !== 'parallax') return;
+      const scrollTop = simScrollArea.scrollTop;
+      // Al desplazar hacia abajo, movemos el fondo 0.7x hacia abajo para que visualmente avance solo a 0.3x
+      simPxBg.style.transform = reducedMotion.matches ? '' : `translateY(${scrollTop * 0.7}px)`;
+    }
+
+    // Eventos de botones de modo
+    modeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode;
+        updateSimulator();
+      });
+    });
+
+    // Eventos de deslizadores top y left
+    sliderTop.addEventListener('input', updateSimulator);
+    sliderLeft.addEventListener('input', updateSimulator);
+
+    // Sincronización bidireccional: Slider de Scroll <-> Scroll real del contenedor
+    sliderScroll.addEventListener('input', () => {
+      isSyncingScroll = true;
+      const pct = parseInt(sliderScroll.value, 10);
+      valScroll.textContent = `${pct}%`;
+      const maxScroll = simScrollArea.scrollHeight - simScrollArea.clientHeight;
+      simScrollArea.scrollTop = (pct / 100) * maxScroll;
+      updateParallaxTransform();
+      requestAnimationFrame(() => { isSyncingScroll = false; });
+    });
+
+    simScrollArea.addEventListener('scroll', () => {
+      updateParallaxTransform();
+      if (isSyncingScroll) return;
+      const maxScroll = simScrollArea.scrollHeight - simScrollArea.clientHeight;
+      const pct = maxScroll > 0 ? Math.round((simScrollArea.scrollTop / maxScroll) * 100) : 0;
+      sliderScroll.value = pct;
+      valScroll.textContent = `${pct}%`;
+    });
+
+    reducedMotion.addEventListener('change', updateSimulator);
+
+    // Inicializar al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSimulator();
+    });
+  </script>
+</body>
+</html>
