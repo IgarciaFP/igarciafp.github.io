@@ -5,7 +5,7 @@
   'use strict';
   const loaderURL=new URL(document.currentScript.src);
   const root=new URL('../',loaderURL);
-  const version=loaderURL.searchParams.get('v')||'20261201120726-base4';
+  const version=loaderURL.searchParams.get('v')||'20261201122004-base4';
   const asset=path=>{const url=new URL(path,root);url.searchParams.set('v',version);return url;};
   let encryptedBundle=null,protectedFolder='',initialEmail='';
   const fetchAsset=async path=>{
@@ -56,7 +56,9 @@
     const wanted=(params.get('a')||'').trim().toLowerCase();
     const match=/^(diw|dwec|ssii)\/([a-z0-9][a-z0-9-]{0,59})$/.exec(wanted);
     if(!match){notFound();return;}
-    const [,mod,slug]=match,folder=`actividades/${mod}/${slug}/`;
+    const [,mod]=match;
+    const route=window.LabActivityRoutes.resolve(wanted);
+    const slug=route.identity.slice(mod.length+1),folder=`actividades/${route.key}/`;
     const common=await read('contenido/config.json').then(r=>r.json());
     // Sin respuesta positiva del servidor no se carga el contenido de la actividad.
     const server=String(common.control?.servidor||'').replace(/\/+$/,'');
