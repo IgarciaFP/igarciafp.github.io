@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Accesibilidad web con WCAG 2.2, HTML semántico, ARIA, modos de escritura y propiedades lógicas CSS.">
+  <title>UD07 · Accesibilidad web · DIW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/apuntes.css">
+  <script>try { if (localStorage.getItem('apuntes-tema') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (error) {}</script>
+  <script src="/assets/prism.min.js" defer></script>
+  <script src="/assets/apuntes.js" defer></script>
+  <style>
+    .ud07-salto {
+      position: fixed;
+      z-index: 10001;
+      inset-block-start: .5rem;
+      inset-inline-start: .5rem;
+      transform: translateY(calc(-100% - 1rem));
+      padding: .65rem 1rem;
+      background: var(--bg-card);
+      color: var(--text-strong);
+    }
+
+    .ud07-salto:focus { transform: none; }
+    .ud07-tabla table { table-layout: fixed; }
+    .ud07-tabla caption { padding-block: .5rem; text-align: start; font-weight: 700; }
+    .ud07-tabla :is(th, td) { text-align: start; vertical-align: top; }
+    .ud07-tabla th[scope="row"] { background: transparent; }
+    .ud07-tabla th[scope="col"]:first-child { inline-size: 32%; }
+    .ud07-criterios th:nth-child(2) { inline-size: 18%; }
+    .ud07-tabla code { white-space: normal; overflow-wrap: anywhere; }
+
+    @media (max-width: 40rem) {
+      .ud07-tabla :is(th, td) { padding: .5rem .3rem; }
+      .ud07-tabla th[scope="col"] { letter-spacing: normal; }
+    }
+
+    #modo-escritura {
+      display: block;
+      max-inline-size: 100%;
+      min-block-size: 2.75rem;
+      margin-block: .5rem 1rem;
+      padding-inline: .5rem;
+      font: inherit;
+      color: var(--text-strong);
+      background: var(--bg-card);
+      border: 1px solid var(--text-muted);
+      border-radius: var(--radius-sm);
+    }
+
+    #modo-escritura:focus-visible,
+    .ud07-lab button:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    .ud07-direcciones {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    }
+
+    .ud07-direcciones figure {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: .75rem;
+      min-inline-size: 0;
+      margin-block: 0 1rem;
+    }
+
+    .ud07-direcciones figcaption code { overflow-wrap: anywhere; }
+
+    .ud07-muestra {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 9rem;
+      padding: 1.75rem;
+      border: 1px solid currentColor;
+      background: var(--primary-light);
+      color: var(--text-strong);
+      font-size: 1.25rem;
+      overflow-wrap: anywhere;
+    }
+
+    .ud07-muestra::before {
+      content: '';
+      position: absolute;
+      width: .65rem;
+      height: .65rem;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .ud07-muestra-fisica { border-left-width: .4rem; }
+    .ud07-muestra-fisica::before { top: .65rem; left: .65rem; }
+    .ud07-muestra-logica { border-inline-start-width: .4rem; }
+    .ud07-muestra-logica::before { inset-block-start: .65rem; inset-inline-start: .65rem; }
+    .ud07-direcciones[data-modo="vertical-rl"] .ud07-muestra { writing-mode: vertical-rl; }
+    .ud07-direcciones[data-modo="vertical-lr"] .ud07-muestra { writing-mode: vertical-lr; }
+
+    .ud07-lab .btn { min-block-size: 2.75rem; margin-block-end: .5rem; }
+    #estado-reserva { min-block-size: 1.7em; margin: 0; }
+
+    .ud07-dialogo {
+      max-inline-size: min(32rem, calc(100% - 2rem));
+      max-block-size: calc(100% - 2rem);
+      padding: 1.5rem;
+      border: 1px solid var(--text-muted);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      color: var(--text-dark);
+    }
+
+    .ud07-dialogo::backdrop { background: rgb(15 23 42 / .7); }
+
+    @media (forced-colors: active) {
+      .ud07-muestra::before { background: CanvasText; forced-color-adjust: none; }
+    }
+
+    @media print {
+      .ud07-salto { display: none; }
+    }
+  </style>
+  <noscript><style>
+    .tb-tools, .tb-toc, .tb-lupa, .tb-search { display: none !important; }
+    .sidebar-toc, .sidebar-toc:hover, .sidebar-toc:focus-within {
+      position: static; transform: none; visibility: visible;
+      width: 100%; height: auto; max-height: none;
+    }
+  </style></noscript>
+</head>
+<body id="top">
+<a class="ud07-salto" href="#contenido">Saltar al contenido</a>
+<header class="topbar"><a class="tb-brand" href="#top" aria-label="DIW · UD07, ir al principio"><span class="tb-brand-mod">DIW · </span>UD07</a><span class="tb-current" aria-hidden="true"></span><form class="tb-search" role="search" aria-label="Buscar en la unidad"><label class="sr-only" for="unit-search-input">Buscar en la unidad</label><input id="unit-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar en la unidad" aria-controls="unit-search-panel" aria-describedby="unit-search-status"><kbd class="tb-kbd" aria-hidden="true">/</kbd><div class="tb-drop" id="unit-search-panel"><p id="unit-search-status" role="status" aria-live="polite"></p><ol id="unit-search-results"></ol></div></form><div class="tb-tools"><div class="tb-seg" role="group" aria-label="Tema"><button type="button" aria-pressed="true" aria-label="Tema claro" title="Tema claro"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button><button type="button" aria-pressed="false" aria-label="Tema oscuro" title="Tema oscuro"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg></button></div></div><button class="tb-btn tb-lupa" type="button" aria-label="Buscar en la unidad" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg></button><button class="tb-btn tb-toc" type="button" aria-expanded="false" aria-controls="unit-toc"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12"/></svg><span>Contenidos</span></button></header>
+<nav class="sidebar-toc" id="unit-toc" aria-label="Contenidos de la unidad">
+<h4>Contenidos</h4>
+<ul>
+<li><a href="#wcag">1. Accesibilidad web y WCAG 2.2</a></li>
+<li><a href="#html-semantico">2. HTML semántico y estructura</a></li>
+<li><a href="#alternativas">3. Imágenes, iconos y multimedia</a></li>
+<li><a href="#teclado">4. Teclado, foco y orden de lectura</a></li>
+<li><a href="#formularios-accesibles">5. Formularios, instrucciones y errores</a></li>
+<li><a href="#aria">6. WAI-ARIA y componentes dinámicos</a></li>
+<li><details class="toc-group"><summary><a href="#direccion">7. Dirección de escritura y propiedades lógicas CSS</a></summary><ul>
+<li><a href="#ejes-escritura" class="subsection-link">Ejes y modos de escritura</a></li>
+<li><a href="#propiedades-logicas" class="subsection-link">Propiedades lógicas</a></li>
+<li><a href="#demo-direccion" class="subsection-link">Demostración en vivo</a></li>
+</ul></details></li>
+<li><a href="#diseno-accesible">8. Contraste, reajuste, interacción y movimiento</a></li>
+<li><a href="#auditoria">9. Cómo auditar y documentar una barrera</a></li>
+<li><details class="toc-group"><summary><a href="#practicas">10. Laboratorio y actividades</a></summary><ul>
+<li><a href="#laboratorio-ud07" class="subsection-link">Laboratorio en vivo</a></li>
+<li><a href="#actividades-ud07" class="subsection-link">Actividades de repaso</a></li>
+<li><a href="#proyecto-ud07" class="subsection-link">Proyecto</a></li>
+</ul></details></li>
+<li><a href="#recursos-ud07">11. Recursos de consulta</a></li>
+</ul>
+</nav>
+<div class="document-wrapper">
+<main class="document-container" id="contenido" tabindex="-1">
+<header class="header-banner">
+  <div class="header-top-row"><span class="module-tag">Diseño de Interfaces Web · 2º DAW</span></div>
+  <h1>UD07. Accesibilidad web</h1>
+  <p class="lead">Diseña interfaces que puedan percibirse, entenderse y manejarse con distintas formas de navegación y lectura.</p>
+</header>
+
+<section id="wcag">
+<h2>1. Accesibilidad web y WCAG 2.2</h2>
+<p>Una interfaz accesible permite completar la misma tarea aunque cambie la forma de percibir el contenido o de manejar el dispositivo. Piensa en una persona que usa un lector de pantalla, una que navega únicamente con teclado, otra que amplía el texto y otra que necesita instrucciones claras para recuperar un envío fallido. Una barrera suele aparecer cuando todo depende de un solo canal, como el color, el sonido, un gesto o el ratón.</p>
+<p>Las <a href="https://www.w3.org/TR/WCAG22/">Pautas de Accesibilidad para el Contenido Web (WCAG 2.2)</a> del W3C organizan el estándar en principios, pautas y criterios de conformidad comprobables. Los niveles son acumulativos: <strong>A</strong> exige los criterios A, <strong>AA</strong> exige A y AA, y <strong>AAA</strong> exige los tres. En esta unidad trabajaremos con <strong>WCAG 2.2 AA</strong> como objetivo técnico. Una revisión de criterios seleccionados sirve para localizar y corregir barreras. Para declarar conformidad se evalúan páginas completas y todos los pasos de los procesos incluidos, además de cumplir los demás requisitos de conformidad.</p>
+<div class="card ud07-tabla ud07-principios" data-kind="table" data-launch data-title="Los cuatro principios (POUR)">
+  <table>
+    <caption>Los cuatro principios (POUR)</caption>
+    <thead><tr><th scope="col">Principio</th><th scope="col">Pregunta para el equipo</th><th scope="col">Ejemplo</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Perceptible</th><td>¿Puedo recibir la información por una vía que pueda usar?</td><td>Texto alternativo, subtítulos y contraste.</td></tr>
+      <tr><th scope="row">Operable</th><td>¿Puedo navegar y actuar con mi dispositivo?</td><td>Teclado, foco visible y alternativas al arrastre.</td></tr>
+      <tr><th scope="row">Comprensible</th><td>¿Entiendo qué ocurre y cómo corregir un error?</td><td>Etiquetas claras, instrucciones y mensajes que expliquen la solución.</td></tr>
+      <tr><th scope="row">Robusto</th><td>¿El navegador y las ayudas técnicas identifican el control y su estado?</td><td>Roles nativos, nombres accesibles y estados actualizados.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>El número permite rastrear qué se ha comprobado. Por ejemplo, <strong>2.4.11</strong> significa principio 2, pauta 2.4 y criterio 2.4.11. Consulta el nivel, el texto y las excepciones en la <a href="https://www.w3.org/WAI/WCAG22/quickref/">referencia rápida de WCAG</a>.</p>
+<div class="card ud07-tabla ud07-criterios" data-kind="table" data-launch data-title="Criterios WCAG 2.2 para la práctica">
+  <table>
+    <caption>Criterios WCAG 2.2 para la práctica</caption>
+    <thead><tr><th scope="col">Criterio</th><th scope="col">Nivel</th><th scope="col">Qué comprobar</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1.1.1 Contenido no textual</th><td>A</td><td>Las imágenes transmiten información o función mediante una alternativa equivalente.</td></tr>
+      <tr><th scope="row">1.3.1 Información y relaciones</th><td>A</td><td>Encabezados, listas, tablas y controles reflejan relaciones mediante semántica.</td></tr>
+      <tr><th scope="row">1.4.1 Uso del color</th><td>A</td><td>Un error o estado incluye texto, forma u otra señal adicional.</td></tr>
+      <tr><th scope="row">1.4.3 Contraste mínimo</th><td>AA</td><td>4,5:1 para texto normal y 3:1 para texto grande, con las excepciones del criterio.</td></tr>
+      <tr><th scope="row">1.4.4 Cambio de tamaño del texto</th><td>AA</td><td>Se puede ampliar el texto al 200 % sin perder contenido ni funcionalidad, con las excepciones del criterio.</td></tr>
+      <tr><th scope="row">1.4.10 Reajuste</th><td>AA</td><td>Para páginas de desplazamiento vertical, a 320 píxeles CSS de ancho se conserva información y funcionalidad sin tener que desplazar en dos direcciones, salvo contenido que necesite dos dimensiones.</td></tr>
+      <tr><th scope="row">1.4.11 Contraste no textual</th><td>AA</td><td>Al menos 3:1 frente a colores adyacentes para información visual necesaria de controles y gráficos, cuando aplica.</td></tr>
+      <tr><th scope="row">2.1.1 Teclado / 2.1.2 Sin trampas de teclado</th><td>A</td><td>Se opera con teclado y se puede abandonar cada componente con un método disponible.</td></tr>
+      <tr><th scope="row">2.4.7 Foco visible / 2.4.11 Foco no oculto (mínimo)</th><td>AA</td><td>Se ve el foco y el componente enfocado nunca queda totalmente oculto por contenido creado por el autor.</td></tr>
+      <tr><th scope="row">2.5.3 Etiqueta en el nombre</th><td>A</td><td>El nombre accesible de un control incluye el texto de su etiqueta visible. Es buena práctica comenzar por ese texto.</td></tr>
+      <tr><th scope="row">2.5.7 Movimientos de arrastre</th><td>AA</td><td>Hay una alternativa de puntero sin arrastre, salvo las excepciones del criterio. Comprueba también el teclado.</td></tr>
+      <tr><th scope="row">2.5.8 Tamaño mínimo del objetivo</th><td>AA</td><td>24 × 24 píxeles CSS como referencia mínima, con excepciones como separación suficiente o enlace en línea.</td></tr>
+      <tr><th scope="row">3.1.1 Idioma de la página / 3.1.2 Idioma de las partes</th><td>A / AA</td><td>El idioma general y los cambios relevantes están marcados en HTML.</td></tr>
+      <tr><th scope="row">3.3.1 Identificación de errores / 3.3.3 Sugerencias ante errores</th><td>A / AA</td><td>Se identifica el campo y se explica cómo resolver el error cuando se conoce la corrección y es aplicable.</td></tr>
+      <tr><th scope="row">4.1.2 Nombre, función, valor / 4.1.3 Mensajes de estado</th><td>A / AA</td><td>Los controles exponen su nombre, rol y estado. Los avisos que son mensajes de estado se anuncian sin mover el foco.</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section id="html-semantico">
+<h2>2. HTML semántico y estructura</h2>
+<p>El navegador construye un árbol de accesibilidad a partir del DOM. Las tecnologías de apoyo consultan ese árbol para saber qué elementos son encabezados, enlaces o controles, qué nombre tienen y cuál es su estado. Inspecciona un botón con las herramientas del navegador y localiza su <strong>rol</strong> (<code>button</code>), su <strong>nombre</strong> («Descargar») y, si lo tiene, su <strong>estado</strong>.</p>
+<div class="card ud07-tabla ud07-elementos" data-kind="table" data-launch data-title="Elementos y atributos HTML">
+  <table>
+    <caption>Elementos y atributos HTML</caption>
+    <thead><tr><th scope="col">Elemento o atributo</th><th scope="col">Uso accesible</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>&lt;html lang="es"&gt;</code> y <code>lang</code> en fragmentos</th><td>Identifican el idioma y permiten elegir las reglas de pronunciación.</td></tr>
+      <tr><th scope="row"><code>&lt;title&gt;</code>, <code>&lt;h1&gt;</code> a <code>&lt;h6&gt;</code></th><td>Distingue la página en el navegador y estructura el contenido por niveles.</td></tr>
+      <tr><th scope="row"><code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;footer&gt;</code></th><td>Delimitan regiones. Si hay varias navegaciones, ponles nombres descriptivos.</td></tr>
+      <tr><th scope="row"><code>&lt;a href&gt;</code> y <code>&lt;button type&gt;</code></th><td>Usa enlaces para ir a destinos y botones para ejecutar acciones.</td></tr>
+      <tr><th scope="row"><code>&lt;ul&gt;</code>, <code>&lt;ol&gt;</code>, <code>&lt;li&gt;</code></th><td>Expresan agrupación y, en listas ordenadas, secuencia.</td></tr>
+      <tr><th scope="row"><code>&lt;label&gt;</code>, <code>&lt;fieldset&gt;</code>, <code>&lt;legend&gt;</code></th><td>Asocian etiquetas y agrupan campos por una pregunta o finalidad.</td></tr>
+      <tr><th scope="row"><code>&lt;details&gt;</code>, <code>&lt;summary&gt;</code></th><td>Implementan un desplegable nativo con estado y activación mediante teclado.</td></tr>
+      <tr><th scope="row"><code>&lt;dialog&gt;</code> y <code>showModal()</code></th><td>Ofrecen una base nativa para un diálogo modal. Ponle nombre, incorpora un cierre y verifica el retorno del foco.</td></tr>
+      <tr><th scope="row"><code>title</code> en <code>&lt;iframe&gt;</code></th><td>Identifica el marco por su contenido. Titular un marco no corrige barreras en la página incrustada.</td></tr>
+    </tbody>
+  </table>
+</div>
+<pre data-example-title="Regiones y enlace para saltar al contenido"><code class="language-html">&lt;a class=&quot;skip&quot; href=&quot;#contenido&quot;&gt;Saltar al contenido&lt;/a&gt;
+&lt;header&gt;&lt;p&gt;Agenda del centro&lt;/p&gt;&lt;/header&gt;
+&lt;nav aria-label=&quot;Navegación principal&quot;&gt;
+  &lt;ul&gt;&lt;li&gt;&lt;a href=&quot;/actividades/&quot;&gt;Actividades&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;/nav&gt;
+&lt;main id=&quot;contenido&quot; tabindex=&quot;-1&quot;&gt;
+  &lt;h1&gt;Actividades del centro&lt;/h1&gt;
+  &lt;h2&gt;Próximas actividades&lt;/h2&gt;
+  &lt;p&gt;Consulta las plazas disponibles.&lt;/p&gt;
+&lt;/main&gt;</code></pre>
+<p>Redacta enlaces que funcionen fuera de contexto: «Descargar horario del módulo (PDF)» ayuda más que «Pincha aquí». En tablas de datos, usa <code>&lt;caption&gt;</code> para el título, <code>&lt;th scope="col"&gt;</code> y <code>&lt;th scope="row"&gt;</code> para encabezados simples. En tablas complejas puedes asociar celdas y encabezados con <code>headers</code> e <code>id</code> o rediseñarlas como varias tablas sencillas.</p>
+</section>
+
+<section id="alternativas">
+<h2>3. Imágenes, iconos y multimedia</h2>
+<p>El texto alternativo depende del <strong>propósito</strong> de la imagen en ese lugar. Antes de redactarlo, pregúntate qué perdería el usuario si la imagen no cargara. Si un icono acompaña a un texto visible que ya explica la acción, evita anunciar lo mismo dos veces.</p>
+<div class="card ud07-tabla ud07-alt" data-kind="table" data-launch data-title="Decidir el atributo alt">
+  <table>
+    <caption>Decidir el atributo alt</caption>
+    <thead><tr><th scope="col">Tipo de imagen</th><th scope="col">Qué escribir</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Informativa</th><td>Alternativa breve que comunique el dato relevante en ese contexto.</td></tr>
+      <tr><th scope="row">Decorativa o redundante</th><td><code>alt=""</code>. Omitir el atributo puede hacer que se anuncie el nombre del archivo.</td></tr>
+      <tr><th scope="row">Funcional (único contenido de un enlace o botón)</th><td>Describe la acción o el destino. Ejemplo: «Descargar horario».</td></tr>
+      <tr><th scope="row">Compleja (mapa, infografía, gráfico)</th><td>Da una identificación breve en <code>alt</code> y los datos o explicación en contenido accesible cercano.</td></tr>
+      <tr><th scope="row">Imagen de texto</th><td>Incluye las palabras relevantes en la alternativa si no aparecen en otro sitio. Si es posible, ofrece texto HTML.</td></tr>
+    </tbody>
+  </table>
+</div>
+<pre data-example-title="Alternativas según el propósito de la imagen"><code class="language-html">&lt;img src=&quot;entrada.jpg&quot; alt=&quot;La entrada accesible está junto a la rampa del patio.&quot;&gt;
+&lt;img src=&quot;cenefa.svg&quot; alt=&quot;&quot;&gt;
+&lt;a href=&quot;horario.pdf&quot;&gt;
+  &lt;img src=&quot;descarga.svg&quot; alt=&quot;Descargar horario (PDF)&quot;&gt;
+&lt;/a&gt;
+&lt;button type=&quot;button&quot; aria-label=&quot;Cerrar aviso&quot;&gt;
+  &lt;svg aria-hidden=&quot;true&quot; focusable=&quot;false&quot; viewBox=&quot;0 0 16 16&quot;&gt;
+    &lt;path d=&quot;M3 3l10 10M13 3L3 13&quot; stroke=&quot;currentColor&quot;/&gt;
+  &lt;/svg&gt;
+&lt;/button&gt;</code></pre>
+<p>Un SVG informativo insertado en línea puede usar <code>role="img"</code> y <code>aria-labelledby</code> apuntando a un <code>&lt;title&gt;</code> con un <code>id</code> único. Si expresa datos complejos, añade un equivalente textual. En un SVG decorativo, <code>aria-hidden="true"</code> evita que se anuncie. Mantén fuera de ese SVG los controles que deban recibir foco.</p>
+<h3>Alternativas para audio y vídeo</h3>
+<ul>
+<li>En audio pregrabado sin vídeo, ofrece una transcripción que incluya intervenciones y sonidos significativos. Si el vídeo es mudo y comunica información, proporciona una alternativa textual o sonora equivalente.</li>
+<li>Para vídeo pregrabado con audio, incluye subtítulos accesibles que identifiquen hablantes y sonidos relevantes. Usa <code>&lt;track kind="captions" srclang="es" label="Español"&gt;</code> con un archivo WebVTT y comprueba la sincronización. Una transcripción puede facilitar la consulta, pero no sustituye los subtítulos exigidos.</li>
+<li>Para vídeo pregrabado con audio, el nivel AA exige audiodescripción de la información visual relevante cuando esta no está ya en la pista sonora. El nivel AA también incluye subtítulos para directo con audio en medios sincronizados.</li>
+<li>Prueba el reproductor con teclado, permite pausar cuando corresponda y evita iniciar por sorpresa contenido sonoro.</li>
+</ul>
+</section>
+
+<section id="teclado">
+<h2>4. Teclado, foco y orden de lectura</h2>
+<p>Recorre la página con <kbd>Tab</kbd> y <kbd>Mayús</kbd> + <kbd>Tab</kbd>. Activa enlaces con <kbd>Intro</kbd> y botones nativos con <kbd>Intro</kbd> o <kbd>Espacio</kbd>. Para controles compuestos consulta el patrón de teclado de APG: por ejemplo, las flechas suelen cambiar de pestaña dentro de un conjunto de pestañas.</p>
+<ol>
+<li>Da al DOM un orden que se entienda al leer y al recorrer los controles. Flex y Grid pueden cambiar la presentación visual sin cambiar necesariamente el orden de tabulación o de lectura. Comprueba qué secuencia resulta en cada tamaño de pantalla.</li>
+<li>Reserva <code>tabindex="0"</code> para elementos que deban entrar realmente en el orden de tabulación. Usa <code>tabindex="-1"</code> para enfocar mediante código ciertos destinos, como un resumen de errores o el contenido principal. Evita valores positivos y controles con clic en un <code>div</code>.</li>
+<li>Conserva un indicador de foco visible. Si usas encabezados fijos, reserva espacio con <code>scroll-padding-block-start</code> en el contenedor que se desplaza o <code>scroll-margin-block-start</code> en los destinos. Comprueba con teclado y zoom que el elemento enfocado se ve.</li>
+<li>Al cerrar un diálogo, devuelve el foco al control que lo abrió o a un destino lógico si aquel ya no existe. En un modal, el fondo debe quedar inactivo. Si un elemento se oculta, comprueba dónde queda el foco.</li>
+</ol>
+<pre data-example-title="Indicador de foco y espacio para una cabecera fija"><code class="language-css">:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid #4338ca;
+  outline-offset: 3px;
+}
+
+html {
+  /* Ajusta este valor a la altura real de la cabecera. */
+  scroll-padding-block-start: 5rem;
+}</code></pre>
+<p class="card" data-kind="key">Prueba un menú, formulario o diálogo sin ratón. Anota dónde se ve el foco, qué teclas activan los controles y cómo sales de cada componente.</p>
+</section>
+
+<section id="formularios-accesibles">
+<h2>5. Formularios, instrucciones y errores</h2>
+<p>Formula etiquetas que sigan visibles al escribir. Asocia cada etiqueta con <code>for</code> e <code>id</code> o envolviendo el control. Usa tipos como <code>email</code> y tokens de <code>autocomplete</code> adecuados a la finalidad del campo, por ejemplo <code>email</code> para la dirección de correo del usuario. Identifica los campos obligatorios mediante texto y utiliza <code>required</code> cuando proceda. El <code>placeholder</code> puede mostrar un ejemplo breve.</p>
+<p>Al validar, conserva los datos introducidos, identifica los errores con palabras y propón una corrección concreta. Para varios errores, puedes enfocar un resumen con enlaces a los campos. Actualiza <code>aria-invalid</code> y retira el mensaje cuando el campo se corrige. Valida también en el servidor si el formulario envía datos.</p>
+<pre data-example-title="Campo de correo tras un intento de envío no válido"><code class="language-html">&lt;label for=&quot;correo&quot;&gt;Correo electrónico (obligatorio)&lt;/label&gt;
+&lt;p id=&quot;correo-ayuda&quot;&gt;Usaremos esta dirección para confirmar tu reserva.&lt;/p&gt;
+&lt;input id=&quot;correo&quot; name=&quot;correo&quot; type=&quot;email&quot;
+       autocomplete=&quot;email&quot; required value=&quot;ana&quot;
+       aria-invalid=&quot;true&quot;
+       aria-describedby=&quot;correo-ayuda correo-error&quot;&gt;
+&lt;p id=&quot;correo-error&quot;&gt;Introduce una dirección completa, como ana@example.org.&lt;/p&gt;</code></pre>
+<p><strong>Estado del ejemplo:</strong> el usuario ya intentó enviar el formulario y el correo introducido no tiene un formato válido. Antes de validar, el campo tiene etiqueta e instrucciones, sin <code>aria-invalid="true"</code> ni enlace a un error inexistente.</p>
+<p>En un inicio de sesión permite pegar contraseñas y el uso de gestores. Revisa <a href="https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html">3.3.8 Autenticación accesible</a> si el proceso incluye pruebas de memoria, transcripción o resolución de acertijos.</p>
+</section>
+
+<section id="aria">
+<h2>6. WAI-ARIA y componentes dinámicos</h2>
+<p>WAI-ARIA aporta roles, estados y propiedades al árbol de accesibilidad. Empieza por HTML nativo: un <code>&lt;button&gt;</code> ya incluye semántica, foco y activación; <code>role="button"</code> aplicado a un <code>div</code> solo anuncia un rol. Si implementas un componente personalizado, incorpora toda la interacción de su patrón y compruébala con ayudas técnicas.</p>
+<div class="card ud07-tabla ud07-atributos" data-kind="table" data-launch data-title="Atributos ARIA, estados y uso">
+  <table>
+    <caption>Atributos ARIA, estados y uso</caption>
+    <thead><tr><th scope="col">Atributo o rol</th><th scope="col">Para qué se usa</th><th scope="col">Qué comprobar</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>role</code></th><td>Describe el tipo de elemento cuando hace falta una semántica específica.</td><td>El rol coincide con su comportamiento real. Evita duplicar o sustituir la semántica nativa sin motivo.</td></tr>
+      <tr><th scope="row"><code>aria-labelledby</code></th><td>Usa el texto de uno o varios elementos existentes para dar nombre.</td><td>Los identificadores existen y el texto concatenado tiene sentido.</td></tr>
+      <tr><th scope="row"><code>aria-label</code></th><td>Proporciona un nombre directo cuando el rol admite nombre y no hay una etiqueta adecuada.</td><td>Un botón de solo icono anuncia la acción. Si también hay texto visible, el nombre lo incluye.</td></tr>
+      <tr><th scope="row"><code>aria-describedby</code></th><td>Asocia instrucciones, ayuda o un mensaje de error con el control.</td><td>El texto describe el control y se mantiene actualizado.</td></tr>
+      <tr><th scope="row"><code>aria-expanded</code> / <code>aria-controls</code></th><td>Expone el estado de un control que abre un panel e identifica el elemento que controla.</td><td>El valor refleja si está abierto y el ID del panel existe.</td></tr>
+      <tr><th scope="row"><code>aria-pressed</code></th><td>Informa del estado de un botón de alternancia.</td><td>Mantén la misma etiqueta mientras cambia el estado, como «Silenciar» activado o desactivado.</td></tr>
+      <tr><th scope="row"><code>aria-current="page"</code></th><td>Señala la página actual dentro de un conjunto de enlaces.</td><td>Solo se marca la entrada actual dentro de la navegación correspondiente.</td></tr>
+      <tr><th scope="row"><code>aria-invalid</code></th><td>Indica que el valor del campo ha resultado inválido.</td><td>Se actualiza tras validar y se acompaña de un mensaje que explica la corrección.</td></tr>
+      <tr><th scope="row"><code>aria-live</code> / <code>role="status"</code></th><td>Anuncia actualizaciones pertinentes sin desplazar el foco.</td><td>La región existe antes del cambio. El anuncio es oportuno y breve.</td></tr>
+      <tr><th scope="row"><code>aria-hidden="true"</code></th><td>Excluye un elemento y sus descendientes del árbol de accesibilidad.</td><td>No lo apliques a elementos enfocables ni a sus ancestros. Por sí solo no cambia la presentación ni retira el foco.</td></tr>
+      <tr><th scope="row"><code>hidden</code> / <code>inert</code></th><td>El atributo HTML <code>hidden</code> oculta contenido. <code>inert</code> desactiva la interacción y excluye una región del árbol sin ocultarla visualmente.</td><td>Los controles que quedan fuera de uso salen también del recorrido de foco.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><strong>Nombre y descripción.</strong> El nombre identifica el control («Correo electrónico»). La descripción aporta detalles («Usaremos esta dirección para confirmar tu reserva»). Si hay etiqueta visible, úsala en el nombre accesible. No reescribas el nombre con <code>aria-label</code> por rutina, porque puede sustituir el texto visible anunciado.</p>
+<pre data-example-title="Región de estado para una modificación asíncrona"><code class="language-html">&lt;p id=&quot;aviso-guardado&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+&lt;script&gt;
+  function anunciarGuardado() {
+    // Llama a esta función tras confirmar el guardado.
+    document.getElementById('aviso-guardado').textContent =
+      'Cambios guardados.';
+  }
+&lt;/script&gt;</code></pre>
+<p>El contenedor de estado se crea antes de recibir mensajes. Cuando cambia su texto, el lector de pantalla puede anunciarlo sin mover el foco. <code>role="status"</code> ya implica una región <code>polite</code>. Reserva <code>role="alert"</code> para información urgente y evita anunciar actualizaciones repetidas que interrumpan la tarea.</p>
+<p>Para un desplegable, empieza por <code>&lt;details&gt;</code>. Si el diseño exige un botón y un panel propios, alterna a la vez <code>aria-expanded</code> en el botón y <code>hidden</code> en el panel. Si cierras el panel desde dentro, devuelve el foco al botón antes de ocultarlo. Consulta el patrón en <a href="https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/">ARIA APG · Disclosure</a>.</p>
+</section>
+
+<section id="direccion">
+<h2>7. Dirección de escritura y propiedades lógicas CSS</h2>
+<p><code>lang</code> indica <strong>en qué idioma</strong> está escrito el contenido. <code>dir</code> indica <strong>en qué dirección</strong> se lee dentro de la línea. En español se usa <code>ltr</code> (izquierda a derecha) y para el texto árabe del ejemplo se usa <code>rtl</code> (derecha a izquierda). Usa <code>dir="auto"</code> para texto de dirección desconocida, como una entrada escrita por el usuario. <code>&lt;bdi&gt;</code> aísla un fragmento para que su dirección no altere el orden de signos o números del entorno.</p>
+<pre data-example-title="Idioma, dirección y texto bidireccional"><code class="language-html">&lt;html lang=&quot;es&quot; dir=&quot;ltr&quot;&gt;
+&lt;!-- En el contenido de la página: --&gt;
+&lt;p lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;مكتبة المدرسة&lt;/p&gt;
+&lt;p&gt;Última reserva: &lt;bdi&gt;ليلى&lt;/bdi&gt; (aula 12).&lt;/p&gt;
+&lt;label for=&quot;alias&quot;&gt;Alias&lt;/label&gt;
+&lt;input id=&quot;alias&quot; name=&quot;alias&quot; dir=&quot;auto&quot;&gt;</code></pre>
+<h3 id="ejes-escritura">Ejes y modos de escritura</h3>
+<p>El eje <strong>inline</strong> va en la dirección en que avanza una línea de texto. El eje <strong>block</strong> va en la dirección en que se colocan las líneas o bloques sucesivos. Aquí <code>inline</code> designa un eje y su significado es independiente de <code>display: inline</code>.</p>
+<p><code>writing-mode</code> define la orientación de escritura y el avance entre líneas. <code>horizontal-tb</code> apila líneas de arriba abajo. <code>vertical-rl</code> crea columnas que avanzan de derecha a izquierda y <code>vertical-lr</code>, de izquierda a derecha. <code>text-orientation</code> controla cómo se orientan los caracteres en escritura vertical: <code>mixed</code> conserva la orientación convencional de cada escritura y <code>upright</code> pone los caracteres en vertical, derechos. Expresa la dirección base con el atributo HTML <code>dir</code>.</p>
+<div class="card ud07-tabla ud07-ejes" data-kind="table" data-launch data-title="Mapa de ejes y bordes">
+  <table>
+    <caption>Mapa de ejes y bordes</caption>
+    <thead><tr><th scope="col">Modo y dirección</th><th scope="col">Inicio → fin de inline</th><th scope="col">Inicio → fin de block</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>horizontal-tb</code> con <code>ltr</code></th><td>Izquierda → derecha</td><td>Arriba → abajo</td></tr>
+      <tr><th scope="row"><code>horizontal-tb</code> con <code>rtl</code></th><td>Derecha → izquierda</td><td>Arriba → abajo</td></tr>
+      <tr><th scope="row"><code>vertical-rl</code> con <code>ltr</code></th><td>Arriba → abajo</td><td>Derecha → izquierda</td></tr>
+      <tr><th scope="row"><code>vertical-lr</code> con <code>ltr</code></th><td>Arriba → abajo</td><td>Izquierda → derecha</td></tr>
+    </tbody>
+  </table>
+</div>
+<h3 id="propiedades-logicas">De propiedades físicas a lógicas</h3>
+<p>Las propiedades físicas usan lados de la pantalla como <code>top</code> y <code>left</code>. Las lógicas usan el inicio y el final de cada eje. Úsalas cuando la intención sea «en el borde donde empieza el texto» o «después del bloque». Si la intención es un lado físico fijo, como la esquina superior izquierda de un mapa, la propiedad física puede ser la más precisa.</p>
+<div class="card ud07-tabla ud07-logicas" data-kind="table" data-launch data-title="Referencia de propiedades lógicas">
+  <table>
+    <caption>Referencia de propiedades lógicas</caption>
+    <thead><tr><th scope="col">Familia</th><th scope="col">Propiedades y valores lógicos</th><th scope="col">Equivalente en horizontal LTR</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Tamaño</th><td><code>inline-size</code>, <code>block-size</code>, <code>min-inline-size</code>, <code>max-block-size</code> y sus variantes</td><td><code>width</code>, <code>height</code>, <code>min-width</code>, <code>max-height</code></td></tr>
+      <tr><th scope="row">Margen</th><td><code>margin-inline</code>, <code>margin-block</code>, <code>margin-inline-start</code>, <code>margin-block-end</code></td><td><code>margin-left</code> y <code>margin-right</code>, <code>margin-top</code> y <code>margin-bottom</code>, <code>margin-left</code>, <code>margin-bottom</code></td></tr>
+      <tr><th scope="row">Relleno</th><td><code>padding-inline</code>, <code>padding-block</code> y sus variantes <code>-start</code> y <code>-end</code></td><td>Separación horizontal y vertical. <code>padding-inline-start</code> equivale a <code>padding-left</code>.</td></tr>
+      <tr><th scope="row">Borde</th><td><code>border-inline</code>, <code>border-block</code>, <code>border-inline-start</code>, <code>border-block-end</code>. Admiten variantes como <code>border-inline-start-width</code>.</td><td><code>border-inline-start</code> equivale a <code>border-left</code>. <code>border-block-end</code> equivale a <code>border-bottom</code>.</td></tr>
+      <tr><th scope="row">Esquinas</th><td><code>border-start-start-radius</code>, <code>border-start-end-radius</code>, <code>border-end-start-radius</code>, <code>border-end-end-radius</code></td><td>Superior izquierda, superior derecha, inferior izquierda e inferior derecha.</td></tr>
+      <tr><th scope="row">Posicionamiento</th><td><code>inset-inline</code>, <code>inset-block</code>, <code>inset-inline-start</code>, <code>inset-inline-end</code>, <code>inset-block-start</code>, <code>inset-block-end</code></td><td>Las abreviadas agrupan izquierda/derecha y arriba/abajo, respectivamente.</td></tr>
+      <tr><th scope="row">Alineación</th><td><code>text-align: start</code> o <code>end</code></td><td>Alineación izquierda o derecha.</td></tr>
+      <tr><th scope="row">Desplazamiento</th><td><code>scroll-margin-block-start</code>, <code>scroll-padding-block-start</code> y variantes por eje</td><td><code>scroll-margin-top</code>, <code>scroll-padding-top</code>.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><code>inset</code> sigue el orden físico arriba, derecha, abajo e izquierda. <code>inset-inline</code> e <code>inset-block</code> actúan sobre su eje lógico. Con dos valores, el primero corresponde a <code>start</code> y el segundo a <code>end</code>; con uno se aplica el mismo a los dos extremos. Se aplican a elementos posicionados. Las esquinas lógicas nombran primero el borde del eje <strong>block</strong> y luego el del eje <strong>inline</strong>.</p>
+<pre data-example-title="Tarjeta que se adapta a la dirección de escritura"><code class="language-css">.tarjeta {
+  position: relative;
+  max-inline-size: 34rem;
+  margin-block: 1rem;
+  margin-inline: auto;
+  padding-block: 1rem;
+  padding-inline: 1.25rem 3.5rem;
+  border-inline-start: .25rem solid currentColor;
+  border-start-start-radius: .75rem;
+  text-align: start;
+}
+
+.tarjeta__aviso {
+  position: absolute;
+  inset-block-start: .75rem;
+  inset-inline-end: .75rem;
+}</code></pre>
+<h3 id="demo-direccion">Demostración en vivo</h3>
+<p>Cambia la dirección o el modo de escritura. El punto de la primera tarjeta usa coordenadas físicas y el de la segunda sigue el inicio de ambos ejes. Fíjate también en el borde grueso de cada tarjeta. El texto y el punto son independientes del color.</p>
+<label for="modo-escritura">Modo de escritura de las tarjetas</label>
+<select id="modo-escritura" disabled>
+  <option value="horizontal-ltr">Horizontal · izquierda a derecha</option>
+  <option value="horizontal-rtl">Horizontal · derecha a izquierda</option>
+  <option value="vertical-rl">Vertical · columnas de derecha a izquierda</option>
+  <option value="vertical-lr">Vertical · columnas de izquierda a derecha</option>
+</select>
+<noscript><p>El selector requiere JavaScript. Puedes consultar la tarjeta horizontal y la tabla de ejes.</p></noscript>
+<div class="ud07-direcciones">
+  <figure>
+    <figcaption>Físicas <code>border-left</code>, <code>top</code>, <code>left</code></figcaption>
+    <div class="ud07-muestra ud07-muestra-fisica" dir="ltr"><span lang="es">Biblioteca</span></div>
+  </figure>
+  <figure>
+    <figcaption>Lógicas <code>border-inline-start</code>, <code>inset-block-start</code>, <code>inset-inline-start</code></figcaption>
+    <div class="ud07-muestra ud07-muestra-logica" dir="ltr"><span lang="es">Biblioteca</span></div>
+  </figure>
+</div>
+<details class="card" data-kind="check"><summary>¿Por qué el borde lógico aparece arriba en escritura vertical?</summary><p>En los dos ejemplos verticales con <code>dir="ltr"</code> la línea empieza arriba. La dirección del avance de las columnas cambia el inicio del eje de bloque y, por tanto, el lado horizontal donde queda el punto.</p></details>
+</section>
+
+<section id="diseno-accesible">
+<h2>8. Contraste, reajuste, interacción y movimiento</h2>
+<ul>
+<li><strong>Contraste y color.</strong> Mide el contraste entre texto y fondo en estados normal, activo y de error, también sobre imágenes y degradados. Para WCAG, texto grande equivale a 18 pt (24 px CSS) o a 14 pt en negrita (aprox. 18,7 px CSS). Usa también texto, subrayado, iconos o patrones para que el significado sobreviva a un cambio de colores.</li>
+<li><strong>Zoom, orientación y espaciado.</strong> Comprueba el texto al 200 %, el reajuste a 320 píxeles CSS de ancho y la orientación vertical y horizontal cuando corresponda. Si se fuerza el espaciado de WCAG 1.4.12 (interlineado de 1,5 veces, separación tras párrafos de 2 veces, entre letras de 0,12 veces y entre palabras de 0,16 veces el tamaño de letra), el contenido y las funciones se deben conservar en los casos aplicables. Evita alturas rígidas que recorten texto y verifica traducciones largas.</li>
+<li><strong>Ratón, tacto y teclado.</strong> Deja espacio para pulsar, ofrece botones como alternativa al arrastre (por ejemplo, «Subir» y «Bajar») y verifica que el contenido que aparece al poner el puntero encima también puede usarse con el teclado. Cuando aplique 1.4.13, ese contenido debe poder descartarse y mantenerse visible en las condiciones indicadas por el criterio.</li>
+<li><strong>Movimiento y tiempo.</strong> Respeta <code>prefers-reduced-motion</code>. Evita destellos peligrosos y da una forma de pausar contenido en movimiento cuando aplique 2.2.2. Para límites de tiempo, contempla desactivar, ajustar o ampliar el tiempo cuando corresponda (2.2.1).</li>
+<li><strong>Escritura comprensible.</strong> Utiliza frases directas, títulos descriptivos e instrucciones que indiquen qué hacer. «Pulsa Guardar cambios» sirve en más contextos que «Pulsa el botón verde de la derecha». Mantén coherentes el nombre y la posición relativa de las ayudas repetidas.</li>
+</ul>
+<pre data-example-title="Efecto opcional con preferencia de movimiento"><code class="language-css">@media (prefers-reduced-motion: no-preference) {
+  .tarjeta-interactiva {
+    transition: transform 160ms ease;
+  }
+
+  .tarjeta-interactiva:where(:hover, :focus-within) {
+    transform: translateY(-.15rem);
+  }
+}</code></pre>
+</section>
+
+<section id="auditoria">
+<h2>9. Cómo auditar y documentar una barrera</h2>
+<p>Empieza por una tarea completa, por ejemplo encontrar una actividad, leer sus condiciones, rellenar una reserva y confirmar el resultado. Haz las pruebas en todas las pantallas y estados de esa tarea, incluidos los errores y los avisos dinámicos.</p>
+<div class="card ud07-tabla ud07-pruebas" data-kind="table" data-launch data-title="Plan de pruebas manuales y automáticas">
+  <table>
+    <caption>Plan de pruebas manuales y automáticas</caption>
+    <thead><tr><th scope="col">Prueba</th><th scope="col">Cómo hacerla</th><th scope="col">Qué observar</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Teclado</th><td>Recorre con Tab y Mayús + Tab. Activa controles y cierra modales.</td><td>Orden, foco visible, elementos cubiertos y regreso al control de origen.</td></tr>
+      <tr><th scope="row">Árbol de accesibilidad y lector de pantalla</th><td>Inspecciona la pestaña Accessibility. Recorre con NVDA y Firefox o Chrome, o con VoiceOver y Safari. Anota navegador y versión.</td><td>Nombre, rol y estado de los controles, encabezados, regiones y avisos dinámicos.</td></tr>
+      <tr><th scope="row">Zoom y reajuste</th><td>Amplía el texto al 200 %. Comprueba la interfaz a 320 píxeles CSS de ancho y prueba espaciado personalizado.</td><td>Contenido legible, controles disponibles y desplazamiento en un solo eje cuando aplica.</td></tr>
+      <tr><th scope="row">Color y movimiento</th><td>Mide contrastes con un comprobador y activa la preferencia del sistema para reducir el movimiento.</td><td>Texto, estados, indicadores de foco y efectos prescindibles.</td></tr>
+      <tr><th scope="row">Dirección</th><td>Renderiza la versión LTR y RTL. Si procede, prueba modos verticales. Recorre cada versión con teclado.</td><td>Bordes y alineaciones coherentes, fragmentos mixtos legibles y secuencia de interacción correcta.</td></tr>
+      <tr><th scope="row">Escaneo automático</th><td>Ejecuta axe, WAVE o Lighthouse en las páginas y estados relevantes.</td><td>Resultados reproducibles que puedes investigar. Una puntuación alta no certifica conformidad WCAG.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Las herramientas automáticas ayudan a localizar problemas comprobables por código, como ciertos contrastes o etiquetas ausentes. Para decidir si una alternativa explica una imagen, si el foco sigue una secuencia comprensible o si se puede completar la tarea, hace falta revisión humana. Cuando sea posible, incluye a personas con discapacidad en las pruebas de uso.</p>
+<h3>Cómo registrar un hallazgo</h3>
+<p>Incluye pantalla y elemento, entorno de prueba, pasos para reproducirlo, resultado observado y esperado, impacto en la tarea y criterio relacionado. Repite el recorrido tras corregirlo y documenta el resultado.</p>
+<p class="card" data-kind="check"><strong>Ejemplo.</strong> En «Reservar», al pulsar <kbd>Tab</kbd> desde «Hora», el foco llega a «Confirmar» pero la barra inferior oculta el botón por completo. Impide ver la acción final con teclado a 200 % de zoom. WCAG 2.2 <strong>2.4.11 (AA)</strong>. Tras reservar espacio para la barra, comprueba el mismo paso y adjunta la evidencia.</p>
+</section>
+
+<section id="practicas">
+<h2>10. Laboratorio y actividades</h2>
+<h3 id="laboratorio-ud07">Laboratorio en vivo · Foco y mensajes de estado</h3>
+<p>Haz las pruebas con teclado. Con el lector de pantalla, escucha si el aviso se anuncia al registrar una reserva y comprueba qué sucede con el foco al cerrar el diálogo. Abre DevTools para localizar el nombre accesible de ambos controles.</p>
+<div class="card ud07-lab" data-kind="lab">
+  <button class="btn" type="button" id="registrar-reserva" disabled>Registrar reserva de prueba</button>
+  <button class="btn" type="button" id="abrir-dialogo-reserva" aria-haspopup="dialog" disabled>Ver condiciones</button>
+  <p id="estado-reserva" role="status"></p>
+  <noscript><p>Los controles del laboratorio requieren JavaScript. Puedes consultar los ejemplos de foco y de mensajes de estado en los apartados 4 y 6.</p></noscript>
+  <dialog class="ud07-dialogo" id="dialogo-reserva" aria-labelledby="titulo-dialogo-reserva">
+    <h4 id="titulo-dialogo-reserva">Condiciones de la reserva</h4>
+    <p>Este laboratorio usa reservas simuladas. El contador se reinicia al recargar la página.</p>
+    <form method="dialog"><button class="btn" type="submit" autofocus>Cerrar condiciones</button></form>
+  </dialog>
+</div>
+<details class="card" data-kind="check"><summary>¿Qué resultado debes observar?</summary><p>Al registrar, el botón conserva el foco y el estado indica el total. Al abrir el diálogo, el foco pasa al botón de cierre y el fondo queda inactivo. Al cerrarlo mediante <kbd>Esc</kbd> o el botón, el foco vuelve a «Ver condiciones».</p></details>
+
+<h3 id="actividades-ud07">Actividades de repaso</h3>
+<article class="card" data-kind="activity"><h4>Actividad 07-01 · Repara una interfaz de reservas (30 min)</h4>
+<p>Usa el fragmento como punto de partida. Desarrolla una página de reserva con regiones, encabezados, una etiqueta persistente, un botón nativo, instrucciones y un error que explique cómo completar el correo. La foto informa de dónde se accede y la cenefa solo decora. Escribe una alternativa adecuada para cada una y comprueba el flujo con teclado.</p>
+<pre data-example-title="Fragmento inicial para revisar"><code class="language-html">&lt;div class=&quot;titulo&quot;&gt;Reserva tu visita&lt;/div&gt;
+&lt;img src=&quot;rampa-patio.jpg&quot;&gt;
+&lt;img src=&quot;cenefa.svg&quot;&gt;
+&lt;input placeholder=&quot;Correo&quot;&gt;
+&lt;div class=&quot;boton&quot;&gt;Reservar&lt;/div&gt;
+&lt;p style=&quot;color: red&quot;&gt;Error&lt;/p&gt;</code></pre>
+<p><strong>Evidencia:</strong> entrega el HTML y una tabla con al menos cuatro barreras, su corrección y el criterio relacionado.</p></article>
+<article class="card" data-kind="activity"><h4>Actividad 07-02 · Una tarjeta para LTR, RTL y escritura vertical (30 min)</h4>
+<p>Construye una ficha con nombre, horario y un aviso en la esquina final del eje <em>inline</em>. Emplea <code>dir</code>, <code>lang</code>, <code>&lt;bdi&gt;</code> y propiedades lógicas de tamaño, margen, relleno, borde y posicionamiento. Incluye un nombre de dirección desconocida. Prueba español a 320 píxeles CSS de ancho, árabe con <code>dir="rtl"</code> y una muestra vertical.</p>
+<p><strong>Evidencia:</strong> entrega el código y tres capturas comentadas. Explica qué bordes físicos corresponden al inicio de cada eje en las tres vistas.</p></article>
+<article class="card" data-kind="activity"><h4>Actividad 07-03 · Audita un componente (30 min)</h4>
+<p>Prueba el laboratorio y un diálogo o desplegable de una práctica anterior. Documenta el recorrido con teclado, inspecciona el nombre, el rol y el estado, y comprueba los avisos con un lector de pantalla. Ejecuta un escaneo automático y compara sus resultados con la revisión manual.</p>
+<p><strong>Evidencia:</strong> entrega los pasos, el resultado y, si observas fallos, el impacto y una propuesta de corrección. Distingue las comprobaciones realizadas de las pendientes.</p></article>
+
+<h3 id="proyecto-ud07">Proyecto · Auditoría y mejora de una interfaz</h3>
+<div class="card" data-kind="project">
+<p>Retoma una interfaz de DIW y elige una tarea de principio a fin que incluya navegación, contenido y al menos un formulario o componente dinámico.</p>
+<ol>
+<li><strong>Hito 1 · Diagnóstico.</strong> Reproduce y anota al menos cinco barreras o riesgos comprobados. Relaciónalos con WCAG 2.2. Adjunta los pasos, el entorno y la evidencia.</li>
+<li><strong>Hito 2 · Reparación.</strong> Corrige los problemas encontrados. Incluye una vista RTL de un componente con propiedades lógicas y justifica tus alternativas textuales y el uso de HTML nativo o ARIA.</li>
+<li><strong>Hito 3 · Verificación.</strong> Repite el recorrido con teclado, lector de pantalla, zoom y un escaneo automático. Marca qué criterios probaste, qué pasó y qué queda pendiente. Entrega la versión final y el informe antes y después.</li>
+</ol>
+</div>
+</section>
+
+<section id="recursos-ud07">
+<h2>11. Recursos de consulta</h2>
+<ul>
+<li><a href="https://www.w3.org/TR/WCAG22/">W3C · WCAG 2.2</a>, <a href="https://www.w3.org/WAI/WCAG22/quickref/">referencia rápida</a> y <a href="https://www.w3.org/WAI/WCAG22/Understanding/">explicación de los criterios</a>.</li>
+<li><a href="https://www.w3.org/WAI/ARIA/apg/">WAI · ARIA Authoring Practices Guide</a> para patrones, comportamiento con teclado y ejemplos.</li>
+<li><a href="https://www.w3.org/WAI/tutorials/images/decision-tree/">WAI · Árbol de decisión para alt</a>, <a href="https://www.w3.org/WAI/tutorials/forms/">formularios accesibles</a> y <a href="https://www.w3.org/WAI/media/av/">medios accesibles</a>.</li>
+<li><a href="https://www.w3.org/International/questions/qa-html-dir.en">W3C · Dirección de texto en HTML</a>, <a href="https://www.w3.org/TR/css-logical-1/">propiedades lógicas CSS</a> y <a href="https://www.w3.org/TR/css-writing-modes-3/">modos de escritura CSS</a>.</li>
+<li><a href="https://www.w3.org/WAI/test-evaluate/preliminary/">WAI · Comprobaciones iniciales</a>, <a href="https://wave.webaim.org/">WAVE</a> y <a href="https://webaim.org/resources/contrastchecker/">comprobador de contraste de WebAIM</a>.</li>
+</ul>
+<p><a href="./">Volver a las unidades de DIW</a></p>
+</section>
+</main>
+</div>
+<script>
+  (() => {
+    const selector = document.getElementById('modo-escritura');
+    const muestras = document.querySelector('.ud07-direcciones');
+    const modos = {
+      'horizontal-ltr': { dir: 'ltr', lang: 'es', texto: 'Biblioteca' },
+      'horizontal-rtl': { dir: 'rtl', lang: 'ar', texto: 'مكتبة المدرسة' },
+      'vertical-rl': { dir: 'ltr', lang: 'ja', texto: '図書館' },
+      'vertical-lr': { dir: 'ltr', lang: 'ja', texto: '図書館' }
+    };
+
+    function actualizarMuestras() {
+      const modo = modos[selector.value];
+      muestras.dataset.modo = selector.value;
+      for (const tarjeta of muestras.querySelectorAll('.ud07-muestra')) {
+        const etiqueta = tarjeta.querySelector('span');
+        tarjeta.dir = modo.dir;
+        etiqueta.lang = modo.lang;
+        etiqueta.textContent = modo.texto;
+      }
+    }
+
+    selector.addEventListener('change', actualizarMuestras);
+    actualizarMuestras();
+    selector.disabled = false;
+
+    const registrar = document.getElementById('registrar-reserva');
+    const estado = document.getElementById('estado-reserva');
+    let reservas = 0;
+    registrar.addEventListener('click', () => {
+      reservas += 1;
+      const total = reservas === 1 ? '1 reserva de prueba' : reservas + ' reservas de prueba';
+      estado.textContent = 'Reserva registrada. Total: ' + total + '.';
+    });
+    registrar.disabled = false;
+
+    const abrir = document.getElementById('abrir-dialogo-reserva');
+    const dialogo = document.getElementById('dialogo-reserva');
+    abrir.addEventListener('click', () => dialogo.showModal());
+    dialogo.addEventListener('close', () => abrir.focus());
+    abrir.disabled = false;
+  })();
+</script>
+</body>
+</html>
