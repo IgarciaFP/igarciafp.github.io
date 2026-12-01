@@ -45,30 +45,39 @@ a:focus-visible, pre:focus-visible, .table-scroll:focus-visible { outline:3px so
 .diagram svg { display:block; width:100%; height:auto; }
 .diagram figcaption code { white-space:nowrap; }
 .diagram figcaption { margin-top:8px; font-size:.92em; text-align:center; color:#475569; }
-.unit-search { margin:0 0 18px; padding-bottom:16px; border-bottom:1px solid var(--border-color); }
-.unit-search label { display:block; margin-bottom:6px; font:700 .76rem 'Inter',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--primary-color); }
-.unit-search input { width:100%; box-sizing:border-box; padding:9px 12px; border:1px solid #94a3b8; border-radius:8px; font:400 .95rem 'Inter',sans-serif; color:inherit; background:#fff; }
-.unit-search input:focus-visible { outline:3px solid var(--accent-color); outline-offset:2px; }
-.unit-search-hint { margin:6px 0 0; font-size:.76rem; color:#64748b; }
-@media (hover:none) { .unit-search-hint { display:none; } }
-#unit-search-status { margin:8px 0 0; font-size:.82rem; color:#334155; }
-#unit-search-status:empty { display:none; }
-.sidebar-toc #unit-search-results { margin:8px 0 0; padding:0; list-style:none; }
-.sidebar-toc #unit-search-results li { margin:0 0 4px; }
-.sidebar-toc #unit-search-results a { padding:8px 10px; font-size:.84rem; font-weight:400; line-height:1.45; color:#1e293b; }
-.sidebar-toc #unit-search-results a:hover, .sidebar-toc #unit-search-results a:focus-visible { background:var(--primary-light); color:#1e293b; font-weight:400; }
-.search-section { display:block; margin-bottom:2px; font-size:.74rem; font-weight:700; color:var(--primary-color); }
-.search-snippet { display:block; overflow-wrap:anywhere; }
-#unit-search-results mark { padding:0 1px; border-radius:2px; background:#fde68a; color:inherit; }
-[id^="busqueda-"] { scroll-margin-top:90px; }
-.search-target { outline:3px solid #f59e0b; outline-offset:4px; border-radius:4px; }
 .badge-ampliacion { display:inline-block; margin-left:8px; padding:2px 9px; border:1px solid #fcd34d; border-radius:999px; background:#fef3c7; color:#92400e; font:600 .68rem/1.6 'Inter',sans-serif; letter-spacing:.05em; text-transform:uppercase; vertical-align:middle; }
 </style>
 <style id="unit-toc-styles">
-.toc-toggle { position:fixed; top:20px; left:12px; z-index:10000; padding:10px 16px; border:1px solid #fff; border-radius:7px; background:var(--primary-color); color:#fff; font:600 .9rem 'Inter',sans-serif; cursor:pointer; }
-.sidebar-toc, .sidebar-toc:hover, .sidebar-toc:focus-within { position:fixed; top:70px; left:0; width:310px; max-width:calc(100vw - 12px); max-height:calc(100vh - 90px); padding:22px 20px; margin:0; border:1px solid var(--border-color); border-left:0; border-radius:0 12px 12px 0; box-shadow:6px 0 25px rgba(0,0,0,.15); overflow-y:auto; transform:translateX(-100%); visibility:hidden; z-index:9999; }
+body { padding-top:90px; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.topbar { position:fixed; inset:0 0 auto 0; z-index:10001; display:flex; align-items:center; gap:18px; height:60px; padding:0 22px; background:rgba(255,255,255,.97); border-bottom:1px solid var(--border-color); box-shadow:0 1px 10px rgba(15,23,42,.06); font-family:'Inter',sans-serif; }
+.tb-brand { font-weight:800; font-size:.95rem; color:var(--primary-color); text-decoration:none; white-space:nowrap; }
+.tb-current { flex:1; min-width:0; font-size:.9rem; font-weight:500; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tb-current:not(:empty)::before { content:'›'; margin-right:10px; color:#94a3b8; }
+.tb-search { position:relative; width:min(440px,38vw); margin:0; }
+.tb-search input { width:100%; box-sizing:border-box; padding:9px 40px 9px 36px; border:1px solid #e2e8f0; border-radius:8px; background:#f1f5f9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") no-repeat 12px center; font:400 .92rem 'Inter',sans-serif; color:inherit; }
+.tb-search input:focus { background-color:#fff; }
+.tb-search input:focus-visible, .tb-btn:focus-visible, .tb-brand:focus-visible, .tb-drop a:focus-visible, .sidebar-toc a:focus-visible, .sidebar-toc summary:focus-visible { outline:3px solid #d97706; outline-offset:2px; }
+.tb-kbd { position:absolute; right:10px; top:50%; transform:translateY(-50%); padding:1px 7px; border:1px solid #cbd5e1; border-radius:5px; background:#fff; color:#64748b; font:600 .75rem 'Inter',sans-serif; pointer-events:none; }
+.tb-search:focus-within .tb-kbd, .tb-search.has-query .tb-kbd { display:none; }
+.tb-drop { display:none; position:absolute; top:calc(100% + 8px); right:0; width:min(560px,92vw); max-height:70vh; overflow:auto; padding:10px; background:#fff; border:1px solid var(--border-color); border-radius:12px; box-shadow:0 18px 40px rgba(15,23,42,.18); }
+.tb-search.has-query:focus-within .tb-drop { display:block; }
+#unit-search-status { margin:2px 8px 8px; font-size:.82rem; color:#334155; }
+#unit-search-results { list-style:none; margin:0; padding:0; }
+#unit-search-results a { display:block; padding:9px 12px; border-radius:8px; color:#1e293b; text-decoration:none; font-size:.88rem; line-height:1.45; }
+#unit-search-results a:hover, #unit-search-results a:focus-visible { background:var(--primary-light); }
+.search-section { display:block; margin-bottom:2px; font-size:.74rem; font-weight:700; color:var(--primary-color); }
+.search-snippet { display:block; overflow-wrap:anywhere; }
+#unit-search-results mark { padding:0 1px; border-radius:2px; background:#fde68a; color:inherit; }
+[id^="busqueda-"] { scroll-margin-top:80px; }
+#top { scroll-margin-top:90px; }
+.search-target { outline:3px solid #f59e0b; outline-offset:4px; border-radius:4px; }
+.tb-btn { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border:1px solid var(--border-color); border-radius:8px; background:#fff; color:#1e293b; font:600 .88rem 'Inter',sans-serif; cursor:pointer; }
+.tb-btn:hover, .tb-btn[aria-expanded="true"] { background:#f1f5f9; }
+.tb-lupa { display:none; }
+.sidebar-toc, .sidebar-toc:hover, .sidebar-toc:focus-within { position:fixed; top:60px; right:0; left:auto; width:360px; max-width:100vw; height:calc(100vh - 60px); max-height:none; margin:0; padding:22px 20px; box-sizing:border-box; border:0; border-left:1px solid var(--border-color); border-radius:0; box-shadow:-8px 0 30px rgba(15,23,42,.12); overflow-y:auto; transform:translateX(100%); visibility:hidden; transition:transform .2s ease, visibility .2s; z-index:10000; }
 .sidebar-toc::after { content:none; display:none; }
-.sidebar-toc.is-open { transform:translateX(0); visibility:visible; }
+.sidebar-toc.is-open { transform:none; visibility:visible; }
 .sidebar-toc h4 { margin-top:0; }
 .sidebar-toc ul { max-height:none; overflow:visible; }
 .sidebar-toc .toc-group { margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
@@ -76,20 +85,30 @@ a:focus-visible, pre:focus-visible, .table-scroll:focus-visible { outline:3px so
 .sidebar-toc .toc-group summary a { display:inline; padding:5px 4px; line-height:1.8; }
 .sidebar-toc .toc-group > ul { margin:6px 0 10px 12px; border-left:2px solid var(--primary-light); padding-left:6px; }
 .sidebar-toc a.subsection-link { padding-left:20px; font-size:.82rem; }
-.toc-toggle:focus-visible, .sidebar-toc a:focus-visible, .sidebar-toc summary:focus-visible { outline:3px solid #d97706; outline-offset:3px; }
-@media(max-width:700px) {
-.toc-toggle { top:0; left:0; width:100%; border-radius:0; min-height:48px; text-align:left; }
-.sidebar-toc, .sidebar-toc:hover, .sidebar-toc:focus-within { top:54px; max-height:calc(100vh - 66px); }
-body { padding-top:60px; }
+.sidebar-toc a[aria-current="location"] { background:var(--primary-light); color:var(--primary-color); font-weight:700; box-shadow:inset 3px 0 0 var(--primary-color); }
+@media (max-width:760px) {
+  body { padding-top:72px; }
+  .topbar { gap:10px; padding:0 12px; }
+  .tb-brand { font-size:.85rem; }
+  .tb-current { font-size:.8rem; }
+  .tb-current:not(:empty)::before { margin-right:6px; }
+  .tb-search { display:none; position:fixed; top:60px; left:0; right:0; width:auto; padding:10px 12px; background:#fff; border-bottom:1px solid var(--border-color); box-shadow:0 8px 20px rgba(15,23,42,.1); }
+  .topbar.search-open .tb-search { display:block; }
+  .tb-search input { padding-right:12px; }
+  .tb-kbd, .tb-toc span { display:none; }
+  .tb-drop { position:static; width:auto; max-height:65vh; margin-top:8px; padding:4px 0 0; border:0; box-shadow:none; }
+  .tb-lupa { display:inline-flex; }
+  .tb-btn { padding:8px 10px; }
+  .sidebar-toc, .sidebar-toc:hover, .sidebar-toc:focus-within { width:100vw; }
 }
-@media(prefers-reduced-motion:reduce) { .sidebar-toc { transition:none; } }
-@media print { .toc-toggle, .sidebar-toc { display:none; } }
+@media (prefers-reduced-motion:reduce) { .sidebar-toc { transition:none; } }
+@media print { .topbar, .sidebar-toc { display:none !important; } body { padding-top:0; } }
 </style>
-<noscript><style>.toc-toggle{display:none}.sidebar-toc,.sidebar-toc:hover{position:static;transform:none;visibility:visible;width:100%;max-height:none;margin-bottom:24px;border-radius:8px}</style></noscript>
+<noscript><style>.tb-toc,.tb-lupa,.tb-search{display:none!important}.sidebar-toc,.sidebar-toc:hover,.sidebar-toc:focus-within{position:static;transform:none;visibility:visible;width:100%;height:auto;max-height:none;margin-bottom:24px;border:1px solid var(--border-color);border-radius:8px;box-shadow:none}</style></noscript>
 </head>
 <body>
-<button class="toc-toggle" type="button" aria-expanded="false" aria-controls="unit-toc">Índice y buscador</button>
-<nav class="sidebar-toc" id="unit-toc" aria-label="Índice y buscador de la unidad"><form class="unit-search" role="search" aria-label="Buscar en la unidad"><label for="unit-search-input">Buscar en la unidad</label><input id="unit-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Por ejemplo: structuredClone" aria-describedby="unit-search-hint unit-search-status"><p class="unit-search-hint" id="unit-search-hint">Pulsa <kbd>/</kbd> desde cualquier punto para buscar.</p><p id="unit-search-status" role="status" aria-live="polite"></p><ol id="unit-search-results"></ol></form><h4>Contenidos</h4><ul><li><details class="toc-group"><summary><a href="#sec1">1. Objetos: definición y uso</a></summary><ul><li><a href="#sec1_1" class="subsection-link">1.1. Objetos literales</a></li><li><a href="#sec1_2" class="subsection-link">1.2. Referencias y copia</a></li><li><a href="#sec1_3" class="subsection-link">1.3. Métodos y <code>this</code></a></li><li><a href="#sec1_4" class="subsection-link">1.4. Encadenamiento opcional <code>?.</code></a></li><li><a href="#sec1_5" class="subsection-link">1.5. Desestructuración</a></li><li><a href="#sec1_6" class="subsection-link">1.6. Recorrer un objeto: claves, valores y entradas</a></li><li><a href="#sec1_rep" class="subsection-link">1.7. Repaso y ejercicios</a></li></ul></details></li>
+<header class="topbar"><a class="tb-brand" href="#top" aria-label="DWEC · UD03, ir al principio">DWEC · UD03</a><span class="tb-current" aria-hidden="true"></span><form class="tb-search" role="search" aria-label="Buscar en la unidad"><label class="sr-only" for="unit-search-input">Buscar en la unidad</label><input id="unit-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar en la unidad" aria-controls="unit-search-panel" aria-describedby="unit-search-status"><kbd class="tb-kbd" aria-hidden="true">/</kbd><div class="tb-drop" id="unit-search-panel"><p id="unit-search-status" role="status" aria-live="polite"></p><ol id="unit-search-results"></ol></div></form><button class="tb-btn tb-lupa" type="button" aria-label="Buscar en la unidad" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg></button><button class="tb-btn tb-toc" type="button" aria-expanded="false" aria-controls="unit-toc"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12"/></svg><span>Contenidos</span></button></header>
+<nav class="sidebar-toc" id="unit-toc" aria-label="Contenidos de la unidad"><h4>Contenidos</h4><ul><li><details class="toc-group"><summary><a href="#sec1">1. Objetos: definición y uso</a></summary><ul><li><a href="#sec1_1" class="subsection-link">1.1. Objetos literales</a></li><li><a href="#sec1_2" class="subsection-link">1.2. Referencias y copia</a></li><li><a href="#sec1_3" class="subsection-link">1.3. Métodos y <code>this</code></a></li><li><a href="#sec1_4" class="subsection-link">1.4. Encadenamiento opcional <code>?.</code></a></li><li><a href="#sec1_5" class="subsection-link">1.5. Desestructuración</a></li><li><a href="#sec1_6" class="subsection-link">1.6. Recorrer un objeto: claves, valores y entradas</a></li><li><a href="#sec1_rep" class="subsection-link">1.7. Repaso y ejercicios</a></li></ul></details></li>
 <li><details class="toc-group"><summary><a href="#sec2">2. Tipos primitivos y sus objetos</a></summary><ul><li><a href="#sec2_1" class="subsection-link">2.1. Objetos envoltorio</a></li><li><a href="#sec2_2" class="subsection-link">2.2. Números y <code>Math</code></a></li><li><a href="#sec2_3" class="subsection-link">2.3. Cadenas</a></li><li><a href="#sec2_4" class="subsection-link">2.4. Expresiones regulares</a></li><li><a href="#sec2_rep" class="subsection-link">2.5. Repaso y ejercicios</a></li></ul></details></li>
 <li><details class="toc-group"><summary><a href="#sec3">3. Arrays</a></summary><ul><li><a href="#sec3_1" class="subsection-link">3.1. Estructura y recorrido</a></li><li><a href="#sec3_2" class="subsection-link">3.2. Modificar</a></li><li><a href="#sec3_3" class="subsection-link">3.3. Buscar</a></li><li><a href="#sec3_4" class="subsection-link">3.4. Transformar</a></li><li><a href="#sec3_rep" class="subsection-link">3.5. Repaso y ejercicios</a></li></ul></details></li>
 <li><details class="toc-group"><summary><a href="#sec4">4. Fecha y hora</a></summary><ul><li><a href="#sec4_1" class="subsection-link">4.1. Crear fechas y leer sus componentes</a></li><li><a href="#sec4_2" class="subsection-link">4.2. Operar con fechas</a></li><li><a href="#sec4_3" class="subsection-link">4.3. Mostrar fechas</a></li><li><a href="#sec4_rep" class="subsection-link">4.4. Repaso y ejercicios</a></li></ul></details></li>
@@ -98,7 +117,7 @@ body { padding-top:60px; }
 <li><details class="toc-group"><summary><a href="#sec7">7. Objetos del navegador</a></summary><ul><li><a href="#sec7_1" class="subsection-link">7.1. <code>window</code> y temporizadores</a></li><li><a href="#sec7_2" class="subsection-link">7.2. <code>location</code> e <code>history</code></a></li><li><a href="#sec7_3" class="subsection-link">7.3. <code>navigator</code> y <code>screen</code></a></li><li><a href="#sec7_rep" class="subsection-link">7.4. Repaso y ejercicios</a></li></ul></details></li>
 <li><details class="toc-group"><summary><a href="#sec8">8. Gestión avanzada de eventos</a></summary><ul><li><a href="#sec8_1" class="subsection-link">8.1. Crear y eliminar nodos</a></li><li><a href="#sec8_2" class="subsection-link">8.2. Propagación: burbujeo, captura y <code>stopPropagation()</code></a></li><li><a href="#sec8_3" class="subsection-link">8.3. Delegación de eventos</a></li><li><a href="#sec8_4" class="subsection-link">8.4. Eventos personalizados</a></li><li><a href="#sec8_rep" class="subsection-link">8.5. Repaso y ejercicios</a></li></ul></details></li>
 <li><details class="toc-group"><summary><a href="#sec9">9. Clases y prototipos</a></summary><ul><li><a href="#sec9_1" class="subsection-link">9.1. Funciones constructoras y <code>new</code></a></li><li><a href="#sec9_2" class="subsection-link">9.2. Prototipos y herencia</a></li><li><a href="#sec9_3" class="subsection-link">9.3. Clases</a></li><li><a href="#sec9_rep" class="subsection-link">9.4. Repaso y ejercicios</a></li></ul></details></li></ul></nav>
-<div class="document-wrapper">
+<div class="document-wrapper" id="top">
 <main class="document-container">
 <header class="header-banner">
 <span class="module-tag">Desarrollo Web en Entorno Cliente • 2º DAW</span>
@@ -4894,47 +4913,105 @@ console.log(datos instanceof Producto);          // false
     </script>
 <script>
 (() => {
-    const toggle = document.querySelector('.toc-toggle');
+    const bar = document.querySelector('.topbar');
     const toc = document.getElementById('unit-toc');
+    const tocButton = bar.querySelector('.tb-toc');
+    const searchButton = bar.querySelector('.tb-lupa');
+    const current = bar.querySelector('.tb-current');
+    const form = bar.querySelector('.tb-search');
     const input = document.getElementById('unit-search-input');
     const status = document.getElementById('unit-search-status');
     const results = document.getElementById('unit-search-results');
-    const form = input.form;
 
-    function setOpen(open, focusSearch = open) {
+    // ---------------------------------------------------------- Contenidos
+    function setOpen(open) {
         toc.classList.toggle('is-open', open);
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.textContent = open ? 'Cerrar' : 'Índice y buscador';
-        if (open && focusSearch) {
-            requestAnimationFrame(() => input.focus());
+        tocButton.setAttribute('aria-expanded', String(open));
+        if (open) {
+            setSearchOpen(false);
+            toc.querySelector('[aria-current="location"]')?.scrollIntoView({ block: 'center' });
         }
     }
 
-    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    function setSearchOpen(open) {
+        bar.classList.toggle('search-open', open);
+        searchButton.setAttribute('aria-expanded', String(open));
+        if (open) {
+            setOpen(false);
+            input.focus();
+        }
+    }
+
+    function focusTarget(target) {
+        target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+    }
+
+    tocButton.addEventListener('click', () => setOpen(tocButton.getAttribute('aria-expanded') !== 'true'));
+    searchButton.addEventListener('click', () => setSearchOpen(!bar.classList.contains('search-open')));
 
     toc.addEventListener('click', event => {
         const link = event.target.closest('a');
         if (!link) return;
         setOpen(false);
         const target = document.getElementById(link.hash.slice(1));
-        if (target) {
-            target.setAttribute('tabindex', '-1');
-            target.focus({ preventScroll: true });
+        if (target) focusTarget(target);
+    });
+
+    document.addEventListener('click', event => {
+        if (toc.classList.contains('is-open') && !toc.contains(event.target) && !tocButton.contains(event.target)) {
+            setOpen(false);
         }
     });
 
     document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-            setOpen(false);
-            toggle.focus();
+        if (event.key === 'Escape') {
+            if (toc.classList.contains('is-open')) {
+                setOpen(false);
+                tocButton.focus();
+            } else if (form.contains(document.activeElement)) {
+                if (bar.classList.contains('search-open')) {
+                    setSearchOpen(false);
+                    searchButton.focus();
+                } else {
+                    input.blur();
+                }
+            }
             return;
         }
         const typing = event.target.closest?.('input, textarea, select, [contenteditable="true"]');
         if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
             event.preventDefault();
-            setOpen(true);
+            if (getComputedStyle(searchButton).display !== 'none') setSearchOpen(true);
+            else input.focus();
         }
     });
+
+    // Apartado actual: se muestra en la barra y se marca en los contenidos.
+    const headings = [...document.querySelectorAll('.document-container h2[id], .document-container h3[id]')];
+    const tocLinks = new Map([...toc.querySelectorAll('a[href^="#sec"]')].map(link => [link.hash.slice(1), link]));
+    let spyPending = false;
+    function updateCurrent() {
+        spyPending = false;
+        let heading = null;
+        for (const h of headings) {
+            if (h.getBoundingClientRect().top < 120) heading = h; else break;
+        }
+        current.textContent = heading ? heading.textContent.trim() : '';
+        toc.querySelectorAll('[aria-current]').forEach(link => link.removeAttribute('aria-current'));
+        const link = heading && tocLinks.get(heading.id);
+        if (link) {
+            link.setAttribute('aria-current', 'location');
+            const group = link.closest('details');
+            if (group && !group.open) {
+                toc.querySelectorAll('details.toc-group').forEach(other => { other.open = other === group; });
+            }
+        }
+    }
+    addEventListener('scroll', () => {
+        if (!spyPending) { spyPending = true; requestAnimationFrame(updateCurrent); }
+    }, { passive: true });
+    updateCurrent();
 
     // ---------------------------------------------------------- Buscador
     // Indexa los bloques de texto de la unidad. Se excluyen el índice y el
@@ -5046,6 +5123,7 @@ console.log(datos instanceof Producto);          // false
 
     let timer = 0;
     input.addEventListener('input', () => {
+        form.classList.toggle('has-query', input.value.trim().length > 0);
         clearTimeout(timer);
         timer = setTimeout(search, 150);
     });
@@ -5078,10 +5156,12 @@ console.log(datos instanceof Producto);          // false
         if (!link) return;
         const target = document.getElementById(link.hash.slice(1));
         if (!target) return;
+        setSearchOpen(false);
         lastTarget?.classList.remove('search-target');
         target.classList.add('search-target');
         lastTarget = target;
         setTimeout(() => target.classList.remove('search-target'), 2500);
+        requestAnimationFrame(() => focusTarget(target));
     });
 })();
 </script>
