@@ -143,6 +143,8 @@ function nav(entry){
  }
 }
 const studentValue=(entry,record)=>String(entry.item.sectionData?.values?.[record.section.id]?.[record.question.id]??'');
+// QA y test: un acierto se marca en verde sin comentarios; un fallo muestra solo la solución correcta.
+const FAILED=new Set(['incorrect','partial','unanswered']);
 function paintQuestion(entry,record){
  if(!record.article.isConnected)return;
  const section=entry.solution?.sections.find(s=>s.id===record.section.id),answer=section?.questions?.find(q=>q.id===record.question.id);
@@ -152,30 +154,34 @@ function paintQuestion(entry,record){
  // Veredicto: el análisis manda; sin análisis, un test se puede comprobar con la solución publicada.
  let status=analysed?.status;
  if(!status&&isTest&&correctOption!==undefined)status=!value.trim()?'unanswered':value===String(correctOption)?'correct':'incorrect';
+ const failed=FAILED.has(status);
  const article=record.article,title=article.querySelector(':scope > h3');
  article.classList.add('review-q');article.classList.remove('correct','partial','incorrect','unanswered','unverified');
  title?.querySelector('.review-badge')?.remove();title?.querySelector('.review-points')?.remove();
  if(status){
   article.classList.add(status);
   title?.prepend(badge(status));
-  if(analysed)title?.append(element('span',points(analysed.score),'review-points'));
+  if(analysed&&status!=='correct')title?.append(element('span',points(analysed.score),'review-points'));
  }
+ // Respuesta del alumno y, solo si falla en QA, la solución correcta al lado.
  let pair=article.querySelector(':scope > .review-answer-pair');
- if(answer){
+ const showReference=failed&&!isTest&&answer;
+ if(showReference){
   if(!pair){
    pair=element('div',undefined,'review-answer-pair');const student=element('div','','review-answer-student');student.append(element('h4','Respuesta del alumno'));
-   for(const child of [...article.children].slice(1))if(!child.classList.contains('review-feedback'))student.append(child);
+   for(const child of [...article.children].slice(1))if(!child.classList.contains('review-feedback')&&!child.classList.contains('review-fail-note'))student.append(child);
    pair.append(student,element('div','','review-answer-reference'));article.append(pair);
   }
-  pair.children[0].className='review-answer-student'+(status?' '+status:'');
-  const reference=pair.children[1];reference.replaceChildren(element('h4','Solución de referencia'));
-  let expected=answer.answer;
-  if(isTest&&correctOption!==undefined)expected=String.fromCharCode(65+correctOption)+'. '+(record.question.options?.[correctOption]||answer.answer);
+  pair.children[0].className='review-answer-student '+status;
+  const reference=pair.children[1];reference.replaceChildren(element('h4','Solución correcta'));
   const isCode=record.question.code||record.question.format==='gaps';
-  const expectedNode=element(isCode?'pre':'p',expected,'review-model-text');if(isCode)expectedNode.classList.add('review-model-snippet');
-  reference.append(expectedNode);if(answer.explanation)reference.append(element('p',answer.explanation,'review-detail-note'));
+  const expectedNode=element(isCode?'pre':'p',answer.answer,'review-model-text');if(isCode)expectedNode.classList.add('review-model-snippet');
+  reference.append(expectedNode);
+ }else if(pair){
+  // Deshace la comparación si ya no procede (p. ej. la pregunta pasa a estar correcta).
+  const student=pair.children[0];for(const child of [...student.children].slice(1))pair.before(child);pair.remove();
  }
- // En los tests se marcan en la propia lista la opción correcta y la elegida si es errónea.
+ // En los tests la lista de opciones ya indica la correcta y la elegida errónea.
  const options=article.querySelector('ol');
  if(isTest&&options){
   [...options.children].forEach((li,index)=>{
@@ -187,9 +193,14 @@ function paintQuestion(entry,record){
   });
  }
  article.querySelector(':scope > .review-feedback')?.remove();
+ article.querySelector(':scope > .review-fail-note')?.remove();
  article.querySelector(':scope > .review-no-reference')?.remove();
- if(analysed)article.append(feedback(analysed));
- else if(!status&&!answer&&entry.solutionDone)article.append(element('p','Sin análisis ni solución de referencia para esta pregunta: no se puede indicar si es correcta.','review-detail-note review-no-reference'));
+ // Sin solución publicada, un fallo se explica con una sola línea del análisis.
+ if(failed&&!answer&&!(isTest&&correctOption!==undefined)){
+  const reason=analysed?.errors?.[0]||analysed?.summary;
+  if(reason)article.append(element('p',reason,'review-fail-note'));
+ }
+ else if(!status&&!answer&&entry.solutionDone)article.append(element('p','Sin análisis ni solución de referencia: no se puede indicar si es correcta.','review-detail-note review-no-reference'));
 }
 // Webcode: dos botones sobre el editor que abren la solución y el análisis en ventanas modales.
 let codeEntry=null,solutionTab='html';
