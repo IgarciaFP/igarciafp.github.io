@@ -29,7 +29,7 @@
     const target = document.getElementById(id);
     if (!target || !main.contains(target)) return;
 
-    const consultation = target.closest('.card[data-nivel="consulta"]');
+    const consultation = target.closest(':is(.card, .card-launch)[data-nivel="consulta"]');
     const dialog = target.closest('.card-dialog');
     const disclosures = [];
     for (let node = target; node && node !== main; node = node.parentElement) {
