@@ -2292,17 +2292,33 @@ h1 { font-size: clamp(1.5rem, 1rem + 2vw, 3rem); }</code></pre>
 </div>
 </section>
 <section id="caja-position"><h2>6. Posicionamiento y apilamiento</h2>
-<p><code>position</code> decide cómo se coloca una caja. <strong>Conservar su espacio</strong> significa que los demás elementos siguen dejando su hueco, aunque la caja se desplace.</p>
+<p><code>position</code> decide cómo se coloca una caja y qué referencia usa para desplazarse. Antes de elegir un valor, conviene distinguir cuatro ideas:</p>
+<ul>
+<li><strong>Flujo normal:</strong> es el orden por defecto con el que el navegador coloca los bloques uno debajo de otro y los elementos en línea uno junto a otro (apartado 4.11). En ese estado todas las cajas tienen <code>position: static</code>.</li>
+<li><strong>Elemento posicionado:</strong> es cualquier caja cuyo valor de <code>position</code> es distinto de <code>static</code> (<code>relative</code>, <code>absolute</code>, <code>fixed</code> o <code>sticky</code>). Solo en los elementos posicionados tienen efecto las propiedades de desplazamiento (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>, <code>inset</code>) y <code>z-index</code>.</li>
+<li><strong>Conservar el hueco:</strong> significa que los demás elementos siguen respetando el espacio original de la caja en el flujo normal, aunque se haya desplazado visualmente (ocurre en <code>relative</code> y <code>sticky</code>). Cuando una caja <strong>sale del flujo</strong> (<code>absolute</code> y <code>fixed</code>), no deja hueco y el contenido siguiente ocupa su lugar.</li>
+<li><strong>Bloque contenedor:</strong> es la caja de referencia desde cuyos bordes se miden los desplazamientos y los porcentajes de posición o tamaño. Cambia según el valor de <code>position</code>: la posición original en <code>relative</code>, el antepasado posicionado más cercano en <code>absolute</code> y la ventana en <code>fixed</code>.</li>
+</ul>
 <aside class="extension-card" id="laboratorio-position"><p class="card-label">Laboratorio interactivo</p><details class="card-disclosure"><summary><h5>Experimenta con position</h5></summary><p>Compara static, relative, absolute, fixed y sticky. Cambia los desplazamientos y la referencia del contenedor, y observa el apilamiento.</p><a href="../../labs/diw-posicionamiento.html" rel="noopener noreferrer" target="_blank">Abrir laboratorio de position ↗</a></details></aside>
 <details class="table-disclosure"><summary><code>position</code> · Elegir la referencia de posición</summary><div class="table-wrap"><table><caption><code>position</code> · Elegir la referencia de posición</caption><thead><tr><th scope="col">Propiedad</th><th scope="col">Uso o forma abreviada</th><th scope="col">Valores habituales</th></tr></thead><tbody>
-<tr><th scope="rowgroup" rowspan="5"><code>position</code></th><td>Permanece en el flujo normal. Los desplazamientos no se aplican.</td><td><code>static</code></td></tr>
-<tr><td>Se desplaza desde su lugar y conserva el hueco original.</td><td><code>relative</code></td></tr>
-<tr><td>Sale del flujo y se sitúa respecto a su bloque de referencia, a menudo un antepasado posicionado.</td><td><code>absolute</code></td></tr>
-<tr><td>Sale del flujo y normalmente queda fijada a la ventana.</td><td><code>fixed</code></td></tr>
-<tr><td>Conserva su espacio y se adhiere al alcanzar un umbral, dentro de los límites de su contenedor.</td><td><code>sticky</code></td></tr>
+<tr><th scope="rowgroup" rowspan="5"><code>position</code></th><td>Permanece en el flujo normal. No es un elemento posicionado y los desplazamientos no se aplican.</td><td><code>static</code></td></tr>
+<tr><td>Se desplaza desde su lugar original y conserva su hueco en el flujo normal.</td><td><code>relative</code></td></tr>
+<tr><td>Sale del flujo normal (no deja hueco) y se sitúa respecto a su bloque contenedor, a menudo un antepasado posicionado.</td><td><code>absolute</code></td></tr>
+<tr><td>Sale del flujo normal y normalmente toma la ventana como bloque contenedor.</td><td><code>fixed</code></td></tr>
+<tr><td>Conserva su hueco y se adhiere al alcanzar un umbral, dentro de los límites de su contenedor padre.</td><td><code>sticky</code></td></tr>
 </tbody></table><p><a class="resource-link-btn" href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position" target="_blank" rel="noopener noreferrer" aria-label="position en MDN (se abre en otra pestaña)"><code>position</code> <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7m0-7L10 14m0-9H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg></a></p></div></details>
 <h3 id="posicion-indicar">6.1. Indicar la posición</h3>
-<p><code>top</code>, <code>right</code>, <code>bottom</code> y <code>left</code> indican distancias desde cada lado, e <code>inset</code> reúne las cuatro. Admiten <code>auto</code>, longitudes y porcentajes; con <code>auto</code> dejas ese lado sin fijar. Su referencia depende de <code>position</code>: con <code>relative</code>, la distancia se mide desde la posición original de la caja; con <code>fixed</code>, desde los bordes de la ventana.</p>
+<p><code>top</code>, <code>right</code>, <code>bottom</code> y <code>left</code> indican distancias desde cada borde de referencia, e <code>inset</code> reúne las cuatro. Admiten <code>auto</code> (deja ese lado sin fijar), longitudes (<code>px</code>, <code>rem</code>…) y porcentajes. Al usarlos, ten en cuenta tres reglas:</p>
+<ul>
+<li><strong>Porcentajes:</strong> <code>top</code> y <code>bottom</code> se calculan sobre la <em>altura</em> del bloque contenedor; <code>left</code> y <code>right</code>, sobre su <em>anchura</em>.</li>
+<li><strong>Valores negativos:</strong> empujan la caja en sentido contrario, sacándola hacia fuera del borde de referencia (por ejemplo, <code>top: -8px</code> sube una caja <code>relative</code>, o <code>right: -0.5rem</code> hace sobresalir una etiqueta).</li>
+<li><strong>Lados opuestos a la vez:</strong> si declaras <code>top</code> y <code>bottom</code> (o <code>left</code> y <code>right</code>) en <code>relative</code>, la caja no cambia de tamaño: en escritura de izquierda a derecha prevalecen <code>top</code> y <code>left</code>. En cambio, en <code>absolute</code> y <code>fixed</code>, fijar dos lados opuestos con tamaño automático estira la caja entre ambos bordes (como <code>inset: 0</code> para cubrir todo el bloque contenedor).</li>
+</ul>
+<p>Los dos valores más directos para empezar a practicar estos desplazamientos son <code>relative</code> y <code>fixed</code>:</p>
+<ul>
+<li><strong><code>position: relative</code>:</strong> la caja sigue en el flujo normal y <strong>conserva su hueco</strong>. Los desplazamientos la mueven visualmente desde su posición original sin empujar a las vecinas, por lo que puede solaparse con ellas. Además de pequeños ajustes, su uso más habitual es declarar <code>position: relative</code> sin desplazamientos para convertir un elemento en bloque contenedor de sus hijos <code>absolute</code>.</li>
+<li><strong><code>position: fixed</code>:</strong> la caja <strong>sale del flujo</strong> (no deja hueco) y se sitúa respecto a la <strong>ventana del navegador</strong>, permaneciendo visible al desplazarse por la página. Es útil para un botón de ayuda, un acceso a la cesta o una barra fija; asegúrate de que no tape botones ni enlaces y, si fijas una cabecera arriba, añade relleno superior al contenido para que no quede oculto debajo.</li>
+</ul>
 <details class="table-disclosure" data-nivel="consulta"><summary><code>inset</code> · Situar los cuatro lados</summary><div class="table-wrap"><table><caption><code>inset</code> · Situar los cuatro lados</caption><thead><tr><th scope="col">Propiedad</th><th scope="col">Uso o forma abreviada</th><th scope="col">Valores habituales</th></tr></thead><tbody>
 <tr><th scope="row"><code>top</code></th><td>Fija la distancia respecto al lado superior de la referencia de posicionamiento.</td><td rowspan="4"><code>auto</code>, <code>1rem</code>, <code>10%</code></td></tr>
 <tr><th scope="row"><code>right</code></th><td>Fija la distancia respecto al lado derecho de la referencia de posicionamiento.</td></tr>
@@ -2332,7 +2348,7 @@ h1 { font-size: clamp(1.5rem, 1rem + 2vw, 3rem); }</code></pre>
   right: 16px;
   bottom: 16px;
 }</code></pre>
-<p class="example-note">Prueba <code>right: 16px</code> y <code>bottom: 16px</code> en el botón de ayuda y observa desde qué bordes se mide.</p>
+<p class="example-note">Prueba <code>top: -12px</code> en <code>.aviso</code> para ver el desplazamiento negativo sin mover el resto de cajas, y comprueba que <code>.ayuda</code> se mide siempre desde los bordes de la ventana al desplazarte.</p>
 <aside aria-labelledby="shorthand-posicion" class="extension-card shorthand-card"><p class="card-label">Shorthand</p><details class="card-disclosure"><summary><h4 id="shorthand-posicion" data-glossary="inset inset-inline inset-block top right bottom left">Abreviar <code>top</code>, <code>right</code>, <code>bottom</code> y <code>left</code> con <code>inset</code></h4></summary>
 <p><strong>Qué agrupa:</strong> <code>top</code>, <code>right</code>, <code>bottom</code> y <code>left</code>. <code>inset-inline</code> e <code>inset-block</code> reúnen los dos extremos de un eje lógico.</p>
 <p><strong>Orden de los valores:</strong> de uno a cuatro, como en <code>margin</code>: arriba, derecha, abajo e izquierda. Con dos se agrupan vertical y horizontal; con tres, arriba, laterales y abajo. <code>inset-inline</code> e <code>inset-block</code> aceptan uno para ambos extremos o dos, para inicio y fin.</p>
@@ -2356,7 +2372,46 @@ h1 { font-size: clamp(1.5rem, 1rem + 2vw, 3rem); }</code></pre>
 </details></aside>
 
 <h3 id="posicion-absolute">6.2. <code>absolute</code>: colocar una etiqueta dentro de una tarjeta</h3>
-<p>Una caja con <code>position: absolute</code> sale del flujo y se coloca respecto a su bloque contenedor: el antepasado más cercano con <code>position</code> distinto de <code>static</code>. Por eso se suele dar <code>position: relative</code>, sin desplazamiento, al elemento que debe servir de referencia. Sin ningún antepasado posicionado, <code>absolute</code> usa el bloque inicial del documento.</p>
+<p>Aplicar <code>position: absolute</code> produce tres efectos a la vez:</p>
+<ol>
+<li><strong>Sale del flujo normal:</strong> deja de ocupar hueco en la página y las cajas posteriores suben a ocupar su lugar.</li>
+<li><strong>Ajuste al contenido:</strong> si no indicas <code>width</code> ni fijas los dos lados opuestos (<code>left</code> y <code>right</code>), una caja <code>absolute</code> deja de estirarse a todo el ancho disponible y se ajusta al ancho de su contenido.</li>
+<li><strong>Bloque contenedor:</strong> sus desplazamientos se miden desde el borde de relleno del antepasado más cercano con <code>position</code> distinto de <code>static</code>. Por eso se suele dar <code>position: relative</code>, sin desplazamientos, al contenedor que debe servir de referencia. Si ningún antepasado está posicionado, <code>absolute</code> usa el bloque contenedor inicial del documento.</li>
+</ol>
+<figure class="image-container" id="esquema-absolute">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" role="img" aria-labelledby="pos-absolute-title pos-absolute-desc" style="display:block;width:100%;max-width:680px;height:auto;margin:0 auto;font-family:system-ui,sans-serif">
+<title id="pos-absolute-title">Insignia con position: absolute dentro de una tarjeta con position: relative</title>
+<desc id="pos-absolute-desc">La tarjeta tiene position: relative y padding-top de 3 rem. Esa franja superior deja espacio libre para que la insignia Nuevo, colocada con position: absolute a 0,5 rem de los bordes superior y derecho de la tarjeta, no tape el párrafo Contenido de la tarjeta.</desc>
+<defs>
+<marker id="pos-absolute-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect x="8" y="8" width="664" height="244" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="36" y="34" font-size="14" font-weight="700" fill="#1d4ed8">.tarjeta { position: relative; padding: 3rem 1rem 1rem; }</text>
+<rect x="36" y="48" width="380" height="176" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+<rect x="38" y="50" width="376" height="58" rx="8" fill="#dbeafe" opacity="0.8"/>
+<line x1="38" y1="108" x2="414" y2="108" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="52" y="83" font-size="13" font-weight="600" fill="#1e40af">padding-top: 3rem (reserva espacio)</text>
+<rect x="318" y="60" width="84" height="32" rx="6" fill="#c2410c"/>
+<text x="360" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Nuevo</text>
+<line x1="360" y1="49" x2="360" y2="59" stroke="#c2410c" stroke-width="2"/>
+<line x1="403" y1="76" x2="415" y2="76" stroke="#c2410c" stroke-width="2"/>
+<text x="52" y="138" font-size="15" font-weight="700" fill="#172033">Contenido de la tarjeta</text>
+<path d="M52 162H360 M52 184H295" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+<circle cx="448" cy="68" r="5" fill="#c2410c"/>
+<text x="462" y="73" font-size="14" font-weight="700" fill="#9a3412">.insignia (absolute)</text>
+<text x="462" y="93" font-size="13" fill="#334155">top: .5rem · right: .5rem</text>
+<text x="462" y="111" font-size="13" fill="#334155">Sale del flujo y se ajusta a «Nuevo».</text>
+<circle cx="448" cy="144" r="5" fill="#2563eb"/>
+<text x="462" y="149" font-size="14" font-weight="700" fill="#1e40af">padding-top: 3rem</text>
+<text x="462" y="169" font-size="13" fill="#334155">Empuja el texto hacia abajo para</text>
+<text x="462" y="187" font-size="13" fill="#334155">que la insignia no lo tape.</text>
+<circle cx="448" cy="214" r="5" fill="#1d4ed8"/>
+<text x="462" y="219" font-size="14" font-weight="700" fill="#172033">Bloque contenedor</text>
+<text x="462" y="237" font-size="13" fill="#334155">.tarjeta fija el origen sin moverse.</text>
+<line x1="418" y1="74" x2="440" y2="69" stroke="#c2410c" stroke-width="1.5" marker-start="url(#pos-absolute-arrow)"/>
+</svg>
+<figcaption><code>.tarjeta</code> con <code>position: relative</code> actúa como bloque contenedor; <code>.insignia</code> se coloca respecto a sus bordes superior y derecho, y el <code>padding-top</code> protege el contenido.</figcaption>
+</figure>
 <p class="example-intro">Coloca una insignia en la esquina de una tarjeta. Usa la tarjeta como referencia y observa qué ocurre al quitarle <code>position: relative</code>.</p>
 <pre data-example-title="Colocar una insignia sobre una tarjeta"><code>&lt;div class="tarjeta"&gt;
   &lt;span class="insignia"&gt;Nuevo&lt;/span&gt;
@@ -2374,7 +2429,7 @@ h1 { font-size: clamp(1.5rem, 1rem + 2vw, 3rem); }</code></pre>
 }</code></pre>
 <p class="example-note">La tarjeta sirve de referencia sin desplazarse. La etiqueta ocupa su esquina superior derecha, y el relleno superior de la tarjeta deja sitio para que no tape el texto.</p>
 <h3 id="posicion-sticky">6.3. <code>sticky</code>: mantener una navegación visible</h3>
-<p>Una caja con <code>position: sticky</code> se desplaza con el contenido hasta alcanzar un umbral, como <code>top: 0</code>. A partir de ahí queda adherida al borde de su zona de desplazamiento hasta llegar al límite de su contenedor. Necesita ese umbral y espacio para desplazarse. Revisa los antepasados con <code>overflow: auto</code>, <code>scroll</code> o <code>hidden</code>: pueden cambiar la zona de referencia.</p>
+<p>Una caja con <code>position: sticky</code> combina dos comportamientos: empieza en el flujo normal (conservando su hueco, como <code>relative</code>) y, al desplazarse la página hasta alcanzar un umbral como <code>top: 0</code>, queda adherida al borde de la zona de desplazamiento hasta llegar al límite de su contenedor padre.</p>
 <p class="example-intro">Sitúa una navegación antes de varios párrafos que ocupen más de una pantalla. Desplázate y observa en qué momento su borde superior deja de subir.</p>
 <pre data-example-title="Mantener la navegación visible con sticky"><code>.navegacion {
   position: sticky;
@@ -2383,7 +2438,13 @@ h1 { font-size: clamp(1.5rem, 1rem + 2vw, 3rem); }</code></pre>
   background: white;
 }</code></pre>
 <p class="example-note">La navegación sube con la página hasta tocar el borde superior y allí se queda. <a href="#posicion-z-index"><code>z-index</code></a> (6.4) y el fondo blanco evitan que el texto que pasa por debajo se vea a través de ella.</p>
-<p>Un antepasado con <code>transform</code> distinto de <code>none</code> también puede convertirse en referencia para <code>absolute</code> y <code>fixed</code>; en este último caso, la caja deja de fijarse a la ventana.</p>
+<p>Cuando <code>position: sticky</code> no se adhiere al desplazarte, el problema suele estar en una de estas tres causas:</p>
+<ol>
+<li><strong>Falta el umbral:</strong> sin declarar al menos un desplazamiento (normalmente <code>top: 0</code>), la caja no sabe en qué punto debe quedar fija y se comporta como <code>relative</code>.</li>
+<li><strong>Un antepasado tiene <code>overflow</code> distinto de <code>visible</code>:</strong> si algún contenedor que envuelve al elemento usa <code>overflow: hidden</code>, <code>auto</code> o <code>scroll</code> (aunque sea solo en el eje horizontal), ese antepasado se convierte en la referencia de desplazamiento y bloquea la adherencia respecto a la ventana. Si necesitas recortar contenido que sobresale sin romper <code>sticky</code>, usa <code>overflow: clip</code> (o <code>overflow-x: clip</code>), que recorta sin crear un contenedor de desplazamiento.</li>
+<li><strong>El padre no tiene más altura que el elemento <code>sticky</code>:</strong> una caja <code>sticky</code> nunca puede salirse de su padre. Si su contenedor mide exactamente lo mismo que ella (por ejemplo, un <code>&lt;header&gt;</code> que solo envuelve a la barra de navegación), no queda recorrido dentro del padre y la barra sube con el resto de la página.</li>
+</ol>
+<p>Ten en cuenta también una excepción en el bloque contenedor: un antepasado con <code>transform</code> distinto de <code>none</code> se convierte en referencia para <code>absolute</code> y <code>fixed</code>; en este último caso, la caja deja de fijarse a la ventana.</p>
 <h4 id="anclas-desplazamiento">6.3.1. Navegar a anclas sin esconder los títulos</h4>
 <p>Una cabecera <code>sticky</code> puede tapar el destino de un enlace como <code>href="#productos"</code>. <code>scroll-margin-top</code> añade una separación al alinear ese destino durante el desplazamiento; no añade un margen al flujo de la página. <code>scroll-behavior</code> controla el desplazamiento de la navegación a anclas y de ciertas llamadas programáticas, no la velocidad de la rueda del ratón.</p>
 <details class="table-disclosure"><summary><code>scroll-margin</code></summary><div class="table-wrap"><table><caption><code>scroll-margin</code></caption><thead><tr><th scope="col">Propiedad</th><th scope="col">Uso o forma abreviada</th><th scope="col">Valores habituales</th></tr></thead><tbody>
@@ -2402,17 +2463,128 @@ html { scroll-behavior: smooth; }
 <p class="example-note">Ajusta 5 rem a la altura real de la cabecera y prueba un enlace interno, también con zoom. La consulta <code>prefers-reduced-motion</code> respeta a quien ha pedido reducir el movimiento. Por ahora lee <code>@media</code> como una condición: su sintaxis se estudia en la unidad de diseño adaptable.</p>
 <p class="source">Consulta <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-margin-top" target="_blank" rel="noopener noreferrer">scroll-margin-top en MDN ↗</a>.</p>
 <h3 id="posicion-z-index">6.4. Superposición: <code>z-index</code></h3>
-<p><code>z-index</code> admite <code>auto</code> o un entero y controla qué caja aparece delante al solaparse. Dentro del mismo contexto de apilamiento, un valor mayor se dibuja por encima. Los contextos agrupan elementos: un hijo no puede superar otra agrupación solo por tener un número enorme.</p>
+<p><code>z-index</code> admite <code>auto</code> o un número entero (positivo, cero o negativo) y decide qué elemento <strong>posicionado</strong> se dibuja delante cuando varias cajas se solapan. En un elemento con <code>position: static</code> no tiene efecto.</p>
+<p>Sin <code>z-index</code> (o con el mismo valor), el navegador sigue el <strong>orden natural de pintado</strong>, de atrás hacia delante: primero el fondo y el borde del contenedor, después los bloques en flujo normal en el orden del HTML, los flotantes, el texto en línea y, por encima de todo, los elementos posicionados siguiendo el orden del HTML (el último en el código aparece delante). Antes de añadir números de <code>z-index</code>, comprueba si basta con ordenar bien los elementos.</p>
 <details class="table-disclosure"><summary><code>z-index</code></summary><div class="table-wrap"><table><caption><code>z-index</code></caption><thead><tr><th scope="col">Propiedad</th><th scope="col">Uso o forma abreviada</th><th scope="col">Valores habituales</th></tr></thead><tbody>
 <tr><th scope="row"><code>z-index</code></th><td>Qué caja posicionada se dibuja delante cuando se solapan, dentro del mismo contexto de apilamiento.</td><td><code>auto</code> o un número entero</td></tr>
 </tbody></table><p><a class="resource-link-btn" href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/z-index" target="_blank" rel="noopener noreferrer" aria-label="z-index en MDN (se abre en otra pestaña)"><code>z-index</code> <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7m0-7L10 14m0-9H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg></a></p></div></details>
+<p class="example-intro">En lugar de inventar números altos cada vez que una capa queda debajo (<code>999</code>, <code>9999</code>…), define una escala clara en <code>:root</code> con las variables CSS del apartado <a href="#variables-css">3.3</a>:</p>
+<pre data-example-title="Escala de capas con variables CSS"><code>:root {
+  --z-base: 0;
+  --z-cabecera: 100;
+  --z-desplegable: 200;
+  --z-superposicion: 300;
+  --z-modal: 400;
+}
+
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-cabecera);
+}
+
+.boton-cesta {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: var(--z-superposicion);
+}</code></pre>
+<p class="example-note">Dejar saltos de 100 permite intercalar una capa nueva sin renumerar toda la hoja, y leer <code>var(--z-cabecera)</code> explica de inmediato la intención de la regla.</p>
+<h4 id="contextos-apilamiento">6.4.1. Contextos de apilamiento</h4>
+<p>Un <strong>contexto de apilamiento</strong> (<em>stacking context</em>) es una agrupación de capas independiente: todos los descendientes del elemento que lo crea se ordenan entre sí según su <code>z-index</code>, pero el conjunto completo se compara como un solo bloque frente a los contextos hermanos. Por eso, si un contexto padre está por debajo de otro, ninguno de sus hijos puede superar al contexto superior aunque tenga <code>z-index: 9999</code>.</p>
+<p>Crean un nuevo contexto de apilamiento, entre otros casos:</p>
+<ul>
+<li>El elemento raíz del documento (<code>&lt;html&gt;</code>).</li>
+<li>Un elemento con <code>position: relative</code> o <code>absolute</code> y un <code>z-index</code> distinto de <code>auto</code> (incluso <code>0</code>).</li>
+<li>Un elemento con <code>position: fixed</code> o <code>sticky</code> (crean contexto por sí mismos, sin necesidad de declarar <code>z-index</code>).</li>
+<li>Un elemento con <code>opacity</code> menor que <code>1</code>, con <code>transform</code> o <code>filter</code> distintos de <code>none</code>, o con <code>isolation: isolate</code>.</li>
+</ul>
+<figure class="image-container" id="esquema-contextos-apilamiento">
+<div style="overflow-x:auto" role="region" tabindex="0" aria-label="Diagrama del enigma de capas con contextos de apilamiento">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 310" role="img" aria-labelledby="enigma-capas-title enigma-capas-desc" style="display:block;width:100%;min-width:580px;max-width:740px;height:auto;margin:0 auto;font-family:system-ui,sans-serif">
+<title id="enigma-capas-title">Enigma de capas: por qué z-index: 9999 queda debajo de z-index: 2</title>
+<desc id="enigma-capas-desc">A la izquierda, la jerarquía de contextos de apilamiento: dentro del contexto raíz, .caja-b tiene z-index 2 y .caja-a tiene z-index 1; dentro de .caja-a vive .hijo-a con z-index 9999. A la derecha, el resultado en pantalla: .caja-b tapa a .hijo-a porque su contexto (2) está por encima del contexto de .caja-a (1).</desc>
+<rect x="6" y="6" width="728" height="298" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="28" y="34" font-size="15" font-weight="700" fill="#172033">1. Contextos de apilamiento</text>
+<rect x="28" y="48" width="312" height="236" rx="10" fill="#ffffff" stroke="#64748b" stroke-dasharray="6 4"/>
+<text x="42" y="70" font-size="13" font-weight="700" fill="#475569">Contexto raíz (&lt;html&gt;)</text>
+<rect x="44" y="84" width="280" height="62" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="58" y="108" font-size="14" font-weight="700" fill="#1e3a8a">.caja-b · z-index: 2</text>
+<text x="58" y="130" font-size="13" fill="#1e40af">Gana en el contexto raíz (2 &gt; 1)</text>
+<rect x="44" y="160" width="280" height="110" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+<text x="58" y="184" font-size="14" font-weight="700" fill="#9a3412">.caja-a · z-index: 1</text>
+<rect x="60" y="196" width="248" height="60" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+<text x="74" y="220" font-size="14" font-weight="700" fill="#92400e">.hijo-a · z-index: 9999</text>
+<text x="74" y="241" font-size="12.5" fill="#78350f">Solo compite dentro de .caja-a (nivel 1)</text>
+<text x="378" y="34" font-size="15" font-weight="700" fill="#172033">2. Resultado en pantalla</text>
+<rect x="378" y="48" width="334" height="236" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+<rect x="400" y="68" width="180" height="126" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+<text x="414" y="92" font-size="14" font-weight="700" fill="#9a3412">.caja-a</text>
+<text x="414" y="110" font-size="12.5" fill="#9a3412">z-index: 1</text>
+<rect x="458" y="116" width="166" height="66" rx="6" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+<text x="470" y="140" font-size="13.5" font-weight="700" fill="#92400e">.hijo-a</text>
+<text x="470" y="159" font-size="12.5" fill="#78350f">z-index: 9999</text>
+<rect x="542" y="138" width="152" height="118" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="556" y="164" font-size="14" font-weight="700" fill="#1e3a8a">.caja-b</text>
+<text x="556" y="184" font-size="13" font-weight="600" fill="#1e40af">z-index: 2</text>
+<text x="556" y="212" font-size="12.5" font-weight="700" fill="#1d4ed8">Tapa a .hijo-a</text>
+<text x="556" y="230" font-size="12" fill="#1e40af">porque 2 &gt; 1 en la raíz</text>
+<text x="400" y="272" font-size="12.5" fill="#475569">Orden pintado: .caja-a → .hijo-a → .caja-b</text>
+</svg>
+</div>
+<figcaption><code>.hijo-a</code> queda atrapado en el contexto de <code>.caja-a</code> (<code>z-index: 1</code>). Aunque tenga <code>9999</code>, se pinta antes que <code>.caja-b</code> (<code>z-index: 2</code>).</figcaption>
+</figure>
+<p class="example-intro">Reproduce el enigma de capas en una página de prueba. Después elimina <code>z-index: 1</code> de <code>.caja-a</code> (dejándolo en <code>auto</code>) y observa cómo cambia el resultado:</p>
+<pre data-example-title="El enigma de capas: z-index: 9999 debajo de z-index: 2"><code>&lt;div class="caja-a"&gt;
+  Caja A (z-index: 1)
+  &lt;div class="hijo-a"&gt;Hijo A (z-index: 9999)&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="caja-b"&gt;Caja B (z-index: 2)&lt;/div&gt;
+
+.caja-a,
+.caja-b {
+  position: relative;
+  width: 14rem;
+  padding: 1rem;
+}
+
+.caja-a {
+  z-index: 1;
+  background: #ffedd5;
+  border: 2px solid #c2410c;
+}
+
+.hijo-a {
+  position: absolute;
+  top: 2.5rem;
+  left: 4rem;
+  z-index: 9999;
+  padding: .5rem .75rem;
+  background: #fde68a;
+  border: 2px solid #b45309;
+}
+
+.caja-b {
+  z-index: 2;
+  margin-top: -1rem;
+  margin-left: 7rem;
+  background: #dbeafe;
+  border: 2px solid #1d4ed8;
+}</code></pre>
+<p class="example-note">Con <code>z-index: 1</code> en <code>.caja-a</code>, <code>.caja-b</code> tapa a <code>.hijo-a</code>. Al quitar <code>z-index: 1</code> (vuelve a <code>auto</code>), <code>.caja-a</code> deja de crear un contexto propio y <code>.hijo-a</code> pasa a competir en la raíz, situándose por delante de <code>.caja-b</code>.</p>
+<aside aria-labelledby="errores-posicion-devtools" class="extension-card"><p class="card-label">Errores frecuentes · DevTools</p><details class="card-disclosure"><summary><h5 id="errores-posicion-devtools">Depurar <code>position</code> y <code>z-index</code> en el inspector</h5></summary>
+<p>Cuando una caja no se coloca donde esperabas o queda oculta detrás de otra, revisa estos puntos en las herramientas de desarrollo antes de probar valores al azar:</p>
+<ul>
+<li><strong><code>z-index</code> no hace nada (aparece atenuado o con aviso en <em>Styles</em>):</strong> el elemento sigue en <code>position: static</code>. Confírmalo en la pestaña <em>Computed</em> (Calculado) buscando <code>position</code>.</li>
+<li><strong>Un <code>z-index: 9999</code> sigue tapado:</strong> sube por los antepasados en <em>Elements</em> y revisa en <em>Computed</em> si alguno tiene <code>z-index</code> distinto de <code>auto</code>, <code>opacity</code> menor que <code>1</code>, <code>transform</code> o <code>position: fixed</code>/<code>sticky</code>. Ese antepasado está creando el contexto de apilamiento que limita al hijo.</li>
+<li><strong><code>position: sticky</code> no se adhiere:</strong> comprueba en <em>Styles</em> que tiene <code>top</code> o <code>bottom</code>, mide en el esquema del modelo de caja si su padre es más alto que él y filtra <code>overflow</code> en cada antepasado para localizar un <code>hidden</code>, <code>auto</code> o <code>scroll</code> (sustituible por <code>overflow: clip</code>).</li>
+<li><strong><code>position: absolute</code> se coloca en la esquina de la página:</strong> recorre sus antepasados en <em>Elements</em> y comprueba cuál debería llevar <code>position: relative</code>.</li>
+<li><strong>Un enlace o botón no responde al clic:</strong> usa el selector de elementos del inspector sobre el botón; si selecciona otra caja (por ejemplo, una capa <code>fixed</code> o <code>absolute</code> transparente), esa capa está interceptando el puntero.</li>
+</ul>
+</details></aside>
 <p>Practica el posicionamiento con estos recursos y actividades:</p>
-
-
-
-
 <h3 id="comprueba-10">Comprueba antes de seguir</h3>
-<div class="section-check"><p>Responde de memoria y despliega después cada respuesta. Si fallas una, vuelve al apartado antes de continuar.</p><details><summary>La insignia tiene <code>position: absolute; top: .5rem; right: .5rem;</code> y aparece en la esquina de la página. ¿Qué falta?</summary><p>Un antepasado posicionado. Añade <code>position: relative</code> a la tarjeta para que sea su referencia.</p></details><details><summary>La cabecera tiene <code>position: sticky</code> y se va con el resto de la página. ¿Qué has olvidado?</summary><p>El límite: <code>top: 0</code>. Sin un desplazamiento, la caja no sabe dónde debe quedarse.</p></details><details><summary>Al pulsar un enlace a <code>#horarios</code>, la cabecera fija tapa el título. ¿Qué propiedad lo evita y a qué elemento se aplica?</summary><p><code>scroll-margin-top</code> en el título de destino, con la altura de la cabecera.</p></details></div>
+<div class="section-check"><p>Responde de memoria y despliega después cada respuesta. Si fallas una, vuelve al apartado antes de continuar.</p><details><summary>La insignia tiene <code>position: absolute; top: .5rem; right: .5rem;</code> y aparece en la esquina de la página. ¿Qué falta?</summary><p>Un antepasado posicionado. Añade <code>position: relative</code> a la tarjeta para que sea su referencia.</p></details><details><summary>La cabecera tiene <code>position: sticky</code> y se va con el resto de la página. ¿Qué has olvidado?</summary><p>El límite: <code>top: 0</code>. Sin un desplazamiento, la caja no sabe dónde debe quedarse.</p></details><details><summary>Al pulsar un enlace a <code>#horarios</code>, la cabecera fija tapa el título. ¿Qué propiedad lo evita y a qué elemento se aplica?</summary><p><code>scroll-margin-top</code> en el título de destino, con la altura de la cabecera.</p></details><details><summary>Desplazas un aviso 20 px hacia abajo con <code>position: relative</code> y después cambias a <code>position: absolute</code>. ¿Qué diferencia notas en el párrafo siguiente?</summary><p>Con <code>relative</code>, el aviso conserva su hueco original y el párrafo siguiente no se mueve. Con <code>absolute</code>, el aviso sale del flujo normal, deja de ocupar hueco y el párrafo sube a ocupar su lugar.</p></details><details><summary>Dentro de <code>.caja-a</code> (<code>position: relative; z-index: 1</code>) hay un <code>.hijo-a</code> con <code>z-index: 9999</code>, pero <code>.caja-b</code> (<code>position: relative; z-index: 2</code>) lo tapa. ¿Por qué ocurre?</summary><p>Porque <code>.caja-a</code> crea un contexto de apilamiento con <code>z-index: 1</code>. El <code>9999</code> de <code>.hijo-a</code> solo cuenta dentro de ese contexto y nunca puede superar al contexto hermano <code>.caja-b</code> (<code>z-index: 2</code>).</p></details></div>
 <h3 id="actividades-6">Checkpoints</h3>
 <div class="unit-practice-group" data-practice-group="checkpoint">
 <aside class="box-lab checkpoint-card" id="u02v2-act-23" aria-labelledby="checkpoint-05-titulo"><p class="card-label">Checkpoint · Base4</p><h4 id="checkpoint-05-titulo">Checkpoint 05 · Comparar posiciones</h4><p>Compara relative, absolute y fixed; comprueba el hueco y la referencia de cada caja y añade una navegación sticky.</p><a class="delivery-trigger" href="../../base4/?a=diw/02-05-checkpoint-comparar-posiciones" target="_blank" rel="noopener noreferrer">Abrir checkpoint ↗</a></aside>
