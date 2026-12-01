@@ -148,7 +148,7 @@
 #review-grade-comment{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 #review-grade-status{font-size:.85rem;color:var(--muted)}#review-grade-status:empty{display:none}
 </style>
-<link rel="stylesheet" href="motor/revision-detallada.css?v=20261201122004-base4">
+<link rel="stylesheet" href="motor/revision-detallada.css?v=20261201190000-base4">
 </head>
 <body>
 <main id="review-app" class="revision">
@@ -230,7 +230,7 @@
 
 <script src="motor/contenido-cifrado.js?v=20261201122004-base4"></script>
 <script src="motor/revision-modelo.js?v=20261201122004-base4"></script>
-<script src="motor/revision-detallada.js?v=20261201122004-base4"></script>
+<script src="motor/revision-detallada.js?v=20261201190000-base4"></script>
 <script src="motor/rutas-actividades.js?v=20261201122004-base4"></script>
 <script src="motor/apartados.js?v=20261201122004-base4"></script>
 <script src="motor/examen-modelo.js?v=20261201122004-base4"></script>
@@ -628,11 +628,11 @@ function renderSections(item,chosen){
  };
  for(const [index,section] of sections.entries()){
   const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=(index+1)+'. '+section.title+' · '+(section.type==='qa'?'QA':section.type==='test'?'Test':'webcode')+' · '+progress(section);
-  button.setAttribute('aria-current',String(section.id===selected.id));
+  button.dataset.section=section.id;button.setAttribute('aria-current',String(section.id===selected.id));
   button.addEventListener('click',()=>renderSections(item,section.id));nav.append(button);
  }
  showStatement(selected.statement,selected.path);
- status.hidden=false;status.textContent='Apartado '+(sections.indexOf(selected)+1)+' de '+sections.length+' · '+progress(selected)+'. '+(selected.type==='test'?'Se muestra la alternativa elegida; no implica que sea correcta.':'');
+ status.hidden=false;status.textContent='Apartado '+(sections.indexOf(selected)+1)+' de '+sections.length+' · '+progress(selected)+'.';
  if(item.known&&String(item.activityVersion)!==String(item.known.version))status.textContent+=' Las instrucciones y el código de partida corresponden a la versión publicada actualmente.';
  if(selected.type==='webcode'){
   item.start=selected.code;item.code=state.values[selected.id];item.modified=TABS.filter(t=>item.code[t]!==item.start[t]);
@@ -645,11 +645,12 @@ function renderSections(item,chosen){
    heading.textContent=q.text;const value=state.values[selected.id][q.id];
    if(selected.type==='test'){
     const options=document.createElement('ol');options.type='A';
-    q.options.forEach((text,index)=>{const li=document.createElement('li');li.textContent=text;if(value===String(index)){li.className='selected-answer';li.textContent+=' — Elegida por el alumno';}options.append(li);});article.append(heading,options);
+    q.options.forEach((text,index)=>{const li=document.createElement('li');li.textContent=text;if(value===String(index)){li.className='selected-answer';const tag=document.createElement('span');tag.className='review-chosen-tag';tag.textContent=' ← elegida por el alumno';li.append(tag);}options.append(li);});article.append(heading,options);
    }else{article.append(heading);if(q.code){const pre=document.createElement('pre');pre.textContent=q.format==='gaps'?window.LabSections.completedCode(q,value):q.code;pre.style.cssText='background:#09090b;color:#e4e4e7;padding:20px;border-radius:8px;overflow:auto;font:15px/1.7 Consolas,monospace';article.append(pre);}}
-   answer.textContent=!value.trim()?'Sin responder':selected.type==='test'?'Respuesta: '+String.fromCharCode(65+Number(value)):q.format==='gaps'?window.LabSections.completedCode(q,value):value;
+   // En test la opción elegida ya está marcada y en «completar» el código completado ya se muestra arriba.
+   answer.textContent=!value.trim()?'Sin responder':selected.type==='test'||q.format==='gaps'&&q.code?'':value;
    if(!value.trim())answer.className='unanswered';
-   answer.style.whiteSpace='pre-wrap';article.append(answer);questions.append(article);window.ReviewDetailed?.question(article,item,selected,q);
+   answer.style.whiteSpace='pre-wrap';if(answer.textContent)article.append(answer);questions.append(article);window.ReviewDetailed?.question(article,item,selected,q);
   }
  }
 }
