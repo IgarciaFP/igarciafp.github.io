@@ -131,7 +131,9 @@
         });
 
         // Apartado actual: se muestra en la barra y se marca en los contenidos.
-        const headings = [...document.querySelectorAll('.document-container h2[id], .document-container h3[id]')];
+        // Un h2 sin id toma el de su <section> (estructura de DIW).
+        const idOf = h => h.id || (h.tagName === 'H2' && h.parentElement.matches('section[id]') ? h.parentElement.id : '');
+        const headings = [...document.querySelectorAll('.document-container :is(h2, h3)')].filter(h => idOf(h) && !h.closest('dialog, .card, aside, article'));
         const tocLinks = new Map([...toc.querySelectorAll('a[href^="#"]')].map(link => [link.hash.slice(1), link]));
         let spyPending = false;
         const updateCurrent = () => {
@@ -142,7 +144,7 @@
             }
             if (current) current.textContent = heading ? heading.textContent.trim() : '';
             toc.querySelectorAll('[aria-current]').forEach(link => link.removeAttribute('aria-current'));
-            const link = heading && tocLinks.get(heading.id);
+            const link = heading && tocLinks.get(idOf(heading));
             if (!link) return;
             link.setAttribute('aria-current', 'location');
             const group = link.closest('details');
@@ -232,7 +234,15 @@
     function renderCode(target, source, language) {
         const name = grammars[language];
         const grammar = name && window.Prism?.languages[name];
-        if (grammar) target.innerHTML = Prism.highlight(source, grammar, name);
+        if (language === 'auto' && window.Prism?.languages.css && Prism.languages.markup) {
+            // Sin clase de lenguaje: HTML si hay etiquetas o comentarios HTML; si no, CSS.
+            // Un ejemplo HTML puede llevar a continuación la regla CSS que lo estiliza.
+            const markup = /<!--[\s\S]*?-->|<\/?[a-z][\w-]*(?:\s|\/?>)/i.test(source);
+            const tokens = Prism.tokenize(source, markup ? Prism.languages.markup : Prism.languages.css);
+            const mixed = markup ? tokens.flatMap(token =>
+                typeof token === 'string' && token.includes('{') ? Prism.tokenize(token, Prism.languages.css) : [token]) : tokens;
+            target.innerHTML = Prism.Token.stringify(Prism.util.encode(mixed), markup ? 'markup' : 'css');
+        } else if (grammar) target.innerHTML = Prism.highlight(source, grammar, name);
         else target.textContent = source;
         const longest = Math.max(1, ...source.split('\n').map(line => line.replace(/\t/g, '  ').length));
         target.style.setProperty('--line-length', longest);
@@ -243,7 +253,7 @@
         return copy.textContent.replace(/\s+/g, ' ').trim();
     };
 
-    const codeBlocks = container ? [...container.querySelectorAll('h2, h3, h4, pre')] : [];
+    const codeBlocks = container ? [...container.querySelectorAll('h2, h3, h4, h5, h6, pre')] : [];
     if (codeBlocks.some(item => item.tagName === 'PRE') && typeof HTMLDialogElement === 'function') {
         const codeDialog = makeDialog('code-dialog', 'Ejemplo de código');
         codeDialog.id = 'code-dialog';
@@ -263,18 +273,26 @@
         let context = 'Ejemplo de código';
         for (const item of codeBlocks) {
             if (item.tagName !== 'PRE') { context = headingText(item); continue; }
-            const code = item.querySelector(':scope > code');
-            if (!code || item.closest('svg, .code-dialog')) continue;
-            const language = (code.className.match(/language-(\w+)/) || [])[1];
+            // Se respetan los bloques que actualiza un laboratorio (llevan id).
+            if (item.id || item.querySelector('[id]') || item.closest('svg, .code-dialog, [data-code-live], [data-no-code]')) continue;
+            let code = item.querySelector(':scope > code');
+            if (!code) {
+                code = document.createElement('code');
+                code.textContent = item.textContent;
+                item.replaceChildren(code);
+            }
+            const language = (code.className.match(/language-(\w+)/) || [])[1] || (code.className ? undefined : 'auto');
             const source = code.textContent;
             renderCode(code, source, language);
+            // Dentro de ventanas y tablas el código solo se colorea.
+            if (item.closest('dialog, table')) continue;
 
             const wrapper = document.createElement('div');
             wrapper.className = 'inline-example';
             item.before(wrapper);
             wrapper.append(item);
 
-            const title = context;
+            const title = item.dataset.exampleTitle || context;
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'example-expand';
@@ -288,11 +306,15 @@
             button.addEventListener('click', () => {
                 dialogTitle.textContent = title;
                 renderCode(dialogCode, source, language);
-                // El párrafo que presenta el ejemplo (termina en «:») y el que lo explica.
+                // Texto que presenta el ejemplo y texto que lo explica: párrafos .example-intro
+                // y .example-note, o el párrafo anterior acabado en «:» y el siguiente.
+                const intro = [], notes = [];
+                for (let node = wrapper.previousElementSibling; node?.matches('.example-intro'); node = node.previousElementSibling) intro.unshift(node);
+                for (let node = wrapper.nextElementSibling; node?.matches('.example-note'); node = node.nextElementSibling) notes.push(node);
                 const before = wrapper.previousElementSibling;
                 const after = wrapper.nextElementSibling;
-                const intro = before?.matches('p') && before.textContent.trim().endsWith(':') ? [before] : [];
-                const notes = after?.matches('p') && !after.textContent.trim().endsWith(':') ? [after] : [];
+                if (!intro.length && before?.matches('p') && before.textContent.trim().endsWith(':')) intro.push(before);
+                if (!notes.length && after?.matches('p:not(.example-intro)') && !after.textContent.trim().endsWith(':')) notes.push(after);
                 for (const [selector, nodes] of [['.code-intro', intro], ['.code-explanation', notes]]) {
                     const box = codeDialog.querySelector(selector);
                     box.replaceChildren(...nodes.map(node => node.cloneNode(true)));
