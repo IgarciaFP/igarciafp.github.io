@@ -2966,15 +2966,32 @@ true
 
 <section aria-labelledby="sec5">
 <h2 id="sec5">5. Fecha y hora</h2>
-<p>Una aplicación utiliza fechas para gestionar reservas, ordenar publicaciones o comprobar si una entrega está dentro de plazo.</p>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Hasta ahora, la fecha de la factura es un texto: <code>"2026-12-02"</code>. Sirve para mostrarla, pero no para calcular. Una factura real tiene un plazo de pago: necesitamos saber cuándo vence, cuántos días faltan y si ya ha vencido, y mostrar las fechas de forma clara para cualquier usuario.</p></div>
+<p>Una aplicación utiliza fechas para gestionar reservas, ordenar publicaciones o comprobar si una factura está dentro de plazo.</p>
 <p>Antes de programar, debemos distinguir dos necesidades:</p>
 <ul>
-<li><strong>Representar un instante:</strong> cuándo se envió un formulario.</li>
-<li><strong>Representar una fecha de calendario:</strong> el día de un cumpleaños, sin una hora concreta.</li>
+<li><strong>Representar un instante:</strong> cuándo se emitió una factura.</li>
+<li><strong>Representar una fecha de calendario:</strong> el día de nacimiento de un cliente, sin una hora concreta.</li>
 </ul>
 <p>En este apartado utilizaremos <code>Date</code>. Un objeto <code>Date</code> representa un instante mediante los milisegundos transcurridos desde el <strong>1 de enero de 1970 a las 00:00:00 UTC</strong>.</p>
 <p>UTC es una referencia horaria común. El mismo instante puede mostrarse con horas e incluso fechas distintas según la zona horaria.</p>
+<div class="table-scroll" role="region" aria-label="Hilo conductor de la sección 5" tabindex="0"><table>
+<thead><tr><th>Apartado</th><th>Qué añadimos a la aplicación</th><th>Problema que lo motiva</th></tr></thead>
+<tbody>
+<tr><td>5.1</td><td>La fecha de emisión pasa a ser un <code>Date</code></td><td>Con un texto como <code>"2026-12-02"</code> no podemos calcular plazos</td></tr>
+<tr><td>5.2</td><td>Fecha de vencimiento a 30 días y días que faltan</td><td>Cada factura debe pagarse dentro de un plazo</td></tr>
+<tr><td>5.3</td><td>Fechas en español y con la hora de Madrid, y formato ISO en la tabla técnica</td><td>El formato depende del idioma y de la zona horaria del usuario</td></tr>
+<tr><td>5.4</td><td>El estado de cobro: «faltan N días» o «vencida hace N días»</td><td>Reunir todo lo aprendido</td></tr>
+</tbody></table></div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-5-0">
+<p class="card-title">5. Implementación · Prepara la sección 5</p>
+<p>Esta sección no necesita cambios en el HTML. Antes de empezar, limpia <code>app.js</code>: quita las pruebas de consola de la sección 4 (las comprobaciones del NIF, del número de factura, de los tipos y de los cálculos).</p>
+<p><strong>Comprueba que:</strong> la página funciona igual que al terminar la sección 4.</p>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/5.0/index.html" target="_blank" rel="noopener">Punto de partida de la tienda (5.0)</a> <a class="resource-link-btn" href="alumnado/u03/factura/5.0/app.js" target="_blank" rel="noopener">Ver el app.js limpio</a></div>
+<p>Al terminar: <code>git commit -am "5.0 Limpieza"</code></p>
+</div>
 <h3 id="sec5_1">5.1. Crear fechas y leer sus componentes</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Convertir la fecha de emisión de cada factura en un objeto <code>Date</code>, mostrarla leyendo sus componentes (día, mes y año) y detectar si una fecha no es válida.</p></div>
 <h4>Obtener la fecha y hora actuales</h4>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const ahora = new Date();
 
@@ -2988,40 +3005,40 @@ console.log(typeof marcaTemporal); // number
 </code></pre>
 <p>Utilizamos <code>new Date()</code> cuando necesitamos un objeto con métodos para consultar o presentar la fecha; <code>Date.now()</code>, cuando necesitamos el valor numérico.</p>
 <h4>Crear una fecha a partir de sus componentes</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const clase = new Date(2026, 10, 11, 9, 30);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const emision = new Date(2026, 11, 2, 10, 15);
 </code></pre>
 <p>Los argumentos corresponden a:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">new Date(año, mes, día, horas, minutos, segundos, milisegundos);
 </code></pre>
 <p>Este constructor interpreta los componentes en la <strong>zona horaria local del entorno</strong>.</p>
-<p><strong>Los meses comienzan en cero:</strong> enero es <code>0</code> y diciembre es <code>11</code>. Por tanto, el ejemplo representa el 11 de noviembre de 2026 a las 09:30.</p>
+<p><strong>Los meses comienzan en cero:</strong> enero es <code>0</code> y diciembre es <code>11</code>. Por tanto, el ejemplo representa el 2 de diciembre de 2026 a las 10:15.</p>
 <p>Si omitimos la hora, se utiliza medianoche:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fecha = new Date(2026, 10, 11);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fecha = new Date(2026, 11, 2);
 </code></pre>
 <p>En la construcción por componentes, los años entre <code>0</code> y <code>99</code> se interpretan como años entre 1900 y 1999. En estos ejemplos utilizaremos años completos de cuatro cifras.</p>
 <h4>Crear una fecha a partir de texto</h4>
-<p>Para representar un instante sin ambigüedad, utilizaremos una cadena de fecha y hora con zona explícita:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const envio = new Date(&quot;2026-11-11T09:30:00Z&quot;);
+<p>Para representar un instante sin ambigüedad, utilizaremos una cadena de fecha y hora con zona explícita. Así crearemos la fecha de emisión de nuestras facturas:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const emision = new Date("2026-12-02T09:15:00Z");
 </code></pre>
 <p>La <code>T</code> separa la fecha de la hora y la <code>Z</code> indica UTC.</p>
 <p>También podemos indicar un desplazamiento respecto a UTC:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const a = new Date(&quot;2026-11-11T09:30:00Z&quot;);
-const b = new Date(&quot;2026-11-11T10:30:00+01:00&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const a = new Date("2026-12-02T09:15:00Z");
+const b = new Date("2026-12-02T10:15:00+01:00");
 
 console.log(a.getTime() === b.getTime()); // true
 </code></pre>
 <p>Ambas cadenas representan el mismo instante.</p>
 <p>Un desplazamiento como <code>+01:00</code> describe la diferencia con UTC en ese instante; no incluye las reglas de una zona geográfica como <code>Europe/Madrid</code>.</p>
-<p>Evita formatos ambiguos como <code>&quot;11/12/2026&quot;</code>: no debes depender de que todos los entornos interpreten igual el orden del día y del mes.</p>
+<p>Evita formatos ambiguos como <code>"02/12/2026"</code>: no debes depender de que todos los entornos interpreten igual el orden del día y del mes.</p>
 <h4>Cuidado con las cadenas sin zona horaria</h4>
 <p>Estas dos expresiones siguen reglas diferentes:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">new Date(&quot;2026-11-11&quot;);          // Fecha sin hora: medianoche UTC.
-new Date(&quot;2026-11-11T09:30:00&quot;); // Fecha y hora sin zona: hora local.
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">new Date("2026-12-02");          // Fecha sin hora: medianoche UTC.
+new Date("2026-12-02T10:15:00"); // Fecha y hora sin zona: hora local.
 </code></pre>
 <p>La primera puede mostrarse como el día anterior en una zona situada al oeste de UTC.</p>
-<p>Para una fecha de calendario sin hora, como un cumpleaños, suele ser preferible conservar el texto <code>&quot;2026-11-11&quot;</code> o sus componentes hasta que realmente necesitemos realizar operaciones con ellos.</p>
+<p>Para una fecha de calendario sin hora, como un cumpleaños, suele ser preferible conservar el texto <code>"2026-12-02"</code> o sus componentes hasta que realmente necesitemos realizar operaciones con ellos.</p>
 <h4>Leer componentes</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fecha = new Date(2026, 10, 11, 9, 30);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fecha = new Date(2026, 11, 2, 10, 15);
 </code></pre>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 5" tabindex="0"><table>
 <thead>
@@ -3038,12 +3055,12 @@ new Date(&quot;2026-11-11T09:30:00&quot;); // Fecha y hora sin zona: hora local.
 </tr>
 <tr>
 <td><code>getMonth()</code></td>
-<td align="right"><code>10</code></td>
+<td align="right"><code>11</code></td>
 <td>Mes, desde <code>0</code> hasta <code>11</code></td>
 </tr>
 <tr>
 <td><code>getDate()</code></td>
-<td align="right"><code>11</code></td>
+<td align="right"><code>2</code></td>
 <td>Día del mes</td>
 </tr>
 <tr>
@@ -3053,12 +3070,12 @@ new Date(&quot;2026-11-11T09:30:00&quot;); // Fecha y hora sin zona: hora local.
 </tr>
 <tr>
 <td><code>getHours()</code></td>
-<td align="right"><code>9</code></td>
+<td align="right"><code>10</code></td>
 <td>Hora</td>
 </tr>
 <tr>
 <td><code>getMinutes()</code></td>
-<td align="right"><code>30</code></td>
+<td align="right"><code>15</code></td>
 <td>Minutos</td>
 </tr>
 <tr>
@@ -3072,13 +3089,20 @@ new Date(&quot;2026-11-11T09:30:00&quot;); // Fecha y hora sin zona: hora local.
 <td>Milisegundos</td>
 </tr>
 </tbody></table></div>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(fecha.getMonth() + 1); // 11: mes para mostrar al usuario.
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(fecha.getMonth() + 1); // 12: mes para mostrar al usuario.
 </code></pre>
 <p>No confundas <code>getDate()</code> con <code>getDay()</code>: el primero obtiene el día del mes y el segundo, el de la semana.</p>
 <p>Estos métodos consultan los componentes locales. Sus variantes UTC, como <code>getUTCFullYear()</code> o <code>getUTCHours()</code>, consultan el mismo instante utilizando UTC.</p>
 <p><code>getTime()</code> devuelve la marca temporal en milisegundos, independientemente de la zona utilizada para mostrarla.</p>
+<p>Con los componentes y <code>padStart()</code> (apartado 4.3) podemos escribir la fecha como <code>02/12/2026</code>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function formatearFecha(fecha) {
+  const dia = String(fecha.getDate()).padStart(2, "0");
+  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+  return `${dia}/${mes}/${fecha.getFullYear()}`;
+}
+</code></pre>
 <h4>Detectar una fecha no válida</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fecha = new Date(&quot;texto sin fecha&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fecha = new Date("texto sin fecha");
 
 console.log(fecha.toString());           // Invalid Date
 console.log(Number.isNaN(fecha.getTime())); // true
@@ -3092,17 +3116,29 @@ console.log(fecha.getDate());  // 2.
 </code></pre>
 <p>El 30 de febrero se transforma en el 2 de marzo. Por tanto, obtener un <code>Date</code> válido no demuestra que los componentes originales correspondieran a una fecha existente. Para validar una entrada por componentes, debemos comprobar sus rangos y comparar los valores resultantes con los introducidos.</p>
 <p>Las diferencias entre hora local, UTC y normalización forman parte del comportamiento de <code>Date</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date">Referencia: <code>Date</code>, MDN</a>.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-5-1">
+<p class="card-title">5.1. Implementación · La fecha de emisión como <code>Date</code></p>
+<p>Sustituye las fechas de texto de tus facturas por objetos <code>Date</code>.</p>
+<ol><li>Crea la fecha de emisión de la factura con una cadena ISO con zona explícita, por ejemplo <code>new Date("2026-12-02T10:15:00+01:00")</code>. Haz lo mismo con la de tu factura especial.</li><li>Escribe <code>esFechaValida(fecha)</code> con <code>instanceof Date</code> y <code>Number.isNaN(fecha.getTime())</code>. En el constructor de <code>Factura</code>, si la fecha no es válida, usa <code>new Date()</code>.</li><li>Escribe <code>formatearFecha(fecha)</code> con <code>getDate()</code>, <code>getMonth() + 1</code>, <code>getFullYear()</code> y <code>padStart()</code>, y úsala en la ficha en lugar de <code>split("-")</code>.</li><li>En <code>filasDeObjeto()</code>, detecta los <code>Date</code> con <code>instanceof</code> y muéstralos como texto: <code>Object.entries()</code> de una fecha no devuelve nada.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Convierte <code>fechaEntrada</code> y <code>fechaSalida</code> de la estancia en objetos <code>Date</code>.</td></tr><tr><th scope="row">Gimnasio</th><td>Añade al socio la fecha de alta como <code>Date</code> y muestra el día de la semana con <code>getDay()</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td>Añade al vehículo la fecha de entrada en el taller como <code>Date</code> y muestra la hora con <code>getHours()</code> y <code>getMinutes()</code>.</td></tr><tr><th scope="row">Autoescuela</th><td>Añade al expediente la fecha del examen como <code>Date</code> y comprueba con <code>esFechaValida()</code> qué ocurre con <code>new Date("pendiente")</code>.</td></tr><tr><th scope="row">Restaurante</th><td>Añade a la mesa la hora de la reserva como <code>Date</code> y muéstrala con <code>getHours()</code> y <code>getMinutes()</code>.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Las fichas siguen mostrando <code>02/12/2026</code>, pero ahora la fecha es un objeto.</li><li>La fila <code>fecha</code> de la tabla de detalle muestra la fecha en lugar de quedar vacía.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/5.1/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 5.1</a> <a class="resource-link-btn" href="alumnado/u03/factura/5.1/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "5.1 Crear fechas"</code></p>
+</div>
 <h3 id="sec5_2">5.2. Operar con fechas</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Cada factura debe pagarse en un plazo de 30 días. Calcular la fecha de vencimiento sin modificar la fecha de emisión, mostrar cuántos días faltan y evitar que una factura y su duplicado compartan el mismo objeto <code>Date</code>.</p></div>
 <h4>Comparar instantes</h4>
 <p>Las marcas temporales permiten ordenar fechas o comprobar si ha vencido un plazo:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const entrega = new Date(&quot;2026-11-11T18:00:00Z&quot;);
-const limite = new Date(&quot;2026-11-11T20:00:00Z&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const pago = new Date("2026-12-20T18:00:00Z");
+const vencimiento = new Date("2027-01-01T09:15:00Z");
 
-console.log(entrega.getTime() &lt;= limite.getTime()); // true
+console.log(pago.getTime() &lt;= vencimiento.getTime()); // true: pagada a tiempo.
 </code></pre>
 <p>Dos objetos distintos pueden representar el mismo instante. Para comprobarlo, comparamos sus marcas temporales:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const a = new Date(&quot;2026-11-11T09:00:00Z&quot;);
-const b = new Date(&quot;2026-11-11T09:00:00Z&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const a = new Date("2026-12-02T09:15:00Z");
+const b = new Date("2026-12-02T09:15:00Z");
 
 console.log(a === b);                     // false
 console.log(a.getTime() === b.getTime()); // true
@@ -3110,10 +3146,10 @@ console.log(a.getTime() === b.getTime()); // true
 <p>Como vimos con los objetos, <code>===</code> entre dos fechas comprueba su identidad, no su contenido.</p>
 <h4>Calcular tiempo transcurrido</h4>
 <p>La diferencia entre marcas temporales se expresa en milisegundos:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const inicio = new Date(&quot;2026-11-11T09:00:00Z&quot;);
-const fin = new Date(&quot;2026-11-11T11:30:00Z&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const emision = new Date("2026-12-02T09:00:00Z");
+const pago = new Date("2026-12-02T11:30:00Z");
 
-const diferenciaMs = fin.getTime() - inicio.getTime();
+const diferenciaMs = pago.getTime() - emision.getTime();
 const minutos = diferenciaMs / (1000 * 60);
 const horas = diferenciaMs / (1000 * 60 * 60);
 
@@ -3146,14 +3182,23 @@ console.log(horas);   // 2.5
 </tr>
 </tbody></table></div>
 <p>Dividir entre los milisegundos de 24 horas calcula periodos de esa duración. No siempre calcula correctamente días de calendario locales, porque los cambios de hora pueden producir días de 23 o 25 horas.</p>
+<p>Para mostrar «faltan N días» redondeamos hacia arriba con <code>Math.ceil()</code>: si quedan 21 días y 22 horas, faltan 22 días. Si el resultado es negativo, la fecha ya ha pasado.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const MS_DIA = 1000 * 60 * 60 * 24;
+
+function diasEntre(desde, hasta) {
+  return Math.ceil((hasta.getTime() - desde.getTime()) / MS_DIA);
+}
+
+console.log(diasEntre(new Date("2026-12-10T11:00:00Z"), new Date("2027-01-01T09:15:00Z"))); // 22
+</code></pre>
 <h4>Modificar componentes</h4>
 <p>Los métodos que comienzan por <code>set</code> modifican el objeto:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const cita = new Date(2026, 10, 11, 9, 30);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const emision = new Date(2026, 11, 2, 10, 15);
 
-cita.setHours(10, 45, 0, 0);
+emision.setHours(12, 0, 0, 0);
 
-console.log(cita.getHours());   // 10
-console.log(cita.getMinutes()); // 45
+console.log(emision.getHours());   // 12
+console.log(emision.getMinutes()); // 0
 </code></pre>
 <p>Algunos métodos habituales son:</p>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 5" tabindex="0"><table>
@@ -3188,44 +3233,45 @@ console.log(cita.getMinutes()); // 45
 <p>Estos métodos devuelven la nueva marca temporal, no un objeto <code>Date</code>. Por eso no debemos encadenarlos como si devolvieran la fecha.</p>
 <h4>Copiar antes de modificar</h4>
 <p>Asignar una fecha a otra variable no la duplica:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const original = new Date(2026, 10, 11);
-const alias = original;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const emision = new Date(2026, 11, 2);
+const alias = emision;
 
 alias.setDate(15);
 
-console.log(original.getDate()); // 15
+console.log(emision.getDate()); // 15
 </code></pre>
 <p>Para conservar el original, creamos otro objeto con la misma marca temporal:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const original = new Date(2026, 10, 11);
-const copia = new Date(original.getTime());
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const emision = new Date(2026, 11, 2);
+const copia = new Date(emision.getTime());
 
 copia.setDate(15);
 
-console.log(original.getDate()); // 11
-console.log(copia.getDate());    // 15
+console.log(emision.getDate()); // 2
+console.log(copia.getDate());   // 15
 </code></pre>
+<p>Por eso <code>duplicar()</code> debe pasar a la nueva factura una <strong>copia</strong> de la fecha. Si las dos facturas compartieran el mismo <code>Date</code>, cambiar la fecha de una cambiaría también la de la otra.</p>
 <h4>Añadir días de calendario</h4>
-<p>Podemos sumar días utilizando <code>getDate()</code> y <code>setDate()</code>. El objeto ajusta los cambios de mes y año:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const inicio = new Date(2026, 10, 28, 9, 0);
-const vencimiento = new Date(inicio.getTime());
+<p>Podemos sumar días utilizando <code>getDate()</code> y <code>setDate()</code>. El objeto ajusta los cambios de mes y año. Así calculamos el vencimiento a 30 días:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const emision = new Date(2026, 11, 2, 10, 15);
+const vencimiento = new Date(emision.getTime());
 
-vencimiento.setDate(vencimiento.getDate() + 7);
+vencimiento.setDate(vencimiento.getDate() + 30);
 
-console.log(vencimiento.getFullYear()); // 2026
-console.log(vencimiento.getMonth());    // 11: diciembre.
-console.log(vencimiento.getDate());     // 5.
-console.log(vencimiento.getHours());    // 9.
+console.log(vencimiento.getFullYear()); // 2027
+console.log(vencimiento.getMonth());    // 0: enero.
+console.log(vencimiento.getDate());     // 1.
+console.log(vencimiento.getHours());    // 10.
 </code></pre>
-<p>Esta operación trabaja con el calendario local. Si cruza un cambio de horario, la duración transcurrida puede no ser exactamente <code>7 × 24</code> horas. Además, una hora local inexistente o repetida durante ese cambio requiere que el entorno la resuelva. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setDate">Referencia: <code>setDate()</code> y cambios de horario, MDN</a>.</p>
+<p>Esta operación trabaja con el calendario local. Si cruza un cambio de horario, la duración transcurrida puede no ser exactamente <code>30 × 24</code> horas. Además, una hora local inexistente o repetida durante ese cambio requiere que el entorno la resuelva. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setDate">Referencia: <code>setDate()</code> y cambios de horario, MDN</a>.</p>
 <h4>Añadir una duración exacta</h4>
 <p>Si el requisito dice «dentro de 48 horas», sumamos milisegundos:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const inicio = new Date(&quot;2026-11-11T09:00:00Z&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const emision = new Date("2026-12-02T09:15:00Z");
 const duracionMs = 48 * 60 * 60 * 1000;
 
-const fin = new Date(inicio.getTime() + duracionMs);
+const limite = new Date(emision.getTime() + duracionMs);
 
-console.log(fin.toISOString());
-// &quot;2026-11-13T09:00:00.000Z&quot;
+console.log(limite.toISOString());
+// "2026-12-04T09:15:00.000Z"
 </code></pre>
 <p>La elección depende del requisito:</p>
 <ul>
@@ -3260,94 +3306,106 @@ console.log(new Date(2026, 1, 29).getMonth());
 <p>El mes <code>11</code> es diciembre. Sumar un día al 31 de diciembre pasa al 1 de enero (mes <code>0</code>) de 2027. El 1 de enero de 2027 es viernes, y <code>getDay()</code> numera desde el domingo (<code>0</code>), así que devuelve <code>5</code>. 2026 no es bisiesto: el 29 de febrero se normaliza al 1 de marzo, mes <code>2</code>.</p>
 </details>
 </div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-5-2">
+<p class="card-title">5.2. Implementación · Vencimiento y días restantes</p>
+<p>Añade a tus facturas el plazo de pago.</p>
+<ol><li>Escribe <code>sumarDias(fecha, dias)</code>: copia la fecha con <code>new Date(fecha.getTime())</code> y suma los días con <code>setDate()</code>. La fecha recibida no debe cambiar.</li><li>Añade a <code>Factura</code> el estático <code>DIAS_PAGO = 30</code> y el getter <code>vencimiento</code>.</li><li>Escribe <code>diasEntre(desde, hasta)</code> con <code>getTime()</code> y <code>Math.ceil()</code>, y muestra en la ficha la fila «Vence» con la fecha y los días que faltan.</li><li>Corrige <code>duplicar()</code> para que la copia reciba una fecha nueva, y crea la fecha de tu factura especial con <code>sumarDias()</code> a partir de la del duplicado.</li><li>Comprueba en la consola que <code>factura.fecha === duplicado.fecha</code> es <code>false</code>.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Calcula las noches como días entre la entrada y la salida, y úsalas como unidades de la línea de alojamiento.</td></tr><tr><th scope="row">Gimnasio</th><td>Calcula el vencimiento de la cuota sumando un mes con <code>setMonth()</code>. Decide qué hacer si el alta fue un día 31 y explícalo en un comentario.</td></tr><tr><th scope="row">Taller mecánico</th><td>Calcula la fecha de entrega del vehículo como entrada + 48 horas exactas (sumando milisegundos).</td></tr><tr><th scope="row">Autoescuela</th><td>Muestra cuántos días faltan para el examen con <code>diasEntre()</code>.</td></tr><tr><th scope="row">Restaurante</th><td>Muestra la duración prevista de la comida en minutos a partir de la hora de la reserva y la de salida.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>La ficha muestra «Vence: 01/01/2027» para una factura emitida el 2 de diciembre de 2026.</li><li>Modificar el vencimiento de una factura no cambia su fecha de emisión.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/5.2/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 5.2</a> <a class="resource-link-btn" href="alumnado/u03/factura/5.2/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "5.2 Operar con fechas"</code></p>
+</div>
 <h3 id="sec5_3">5.3. Mostrar fechas</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Nuestra función <code>formatearFecha()</code> escribe <code>02/12/2026</code> con la zona horaria del dispositivo. Mostrar las fechas como «2 de diciembre de 2026», siempre con la hora de Madrid, añadir la fecha y la hora de emisión al ticket y usar el formato ISO en la tabla técnica de detalle.</p></div>
 <p>Una fecha debe presentarse de forma comprensible para quien utiliza la aplicación. El orden de día, mes y año, los nombres de los meses y el formato horario dependen del idioma y de la región.</p>
 <h4>Presentación local sencilla</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fecha = new Date(2026, 10, 11, 9, 30);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const emision = new Date(2026, 11, 2, 10, 15);
 
-console.log(fecha.toLocaleDateString(&quot;es-ES&quot;));
-console.log(fecha.toLocaleTimeString(&quot;es-ES&quot;));
-console.log(fecha.toLocaleString(&quot;es-ES&quot;));
+console.log(emision.toLocaleDateString("es-ES"));
+console.log(emision.toLocaleTimeString("es-ES"));
+console.log(emision.toLocaleString("es-ES"));
 </code></pre>
 <p>Estos métodos permiten mostrar, respectivamente, la fecha, la hora o ambas.</p>
 <p>Sin opciones de zona horaria, utilizan la del entorno. El formato exacto puede variar ligeramente según la implementación y sus datos de localización.</p>
 <h4>Configurar el formato con <code>Intl.DateTimeFormat</code></h4>
 <p>Podemos crear un formateador y reutilizarlo:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const formato = new Intl.DateTimeFormat(&quot;es-ES&quot;, {
-  dateStyle: &quot;long&quot;,
-  timeStyle: &quot;short&quot;,
-  timeZone: &quot;Europe/Madrid&quot;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const formato = new Intl.DateTimeFormat("es-ES", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "Europe/Madrid"
 });
 
-const fecha = new Date(&quot;2026-11-11T09:30:00Z&quot;);
+const emision = new Date("2026-12-02T09:15:00Z");
 
-console.log(formato.format(fecha));
-// Una presentación como: &quot;11 de noviembre de 2026, 10:30&quot;.
+console.log(formato.format(emision));
+// Una presentación como: "2 de diciembre de 2026, 10:15".
 </code></pre>
 <p>Aquí distinguimos dos decisiones:</p>
 <ul>
-<li><code>&quot;es-ES&quot;</code> establece las convenciones de presentación.</li>
-<li><code>&quot;Europe/Madrid&quot;</code> establece la zona horaria.</li>
+<li><code>"es-ES"</code> establece las convenciones de presentación.</li>
+<li><code>"Europe/Madrid"</code> establece la zona horaria.</li>
 </ul>
-<p><strong>Elegir español no implica utilizar la hora de España.</strong> Debemos indicar la zona si queremos que todos los usuarios vean el instante según la misma referencia.</p>
+<p><strong>Elegir español no implica utilizar la hora de España.</strong> Debemos indicar la zona si queremos que todos los usuarios vean el instante según la misma referencia. En una factura es importante: la fecha de emisión debe ser la misma para la tienda y para el cliente, esté donde esté.</p>
 <p><code>Intl.DateTimeFormat</code> aplica las reglas de la zona elegida, incluidos sus cambios de horario. Formatear no modifica el objeto <code>Date</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat">Referencia: <code>Intl.DateTimeFormat</code>, MDN</a>.</p>
 <h4>Elegir componentes concretos</h4>
 <p>También podemos indicar qué información necesitamos:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const formato = new Intl.DateTimeFormat(&quot;es-ES&quot;, {
-  weekday: &quot;long&quot;,
-  day: &quot;numeric&quot;,
-  month: &quot;long&quot;,
-  year: &quot;numeric&quot;,
-  timeZone: &quot;Europe/Madrid&quot;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const formato = new Intl.DateTimeFormat("es-ES", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Madrid"
 });
 
-const fecha = new Date(&quot;2026-11-11T09:30:00Z&quot;);
+const emision = new Date("2026-12-02T09:15:00Z");
 
-console.log(formato.format(fecha));
-// Una presentación como: &quot;miércoles, 11 de noviembre de 2026&quot;.
+console.log(formato.format(emision));
+// Una presentación como: "miércoles, 2 de diciembre de 2026".
 </code></pre>
 <p>Para mostrar únicamente horas y minutos:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const formatoHora = new Intl.DateTimeFormat(&quot;es-ES&quot;, {
-  hour: &quot;2-digit&quot;,
-  minute: &quot;2-digit&quot;,
-  hourCycle: &quot;h23&quot;,
-  timeZone: &quot;Europe/Madrid&quot;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const formatoHora = new Intl.DateTimeFormat("es-ES", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: "Europe/Madrid"
 });
 
-console.log(formatoHora.format(fecha)); // &quot;10:30&quot;
+console.log(formatoHora.format(emision)); // "10:15"
 </code></pre>
 <p>Utiliza los estilos generales <code>dateStyle</code> y <code>timeStyle</code>, o las opciones de componentes como <code>year</code>, <code>month</code> y <code>hour</code>. No combines ambos enfoques en el mismo formateador.</p>
 <h4>Representar un instante como texto ISO</h4>
 <p><code>toISOString()</code> devuelve una cadena estandarizada en UTC:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fecha = new Date(&quot;2026-11-11T10:30:00+01:00&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const emision = new Date("2026-12-02T10:15:00+01:00");
 
-console.log(fecha.toISOString());
-// &quot;2026-11-11T09:30:00.000Z&quot;
+console.log(emision.toISOString());
+// "2026-12-02T09:15:00.000Z"
 </code></pre>
-<p>Resulta útil para intercambiar instantes entre aplicaciones. Para mostrar fechas a las personas, utilizaremos formatos localizados.</p>
+<p>Resulta útil para intercambiar instantes entre aplicaciones, y por eso lo usamos en la tabla técnica de detalle. Para mostrar fechas a las personas, utilizaremos formatos localizados.</p>
 <p>No uses <code>toISOString().slice(0, 10)</code> para obtener automáticamente el día local: al convertir a UTC, el día puede cambiar.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fecha = new Date(&quot;2026-11-11T00:30:00+01:00&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const emision = new Date("2026-12-02T00:30:00+01:00");
 
-console.log(fecha.toISOString());
-// &quot;2026-11-10T23:30:00.000Z&quot;
+console.log(emision.toISOString());
+// "2026-12-01T23:30:00.000Z"
 </code></pre>
-<p>En la zona indicada por el texto original ya era día 11, mientras que en UTC todavía era día 10.</p>
-<h4>Ejemplo: mostrar un plazo de entrega</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const limite = new Date(&quot;2026-11-30T22:59:00Z&quot;);
+<p>En la zona indicada por el texto original ya era día 2, mientras que en UTC todavía era día 1.</p>
+<h4>Ejemplo: mostrar un plazo de pago</h4>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const vencimiento = new Date("2027-01-01T09:15:00Z");
 
-const formato = new Intl.DateTimeFormat(&quot;es-ES&quot;, {
-  dateStyle: &quot;full&quot;,
-  timeStyle: &quot;short&quot;,
-  timeZone: &quot;Europe/Madrid&quot;
+const formato = new Intl.DateTimeFormat("es-ES", {
+  dateStyle: "full",
+  timeStyle: "short",
+  timeZone: "Europe/Madrid"
 });
 
-const plazoAbierto = Date.now() &lt;= limite.getTime();
+const plazoAbierto = Date.now() &lt;= vencimiento.getTime();
 
-console.log(`Entrega hasta: ${formato.format(limite)}`);
-console.log(plazoAbierto ? &quot;Plazo abierto&quot; : &quot;Plazo cerrado&quot;);
+console.log(`Pago hasta: ${formato.format(vencimiento)}`);
+console.log(plazoAbierto ? "Plazo abierto" : "Factura vencida");
 </code></pre>
-<p>La comparación utiliza marcas temporales y la presentación utiliza una zona explícita. Así, el límite representa el mismo instante aunque quien abra la página tenga otra configuración horaria.</p>
-<p>En una aplicación real, esta comprobación sirve para informar en la interfaz. La aceptación de una entrega debe comprobarse también en el servidor, porque el reloj del dispositivo del usuario puede ser incorrecto.</p>
+<p>La comparación utiliza marcas temporales y la presentación utiliza una zona explícita. Así, el vencimiento representa el mismo instante aunque quien abra la página tenga otra configuración horaria.</p>
+<p>En una aplicación real, esta comprobación sirve para informar en la interfaz. Que una factura esté pagada o vencida debe comprobarse también en el servidor, porque el reloj del dispositivo del usuario puede ser incorrecto.</p>
 <h4>Una API nueva: <code>Temporal</code> <span class="badge-ampliacion">Ampliación</span></h4>
 <p>Los problemas de este apartado (meses que empiezan en cero, objetos que se modifican y zonas horarias implícitas) han llevado a diseñar una API nueva, <code>Temporal</code>. Ofrece un tipo para cada necesidad: <code>Temporal.PlainDate</code> para una fecha de calendario sin hora, <code>Temporal.Instant</code> para un instante y <code>Temporal.ZonedDateTime</code> para un instante en una zona concreta. Sus objetos son inmutables: cada operación devuelve un objeto nuevo.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const inicio = Temporal.PlainDate.from(&quot;2026-01-31&quot;);
@@ -3359,7 +3417,19 @@ console.log(siguiente.month);      // 2: los meses empiezan en 1.
 </code></pre>
 <p>Compáralo con el ejemplo de <code>setMonth()</code>: por defecto, si el día no existe en el mes resultante, <code>Temporal</code> lo ajusta al último día válido en lugar de desbordar a marzo.</p>
 <p>Firefox lo incorpora desde la versión 139, y Chrome y Edge desde la 144. Safari todavía no lo ofrece en sus versiones estables al preparar estos apuntes, así que una aplicación pública aún necesita <code>Date</code> o un <em>polyfill</em>. Comprueba la compatibilidad actual antes de utilizarlo. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal">Referencia: <code>Temporal</code>, MDN</a>.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-5-3">
+<p class="card-title">5.3. Implementación · Fechas en español y con la hora de Madrid</p>
+<p>Mejora la presentación de las fechas de tu aplicación.</p>
+<ol><li>Crea dos formateadores con <code>Intl.DateTimeFormat</code> y <code>timeZone: "Europe/Madrid"</code>: uno con <code>dateStyle: "long"</code> y otro con <code>dateStyle: "short"</code> y <code>timeStyle: "short"</code>.</li><li>Reescribe <code>formatearFecha()</code> con el primero. Las fichas mostrarán «2 de diciembre de 2026».</li><li>Añade al ticket una fila con la fecha y hora de emisión (segundo formateador) y la fecha de vencimiento.</li><li>En la tabla de detalle, muestra las fechas con <code>toISOString()</code>.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Muestra las fechas de la estancia con el día de la semana: «domingo, 20 de diciembre».</td></tr><tr><th scope="row">Gimnasio</th><td>Muestra el mes de la cuota con <code>month: "long"</code> y <code>year: "numeric"</code>: «enero de 2027».</td></tr><tr><th scope="row">Taller mecánico</th><td>Muestra la fecha y hora de entrega del vehículo con <code>dateStyle</code> y <code>timeStyle</code>.</td></tr><tr><th scope="row">Autoescuela</th><td>Muestra la fecha del examen con la hora en formato de 24 horas (<code>hourCycle: "h23"</code>).</td></tr><tr><th scope="row">Restaurante</th><td>Muestra la hora de la reserva con un formateador de solo horas y minutos: «14:30».</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Las fichas muestran «2 de diciembre de 2026» y el ticket, «Emitida: 2/12/26, 10:15».</li><li>La tabla de detalle muestra <code>2026-12-02T09:15:00.000Z</code>: el mismo instante, en UTC.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/5.3/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 5.3</a> <a class="resource-link-btn" href="alumnado/u03/factura/5.3/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "5.3 Mostrar fechas"</code></p>
+</div>
 <h3 id="sec5_rep">5.4. Repaso y ejercicios</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Reunir lo aprendido en una función <code>estadoCobro(factura, ahora)</code> que indique si una factura está pagada, cuántos días faltan para su vencimiento o cuántos días hace que venció. Para poder probarla con fechas fijas, el instante actual será un parámetro.</p></div>
 <h4>Resumen de la sección</h4>
 <div class="table-scroll" role="region" aria-label="Resumen de la sección 5" tabindex="0"><table>
 <thead>
@@ -3376,8 +3446,19 @@ console.log(siguiente.month);      // 2: los meses empiezan en 1.
 <tr><td>Mostrar una fecha a una persona</td><td><code>Intl.DateTimeFormat</code> con idioma y <code>timeZone</code></td></tr>
 <tr><td>Intercambiar un instante entre aplicaciones</td><td><code>toISOString()</code></td></tr>
 </tbody></table></div>
-<h4>Ejercicios</h4>
-<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-5-4">
+<p class="card-title">5.4. Implementación · Reto integrador: el estado de cobro</p>
+<p>Sustituye el estado «Pendiente de pago» por un estado de cobro calculado.</p>
+<ol><li>Escribe <code>estadoCobro(factura, ahora = new Date())</code>. Devuelve «Pagada», «Pendiente: faltan N días», «Pendiente: vence hoy» o «Vencida hace N días».</li><li>Pruébala en la consola con fechas fijas: con <code>new Date("2026-12-10T12:00:00+01:00")</code> faltan 22 días; con <code>new Date("2027-01-05T12:00:00+01:00")</code> venció hace 4 días.</li><li>Úsala en la fila «Estado» de la ficha y en el ticket.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado. Cada uno explica al otro: ¿dónde se copia una fecha antes de modificarla?, ¿por qué <code>ahora</code> es un parámetro?, ¿qué zona horaria usan sus formateadores y por qué?</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Estado de la reserva: «Próxima», «En curso» o «Finalizada», según <code>ahora</code> y las fechas de entrada y salida.</td></tr><tr><th scope="row">Gimnasio</th><td>Estado del socio: «Al día» o «Cuota vencida».</td></tr><tr><th scope="row">Taller mecánico</th><td>Estado del vehículo: «En reparación» o «Listo para recoger», según la fecha de entrega.</td></tr><tr><th scope="row">Autoescuela</th><td>Estado del examen: «Examen en N días» o «Examen realizado».</td></tr><tr><th scope="row">Restaurante</th><td>Estado de la reserva: «Reserva para hoy» si coincide el día (compara año, mes y día).</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Las pruebas con fechas fijas dan siempre el mismo resultado, sea cual sea el día en que se ejecuten.</li><li>La ficha y el ticket muestran el estado de cobro.</li><li>Tu compañero ha podido explicar tu código con sus propias palabras.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/5.4/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 5.4</a> <a class="resource-link-btn" href="alumnado/u03/factura/5.4/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "5.4 Reto integrador"</code></p>
+</div>
+<h4>Refuerzo: ejercicios</h4>
+<p>Estos ejercicios usan otro contexto (fechas introducidas por una persona, plazos de entrega y tiempo restante): resolverlos sin mirar los ejemplos te ayuda a comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
 <ol class="exercise-list">
 <li><p><strong>Validar una fecha introducida.</strong> Escribe <code>esFechaValida(anio, mes, dia)</code>, con el mes de <code>1</code> a <code>12</code> como lo escribe una persona. Debe rechazar fechas inexistentes, aunque <code>Date</code> las normalice.</p>
 <details><summary>Pista y pruebas</summary>
@@ -3395,7 +3476,6 @@ console.log(siguiente.month);      // 2: los meses empiezan en 1.
 <p><strong>Pruebas:</strong> <code>tiempoRestante(new Date(&quot;2026-12-01T10:00:00Z&quot;), new Date(&quot;2026-11-30T08:30:00Z&quot;))</code> → <code>{ dias: 1, horas: 1, minutos: 30 }</code>; con las fechas intercambiadas → <code>null</code>.</p>
 </details></li>
 </ol>
-
 </section>
 
 <section aria-labelledby="sec6">
