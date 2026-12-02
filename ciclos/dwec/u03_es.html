@@ -4837,6 +4837,7 @@ if (borradorRecuperado) {
 
 <section aria-labelledby="sec8">
 <h2 id="sec8">8. Objetos del navegador</h2>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Nuestra aplicación funciona, pero no aprovecha el navegador en el que se ejecuta: los mensajes de estado se quedan para siempre, guarda en cada pulsación, no sabe si hay conexión, no se puede compartir un enlace a una búsqueda y el ticket se descuadra en un móvil. Usaremos las herramientas del navegador para resolverlo.</p></div>
 <p>JavaScript proporciona elementos del lenguaje como objetos, arrays y funciones. El navegador añade herramientas para trabajar con la página y su entorno: consultar la dirección actual, programar acciones o conocer el idioma preferido del usuario.</p>
 <p>Estas herramientas forman parte de las <strong>APIs del navegador</strong>. No debemos asumir que estarán disponibles en cualquier entorno donde se ejecute JavaScript.</p>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 8" tabindex="0"><table>
@@ -4871,7 +4872,35 @@ if (borradorRecuperado) {
 <td>Consultar información sobre la pantalla</td>
 </tr>
 </tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Hilo conductor de la sección 8" tabindex="0"><table>
+<thead><tr><th>Apartado</th><th>Qué añadimos a la aplicación</th><th>Problema que lo motiva</th></tr></thead>
+<tbody>
+<tr><td>8.1</td><td>Mensajes que se borran solos, guardado diferido y reloj en el pie</td><td>Los mensajes se acumulan y se guarda en cada pulsación</td></tr>
+<tr><td>8.2</td><td>Aviso de entorno de desarrollo y búsqueda reflejada en la URL</td><td>No se puede compartir un enlace con una búsqueda concreta</td></tr>
+<tr><td>8.3</td><td>Aviso sin conexión y ticket adaptado a pantallas estrechas</td><td>La aplicación no tiene en cuenta el entorno en el que se ejecuta</td></tr>
+<tr><td>8.4</td><td>Cuenta atrás hasta el vencimiento, con instante simulado desde la URL</td><td>Reunir todo lo aprendido</td></tr>
+</tbody></table></div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-8-0">
+<p class="card-title">8. Implementación · Prepara la sección 8</p>
+<ol>
+<li><strong>Limpia <code>app.js</code></strong>: quita las pruebas de consola de la sección 7.</li>
+<li><strong>Añade al pie de la página</strong>, justo después de <code>&lt;p id="estado"&gt;</code>, cuatro elementos que usarás en esta sección, y sus reglas CSS:</li>
+</ol>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;span id="guardado"&gt;&lt;/span&gt;
+    &lt;span id="conexion" role="status"&gt;&lt;/span&gt;
+    &lt;span id="cuenta-atras"&gt;&lt;/span&gt;
+    &lt;span id="reloj"&gt;&lt;/span&gt;
+</code></pre>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-css">footer { flex-wrap: wrap; }
+footer span { color: var(--suave); font-size: .9rem; }
+#conexion { color: #b91c1c; font-weight: 600; }
+</code></pre>
+<p><strong>Comprueba que:</strong> la página funciona igual que al terminar la sección 7.</p>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/8.0/index.html" target="_blank" rel="noopener">Punto de partida de la tienda (8.0)</a> <a class="resource-link-btn" href="alumnado/u03/factura/8.0/app.js" target="_blank" rel="noopener">Ver el app.js limpio</a></div>
+<p>Al terminar: <code>git commit -am "8.0 Limpieza y pie de página"</code></p>
+</div>
 <h3 id="sec8_1">8.1. <code>window</code> y temporizadores</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Hacer que los mensajes de estado desaparezcan solos a los pocos segundos, que el borrador no se guarde en cada pulsación sino un segundo después del último cambio, y mostrar un reloj en el pie de la página.</p></div>
 <p><code>window</code> representa la ventana o el contexto de navegación en el que se ejecuta la página.</p>
 <p>Muchas herramientas que ya utilizamos están disponibles a través de él:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(window.document === document);   // true
@@ -4880,7 +4909,7 @@ console.log(window.navigator === navigator); // true
 </code></pre>
 <p>En el código de una página podemos omitir habitualmente el prefijo <code>window</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">window.setTimeout(() =&gt; {
-  console.log(&quot;Hola&quot;);
+  console.log("Hola");
 }, 1000);
 </code></pre>
 <p>Es equivalente a utilizar <code>setTimeout()</code> directamente.</p>
@@ -4891,20 +4920,20 @@ console.log(window.innerHeight);
 </code></pre>
 <p>Estas propiedades expresan el tamaño del área de visualización de la ventana en píxeles CSS, incluyendo las barras de desplazamiento cuando están presentes.</p>
 <p>Podemos responder a sus cambios:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">window.addEventListener(&quot;resize&quot;, () =&gt; {
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">window.addEventListener("resize", () =&gt; {
   console.log(`Ancho actual: ${window.innerWidth}px`);
 });
 </code></pre>
-<p>Para adaptar únicamente el diseño, utilizaremos normalmente CSS y sus consultas de medios. JavaScript resulta útil cuando el tamaño afecta al comportamiento del programa.</p>
+<p>Para adaptar únicamente el diseño, utilizaremos normalmente CSS y sus consultas de medios. JavaScript resulta útil cuando el tamaño afecta al comportamiento del programa, como el ancho del ticket en el apartado 8.3.</p>
 <h4>Programar una acción con <code>setTimeout()</code></h4>
 <p><code>setTimeout()</code> programa una función para que pueda ejecutarse después de un tiempo:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(&quot;Inicio&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log("Inicio");
 
 setTimeout(() =&gt; {
-  console.log(&quot;Han pasado al menos dos segundos&quot;);
+  console.log("Han pasado al menos dos segundos");
 }, 2000);
 
-console.log(&quot;Fin del código inmediato&quot;);
+console.log("Fin del código inmediato");
 </code></pre>
 <p>El orden será:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">Inicio
@@ -4914,7 +4943,7 @@ Han pasado al menos dos segundos
 <p>El tiempo se expresa en milisegundos. <strong>El temporizador no detiene el programa:</strong> registra la acción y permite continuar con las siguientes instrucciones.</p>
 <p>Debemos pasar una función, sin ejecutarla:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function avisar() {
-  console.log(&quot;Tiempo terminado&quot;);
+  console.log("Tiempo terminado");
 }
 
 setTimeout(avisar, 2000); // Correcto.
@@ -4927,28 +4956,50 @@ setTimeout(avisar, 2000); // Correcto.
   console.log(`Hola, ${nombre}`);
 }
 
-setTimeout(() =&gt; saludar(&quot;Lucía&quot;), 1000);
+setTimeout(() =&gt; saludar("Lucía"), 1000);
 </code></pre>
 <p>No pases código como una cadena de texto. Utiliza funciones.</p>
 <h4>Cancelar un temporizador</h4>
 <p><code>setTimeout()</code> devuelve un identificador que podemos utilizar con <code>clearTimeout()</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const temporizador = setTimeout(() =&gt; {
-  console.log(&quot;Este mensaje no llegará a mostrarse&quot;);
+  console.log("Este mensaje no llegará a mostrarse");
 }, 3000);
 
 clearTimeout(temporizador);
 </code></pre>
-<p>Cancelar sirve, por ejemplo, cuando una acción deja de ser necesaria antes de que llegue el momento previsto.</p>
+<p>Cancelar sirve, por ejemplo, cuando una acción deja de ser necesaria antes de que llegue el momento previsto. Así funcionan los mensajes de estado temporales: cada mensaje nuevo cancela el borrado pendiente del anterior y programa el suyo. Si no lo cancelara, el borrado del mensaje anterior podría borrar el nuevo antes de tiempo.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let temporizadorEstado = null;
+
+function mostrarEstado(texto, duracionMs = 6000) {
+  clearTimeout(temporizadorEstado);
+  escribirEstado(texto);
+  temporizadorEstado = setTimeout(() =&gt; escribirEstado(""), duracionMs);
+}
+</code></pre>
+<p>Como <code>ui.js</code> ya exporta una función <code>mostrarEstado()</code>, la importamos con otro nombre: <code>import { mostrarEstado as escribirEstado } from "./ui.js"</code>. Así el resto del código no cambia.</p>
+<h4>Esperar a que terminen los cambios</h4>
+<p>La misma técnica permite esperar a que el usuario deje de hacer cambios antes de realizar una acción costosa. Si pulsa «Recalcular» cinco veces seguidas, no tiene sentido guardar cinco veces: basta con guardar un segundo después del último cambio.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let temporizadorGuardado = null;
+
+function programarGuardado() {
+  clearTimeout(temporizadorGuardado);
+
+  temporizadorGuardado = setTimeout(() =&gt; {
+    guardarBorrador();
+  }, 1000);
+}
+</code></pre>
+<p>Cada llamada cancela el guardado pendiente y programa uno nuevo. Solo se ejecuta el último.</p>
 <h4>El retraso no es una cita exacta</h4>
 <p>El tiempo indicado establece cuándo puede ejecutarse la función, pero esta puede hacerlo más tarde si el navegador está ocupado o limita los temporizadores de una pestaña en segundo plano.</p>
 <p>Incluso con un retraso de cero, la función no interrumpe el código actual:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(&quot;A&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log("A");
 
 setTimeout(() =&gt; {
-  console.log(&quot;B&quot;);
+  console.log("B");
 }, 0);
 
-console.log(&quot;C&quot;);
+console.log("C");
 
 // A
 // C
@@ -4968,7 +5019,14 @@ const intervalo = setInterval(() =&gt; {
   }
 }, 1000);
 </code></pre>
-<p>La primera llamada se programa después del intervalo indicado, no inmediatamente.</p>
+<p>La primera llamada se programa después del intervalo indicado, no inmediatamente. Por eso el reloj del pie se actualiza una vez al iniciar y después cada segundo:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function actualizarReloj() {
+  document.querySelector("#reloj").textContent = FORMATO_HORA.format(new Date());
+}
+
+actualizarReloj();
+setInterval(actualizarReloj, 1000);
+</code></pre>
 <p><code>clearInterval()</code> detiene las siguientes repeticiones. Debemos conservar el identificador y cancelar el intervalo cuando deje de ser necesario.</p>
 <h4>Evitar temporizadores duplicados</h4>
 <p>Si un botón puede iniciar repetidamente una acción, debemos impedir que cada pulsación cree otro intervalo:</p>
@@ -4980,7 +5038,7 @@ function iniciar() {
   }
 
   intervalo = setInterval(() =&gt; {
-    console.log(new Date().toLocaleTimeString(&quot;es-ES&quot;));
+    console.log(new Date().toLocaleTimeString("es-ES"));
   }, 1000);
 }
 
@@ -5009,7 +5067,7 @@ const intervalo = setInterval(() =&gt; {
   }
 }, 250);
 </code></pre>
-<p>El temporizador decide cuándo actualizamos la información; la diferencia entre marcas temporales determina cuánto tiempo queda. Este ejemplo depende del reloj del dispositivo.</p>
+<p>El temporizador decide cuándo actualizamos la información; la diferencia entre marcas temporales determina cuánto tiempo queda. Este ejemplo depende del reloj del dispositivo. Lo aplicaremos en el reto del apartado 8.4.</p>
 <div class="card" data-kind="practice" data-label="Predice la salida" role="note" aria-label="Predice la salida">
 <p>¿En qué orden aparecen los números?</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(1);
@@ -5028,11 +5086,23 @@ clearTimeout(id);
 <p>El código inmediato termina antes de que se ejecute cualquier temporizador, aunque su retraso sea cero: primero <code>1</code> y <code>4</code>. <code>clearTimeout(id)</code> se ejecuta antes de que el navegador atienda los temporizadores, así que el <code>3</code> nunca aparece.</p>
 </details>
 </div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-8-1">
+<p class="card-title">8.1. Implementación · Mensajes temporales, guardado diferido y reloj</p>
+<p>Aplica los temporizadores a tu aplicación.</p>
+<ol><li>Importa <code>mostrarEstado</code> de <code>ui.js</code> como <code>escribirEstado</code> y escribe tu propia <code>mostrarEstado(texto, duracionMs)</code>, que borre el mensaje con <code>setTimeout()</code> y cancele con <code>clearTimeout()</code> el borrado anterior.</li><li>Sustituye el guardado directo de <code>pintarFacturas()</code> por <code>programarGuardado()</code>: muestra «Cambios sin guardar…» en <code>#guardado</code> y guarda un segundo después del último cambio, mostrando «Borrador guardado».</li><li>Crea un formateador de hora y actualiza <code>#reloj</code> al iniciar y cada segundo con <code>setInterval()</code>.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Si la estancia empieza hoy, muestra durante 10 segundos el aviso «Llegada prevista hoy».</td></tr><tr><th scope="row">Gimnasio</th><td>Tras añadir una cuota, muestra durante 5 segundos «Recuerda entregar la tarjeta de socio».</td></tr><tr><th scope="row">Taller mecánico</th><td>Mientras el vehículo está «en reparación», actualiza cada minuto el tiempo que lleva en el taller.</td></tr><tr><th scope="row">Autoescuela</th><td>Antes de un examen, muestra un aviso que desaparezca a los 8 segundos.</td></tr><tr><th scope="row">Restaurante</th><td>Muestra en el pie cuánto tiempo lleva abierta la mesa, actualizado cada minuto.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Al pulsar «Recalcular» varias veces seguidas, el pie muestra «Cambios sin guardar…» y, un segundo después de la última pulsación, «Borrador guardado».</li><li>Los mensajes de estado desaparecen a los seis segundos.</li><li>El reloj avanza cada segundo.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/8.1/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 8.1</a> <a class="resource-link-btn" href="alumnado/u03/factura/8.1/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "8.1 Temporizadores"</code></p>
+</div>
 <h3 id="sec8_2">8.2. <code>location</code> e <code>history</code></h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Indicar en la cabecera cuándo la aplicación se ejecuta en el servidor de desarrollo, abrir el catálogo ya filtrado si la dirección incluye <code>?buscar=teclado</code> y actualizar la URL al buscar, para poder compartir el enlace con la búsqueda hecha.</p></div>
 <p>Ambos objetos están relacionados con la navegación, pero resuelven tareas diferentes: <code>location</code> representa la dirección actual y <code>history</code> permite trabajar con las entradas del historial.</p>
 <h4>Consultar la URL con <code>location</code></h4>
-<p>Supongamos que la página tiene esta dirección:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">https://ejemplo.com/catalogo.html?categoria=teclados#ofertas
+<p>Supongamos que la página tiene esta dirección, servida por Vite:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">http://localhost:5173/index.html?buscar=teclado#ticket
 </code></pre>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 8" tabindex="0"><table>
 <thead>
@@ -5047,50 +5117,56 @@ clearTimeout(id);
 </tr>
 <tr>
 <td><code>location.protocol</code></td>
-<td><code>&quot;https:&quot;</code></td>
+<td><code>&quot;http:&quot;</code></td>
 </tr>
 <tr>
 <td><code>location.hostname</code></td>
-<td><code>&quot;ejemplo.com&quot;</code></td>
+<td><code>&quot;localhost&quot;</code></td>
 </tr>
 <tr>
 <td><code>location.origin</code></td>
-<td><code>&quot;https://ejemplo.com&quot;</code></td>
+<td><code>&quot;http://localhost:5173&quot;</code></td>
 </tr>
 <tr>
 <td><code>location.pathname</code></td>
-<td><code>&quot;/catalogo.html&quot;</code></td>
+<td><code>&quot;/index.html&quot;</code></td>
 </tr>
 <tr>
 <td><code>location.search</code></td>
-<td><code>&quot;?categoria=teclados&quot;</code></td>
+<td><code>&quot;?buscar=teclado&quot;</code></td>
 </tr>
 <tr>
 <td><code>location.hash</code></td>
-<td><code>&quot;#ofertas&quot;</code></td>
+<td><code>&quot;#ticket&quot;</code></td>
 </tr>
 </tbody></table></div>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(location.href);
 console.log(location.pathname);
 </code></pre>
 <p><code>search</code> contiene los parámetros de consulta. <code>hash</code> contiene el fragmento, que suele utilizarse para identificar una sección del documento.</p>
+<p><code>hostname</code> permite, por ejemplo, saber si estamos en el servidor de desarrollo:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+  document.querySelector("#negocio").textContent += " (desarrollo)";
+}
+</code></pre>
 <h4>Leer parámetros con <code>URLSearchParams</code></h4>
 <p>No necesitamos separar manualmente la dirección con <code>split()</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const parametros = new URLSearchParams(location.search);
-const categoria = parametros.get(&quot;categoria&quot;);
+const busqueda = parametros.get("buscar");
 
-console.log(categoria);
+console.log(busqueda);
 </code></pre>
 <p><code>get()</code> devuelve una cadena o <code>null</code> si no existe el parámetro:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const parametros = new URLSearchParams(&quot;?categoria=teclados&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const parametros = new URLSearchParams("?buscar=teclado");
 
-console.log(parametros.get(&quot;categoria&quot;)); // teclados
-console.log(parametros.get(&quot;orden&quot;));     // null
-console.log(parametros.has(&quot;categoria&quot;)); // true
+console.log(parametros.get("buscar")); // teclado
+console.log(parametros.get("orden"));  // null
+console.log(parametros.has("buscar")); // true
 </code></pre>
+<p>En la aplicación, si la URL incluye <code>buscar</code>, su valor tiene prioridad sobre la búsqueda recordada en <code>sessionStorage</code> (apartado 7.4).</p>
 <p>Los valores siguen siendo texto. Si esperamos un número, debemos convertirlo y validarlo:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const parametros = new URLSearchParams(location.search);
-const texto = parametros.get(&quot;pagina&quot;);
+const texto = parametros.get("pagina");
 
 let pagina = 1;
 
@@ -5106,10 +5182,10 @@ console.log(pagina);
 </code></pre>
 <h4>Navegar a otra dirección</h4>
 <p>Estas operaciones provocan navegación; ejecútalas únicamente cuando quieras abandonar la página actual:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">location.assign(&quot;/catalogo.html&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">location.assign("/catalogo.html");
 </code></pre>
 <p><code>assign()</code> permite volver con el botón Atrás. Asignar una URL a <code>location.href</code> produce un efecto equivalente.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">location.replace(&quot;/inicio.html&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">location.replace("/inicio.html");
 </code></pre>
 <p><code>replace()</code> sustituye la entrada actual del historial. Es útil cuando no queremos que Atrás vuelva a esa página, por ejemplo después de una redirección.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">location.reload();
@@ -5124,82 +5200,104 @@ history.go(-2);    // Retrocede dos entradas.
 <p>Estas llamadas pueden abandonar la página. Si no existe una entrada en la dirección solicitada, no se produce el desplazamiento.</p>
 <p><code>history.length</code> indica el número de entradas del historial de sesión, pero no proporciona sus direcciones ni permite consultar libremente el historial del usuario.</p>
 <h4>Cambiar la URL sin recargar <span class="badge-ampliacion">Ampliación</span></h4>
-<p>Una aplicación puede representar su estado en la dirección sin cargar otro documento:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const url = new URL(location.href);
-url.searchParams.set(&quot;categoria&quot;, &quot;teclados&quot;);
+<p>Una aplicación puede representar su estado en la dirección sin cargar otro documento. Así actualizamos el parámetro <code>buscar</code> mientras el usuario escribe:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function actualizarUrlBusqueda(texto) {
+  const url = new URL(location.href);
 
-history.pushState(
-  { categoria: &quot;teclados&quot; },
-  &quot;&quot;,
-  url
-);
+  if (texto.trim() === "") {
+    url.searchParams.delete("buscar");
+  } else {
+    url.searchParams.set("buscar", texto);
+  }
+
+  history.replaceState(null, "", url);
+}
 </code></pre>
-<p><code>pushState()</code> añade una entrada al historial. Sus argumentos son:</p>
+<p><code>replaceState()</code> sustituye la entrada actual del historial. Sus argumentos son:</p>
 <ol>
-<li>El estado asociado, con datos que el navegador pueda serializar.</li>
+<li>El estado asociado, con datos que el navegador pueda serializar (aquí, <code>null</code>).</li>
 <li>Una cadena vacía para el segundo parámetro.</li>
 <li>La nueva URL, que debe pertenecer al mismo origen.</li>
 </ol>
-<p>El cambio de dirección <strong>no actualiza automáticamente el contenido</strong>. La aplicación debe mostrar los datos correspondientes.</p>
-<p><code>replaceState()</code> realiza una operación similar, pero sustituye la entrada actual:</p>
+<p>Usamos <code>replaceState()</code> y no <code>pushState()</code>, que añade una entrada nueva: si añadiéramos una por cada letra escrita, el botón Atrás recorrería la búsqueda letra a letra.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const url = new URL(location.href);
-url.searchParams.set(&quot;orden&quot;, &quot;precio&quot;);
+url.searchParams.set("buscar", "teclado");
 
-history.replaceState({ orden: &quot;precio&quot; }, &quot;&quot;, url);
+history.pushState({ buscar: "teclado" }, "", url); // Añade una entrada.
 </code></pre>
-<p>Podemos consultar el estado de la entrada activa mediante <code>history.state</code>.</p>
+<p>El cambio de dirección <strong>no actualiza automáticamente el contenido</strong>. La aplicación debe mostrar los datos correspondientes. Podemos consultar el estado de la entrada activa mediante <code>history.state</code>.</p>
 <h4>Responder a Atrás y Adelante <span class="badge-ampliacion">Ampliación</span></h4>
 <p>Al recorrer entradas del mismo documento, el evento <code>popstate</code> permite actualizar la interfaz:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function mostrarCategoriaActual() {
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function mostrarBusquedaActual() {
   const parametros = new URLSearchParams(location.search);
-  const categoria = parametros.get(&quot;categoria&quot;) ?? &quot;todas&quot;;
+  const busqueda = parametros.get("buscar") ?? "";
 
-  console.log(`Mostrar categoría: ${categoria}`);
+  pintarCatalogo(catalogo.filtrar(busqueda));
 }
 
-window.addEventListener(&quot;popstate&quot;, mostrarCategoriaActual);
+window.addEventListener("popstate", mostrarBusquedaActual);
 
-mostrarCategoriaActual();
+mostrarBusquedaActual();
 </code></pre>
 <p>Las llamadas a <code>pushState()</code> y <code>replaceState()</code> no disparan por sí mismas <code>popstate</code>. Después de utilizarlas, debemos actualizar la vista explícitamente.</p>
 <p>Si la URL puede abrirse o recargarse directamente, la página también debe reconstruir su estado inicial a partir de ella. <a href="https://developer.mozilla.org/en-US/docs/Web/API/History_API">Referencia: API de historial, MDN</a>.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-8-2">
+<p class="card-title">8.2. Implementación · La búsqueda en la URL</p>
+<p>Haz que la dirección de tu aplicación refleje la búsqueda.</p>
+<ol><li>Si <code>location.hostname</code> es <code>localhost</code> o <code>127.0.0.1</code>, añade «(desarrollo)» al nombre del negocio.</li><li>Al iniciar, lee el parámetro <code>buscar</code> con <code>URLSearchParams</code>. Si existe, tiene prioridad sobre la búsqueda de <code>sessionStorage</code>.</li><li>Escribe <code>actualizarUrlBusqueda(texto)</code> con <code>new URL()</code>, <code>searchParams</code> y <code>history.replaceState()</code>, y llámala al escribir en el buscador.</li><li>Comprueba que copiar la dirección y abrirla en otra pestaña muestra el catálogo filtrado.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Lee un parámetro <code>?habitacion=201</code> y, si es un código válido del catálogo, escríbelo en el campo de código.</td></tr><tr><th scope="row">Gimnasio</th><td>Lee un parámetro <code>?tarifa=mañanas</code> y muéstralo en la ficha solo si es una tarifa admitida.</td></tr><tr><th scope="row">Taller mecánico</th><td>Lee un parámetro <code>?matricula=1234BCD</code>, normalízalo y muéstralo en la ficha.</td></tr><tr><th scope="row">Autoescuela</th><td>Lee un parámetro <code>?permiso=B</code> y valídalo con la expresión regular de 4.4.</td></tr><tr><th scope="row">Restaurante</th><td>Lee un parámetro <code>?mesa=7</code>, conviértelo y valida que es un entero positivo.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Abrir la página con <code>?buscar=peri</code> muestra solo los periféricos.</li><li>Al escribir en el buscador, la dirección cambia sin recargar y el botón Atrás no recorre cada letra.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/8.2/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 8.2</a> <a class="resource-link-btn" href="alumnado/u03/factura/8.2/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "8.2 location e history"</code></p>
+</div>
 <h3 id="sec8_3">8.3. <code>navigator</code> y <code>screen</code></h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Avisar en el pie cuando el navegador indique que no hay conexión, adaptar el ancho del ticket cuando el área de la página sea estrecha (por ejemplo, en un móvil) y tener en cuenta el idioma del navegador.</p></div>
 <p>Estos objetos proporcionan información sobre el entorno. Debemos utilizarla para una necesidad concreta, sin asumir que describe de forma completa o infalible el dispositivo.</p>
 <h4>Consultar preferencias de idioma</h4>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(navigator.language);
 console.log(navigator.languages);
 </code></pre>
 <p><code>language</code> indica el idioma preferido del navegador. <code>languages</code> contiene una lista de preferencias, por ejemplo:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">[&quot;es-ES&quot;, &quot;es&quot;, &quot;en&quot;]
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">["es-ES", "es", "en"]
 </code></pre>
 <p>Podemos utilizarla al presentar una fecha:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const formato = new Intl.DateTimeFormat(navigator.languages, {
-  dateStyle: &quot;long&quot;
+  dateStyle: "long"
 });
 
 console.log(formato.format(new Date()));
+</code></pre>
+<p>En nuestra aplicación, la factura es un documento que se emite siempre en español; el idioma del navegador solo sirve para informar:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">if (!navigator.language.startsWith("es")) {
+  console.info(`Navegador en ${navigator.language}: las facturas se muestran en español.`);
+}
 </code></pre>
 <p>La preferencia de idioma no identifica la ubicación física ni la nacionalidad del usuario.</p>
 <h4>Consultar el estado de conexión</h4>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(navigator.onLine);
 </code></pre>
-<p>El navegador informa de si considera que dispone de conexión. Podemos escuchar sus cambios:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">window.addEventListener(&quot;offline&quot;, () =&gt; {
-  console.log(&quot;El navegador indica que no hay conexión.&quot;);
-});
+<p>El navegador informa de si considera que dispone de conexión. Podemos escuchar sus cambios con una misma función, que usamos también al iniciar:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function mostrarConexion() {
+  document.querySelector("#conexion").textContent = navigator.onLine
+    ? ""
+    : "Sin conexión: los cambios solo se guardan en este navegador.";
+}
 
-window.addEventListener(&quot;online&quot;, () =&gt; {
-  console.log(&quot;El navegador indica que hay conexión.&quot;);
-});
+window.addEventListener("online", mostrarConexion);
+window.addEventListener("offline", mostrarConexion);
+
+mostrarConexion();
 </code></pre>
 <p><strong><code>navigator.onLine === true</code> no garantiza acceso a Internet ni a nuestro servidor.</strong> Puede existir conexión con una red local y fallar el acceso al servicio.</p>
 <p>Utiliza esta información como orientación para la interfaz. El resultado de cada operación de red deberá gestionarse cuando se realice.</p>
 <h4>Detectar capacidades</h4>
 <p>Antes de utilizar una API opcional, podemos comprobar su presencia:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">if (&quot;geolocation&quot; in navigator) {
-  console.log(&quot;El navegador dispone de la API de geolocalización.&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">if ("geolocation" in navigator) {
+  console.log("El navegador dispone de la API de geolocalización.");
 } else {
-  console.log(&quot;Esta API no está disponible.&quot;);
+  console.log("Esta API no está disponible.");
 }
 </code></pre>
 <p>La existencia de la API no garantiza que una operación vaya a autorizarse: algunas requieren un contexto seguro, permisos o una acción del usuario.</p>
@@ -5242,21 +5340,18 @@ console.log(`Área de la página: ${window.innerWidth}px`);
 <p>Una pantalla puede ser grande y contener una ventana estrecha. Por eso, <code>screen.width</code> no es una medida adecuada para decidir cómo distribuir el contenido de la página.</p>
 <p>Tampoco expresa necesariamente la cantidad de píxeles físicos del panel: estas medidas utilizan píxeles CSS. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Screen">Referencia: <code>screen</code>, MDN</a>.</p>
 <h4>Consultar una condición de diseño con <code>matchMedia()</code></h4>
-<p>Cuando el comportamiento de JavaScript depende de una condición similar a una consulta de medios CSS, podemos utilizar <code>matchMedia()</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const consulta = window.matchMedia(&quot;(max-width: 600px)&quot;);
+<p>Cuando el comportamiento de JavaScript depende de una condición similar a una consulta de medios CSS, podemos utilizar <code>matchMedia()</code>. El ticket es texto con columnas de ancho fijo: CSS no puede reorganizarlo, así que lo generamos con otro ancho:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const pantallaEstrecha = window.matchMedia("(max-width: 600px)");
 
-function informarModo() {
-  console.log(
-    consulta.matches
-      ? &quot;Área de visualización estrecha&quot;
-      : &quot;Área de visualización amplia&quot;
-  );
+function anchoTicket() {
+  return pantallaEstrecha.matches ? 34 : 46;
 }
 
-informarModo();
-consulta.addEventListener(&quot;change&quot;, informarModo);
+pantallaEstrecha.addEventListener("change", () =&gt; {
+  document.querySelector("#ticket").textContent = generarTicket(factura);
+});
 </code></pre>
-<p>La condición se evalúa sobre el área de visualización, no sobre el tamaño completo de la pantalla. El evento <code>change</code> se produce cuando cambia el resultado de la consulta.</p>
+<p>La condición se evalúa sobre el área de visualización, no sobre el tamaño completo de la pantalla. El evento <code>change</code> se produce cuando cambia el resultado de la consulta. Con menos ancho, los conceptos largos se recortan con <code>slice()</code> para que los importes sigan alineados.</p>
 <h4>Elegir la herramienta según la necesidad</h4>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 8" tabindex="0"><table>
 <thead>
@@ -5302,10 +5397,33 @@ consulta.addEventListener(&quot;change&quot;, informarModo);
 <td><code>matchMedia()</code></td>
 </tr>
 </tbody></table></div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-8-3">
+<p class="card-title">8.3. Implementación · Conexión, idioma y pantallas estrechas</p>
+<p>Haz que tu aplicación tenga en cuenta el entorno.</p>
+<ol><li>Escribe <code>mostrarConexion()</code>: muestra el aviso en <code>#conexion</code> si <code>navigator.onLine</code> es <code>false</code>. Llámala al iniciar y en los eventos <code>online</code> y <code>offline</code>.</li><li>Crea una consulta <code>matchMedia("(max-width: 600px)")</code> y una función <code>anchoTicket()</code>. Usa ese ancho en el ticket y recorta los textos largos con <code>slice()</code>.</li><li>Vuelve a generar el ticket cuando cambie el resultado de la consulta.</li><li>Si el idioma del navegador no es español, informa en la consola de que las facturas se emiten en español.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Comprueba si existe <code>"geolocation" in navigator</code> y, si existe, muestra un botón «Cómo llegar» (sin usarlo todavía).</td></tr><tr><th scope="row">Gimnasio</th><td>En pantallas estrechas, muestra en la ficha solo los datos esenciales del socio.</td></tr><tr><th scope="row">Taller mecánico</th><td>Si no hay conexión, desactiva el botón de «Pedir pieza» y explica el motivo.</td></tr><tr><th scope="row">Autoescuela</th><td>Si no hay conexión, avisa de que no se pueden consultar las fechas de examen de la DGT.</td></tr><tr><th scope="row">Restaurante</th><td>En pantallas estrechas, muestra la comanda en una sola columna.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>En DevTools, la opción <em>Offline</em> de la pestaña <em>Network</em> muestra el aviso, y al quitarla desaparece.</li><li>Con la ventana a menos de 600 px, el ticket se estrecha y los importes siguen alineados.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/8.3/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 8.3</a> <a class="resource-link-btn" href="alumnado/u03/factura/8.3/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "8.3 navigator y screen"</code></p>
+</div>
 <h3 id="sec8_rep">8.4. Repaso y ejercicios</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Mostrar en el pie una cuenta atrás en directo hasta el vencimiento de la factura principal («Vence en 29 d 11 h 58 min 04 s»), que se detenga al vencer. Para poder probarla sin esperar un mes, la URL podrá simular otro instante: <code>?ahora=2027-01-01T10:14:50%2B01:00</code>.</p></div>
 <p>La tabla <em>Elegir la herramienta según la necesidad</em> del apartado 8.3 resume la sección.</p>
-<h4>Ejercicios</h4>
-<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-8-4">
+<p class="card-title">8.4. Implementación · Reto integrador: cuenta atrás hasta el vencimiento</p>
+<p>Combina temporizadores, fechas y parámetros de la URL.</p>
+<ol><li>Escribe <code>leerAhoraSimulado(textoBusqueda)</code>: lee el parámetro <code>ahora</code> con <code>URLSearchParams</code>, crea un <code>Date</code> y devuelve <code>null</code> si no existe o no es válido.</li><li>Guarda la diferencia entre el instante simulado y <code>Date.now()</code>, y escribe <code>ahoraActual()</code>, que la suma al instante real. Así el tiempo simulado también avanza.</li><li>Escribe <code>formatearDuracion(ms)</code> («1 d 02 h 03 min 04 s») con <code>Math.floor()</code>, el resto <code>%</code> y <code>padStart()</code>.</li><li>Escribe <code>iniciarCuentaAtras()</code> y <code>detenerCuentaAtras()</code> con un único intervalo (patrón de 8.1). La cuenta se calcula restando marcas temporales y se detiene al vencer o si la factura está pagada.</li><li>Usa <code>ahoraActual()</code> también en el reloj y en el estado de cobro de la ficha.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado. Cada uno explica al otro: ¿qué temporizadores se cancelan y por qué?, ¿cómo se evita tener dos intervalos?, ¿por qué la cuenta atrás no resta un segundo en cada llamada?</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Cuenta atrás hasta la hora de entrada de la estancia.</td></tr><tr><th scope="row">Gimnasio</th><td>Cuenta atrás hasta el vencimiento de la cuota.</td></tr><tr><th scope="row">Taller mecánico</th><td>Cuenta atrás hasta la entrega prevista del vehículo.</td></tr><tr><th scope="row">Autoescuela</th><td>Cuenta atrás hasta la fecha del examen.</td></tr><tr><th scope="row">Restaurante</th><td>Cuenta atrás hasta la hora de la reserva.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Con <code>?ahora=2027-01-01T10:14:50%2B01:00</code>, la cuenta llega a cero y muestra «La factura principal ha vencido».</li><li>Con <code>?ahora=2027-01-05T12:00:00%2B01:00</code>, la ficha indica «Vencida hace 4 días».</li><li>Tu compañero ha podido explicar tu código con sus propias palabras.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/8.4/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 8.4</a> <a class="resource-link-btn" href="alumnado/u03/factura/8.4/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "8.4 Reto integrador"</code></p>
+</div>
+<h4>Refuerzo: ejercicios</h4>
+<p>Estos ejercicios usan otro contexto (un reloj con controles, opciones de una URL y un aviso de conexión): resolverlos sin mirar los ejemplos te ayuda a comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
 <ol class="exercise-list">
 <li><p><strong>Reloj con controles.</strong> Crea una página con un párrafo y los botones <em>Iniciar</em> y <em>Detener</em>. El párrafo muestra la hora actual con horas, minutos y segundos, y se actualiza cada segundo mientras el reloj está activo. Pulsar varias veces <em>Iniciar</em> no debe crear más intervalos.</p>
 <details><summary>Pista y pruebas</summary>
@@ -5323,7 +5441,6 @@ consulta.addEventListener(&quot;change&quot;, informarModo);
 <p><strong>Pruebas:</strong> en DevTools, en la pestaña <em>Network</em>, activa <em>Offline</em>: aparece el aviso. Desactívalo: desaparece. Recarga en modo sin conexión desde el servidor de desarrollo y comprueba el estado inicial.</p>
 </details></li>
 </ol>
-
 </section>
 
 <section aria-labelledby="sec9">

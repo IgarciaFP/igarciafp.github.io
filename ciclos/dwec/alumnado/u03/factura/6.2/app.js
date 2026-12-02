@@ -399,12 +399,12 @@ function estadoCobro(unaFactura, ahora = new Date()) {
   const dias = diasEntre(ahora, unaFactura.vencimiento);
 
   if (dias > 0) {
-    return `Pendiente: faltan ${dias} días`;
+    return dias === 1 ? "Pendiente: falta 1 día" : `Pendiente: faltan ${dias} días`;
   }
   if (dias === 0) {
     return "Pendiente: vence hoy";
   }
-  return `Vencida hace ${-dias} días`;
+  return dias === -1 ? "Vencida hace 1 día" : `Vencida hace ${-dias} días`;
 }
 
 // -----------------------------------------------------------------------------
