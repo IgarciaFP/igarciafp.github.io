@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UD03 · Facturación · punto de partida de la sección 3</title>
+  <style>
+    :root { --tinta: #1e293b; --suave: #64748b; --borde: #cbd5e1; --acento: #1e3a8a; --fondo: #f1f5f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; color: var(--tinta); background: var(--fondo); line-height: 1.5; }
+    header { padding: 1rem 1.5rem; background: var(--acento); color: #fff; }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; }
+    .ficha { padding: 1rem 1.25rem; background: #fff; border: 1px solid var(--borde); border-radius: 10px; }
+    .ficha h2 { margin: 0 0 .5rem; font-size: 1.05rem; color: var(--acento); }
+    .ficha dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0; }
+    .ficha dt { color: var(--suave); }
+    .ficha dd { margin: 0; font-weight: 600; }
+    .ficha--oferta { border-style: dashed; }
+    .ficha--ancha { grid-column: 1 / -1; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .35rem .5rem; border-bottom: 1px solid var(--borde); text-align: left; }
+    th { color: var(--suave); font-weight: 600; }
+    footer { max-width: 1000px; margin: 0 auto 2rem; padding: 0 1rem; display: flex; gap: 1rem; align-items: center; }
+    button { padding: .5rem 1rem; border: 0; border-radius: 6px; background: var(--acento); color: #fff; font: inherit; cursor: pointer; }
+    #estado { color: var(--suave); }
+    .controles { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-bottom: .75rem; }
+    .controles label { display: flex; flex-direction: column; font-size: .85rem; color: var(--suave); }
+    .controles input { width: 7rem; padding: .4rem; border: 1px solid var(--borde); border-radius: 6px; font: inherit; }
+  </style>
+  <!-- type="module": modo estricto y carga diferida. Necesita un servidor (Live Server o Vite). -->
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header><h1>Facturación · <span id="negocio">Tienda online</span> <small>· punto de partida de la sección 3</small></h1></header>
+  <main>
+    <section id="ficha-principal" class="ficha"><h2>Factura principal</h2><p>Sin datos.</p></section>
+    <section id="oferta" class="ficha ficha--oferta"><h2>Duplicado</h2><p>Sin datos.</p></section>
+    <section id="especial" class="ficha ficha--oferta"><h2>Factura especial</h2><p>Sin datos.</p></section>
+    <section class="ficha ficha--ancha">
+      <h2>Detalle de la factura</h2>
+      <table id="detalles">
+        <thead><tr><th>Dato</th><th>Valor</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <!-- Sección 2: líneas de la factura, catálogo e importe por categoría -->
+    <section class="ficha ficha--ancha">
+      <h2>Líneas de la factura</h2>
+      <form id="form-linea" class="controles">
+        <label>Código <input id="codigo" type="number" min="1" required></label>
+        <label>Unidades <input id="unidades" type="number" min="1" value="1" required></label>
+        <button type="submit">Añadir línea</button>
+        <button id="quitar" type="button">Quitar línea</button>
+        <button id="ordenar" type="button">Ordenar por importe</button>
+      </form>
+      <table id="lineas">
+        <thead><tr><th>Nº</th><th>Código</th><th>Concepto</th><th>Unidades</th><th>Precio</th><th>Importe</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section class="ficha ficha--ancha">
+      <h2>Catálogo</h2>
+      <table id="catalogo">
+        <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section class="ficha">
+      <h2>Importe por categoría</h2>
+      <table id="categorias">
+        <thead><tr><th>Categoría</th><th>Importe</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+  <footer>
+    <button id="recalcular" type="button">Recalcular total</button>
+    <p id="estado" role="status"></p>
+  </footer>
+</body>
+</html>
