@@ -734,49 +734,135 @@ console.log(Object.entries(factura));
 
 <section aria-labelledby="sec2">
 <h2 id="sec2">2. Arrays</h2>
-<p>Un objeto permite reunir los datos de un producto. Para representar un catálogo necesitamos, además, una colección de productos.</p>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Hasta ahora, cada factura tenía un único concepto. Pero un cliente compra varios productos a la vez: la factura necesita una <strong>colección de líneas</strong> que podamos recorrer, ampliar, consultar y resumir. Además, la tienda necesita un catálogo de productos del que tomar esas líneas.</p></div>
+<p>Un objeto permite reunir los datos de una factura. Para representar sus líneas, o el catálogo de la tienda, necesitamos además una colección.</p>
 <p>Un <strong>array</strong> almacena una secuencia de elementos a los que accedemos mediante su posición:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const productos = [&quot;Teclado&quot;, &quot;Ratón&quot;, &quot;Monitor&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado mecánico", "Ratón inalámbrico", "Monitor 27 pulgadas"];
 
-console.log(productos[0]); // Teclado
+console.log(conceptos[0]); // Teclado mecánico
 </code></pre>
 <p>Podemos recorrerlos, añadir o eliminar elementos, buscar coincidencias y obtener nuevas colecciones.</p>
 <p>Antes de utilizar un método, debemos identificar <strong>qué devuelve y si modifica el array original</strong>. Un método puede cambiar el array y devolver un dato diferente, como su nueva longitud.</p>
+<div class="table-scroll" role="region" aria-label="Hilo conductor de la sección 2" tabindex="0"><table>
+<thead><tr><th>Apartado</th><th>Qué añadimos a la factura</th><th>Problema que lo motiva</th></tr></thead>
+<tbody>
+<tr><td>2.1</td><td>Un array de líneas y el catálogo, pintados en sus tablas</td><td>Una factura con un solo concepto no sirve</td></tr>
+<tr><td>2.2</td><td>Añadir líneas, quitar la última y una vista ordenada por importe</td><td>La factura debe poder cambiar</td></tr>
+<tr><td>2.3</td><td>Búsqueda por código, unidades acumuladas, quitar una línea concreta y validación</td><td>Líneas repetidas y búsquedas con bucles largos</td></tr>
+<tr><td>2.4</td><td>Base con <code>reduce()</code>, filas con <code>map()</code>, conceptos en texto e importe por categoría</td><td>Código repetitivo para calcular y presentar datos</td></tr>
+<tr><td>2.5</td><td>Resumen de la factura y una copia sin una línea</td><td>Reunir todo lo aprendido</td></tr>
+</tbody></table></div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-2-0">
+<p class="card-title">2. Implementación · Prepara la sección 2</p>
+<p>Antes de empezar, deja tu proyecto listo para trabajar con colecciones.</p>
+<ol>
+<li><strong>Limpia <code>app.js</code>.</strong> Quita las pruebas de consola de la sección 1 (<code>alias</code>, <code>copiaSuperficial</code>, las comprobaciones con <code>===</code>…) y deja solo el código que construye la aplicación. Escribe los métodos directamente en el literal de la factura y crea el duplicado con tu función de 1.7. Comprueba que la página se ve igual.</li>
+<li><strong>Añade el HTML de la sección 2</strong> dentro de <code>&lt;main&gt;</code>, después de la ficha de detalle, y las reglas CSS al final de tu bloque <code>&lt;style&gt;</code>. El formulario no hará nada hasta el apartado 2.2.</li>
+<li><strong>Sustituye <code>ui.js</code> por la versión nueva.</strong> <code>pintarTabla()</code> admite ahora filas con cualquier número de columnas; lo que ya tenías sigue funcionando.</li>
+<li><strong>Prepara el catálogo de tu ámbito</strong> a partir de la tabla siguiente. Lo usarás desde 2.1.</li>
+</ol>
+<div class="table-scroll" role="region" aria-label="Catálogo de cada ámbito" tabindex="0"><table>
+<thead><tr><th>Ámbito</th><th>Catálogo de partida (código · nombre · categoría · precio)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Tienda online <em>(ejemplo)</em></th><td>101 Teclado mecánico · periféricos · 35 € — 102 Ratón inalámbrico · periféricos · 20 € — 103 Monitor 27 pulgadas · pantallas · 180 € — 104 Alfombrilla · accesorios · 8 €</td></tr>
+<tr><th scope="row">Hotel</th><td>201 Habitación doble · alojamiento · 90 € — 202 Habitación individual · alojamiento · 65 € — 210 Desayuno · extras · 12 € — 211 Parking · extras · 15 €</td></tr>
+<tr><th scope="row">Gimnasio</th><td>301 Cuota completa · cuotas · 40 € — 302 Cuota mañanas · cuotas · 30 € — 310 Sesión con entrenador · servicios · 25 € — 311 Taquilla · servicios · 5 €</td></tr>
+<tr><th scope="row">Taller mecánico</th><td>401 Mano de obra (hora) · mano de obra · 45 € — 410 Filtro de aceite · piezas · 12 € — 411 Aceite (litro) · piezas · 9 € — 412 Pastillas de freno · piezas · 48 €</td></tr>
+<tr><th scope="row">Autoescuela</th><td>501 Clase práctica · clases · 38 € — 502 Clase de autopista · clases · 45 € — 510 Tasa de examen · tasas · 94 € — 520 Libro de test · material · 20 €</td></tr>
+<tr><th scope="row">Restaurante</th><td>610 Ensalada · entrantes · 9 € — 620 Entrecot · principales · 22 € — 630 Tarta de queso · postres · 6 € — 640 Agua · bebidas · 2 €</td></tr>
+</tbody></table></div>
+<p>Cada producto tiene también la propiedad <code>stock</code> (en los servicios, las plazas o unidades disponibles). Puedes cambiar nombres y precios, pero mantén al menos dos categorías y cuatro productos.</p>
+<details><summary>Ver el HTML que hay que añadir</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">    &lt;!-- Sección 2: líneas de la factura, catálogo e importe por categoría --&gt;
+    &lt;section class="ficha ficha--ancha"&gt;
+      &lt;h2&gt;Líneas de la factura&lt;/h2&gt;
+      &lt;form id="form-linea" class="controles"&gt;
+        &lt;label&gt;Código &lt;input id="codigo" type="number" min="1" required&gt;&lt;/label&gt;
+        &lt;label&gt;Unidades &lt;input id="unidades" type="number" min="1" value="1" required&gt;&lt;/label&gt;
+        &lt;button type="submit"&gt;Añadir línea&lt;/button&gt;
+        &lt;button id="quitar" type="button"&gt;Quitar línea&lt;/button&gt;
+        &lt;button id="ordenar" type="button"&gt;Ordenar por importe&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;table id="lineas"&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Nº&lt;/th&gt;&lt;th&gt;Código&lt;/th&gt;&lt;th&gt;Concepto&lt;/th&gt;&lt;th&gt;Unidades&lt;/th&gt;&lt;th&gt;Precio&lt;/th&gt;&lt;th&gt;Importe&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;&lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/section&gt;
+    &lt;section class="ficha ficha--ancha"&gt;
+      &lt;h2&gt;Catálogo&lt;/h2&gt;
+      &lt;table id="catalogo"&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Código&lt;/th&gt;&lt;th&gt;Producto&lt;/th&gt;&lt;th&gt;Categoría&lt;/th&gt;&lt;th&gt;Precio&lt;/th&gt;&lt;th&gt;Stock&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;&lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/section&gt;
+    &lt;section class="ficha"&gt;
+      &lt;h2&gt;Importe por categoría&lt;/h2&gt;
+      &lt;table id="categorias"&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Categoría&lt;/th&gt;&lt;th&gt;Importe&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;&lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/section&gt;
+</code></pre>
+</details>
+<details><summary>Ver el CSS que hay que añadir</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-css">.controles { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-bottom: .75rem; }
+.controles label { display: flex; flex-direction: column; font-size: .85rem; color: var(--suave); }
+.controles input { width: 7rem; padding: .4rem; border: 1px solid var(--borde); border-radius: 6px; font: inherit; }
+</code></pre>
+</details>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>La página muestra las tres tablas nuevas, vacías, y las fichas de la sección 1 siguen funcionando.</li><li>La consola no muestra errores.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/2.0/index.html" target="_blank" rel="noopener">Punto de partida de la tienda (2.0)</a> <a class="resource-link-btn" href="alumnado/u03/factura/2.0/app.js" target="_blank" rel="noopener">Ver el app.js limpio</a> <a class="resource-link-btn" href="alumnado/u03/factura/inicio/ui.js" download>Descargar el nuevo ui.js</a></div>
+<p>Al terminar: <code>git commit -am "2.0 Limpieza y HTML de la sección 2"</code></p>
+</div>
 <h3 id="sec2_1">2.1. Estructura y recorrido</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Sustituir el concepto único de la factura por un array <code>lineas</code>, crear el <code>catalogo</code> de la tienda y pintar ambos en sus tablas recorriendo cada colección.</p></div>
 <h4>Crear un array y acceder a sus elementos</h4>
 <p>La forma habitual de crear un array es escribir sus elementos entre corchetes, separados por comas:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const modulos = [&quot;DWEC&quot;, &quot;DIW&quot;, &quot;SSII&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado mecánico", "Ratón inalámbrico", "Monitor 27 pulgadas"];
 const pendientes = [];
 
-console.log(modulos[0]);     // DWEC
-console.log(modulos[2]);     // SSII
-console.log(modulos.length); // 3
-console.log(modulos.at(-1)); // SSII
+console.log(conceptos[0]);     // Teclado mecánico
+console.log(conceptos[2]);     // Monitor 27 pulgadas
+console.log(conceptos.length); // 3
+console.log(conceptos.at(-1)); // Monitor 27 pulgadas
 </code></pre>
 <p>El primer índice es <code>0</code>. En un array sin huecos, el último es <code>length - 1</code>.</p>
 <p><code>at()</code> permite utilizar posiciones negativas para contar desde el final. Los corchetes no interpretan <code>-1</code> como la última posición:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(modulos[-1]);    // undefined
-console.log(modulos.at(-1)); // SSII
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(conceptos[-1]);    // undefined
+console.log(conceptos.at(-1)); // Monitor 27 pulgadas
 </code></pre>
 <p>Acceder a una posición inexistente devuelve <code>undefined</code>.</p>
 <h4>Arrays de objetos</h4>
 <p>Un array puede contener valores de cualquier tipo. Para representar una colección, normalmente utilizaremos elementos con una estructura coherente:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const productos = [
-  { id: 1, nombre: &quot;Teclado&quot;, precio: 35 },
-  { id: 2, nombre: &quot;Ratón&quot;, precio: 20 },
-  { id: 3, nombre: &quot;Monitor&quot;, precio: 180 }
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const catalogo = [
+  { id: 101, nombre: "Teclado mecánico", categoria: "periféricos", precio: 35, stock: 8 },
+  { id: 102, nombre: "Ratón inalámbrico", categoria: "periféricos", precio: 20, stock: 0 },
+  { id: 103, nombre: "Monitor 27 pulgadas", categoria: "pantallas", precio: 180, stock: 3 },
+  { id: 104, nombre: "Alfombrilla", categoria: "accesorios", precio: 8, stock: 15 }
 ];
 
-console.log(productos[1].nombre); // Ratón
+console.log(catalogo[1].nombre); // Ratón inalámbrico
 </code></pre>
 <p>Primero seleccionamos un elemento mediante su índice; después accedemos a una propiedad del objeto.</p>
+<p>Las líneas de una factura siguen la misma idea: un array de objetos con la misma forma, dentro del objeto factura.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = {
+  numero: "F-2026-0001",
+  lineas: [
+    { codigo: 101, concepto: "Teclado mecánico", unidades: 2, precioUnitario: 35 },
+    { codigo: 103, concepto: "Monitor 27 pulgadas", unidades: 1, precioUnitario: 180 }
+  ]
+};
+
+console.log(factura.lineas[1].concepto); // Monitor 27 pulgadas
+</code></pre>
 <h4>Comprobar si un valor es un array</h4>
 <p>Los arrays son objetos, por lo que <code>typeof</code> no permite distinguirlos:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(typeof []); // object
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(typeof factura.lineas); // object
 </code></pre>
 <p>Utilizamos <code>Array.isArray()</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Array.isArray([])); // true
-console.log(Array.isArray({})); // false
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Array.isArray(factura.lineas)); // true
+console.log(Array.isArray(factura));        // false
 </code></pre>
 <h4>Recorrer los valores con <code>for...of</code></h4>
 <p>Es una opción clara cuando necesitamos trabajar con cada elemento:</p>
@@ -787,40 +873,59 @@ for (const precio of precios) {
 }
 </code></pre>
 <p>Podemos utilizar <code>break</code> para detener el recorrido y <code>continue</code> para pasar a la siguiente iteración.</p>
+<p>Con un acumulador, <code>for...of</code> permite calcular la base de la factura:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let base = 0;
+
+for (const linea of factura.lineas) {
+  base += linea.unidades * linea.precioUnitario;
+}
+
+console.log(base); // 250
+</code></pre>
 <h4>Recorrer mediante índices</h4>
 <p>Un <code>for</code> clásico permite controlar directamente la posición:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const modulos = [&quot;DWEC&quot;, &quot;DIW&quot;, &quot;SSII&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado mecánico", "Ratón inalámbrico", "Monitor 27 pulgadas"];
 
-for (let i = 0; i &lt; modulos.length; i++) {
-  console.log(`${i}: ${modulos[i]}`);
+for (let i = 0; i &lt; conceptos.length; i++) {
+  console.log(`${i}: ${conceptos[i]}`);
 }
 </code></pre>
-<p>La condición utiliza <code>&lt;</code>, no <code>&lt;=</code>: la posición <code>modulos.length</code> queda fuera de los elementos existentes.</p>
+<p>La condición utiliza <code>&lt;</code>, no <code>&lt;=</code>: la posición <code>conceptos.length</code> queda fuera de los elementos existentes.</p>
 <p>También podemos obtener índices y valores con <code>entries()</code> y desestructuración:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const [indice, modulo] of modulos.entries()) {
-  console.log(`${indice}: ${modulo}`);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const [indice, concepto] of conceptos.entries()) {
+  console.log(`${indice + 1}. ${concepto}`);
 }
 </code></pre>
 <h4>Recorrer con <code>forEach()</code></h4>
 <p><code>forEach()</code> ejecuta una función para cada elemento existente:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const modulos = [&quot;DWEC&quot;, &quot;DIW&quot;, &quot;SSII&quot;];
-
-modulos.forEach((modulo, indice) =&gt; {
-  console.log(`${indice}: ${modulo}`);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">factura.lineas.forEach((linea, indice) =&gt; {
+  console.log(`${indice}: ${linea.concepto}`);
 });
 </code></pre>
 <p>La función que recibe es un <strong>callback</strong>: el método la llama durante el recorrido, proporcionándole el elemento, su índice y el propio array. Declaramos solo los parámetros que necesitamos.</p>
 <p><code>forEach()</code> devuelve <code>undefined</code>. Es adecuado para realizar una acción con cada elemento, pero no para construir un nuevo array con los resultados.</p>
 <p>No admite <code>break</code>. Un <code>return</code> dentro de su callback termina esa llamada concreta, no todo el recorrido.</p>
 <p><strong>Para recorrer arrays, utiliza <code>for...of</code>, un <code>for</code> clásico o sus métodos.</strong> <code>for...in</code> recorre nombres de propiedades y puede incluir propiedades adicionales o heredadas.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-2-1">
+<p class="card-title">2.1. Implementación · Líneas y catálogo</p>
+<p>Convierte tu factura en una factura con varias líneas y muestra las líneas y el catálogo de tu ámbito.</p>
+<ol><li>Sustituye <code>concepto</code>, <code>unidades</code> y <code>precioUnitario</code> por un array <code>lineas</code> con al menos dos líneas. Cada línea tiene <code>codigo</code>, <code>concepto</code>, <code>categoria</code>, <code>unidades</code> y <code>precioUnitario</code>.</li><li>Reescribe <code>calcularBase()</code> con un <code>for...of</code> que acumule el importe de cada línea. El IVA y el total no cambian: ¿por qué?</li><li>Crea el array <code>catalogo</code> de tu ámbito y muestra en la consola su longitud, su primer producto y el último con <code>at(-1)</code>.</li><li>Escribe <code>pintarCatalogo()</code> y <code>pintarLineas()</code>. Construye un array de filas con <code>for...of</code> y <code>entries()</code> (columna Nº) y pásalo a <code>pintarTabla()</code>.</li><li>En <code>filasDeObjeto()</code>, detecta los arrays con <code>Array.isArray()</code> y muestra «N elementos» en lugar de recorrerlos.</li><li>Adapta la ficha resumen para que muestre el número de líneas y el botón «Recalcular» para que sume una unidad a la primera línea.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Muestra en <code>#estado</code> el último servicio de la factura con <code>at(-1)</code>.</td></tr><tr><th scope="row">Gimnasio</th><td>Antes de pintar las líneas, comprueba con <code>Array.isArray()</code> que <code>lineas</code> es un array; si no lo es, muestra un aviso.</td></tr><tr><th scope="row">Taller mecánico</th><td>Cuenta con un <code>for...of</code> cuántas líneas son de la categoría «piezas» y muéstralo en <code>#estado</code>.</td></tr><tr><th scope="row">Autoescuela</th><td>Recorre las líneas con un <code>for</code> clásico y muestra en la consola «Línea 1 de N: …».</td></tr><tr><th scope="row">Restaurante</th><td>Usa <code>forEach()</code> para mostrar la comanda en la consola: «1. Ensalada × 2».</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Las tablas de líneas y de catálogo muestran tus datos, y la base es la suma de las líneas.</li><li>La fila <code>lineas</code> de la tabla de detalle muestra «N elementos».</li><li>El formulario todavía no hace nada (si lo envías, la página se recarga): lo programarás en 2.2.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/2.1/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 2.1</a> <a class="resource-link-btn" href="alumnado/u03/factura/2.1/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "2.1 Estructura y recorrido"</code></p>
+</div>
 <h3 id="sec2_2">2.2. Modificar</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Programar el formulario para añadir una línea con el código y las unidades indicados, quitar la última línea y mostrar las líneas ordenadas por importe sin alterar el orden de la factura.</p></div>
 <p>Un array declarado con <code>const</code> puede modificar su contenido. Lo que no podemos hacer es reasignar la variable:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const tareas = [&quot;Estudiar&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado"];
 
-tareas[0] = &quot;Repasar&quot;;
-tareas.push(&quot;Practicar&quot;);
+conceptos[0] = "Teclado mecánico";
+conceptos.push("Alfombrilla");
 
-// tareas = []; // Error: reasignación de una constante.
+// conceptos = []; // Error: reasignación de una constante.
 </code></pre>
 <h4>Añadir y eliminar en los extremos</h4>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 2" tabindex="0"><table>
@@ -852,71 +957,76 @@ tareas.push(&quot;Practicar&quot;);
 <td>Elemento eliminado</td>
 </tr>
 </tbody></table></div>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const tareas = [&quot;Estudiar&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado mecánico"];
 
-const longitud = tareas.push(&quot;Practicar&quot;);
+const longitud = conceptos.push("Alfombrilla");
 
-console.log(tareas);   // [&quot;Estudiar&quot;, &quot;Practicar&quot;]
-console.log(longitud); // 2
+console.log(conceptos); // ["Teclado mecánico", "Alfombrilla"]
+console.log(longitud);  // 2
 
-const retirada = tareas.pop();
+const retirado = conceptos.pop();
 
-console.log(retirada); // Practicar
-console.log(tareas);   // [&quot;Estudiar&quot;]
+console.log(retirado);  // Alfombrilla
+console.log(conceptos); // ["Teclado mecánico"]
 </code></pre>
 <p>En un array vacío, <code>pop()</code> y <code>shift()</code> devuelven <code>undefined</code>.</p>
+<p>En la factura, el formulario crea una línea a partir del producto y la añade al final:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const longitud = factura.lineas.push(crearLinea(producto, unidades));
+
+mostrarEstado(`La factura tiene ${longitud} líneas.`);
+</code></pre>
 <h4>Insertar, eliminar y sustituir con <code>splice()</code></h4>
 <p>Su estructura básica es:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">array.splice(inicio, cantidadAEliminar, ...elementosNuevos);
 </code></pre>
 <p>Modifica el array y devuelve otro array con los elementos eliminados.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const tareas = [&quot;Leer&quot;, &quot;Programar&quot;, &quot;Revisar&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado", "Ratón", "Monitor"];
 
-const eliminadas = tareas.splice(1, 1);
+const eliminados = conceptos.splice(1, 1);
 
-console.log(tareas);     // [&quot;Leer&quot;, &quot;Revisar&quot;]
-console.log(eliminadas); // [&quot;Programar&quot;]
+console.log(conceptos);  // ["Teclado", "Monitor"]
+console.log(eliminados); // ["Ratón"]
 </code></pre>
 <p>Si la cantidad que eliminamos es cero, insertamos sin retirar elementos:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">tareas.splice(1, 0, &quot;Practicar&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">conceptos.splice(1, 0, "Alfombrilla");
 
-console.log(tareas); // [&quot;Leer&quot;, &quot;Practicar&quot;, &quot;Revisar&quot;]
+console.log(conceptos); // ["Teclado", "Alfombrilla", "Monitor"]
 </code></pre>
 <p>Podemos eliminar e insertar en la misma operación:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">tareas.splice(0, 1, &quot;Investigar&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">conceptos.splice(0, 1, "Teclado mecánico");
 
-console.log(tareas); // [&quot;Investigar&quot;, &quot;Practicar&quot;, &quot;Revisar&quot;]
+console.log(conceptos); // ["Teclado mecánico", "Alfombrilla", "Monitor"]
 </code></pre>
 <h4>Evitar huecos</h4>
 <p><code>delete</code> elimina una propiedad, pero no desplaza los elementos ni reduce la longitud:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const letras = [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado", "Ratón", "Monitor"];
 
-delete letras[1];
+delete conceptos[1];
 
-console.log(letras.length); // 3
-console.log(letras[1]);     // undefined
-console.log(1 in letras);   // false: la posición no existe.
+console.log(conceptos.length); // 3
+console.log(conceptos[1]);     // undefined
+console.log(1 in conceptos);   // false: la posición no existe.
 </code></pre>
 <p>Asignar un valor a un índice muy alejado también crea huecos. Para mantener una lista continua, utiliza métodos como <code>push()</code> y <code>splice()</code>.</p>
 <h4>Invertir y ordenar</h4>
 <p><code>reverse()</code> invierte el orden actual:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const numeros = [3, 1, 2];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const unidades = [3, 1, 2];
 
-numeros.reverse();
+unidades.reverse();
 
-console.log(numeros); // [2, 1, 3]
+console.log(unidades); // [2, 1, 3]
 </code></pre>
 <p><code>sort()</code> ordena el array, pero <strong>sin una función de comparación utiliza el orden de las representaciones textuales</strong>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const numeros = [8, 100, 25];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const importes = [8, 100, 25];
 
-numeros.sort();
+importes.sort();
 
-console.log(numeros); // [100, 25, 8]
+console.log(importes); // [100, 25, 8]
 </code></pre>
 <p>Para ordenar números finitos de menor a mayor:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">numeros.sort((a, b) =&gt; a - b);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">importes.sort((a, b) =&gt; a - b);
 
-console.log(numeros); // [8, 25, 100]
+console.log(importes); // [8, 25, 100]
 </code></pre>
 <p>La función de comparación devuelve:</p>
 <ul>
@@ -925,21 +1035,17 @@ console.log(numeros); // [8, 25, 100]
 <li>Cero si ambos tienen la misma prioridad de ordenación.</li>
 </ul>
 <p>Para ordenar de mayor a menor, utilizamos <code>(a, b) =&gt; b - a</code>.</p>
-<p>Con objetos podemos comparar una propiedad:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const productos = [
-  { nombre: &quot;Monitor&quot;, precio: 180 },
-  { nombre: &quot;Ratón&quot;, precio: 20 },
-  { nombre: &quot;Teclado&quot;, precio: 35 }
-];
-
-productos.sort((a, b) =&gt; a.precio - b.precio);
+<p>Con objetos podemos comparar una propiedad o un valor calculado, como el importe de cada línea:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">factura.lineas.sort(
+  (a, b) =&gt; b.unidades * b.precioUnitario - a.unidades * a.precioUnitario
+);
 </code></pre>
 <p>Para ordenar nombres según las reglas de un idioma, podemos utilizar <code>localeCompare()</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const nombres = [&quot;Zoe&quot;, &quot;Álvaro&quot;, &quot;Beatriz&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const clientes = ["Zoe", "Álvaro", "Beatriz"];
 
-nombres.sort((a, b) =&gt; a.localeCompare(b, &quot;es&quot;));
+clientes.sort((a, b) =&gt; a.localeCompare(b, "es"));
 
-console.log(nombres); // [&quot;Álvaro&quot;, &quot;Beatriz&quot;, &quot;Zoe&quot;]
+console.log(clientes); // ["Álvaro", "Beatriz", "Zoe"]
 </code></pre>
 <p><code>sort()</code> y <code>reverse()</code> modifican el original y devuelven ese mismo array. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort">Referencia: ordenación con <code>sort()</code>, MDN</a>.</p>
 <h4>Alternativas que conservan el original</h4>
@@ -977,132 +1083,167 @@ console.log(precios);      // [35, 20, 180]
 console.log(ordenados);    // [20, 35, 180]
 console.log(actualizados); // [40, 20, 180]
 </code></pre>
+<p>En la factura, <code>toSorted()</code> permite mostrar las líneas ordenadas por importe sin cambiar el orden en que se añadieron:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const ordenadas = factura.lineas.toSorted(
+  (a, b) =&gt; b.unidades * b.precioUnitario - a.unidades * a.precioUnitario
+);
+
+pintarLineas(ordenadas); // factura.lineas conserva su orden.
+</code></pre>
 <p><code>toSpliced()</code> devuelve el array resultante de aplicar los cambios, mientras que <code>splice()</code> devuelve los elementos retirados.</p>
 <p>Estas copias son superficiales: los objetos contenidos siguen compartidos. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array">Referencia: arrays y métodos de copia, MDN</a>.</p>
 <div class="card" data-kind="practice" data-label="Predice la salida" role="note" aria-label="Predice la salida">
 <p>Fíjate en qué devuelve cada método y en si modifica el array.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const numeros = [10, 1, 5];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const importes = [10, 1, 5];
 
-const resultado = numeros.push(20);
-const ordenados = numeros.sort();
+const resultado = importes.push(20);
+const ordenados = importes.sort();
 
 console.log(resultado);
-console.log(numeros);
-console.log(ordenados === numeros);
+console.log(importes);
+console.log(ordenados === importes);
 </code></pre>
 <details><summary>Ver la respuesta</summary>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">4
 [1, 10, 20, 5]
 true
 </code></pre>
-<p><code>push()</code> devuelve la nueva longitud, no el array. Sin función de comparación, <code>sort()</code> ordena según el texto: <code>&quot;10&quot;</code> va antes que <code>&quot;20&quot;</code>, que va antes que <code>&quot;5&quot;</code>. Además, <code>sort()</code> modifica el original y devuelve ese mismo array, así que ambas variables apuntan a él.</p>
+<p><code>push()</code> devuelve la nueva longitud, no el array. Sin función de comparación, <code>sort()</code> ordena según el texto: <code>"10"</code> va antes que <code>"20"</code>, que va antes que <code>"5"</code>. Además, <code>sort()</code> modifica el original y devuelve ese mismo array, así que ambas variables apuntan a él.</p>
 </details>
 </div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-2-2">
+<p class="card-title">2.2. Implementación · Añadir, quitar y ordenar líneas</p>
+<p>Programa los controles del formulario de líneas.</p>
+<ol><li>Escribe <code>crearLinea(producto, unidades)</code>, que devuelva una línea a partir de un producto del catálogo (usa una propiedad abreviada).</li><li>Escribe <code>buscarProducto(codigo)</code> recorriendo el catálogo con <code>for...of</code>.</li><li>Al enviar el formulario (<code>preventDefault()</code>), lee el código y las unidades con <code>Number()</code>, busca el producto y añade la línea con <code>push()</code>. Muestra la nueva longitud con <code>mostrarEstado()</code>. Si el código no existe, avisa.</li><li>«Quitar línea» elimina la última línea con <code>pop()</code> e informa de cuál se ha quitado (o de que no había ninguna).</li><li>«Ordenar por importe» pinta las líneas de mayor a menor importe con <code>toSorted()</code>, sin cambiar la factura.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>El alojamiento siempre va al principio: si el producto es de categoría «alojamiento», añádelo con <code>unshift()</code>; los extras, con <code>push()</code>.</td></tr><tr><th scope="row">Gimnasio</th><td>Añade el botón «Cancelar la más antigua», que quita la primera línea con <code>shift()</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td>Añade el botón «Sustituir pieza»: con <code>splice()</code>, cambia la línea de la posición indicada por el producto del código indicado.</td></tr><tr><th scope="row">Autoescuela</th><td>«Ordenar» muestra las líneas por concepto, en orden alfabético con <code>localeCompare()</code> y <code>toSorted()</code>.</td></tr><tr><th scope="row">Restaurante</th><td>«Ordenar» muestra la comanda de menor a mayor precio, y un segundo botón la muestra al revés con <code>toReversed()</code>.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Tras ordenar, al añadir otra línea, la tabla vuelve al orden original de la factura.</li><li><em>Para pensar:</em> añade dos veces el mismo producto. ¿Tiene sentido que aparezcan dos líneas iguales? Lo resolveremos en 2.3.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/2.2/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 2.2</a> <a class="resource-link-btn" href="alumnado/u03/factura/2.2/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "2.2 Modificar"</code></p>
+</div>
 <h3 id="sec2_3">2.3. Buscar</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Al añadir dos veces el mismo producto aparecen líneas repetidas, y buscar con un bucle es largo. Buscar los productos por código con <code>find()</code>, sumar unidades si el producto ya está en la factura, quitar la línea de un código concreto y comprobar si la factura es válida.</p></div>
 <p>Elegimos el método según el resultado que necesitamos: una respuesta booleana, un elemento o su posición.</p>
 <h4>Comprobar si aparece un valor</h4>
 <p><code>includes()</code> devuelve <code>true</code> o <code>false</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const modulos = [&quot;DWEC&quot;, &quot;DIW&quot;, &quot;SSII&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado", "Ratón", "Monitor"];
 
-console.log(modulos.includes(&quot;DIW&quot;)); // true
-console.log(modulos.includes(&quot;diw&quot;)); // false
+console.log(conceptos.includes("Ratón")); // true
+console.log(conceptos.includes("ratón")); // false
 </code></pre>
 <h4>Obtener la posición de un valor</h4>
 <p><code>indexOf()</code> devuelve el índice de la primera coincidencia o <code>-1</code> si no la encuentra:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const modulos = [&quot;DWEC&quot;, &quot;DIW&quot;, &quot;SSII&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado", "Ratón", "Monitor"];
 
-console.log(modulos.indexOf(&quot;DIW&quot;)); // 1
-console.log(modulos.indexOf(&quot;FOL&quot;)); // -1
+console.log(conceptos.indexOf("Ratón")); // 1
+console.log(conceptos.indexOf("Cable")); // -1
 </code></pre>
 <p>No utilices el resultado directamente como condición: el índice <code>0</code> se interpreta como falso y <code>-1</code> como verdadero.</p>
 <h4>Buscar mediante una condición</h4>
 <p>Para buscar un objeto por una propiedad, utilizamos <code>find()</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const productos = [
-  { id: 1, nombre: &quot;Teclado&quot;, precio: 35 },
-  { id: 2, nombre: &quot;Ratón&quot;, precio: 20 },
-  { id: 3, nombre: &quot;Monitor&quot;, precio: 180 }
-];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const encontrado = catalogo.find(producto =&gt; producto.id === 102);
 
-const encontrado = productos.find(producto =&gt; producto.id === 2);
-
-console.log(encontrado?.nombre ?? &quot;Producto no encontrado&quot;);
-// Ratón
+console.log(encontrado?.nombre ?? "Producto no encontrado");
+// Ratón inalámbrico
 </code></pre>
 <p><code>find()</code> devuelve el primer elemento que cumple la condición. Si ninguno la cumple, devuelve <code>undefined</code>.</p>
 <p>El callback actúa como un <strong>criterio de selección</strong>: devuelve verdadero cuando el elemento nos interesa.</p>
-<p><code>findIndex()</code> realiza la misma búsqueda, pero devuelve el índice o <code>-1</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const indice = productos.findIndex(producto =&gt; producto.id === 2);
+<p>Como <code>find()</code> devuelve el propio objeto, podemos modificarlo. Así sumamos unidades a una línea que ya existe en lugar de repetirla:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const existente = factura.lineas.find(linea =&gt; linea.codigo === codigo);
 
-if (indice !== -1) {
-  productos.splice(indice, 1);
+if (existente !== undefined) {
+  existente.unidades += unidades;
+} else {
+  factura.lineas.push(crearLinea(producto, unidades));
 }
 </code></pre>
-<p>La comprobación es necesaria: <code>splice(-1, 1)</code> eliminaría el último elemento aunque no hubiéramos encontrado el producto.</p>
-<p>Para buscar desde el final disponemos de <code>findLast()</code> y <code>findLastIndex()</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const notas = [4, 7, 3, 8];
+<p><code>findIndex()</code> realiza la misma búsqueda, pero devuelve el índice o <code>-1</code>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const indice = factura.lineas.findIndex(linea =&gt; linea.codigo === 103);
 
-console.log(notas.findLast(nota =&gt; nota &lt; 5));      // 3
-console.log(notas.findLastIndex(nota =&gt; nota &lt; 5)); // 2
+if (indice !== -1) {
+  factura.lineas.splice(indice, 1);
+}
+</code></pre>
+<p>La comprobación es necesaria: <code>splice(-1, 1)</code> eliminaría la última línea aunque no hubiéramos encontrado el código.</p>
+<p>Para buscar desde el final disponemos de <code>findLast()</code> y <code>findLastIndex()</code>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const importes = [40, 70, 30, 80];
+
+console.log(importes.findLast(importe =&gt; importe &lt; 50));      // 30
+console.log(importes.findLastIndex(importe =&gt; importe &lt; 50)); // 2
 </code></pre>
 <h4>Comprobar si alguno o todos cumplen una condición</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const notas = [6, 8, 4];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const existencias = [8, 0, 3];
 
-console.log(notas.some(nota =&gt; nota &lt; 5));   // true
-console.log(notas.every(nota =&gt; nota &gt;= 5)); // false
+console.log(existencias.some(stock =&gt; stock === 0)); // true: hay algún producto agotado.
+console.log(existencias.every(stock =&gt; stock &gt; 0));  // false
 </code></pre>
 <ul>
 <li><code>some()</code> responde si <strong>al menos uno</strong> cumple la condición.</li>
 <li><code>every()</code> responde si <strong>todos</strong> la cumplen.</li>
 </ul>
 <p>Ambos pueden terminar antes de recorrer todo el array, en cuanto conocen la respuesta.</p>
-<p>En un array vacío, <code>some()</code> devuelve <code>false</code> y <code>every()</code> devuelve <code>true</code>. Si necesitamos que existan elementos y que todos cumplan una condición, comprobamos también la longitud:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const notas = [];
+<p>En un array vacío, <code>some()</code> devuelve <code>false</code> y <code>every()</code> devuelve <code>true</code>. Si necesitamos que existan elementos y que todos cumplan una condición, comprobamos también la longitud. Una factura sin líneas no es válida:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const lineas = [];
 
-const todosAprobados =
-  notas.length &gt; 0 &amp;&amp; notas.every(nota =&gt; nota &gt;= 5);
+const facturaValida =
+  lineas.length &gt; 0 &amp;&amp; lineas.every(linea =&gt; linea.unidades &gt; 0);
 
-console.log(todosAprobados); // false
+console.log(facturaValida); // false
 </code></pre>
 <h4>Buscar objetos no equivale a comparar sus propiedades</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = { id: 1 };
-const productos = [producto];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const linea = { codigo: 101 };
+const lineas = [linea];
 
-console.log(productos.includes(producto));  // true
-console.log(productos.includes({ id: 1 })); // false
+console.log(lineas.includes(linea));           // true
+console.log(lineas.includes({ codigo: 101 })); // false
 </code></pre>
-<p>El segundo objeto tiene el mismo contenido, pero es otro objeto. Para buscar por el identificador, utilizamos <code>find()</code> o <code>some()</code> con una condición.</p>
+<p>El segundo objeto tiene el mismo contenido, pero es otro objeto. Para buscar por el código, utilizamos <code>find()</code> o <code>some()</code> con una condición.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-2-3">
+<p class="card-title">2.3. Implementación · Buscar por código y validar</p>
+<p>Sustituye los bucles de búsqueda por los métodos de array y evita las líneas repetidas.</p>
+<ol><li>Reescribe <code>buscarProducto(codigo)</code> con <code>find()</code>.</li><li>Al añadir, busca con <code>find()</code> si el producto ya está en la factura: si está, suma las unidades; si no, añade la línea.</li><li>«Quitar línea» elimina ahora la línea del código escrito en el formulario, con <code>findIndex()</code> y <code>splice()</code>. Comprueba el <code>-1</code>.</li><li>Escribe <code>facturaValida(factura)</code> con <code>length</code> y <code>every()</code>, y añade al mensaje de estado si la factura es válida.</li><li>Con <code>some()</code>, avisa si alguna línea corresponde a un producto sin stock.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>No permitas añadir extras si la factura no tiene ninguna línea de alojamiento (<code>some()</code>).</td></tr><tr><th scope="row">Gimnasio</th><td>Una factura solo puede tener una cuota: si ya hay una línea de categoría «cuotas» (<code>some()</code>), rechaza la segunda.</td></tr><tr><th scope="row">Taller mecánico</th><td>Antes de añadir una pieza, comprueba con <code>find()</code> que su stock cubre las unidades pedidas; si no, avisa y no la añadas.</td></tr><tr><th scope="row">Autoescuela</th><td>La tasa de examen solo puede aparecer una vez: si ya está (<code>find()</code>), avisa en lugar de sumar unidades.</td></tr><tr><th scope="row">Restaurante</th><td>Muestra en <code>#estado</code> la última bebida pedida con <code>findLast()</code>.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Añadir dos veces el mismo código suma unidades en la misma línea.</li><li>Quitar un código que no está en la factura muestra un aviso y no elimina nada.</li><li>Al quitar todas las líneas, el estado indica que la factura no es válida.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/2.3/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 2.3</a> <a class="resource-link-btn" href="alumnado/u03/factura/2.3/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "2.3 Buscar"</code></p>
+</div>
 <h3 id="sec2_4">2.4. Transformar</h3>
-<p>Transformar una colección consiste en obtener otros datos a partir de ella: seleccionar productos, calcular precios, extraer nombres o sumar un pedido.</p>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Simplificar el código: calcular la base con <code>reduce()</code>, construir las filas de las tablas con <code>map()</code>, mostrar los conceptos de la factura en un texto y el importe agrupado por categoría.</p></div>
+<p>Transformar una colección consiste en obtener otros datos a partir de ella: seleccionar productos, calcular importes, extraer conceptos o sumar una factura.</p>
 <h4>Extraer una parte con <code>slice()</code></h4>
 <p><code>slice(inicio, fin)</code> devuelve un nuevo array desde <code>inicio</code> hasta antes de <code>fin</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const letras = [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado", "Ratón", "Monitor", "Alfombrilla"];
 
-console.log(letras.slice(1, 3)); // [&quot;B&quot;, &quot;C&quot;]
-console.log(letras.slice(-2));  // [&quot;C&quot;, &quot;D&quot;]
-console.log(letras);            // [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;]
+console.log(conceptos.slice(1, 3)); // ["Ratón", "Monitor"]
+console.log(conceptos.slice(-2));   // ["Monitor", "Alfombrilla"]
+console.log(conceptos);             // ["Teclado", "Ratón", "Monitor", "Alfombrilla"]
 </code></pre>
 <p>No confundas los nombres: <strong><code>slice()</code> extrae sin modificar; <code>splice()</code> modifica</strong>.</p>
 <h4>Copiar y combinar</h4>
 <p>Podemos utilizar la expansión <code>...</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const obligatorios = [&quot;DWEC&quot;, &quot;DIW&quot;];
-const optativos = [&quot;Inglés&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const perifericos = ["Teclado", "Ratón"];
+const accesorios = ["Alfombrilla"];
 
-const copia = [...obligatorios];
-const todos = [...obligatorios, ...optativos];
+const copia = [...perifericos];
+const todos = [...perifericos, ...accesorios];
 
-console.log(todos); // [&quot;DWEC&quot;, &quot;DIW&quot;, &quot;Inglés&quot;]
+console.log(todos); // ["Teclado", "Ratón", "Alfombrilla"]
 </code></pre>
 <p>También podemos combinar con <code>concat()</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const todos = obligatorios.concat(optativos);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const todos = perifericos.concat(accesorios);
 </code></pre>
 <p>Estas operaciones crean un array nuevo, pero no duplican los objetos que contiene:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const originales = [{ nombre: &quot;Teclado&quot;, precio: 35 }];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const originales = [{ concepto: "Teclado", unidades: 2 }];
 const copia = [...originales];
 
-copia[0].precio = 50;
+copia[0].unidades = 5;
 
-console.log(originales[0].precio); // 50
+console.log(originales[0].unidades); // 5
 </code></pre>
+<p>Por eso, para duplicar facturas seguimos utilizando <code>structuredClone()</code> (apartado 1.2).</p>
 <h4>Transformar cada elemento con <code>map()</code></h4>
 <p><code>map()</code> construye un array con el resultado que devuelve el callback para cada elemento:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const precios = [10, 20, 30];
@@ -1113,23 +1254,23 @@ console.log(duplicados); // [20, 40, 60]
 console.log(precios);    // [10, 20, 30]
 </code></pre>
 <p>Sirve, por ejemplo, para extraer una propiedad:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const productos = [
-  { nombre: &quot;Teclado&quot;, precio: 35 },
-  { nombre: &quot;Ratón&quot;, precio: 20 }
-];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = factura.lineas.map(linea =&gt; linea.concepto);
 
-const nombres = productos.map(producto =&gt; producto.nombre);
-
-console.log(nombres); // [&quot;Teclado&quot;, &quot;Ratón&quot;]
+console.log(conceptos); // ["Teclado mecánico", "Monitor 27 pulgadas"]
+</code></pre>
+<p>O para construir las filas de una tabla, una por elemento:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">pintarTabla("#catalogo", catalogo.map(producto =&gt; [
+  producto.id, producto.nombre, producto.categoria, `${producto.precio} €`, producto.stock
+]));
 </code></pre>
 <p>Si la función flecha utiliza llaves, debemos escribir <code>return</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const nombres = productos.map(producto =&gt; {
-  return producto.nombre;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = factura.lineas.map(linea =&gt; {
+  return linea.concepto;
 });
 </code></pre>
 <p>Sin <code>return</code>, cada llamada devolvería <code>undefined</code>.</p>
 <p>Para obtener objetos modificados sin alterar los originales, creamos un objeto nuevo en cada llamada:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const ofertas = productos.map(producto =&gt; ({
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const ofertas = catalogo.map(producto =&gt; ({
   ...producto,
   precio: producto.precio * 0.9
 }));
@@ -1138,12 +1279,10 @@ console.log(nombres); // [&quot;Teclado&quot;, &quot;Ratón&quot;]
 <p><code>map()</code> crea un array nuevo, pero el callback puede modificar objetos compartidos si escribimos en sus propiedades. La ausencia de modificaciones depende también del código del callback. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map">Referencia: <code>map()</code>, MDN</a>.</p>
 <h4>Seleccionar elementos con <code>filter()</code></h4>
 <p><code>filter()</code> devuelve un array con todos los elementos que cumplen una condición:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const notas = [4, 7, 9, 3, 5];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conStock = catalogo.filter(producto =&gt; producto.stock &gt; 0);
 
-const aprobadas = notas.filter(nota =&gt; nota &gt;= 5);
-
-console.log(aprobadas); // [7, 9, 5]
-console.log(notas);     // [4, 7, 9, 3, 5]
+console.log(conStock.length); // 3
+console.log(catalogo.length); // 4
 </code></pre>
 <p>Si no hay coincidencias, devuelve <code>[]</code>.</p>
 <p>La diferencia con <code>find()</code> es el resultado: <code>find()</code> devuelve un único elemento o <code>undefined</code>; <code>filter()</code> siempre devuelve un array.</p>
@@ -1188,100 +1327,98 @@ console.log(total); // 235
 </tr>
 </tbody></table></div>
 <p>Cada valor devuelto por el callback se utiliza como acumulador en la siguiente llamada.</p>
-<p>En un carrito podemos sumar el importe de cada línea:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const carrito = [
-  { nombre: &quot;Teclado&quot;, precio: 35, unidades: 2 },
-  { nombre: &quot;Ratón&quot;, precio: 20, unidades: 1 }
-];
+<p>En la factura podemos sumar el importe de cada línea. Con una pequeña función para el importe, el método <code>calcularBase()</code> queda en una línea:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function importeLinea(linea) {
+  return linea.unidades * linea.precioUnitario;
+}
 
-const total = carrito.reduce(
-  (acumulado, producto) =&gt;
-    acumulado + producto.precio * producto.unidades,
-  0
-);
+const factura = {
+  lineas: [
+    { concepto: "Teclado mecánico", unidades: 2, precioUnitario: 35 },
+    { concepto: "Monitor 27 pulgadas", unidades: 1, precioUnitario: 180 }
+  ],
+  calcularBase() {
+    return this.lineas.reduce((acumulado, linea) =&gt; acumulado + importeLinea(linea), 0);
+  }
+};
 
-console.log(total); // 90
+console.log(factura.calcularBase()); // 250
 </code></pre>
 <p>Proporcionar un valor inicial también permite procesar un array vacío: en este caso, el resultado será <code>0</code>. Sin valor inicial, <code>reduce()</code> falla si el array está vacío. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce">Referencia: <code>reduce()</code>, MDN</a>.</p>
 <h4>Convertir un array en texto con <code>join()</code></h4>
 <p><code>join()</code> une los elementos utilizando el separador indicado:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const modulos = [&quot;DWEC&quot;, &quot;DIW&quot;, &quot;SSII&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado mecánico", "Monitor 27 pulgadas"];
 
-console.log(modulos.join(&quot;, &quot;)); // DWEC, DIW, SSII
+console.log(conceptos.join(", ")); // Teclado mecánico, Monitor 27 pulgadas
 </code></pre>
 <p>Es útil para presentar una lista como texto. Si no indicamos separador, utiliza una coma.</p>
 <h4>Agrupar elementos con <code>Object.groupBy()</code></h4>
 <p>Para clasificar una colección según un criterio, <code>Object.groupBy()</code> crea un objeto con un array por cada grupo. El callback devuelve el nombre del grupo de cada elemento:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const productos = [
-  { nombre: &quot;Teclado&quot;, categoria: &quot;periféricos&quot;, precio: 35 },
-  { nombre: &quot;Monitor&quot;, categoria: &quot;pantallas&quot;, precio: 180 },
-  { nombre: &quot;Ratón&quot;, categoria: &quot;periféricos&quot;, precio: 20 }
-];
-
-const porCategoria = Object.groupBy(
-  productos,
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const porCategoria = Object.groupBy(
+  catalogo,
   producto =&gt; producto.categoria
 );
 
 console.log(Object.keys(porCategoria));
-// [&quot;periféricos&quot;, &quot;pantallas&quot;]
+// ["periféricos", "pantallas", "accesorios"]
 
-console.log(porCategoria[&quot;periféricos&quot;].map(producto =&gt; producto.nombre));
-// [&quot;Teclado&quot;, &quot;Ratón&quot;]
+console.log(porCategoria["periféricos"].map(producto =&gt; producto.nombre));
+// ["Teclado mecánico", "Ratón inalámbrico"]
 
 const porGama = Object.groupBy(
-  productos,
-  producto =&gt; producto.precio &gt;= 100 ? &quot;alta&quot; : &quot;básica&quot;
+  catalogo,
+  producto =&gt; producto.precio &gt;= 100 ? "alta" : "básica"
 );
 
 console.log(porGama.alta.length);   // 1
-console.log(porGama.básica.length); // 2
+console.log(porGama.básica.length); // 3
 </code></pre>
 <p>El criterio puede calcularse, como en <code>porGama</code>. Los arrays de cada grupo contienen referencias a los mismos objetos: no son copias.</p>
+<p>Combinado con <code>reduce()</code>, permite calcular el importe de cada categoría de la factura:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const grupos = Object.groupBy(factura.lineas, linea =&gt; linea.categoria);
+
+const filas = Object.entries(grupos).map(([categoria, lineas]) =&gt; [
+  categoria,
+  lineas.reduce((acumulado, linea) =&gt; acumulado + importeLinea(linea), 0)
+]);
+
+console.log(filas); // [["periféricos", 70], ["pantallas", 180]]
+</code></pre>
 <p>El objeto devuelto no hereda de <code>Object.prototype</code> (estudiaremos los prototipos en la sección 3), de modo que no tiene métodos como <code>hasOwnProperty()</code>. Para recorrerlo utilizamos <code>Object.keys()</code> u <code>Object.entries()</code>. Está disponible en los navegadores actuales desde 2024. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy">Referencia: <code>Object.groupBy()</code>, MDN</a>.</p>
 <h4>Aplicar métodos de array a un objeto</h4>
 <p>En el apartado 1.6 vimos que <code>Object.entries()</code> convierte un objeto en un array de parejas <code>[clave, valor]</code>. <code>Object.fromEntries()</code> realiza la operación inversa: construye un objeto a partir de esas parejas. Combinados, permiten aplicar a un objeto los métodos que acabamos de estudiar:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const stock = { teclado: 8, raton: 0, monitor: 3 };
-
-const disponibles = Object.fromEntries(
-  Object.entries(stock).filter(([, unidades]) =&gt; unidades &gt; 0)
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const stockPorCodigo = Object.fromEntries(
+  catalogo.map(producto =&gt; [producto.id, producto.stock])
 );
 
-const pedidoDoble = Object.fromEntries(
-  Object.entries(disponibles).map(([clave, unidades]) =&gt; [clave, unidades * 2])
+const agotados = Object.fromEntries(
+  Object.entries(stockPorCodigo).filter(([, stock]) =&gt; stock === 0)
 );
 
-console.log(disponibles); // { teclado: 8, monitor: 3 }
-console.log(pedidoDoble); // { teclado: 16, monitor: 6 }
-console.log(stock.raton); // 0: el original no cambia.
+console.log(stockPorCodigo); // { 101: 8, 102: 0, 103: 3, 104: 15 }
+console.log(agotados);       // { 102: 0 }
 </code></pre>
 <p>El proceso tiene tres pasos: convertir el objeto en un array de parejas, transformarlo con <code>filter()</code> o <code>map()</code> y reconstruir un objeto nuevo. <code>Object.fromEntries()</code> acepta cualquier iterable de parejas, como el <code>Map</code> que estudiaremos en la sección 6. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries">Referencia: <code>Object.fromEntries()</code>, MDN</a>.</p>
 <h4>Combinar operaciones</h4>
 <p>Cada método expresa una tarea. Podemos encadenarlos cuando el resultado de uno sirve como entrada del siguiente:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const productos = [
-  { nombre: &quot;Teclado&quot;, precio: 35, stock: 8 },
-  { nombre: &quot;Ratón&quot;, precio: 20, stock: 0 },
-  { nombre: &quot;Monitor&quot;, precio: 180, stock: 3 }
-];
-
-const listado = productos
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const disponibles = catalogo
   .filter(producto =&gt; producto.stock &gt; 0)
   .toSorted((a, b) =&gt; a.precio - b.precio)
   .map(producto =&gt; producto.nombre)
-  .join(&quot;, &quot;);
+  .join(", ");
 
-console.log(listado); // Teclado, Monitor
+console.log(disponibles); // Alfombrilla, Teclado mecánico, Monitor 27 pulgadas
 </code></pre>
 <p>El proceso selecciona los productos disponibles, los ordena por precio, extrae sus nombres y construye el texto final.</p>
 <div class="card" data-kind="practice" data-label="Predice la salida" role="note" aria-label="Predice la salida">
 <p>Cada línea tiene una trampa distinta.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const notas = [7, 4, 9];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const importes = [70, 40, 90];
 
-console.log(notas.map(nota =&gt; { nota * 2; }));
-console.log(notas.filter(nota =&gt; nota &gt; 10));
-console.log(notas.find(nota =&gt; nota &gt; 10));
-console.log(notas.forEach(nota =&gt; nota * 2));
-console.log([].reduce((total, nota) =&gt; total + nota, 0));
+console.log(importes.map(importe =&gt; { importe * 2; }));
+console.log(importes.filter(importe =&gt; importe &gt; 100));
+console.log(importes.find(importe =&gt; importe &gt; 100));
+console.log(importes.forEach(importe =&gt; importe * 2));
+console.log([].reduce((total, importe) =&gt; total + importe, 0));
 </code></pre>
 <details><summary>Ver la respuesta</summary>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">[undefined, undefined, undefined]
@@ -1346,10 +1483,33 @@ undefined
 <td><code>Object.entries()</code>, el método de array y <code>Object.fromEntries()</code></td>
 </tr>
 </tbody></table></div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-2-4">
+<p class="card-title">2.4. Implementación · Calcular y presentar con métodos de array</p>
+<p>Refactoriza tu proyecto con <code>map()</code>, <code>filter()</code>, <code>reduce()</code>, <code>join()</code> y <code>Object.groupBy()</code>. El resultado en la página debe ser el mismo, con una ficha más completa.</p>
+<ol><li>Escribe <code>importeLinea(linea)</code> y reescribe <code>calcularBase()</code> con <code>reduce()</code>.</li><li>Reescribe <code>pintarCatalogo()</code> y <code>pintarLineas()</code> con <code>map()</code> (el segundo parámetro del callback es el índice).</li><li>En la ficha resumen, sustituye el número de líneas por los conceptos unidos con <code>map()</code> y <code>join(", ")</code>.</li><li>Escribe <code>pintarCategorias()</code>: agrupa las líneas con <code>Object.groupBy()</code> y calcula el importe de cada grupo con <code>reduce()</code>.</li><li>Muestra en el estado inicial los productos disponibles, encadenando <code>filter()</code>, <code>toSorted()</code>, <code>map()</code> y <code>join()</code>.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Con <code>map()</code>, obtén una versión de las líneas con un 10 % de descuento en los extras, sin modificar las originales, y muestra su base en <code>#estado</code>.</td></tr><tr><th scope="row">Gimnasio</th><td>Con <code>filter()</code>, <code>map()</code> y <code>join()</code>, muestra en la ficha la frase «Servicios: …» con los servicios que no son cuotas.</td></tr><tr><th scope="row">Taller mecánico</th><td>Con <code>filter()</code> y <code>reduce()</code>, muestra en la ficha el subtotal de piezas y el de mano de obra.</td></tr><tr><th scope="row">Autoescuela</th><td>Con <code>filter()</code> y <code>reduce()</code>, muestra en la ficha cuántas clases (prácticas y de autopista) incluye la factura.</td></tr><tr><th scope="row">Restaurante</th><td>Con <code>reduce()</code>, muestra en la ficha el número total de platos y el importe medio por plato.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>La base coincide con la de 2.3 y la tabla de categorías suma lo mismo que la base.</li><li>Ya no queda ningún <code>for...of</code> en las funciones de pintado de líneas y catálogo.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/2.4/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 2.4</a> <a class="resource-link-btn" href="alumnado/u03/factura/2.4/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "2.4 Transformar"</code></p>
+</div>
 <h3 id="sec2_rep">2.5. Repaso y ejercicios</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Reunir lo aprendido en dos funciones que no modifiquen la factura: <code>resumenFactura(factura)</code>, que devuelva el número de líneas, las unidades totales y el concepto de mayor importe, y <code>facturaSinLinea(factura, codigo)</code>, que devuelva una copia sin las líneas de ese código.</p></div>
 <p>La tabla <em>Elegir según la pregunta</em> del apartado 2.4 resume los métodos de búsqueda y transformación, y la tabla de <em>Alternativas que conservan el original</em> (2.2) indica cuáles modifican el array.</p>
-<h4>Ejercicios</h4>
-<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-2-5">
+<p class="card-title">2.5. Implementación · Reto integrador y revisión cruzada</p>
+<p>Completa la sección 2 de tu proyecto con un resumen propio de tu ámbito.</p>
+<ol><li>Escribe la función de resumen desestructurando <code>{ lineas }</code> en el parámetro. Si no hay líneas, devuelve <code>null</code>. Calcula las unidades con <code>reduce()</code> y el concepto de mayor importe con <code>toSorted()</code> y desestructuración de arrays.</li><li>Escribe <code>facturaSinLinea(factura, codigo)</code> con tu función de duplicado y <code>filter()</code>. Comprueba que la factura original conserva sus líneas.</li><li>Muestra el resumen en <code>#estado</code> al cargar la página.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado. Cada uno explica al otro: ¿qué métodos de los que usa modifican el array y cuáles no?, ¿dónde se comprueba el <code>-1</code> de <code>findIndex()</code>?, ¿qué valor inicial tiene cada <code>reduce()</code>?</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td><code>resumenEstancia(factura)</code>: añade las noches (unidades de las líneas de alojamiento).</td></tr><tr><th scope="row">Gimnasio</th><td><code>resumenRecibo(factura)</code>: añade si incluye una cuota (<code>some()</code>).</td></tr><tr><th scope="row">Taller mecánico</th><td><code>resumenReparacion(factura)</code>: añade las horas de mano de obra.</td></tr><tr><th scope="row">Autoescuela</th><td><code>resumenBono(factura)</code>: añade el número de clases.</td></tr><tr><th scope="row">Restaurante</th><td><code>resumenCuenta(factura)</code>: añade la categoría con mayor importe (<code>Object.groupBy()</code>).</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li><code>resumenFactura()</code> de una factura sin líneas devuelve <code>null</code> sin errores.</li><li>Después de llamar a las dos funciones, la factura original no ha cambiado.</li><li>Tu compañero ha podido explicar tu código con sus propias palabras.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/2.5/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 2.5</a> <a class="resource-link-btn" href="alumnado/u03/factura/2.5/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "2.5 Reto integrador"</code></p>
+</div>
+<h4>Refuerzo: ejercicios</h4>
+<p>Estos ejercicios usan otro contexto (un carrito y unas notas): resolverlos sin mirar los ejemplos te ayuda a comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
 <ol class="exercise-list">
 <li><p><strong>Carrito.</strong> Con un carrito como <code>[{ nombre: &quot;Teclado&quot;, precio: 35, unidades: 2 }, { nombre: &quot;Monitor&quot;, precio: 180, unidades: 1 }, { nombre: &quot;Alfombrilla&quot;, precio: 8, unidades: 3 }]</code>, escribe <code>calcularTotal(carrito)</code> y <code>productosDesde(carrito, minimo)</code>. La segunda devuelve, en orden alfabético, los nombres de los productos cuyo precio unitario es igual o superior al mínimo. Ninguna de las dos puede modificar el carrito.</p>
 <details><summary>Pista y pruebas</summary>
@@ -1367,7 +1527,6 @@ undefined
 <p><strong>Pruebas:</strong> <code>estadisticas([4, 7, 9, 3, 5])</code> → <code>{ media: 5.6, maxima: 9, minima: 3, aprobados: 3 }</code>; <code>estadisticas([])</code> → <code>null</code>.</p>
 </details></li>
 </ol>
-
 </section>
 
 <section aria-labelledby="sec3">

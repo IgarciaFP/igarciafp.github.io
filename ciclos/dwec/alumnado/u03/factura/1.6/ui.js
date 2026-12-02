@@ -30,21 +30,22 @@ export function pintarFicha(selector, titulo, datos) {
 }
 
 /**
- * Rellena el <tbody> de una tabla con filas de dos columnas.
+ * Rellena el <tbody> de una tabla. Cada fila es un array con el valor de cada celda.
+ * Admite cualquier número de columnas: [dato, valor] o [codigo, concepto, unidades, ...].
  * @param {string} selector  Selector CSS de la tabla, por ejemplo "#detalles".
- * @param {Array<[string, any]>} filas  Parejas [dato, valor].
+ * @param {Array<Array<any>>} filas  Un array por fila.
  */
 export function pintarTabla(selector, filas) {
   const cuerpo = document.querySelector(`${selector} tbody`);
   const nuevasFilas = [];
 
-  for (const [dato, valor] of filas) {
+  for (const fila of filas) {
     const tr = document.createElement("tr");
-    const celdaDato = document.createElement("td");
-    const celdaValor = document.createElement("td");
-    celdaDato.textContent = dato;
-    celdaValor.textContent = valor;
-    tr.append(celdaDato, celdaValor);
+    for (const valor of fila) {
+      const td = document.createElement("td");
+      td.textContent = valor;
+      tr.append(td);
+    }
     nuevasFilas.push(tr);
   }
 
