@@ -1,0 +1,22 @@
+{
+  "format": "base4-solution-v1",
+  "activity": {
+    "module": "dwec",
+    "id": "03-02-repaso-actualizar-precios",
+    "version": "1"
+  },
+  "revision": "modelo-2026-12-02-v1",
+  "createdAt": "2026-12-02T17:58:25.898625+00:00",
+  "sections": [
+    {
+      "id": "principal",
+      "type": "webcode",
+      "explanation": "Se devuelve un objeto nuevo sin modificar el original. entries produce parejas; map aplica el porcentaje y redondea; fromEntries reconstruye en el orden original.",
+      "code": {
+        "html": "<!doctype html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Actualizar precios</title>\n</head>\n<body>\n  <h1>Actualizar precios</h1>\n  <p id=\"resumen\" role=\"status\">Pulsa «Ejecutar» para comprobar tu función.</p>\n  <ul id=\"resultados\"></ul>\n</body>\n</html>\n",
+        "css": "body {\n  max-width: 36rem;\n  margin: 2rem auto;\n  padding: 0 1rem;\n  font-family: system-ui, sans-serif;\n  line-height: 1.5;\n}\n\n#resultados {\n  padding-left: 0;\n  list-style: none;\n}\n\n#resultados li {\n  margin: 6px 0;\n  padding: 6px 10px;\n  border-radius: 6px;\n}\n\n.ok {\n  background: #dcfce7;\n  color: #14532d;\n}\n\n.fallo {\n  background: #fee2e2;\n  color: #7f1d1d;\n}\n\n\n/* Las referencias y pruebas se explican en el apartado del modelo. */\n",
+        "js": "\"use strict\";\n\nfunction actualizarPrecios(precios, porcentaje) {\n  return Object.fromEntries(Object.entries(precios).map(([clave,precio])=>[clave,Math.round(precio*(1+porcentaje/100)*100)/100]));\n}\n\n// ------------------------------------------------------------------\n// Pruebas automáticas: no modifiques el código a partir de aquí.\n// ------------------------------------------------------------------\nconst resultados = document.querySelector(\"#resultados\");\nconst resumen = document.querySelector(\"#resumen\");\nlet superadas = 0;\nlet total = 0;\n\nfunction comprobar(descripcion, prueba) {\n  let correcta = false;\n  let detalle = \"\";\n\n  try {\n    correcta = prueba() === true;\n  } catch (error) {\n    detalle = ` (error: ${error.message})`;\n  }\n\n  total++;\n  if (correcta) {\n    superadas++;\n  }\n\n  const elemento = document.createElement(\"li\");\n  elemento.className = correcta ? \"ok\" : \"fallo\";\n  elemento.textContent = `${correcta ? \"✔\" : \"✘\"} ${descripcion}${detalle}`;\n  resultados.append(elemento);\n  resumen.textContent = `${superadas} de ${total} pruebas superadas.`;\n}\n\ncomprobar(\"Incrementa un 10 %: { teclado: 35, raton: 20 } → { teclado: 38.5, raton: 22 }\", () => {\n  const resultado = actualizarPrecios({ teclado: 35, raton: 20 }, 10);\n  return resultado.teclado === 38.5 && resultado.raton === 22;\n});\n\ncomprobar(\"Redondea a dos decimales: 9.99 con un 15 % → 11.49\", () => {\n  return actualizarPrecios({ cable: 9.99 }, 15).cable === 11.49;\n});\n\ncomprobar(\"Aplica descuentos: 180 con un -50 % → 90\", () => {\n  return actualizarPrecios({ monitor: 180 }, -50).monitor === 90;\n});\n\ncomprobar(\"Conserva las claves y su orden\", () => {\n  const claves = Object.keys(actualizarPrecios({ teclado: 35, raton: 20, monitor: 180 }, 5));\n  return claves.join(\",\") === \"teclado,raton,monitor\";\n});\n\ncomprobar(\"Devuelve un objeto nuevo\", () => {\n  const precios = { teclado: 35 };\n  const resultado = actualizarPrecios(precios, 10);\n  return typeof resultado === \"object\" && resultado !== null && resultado !== precios;\n});\n\ncomprobar(\"No modifica el objeto original\", () => {\n  const precios = { teclado: 35, raton: 20 };\n  const resultado = actualizarPrecios(precios, 10);\n  return resultado?.teclado === 38.5 && precios.teclado === 35 && precios.raton === 20;\n});\n\ncomprobar(\"Un objeto vacío produce otro objeto vacío\", () => {\n  const resultado = actualizarPrecios({}, 10);\n  return typeof resultado === \"object\" && resultado !== null && Object.keys(resultado).length === 0;\n});\n"
+      }
+    }
+  ]
+}
