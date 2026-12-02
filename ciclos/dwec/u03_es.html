@@ -4193,28 +4193,61 @@ enviar(factura); // No vuelve a enviarla.
 
 <section aria-labelledby="sec7">
 <h2 id="sec7">7. JSON, errores y almacenamiento local</h2>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Todo lo que hacemos en la aplicación desaparece al recargar la página, y no hay forma de guardar una factura ni de enviarla a otra aplicación. Necesitamos convertir las facturas en texto y recuperarlas, protegernos de los textos mal formados o con datos incorrectos y conservar el trabajo en el navegador.</p></div>
 <p>Los objetos y arrays permiten organizar datos mientras se ejecuta el programa. Sin embargo, para enviarlos a otra aplicación o conservarlos como texto necesitamos una representación que pueda reconstruirse después.</p>
 <p><strong>JSON</strong> (<em>JavaScript Object Notation</em>) es un formato de texto para representar datos estructurados. Aunque su sintaxis procede de JavaScript, se utiliza en muchos lenguajes.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-json">{
-  &quot;nombre&quot;: &quot;Teclado&quot;,
-  &quot;precio&quot;: 35,
-  &quot;disponible&quot;: true
+  "concepto": "Teclado mecánico",
+  "unidades": 2,
+  "precioUnitario": 35
 }
 </code></pre>
 <p>JSON representa datos; no contiene métodos ni código que deba ejecutarse.</p>
+<div class="table-scroll" role="region" aria-label="Hilo conductor de la sección 7" tabindex="0"><table>
+<thead><tr><th>Apartado</th><th>Qué añadimos a la aplicación</th><th>Problema que lo motiva</th></tr></thead>
+<tbody>
+<tr><td>7.1</td><td>Botón «Exportar»: la factura principal como texto JSON</td><td>Necesitamos guardar o enviar la factura como texto</td></tr>
+<tr><td>7.2</td><td>Botón «Importar», con validación y mensajes de error claros</td><td>El texto puede estar mal escrito o contener datos no válidos</td></tr>
+<tr><td>7.3</td><td>La factura y sus líneas eligen qué se guarda; las fechas se recuperan como <code>Date</code> <span class="badge-ampliacion">Ampliación</span></td><td>Los campos privados no se guardan y las fechas vuelven como texto</td></tr>
+<tr><td>7.4</td><td>Borrador guardado en el navegador y búsqueda recordada en la pestaña</td><td>Al recargar la página se pierden todos los cambios</td></tr>
+<tr><td>7.5</td><td>Guardar y recuperar todas las facturas, descartando las dañadas</td><td>Reunir todo lo aprendido</td></tr>
+</tbody></table></div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-7-0">
+<p class="card-title">7. Implementación · Prepara la sección 7</p>
+<ol>
+<li><strong>Limpia <code>app.js</code></strong>: quita las pruebas de consola de la sección 6.</li>
+<li><strong>Añade al HTML una ficha</strong> al final de <code>&lt;main&gt;</code>, con tres botones y un área de texto para el JSON, y su regla CSS al final de tu bloque <code>&lt;style&gt;</code>:</li>
+</ol>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;section class="ficha ficha--ancha"&gt;
+      &lt;h2&gt;Copia de seguridad (JSON)&lt;/h2&gt;
+      &lt;div class="controles"&gt;
+        &lt;button id="exportar" type="button"&gt;Exportar&lt;/button&gt;
+        &lt;button id="importar" type="button"&gt;Importar&lt;/button&gt;
+        &lt;button id="borrar-borrador" type="button"&gt;Borrar borrador&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;textarea id="json" rows="10" spellcheck="false" aria-label="Factura en formato JSON"&gt;&lt;/textarea&gt;
+    &lt;/section&gt;
+</code></pre>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-css">#json { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+</code></pre>
+<p><strong>Comprueba que:</strong> la página funciona igual que al terminar la sección 6 y muestra la nueva ficha; sus botones todavía no hacen nada.</p>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/7.0/index.html" target="_blank" rel="noopener">Punto de partida de la tienda (7.0)</a> <a class="resource-link-btn" href="alumnado/u03/factura/7.0/app.js" target="_blank" rel="noopener">Ver el app.js limpio</a></div>
+<p>Al terminar: <code>git commit -am "7.0 Limpieza y ficha JSON"</code></p>
+</div>
 <h3 id="sec7_1">7.1. Convertir objetos en texto y viceversa</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Programar el botón «Exportar» para que muestre en el área de texto la factura principal en formato JSON, con sus datos y sus líneas. Cuidado: al convertir directamente la factura, ¡las líneas desaparecen!</p></div>
 <h4>Un objeto JavaScript y un texto JSON son valores diferentes</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = {
-  nombre: &quot;Teclado&quot;,
-  precio: 35
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const linea = {
+  concepto: "Teclado mecánico",
+  unidades: 2
 };
 
-const texto = &#39;{&quot;nombre&quot;:&quot;Teclado&quot;,&quot;precio&quot;:35}&#39;;
+const texto = '{"concepto":"Teclado mecánico","unidades":2}';
 
-console.log(typeof producto); // object
-console.log(typeof texto);    // string
+console.log(typeof linea); // object
+console.log(typeof texto); // string
 </code></pre>
-<p>Podemos acceder a <code>producto.nombre</code>. Para trabajar con los datos de <code>texto</code>, primero debemos interpretarlo.</p>
+<p>Podemos acceder a <code>linea.concepto</code>. Para trabajar con los datos de <code>texto</code>, primero debemos interpretarlo.</p>
 <h4>Reglas de JSON</h4>
 <p>JSON admite objetos, arrays, cadenas, números, booleanos y <code>null</code>.</p>
 <p>Sus reglas son más estrictas que las de un objeto literal JavaScript:</p>
@@ -4225,55 +4258,55 @@ console.log(typeof texto);    // string
 <li>No admite <code>undefined</code>, funciones, símbolos, <code>BigInt</code>, <code>NaN</code> ni <code>Infinity</code>.</li>
 </ul>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-json">{
-  &quot;nombre&quot;: &quot;Lucía&quot;,
-  &quot;modulos&quot;: [&quot;DWEC&quot;, &quot;DIW&quot;],
-  &quot;activo&quot;: true,
-  &quot;telefono&quot;: null
+  "nombre": "Lucía Martín",
+  "categorias": ["periféricos", "pantallas"],
+  "pagada": false,
+  "telefono": null
 }
 </code></pre>
 <p>Un documento JSON no tiene que contener necesariamente un objeto. Un array, un número o <code>null</code> también pueden ser JSON válidos.</p>
 <h4>Convertir a texto con <code>JSON.stringify()</code></h4>
 <p>La <strong>serialización</strong> consiste en transformar datos en una representación que podamos almacenar o transmitir:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = {
-  nombre: &quot;Teclado&quot;,
-  precio: 35,
-  disponible: true
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const linea = {
+  concepto: "Teclado mecánico",
+  unidades: 2,
+  precioUnitario: 35
 };
 
-const texto = JSON.stringify(producto);
+const texto = JSON.stringify(linea);
 
 console.log(texto);
-// {&quot;nombre&quot;:&quot;Teclado&quot;,&quot;precio&quot;:35,&quot;disponible&quot;:true}
+// {"concepto":"Teclado mecánico","unidades":2,"precioUnitario":35}
 
 console.log(typeof texto); // string
 </code></pre>
-<p>Para obtener un texto legible podemos indicar la sangría:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = JSON.stringify(producto, null, 2);
+<p>Para obtener un texto legible podemos indicar la sangría. Es lo que hace el botón «Exportar»:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = JSON.stringify(linea, null, 2);
 
 console.log(texto);
 </code></pre>
 <p>El segundo argumento permite personalizar la selección o transformación de datos. Aquí utilizamos <code>null</code> para no aplicar esa personalización. El tercero indica dos espacios de sangría.</p>
 <h4>Recuperar datos con <code>JSON.parse()</code></h4>
 <p>La operación inversa interpreta el texto y construye los valores correspondientes:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = &#39;{&quot;nombre&quot;:&quot;Teclado&quot;,&quot;precio&quot;:35}&#39;;
-const producto = JSON.parse(texto);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = '{"concepto":"Teclado mecánico","unidades":2}';
+const linea = JSON.parse(texto);
 
-console.log(producto.nombre); // Teclado
-console.log(producto.precio); // 35
+console.log(linea.concepto); // Teclado mecánico
+console.log(linea.unidades); // 2
 </code></pre>
 <p><code>JSON.parse()</code> interpreta datos; no ejecuta el texto como código. No debemos sustituirlo por <code>eval()</code>.</p>
 <h4>Qué información no se conserva</h4>
 <p>JSON no representa todos los valores y comportamientos de JavaScript:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const datos = {
-  nombre: &quot;Teclado&quot;,
+  concepto: "Teclado mecánico",
   descuento: undefined,
-  calcularPrecio() {
-    return 35;
+  calcularImporte() {
+    return 70;
   }
 };
 
 console.log(JSON.stringify(datos));
-// {&quot;nombre&quot;:&quot;Teclado&quot;}
+// {"concepto":"Teclado mecánico"}
 </code></pre>
 <p>En las propiedades de objetos, <code>undefined</code>, las funciones y los símbolos se omiten. En posiciones de arrays se convierten en <code>null</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(JSON.stringify([10, undefined, 20]));
@@ -4308,25 +4341,47 @@ console.log(JSON.stringify(datos));
 <td>Lanza un error</td>
 </tr>
 </tbody></table></div>
+<p>Lo mismo ocurre con las instancias de nuestras clases: <code>JSON.stringify()</code> recoge sus propiedades propias públicas, pero <strong>no los campos privados</strong>. Por eso, al convertir la factura, las líneas no aparecen:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(JSON.stringify(factura));
+// {"id":"…","numero":"F-2026-0001","fecha":"2026-12-02T09:15:00.000Z",
+//  "cliente":{…},"proveedor":{…},"pagada":false}   ← ¡sin líneas!
+</code></pre>
+<p>Para exportarla, preparamos primero un objeto solo con los datos que queremos guardar, y convertimos las líneas con <code>Array.from()</code> (apartado 6.1):</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function datosFactura(unaFactura) {
+  return {
+    numero: unaFactura.numero,
+    fecha: unaFactura.fecha,
+    cliente: unaFactura.cliente,
+    pagada: unaFactura.pagada,
+    lineas: Array.from(unaFactura, linea =&gt; ({
+      codigo: linea.codigo,
+      concepto: linea.concepto,
+      categoria: linea.categoria,
+      unidades: linea.unidades,
+      precioUnitario: linea.precioUnitario
+    }))
+  };
+}
+</code></pre>
 <p>Por eso, convertir a JSON y volver a interpretar <strong>no es una copia general de cualquier objeto</strong>. No restaura automáticamente clases, métodos ni todas las estructuras originales. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify">Referencia: <code>JSON.stringify()</code>, MDN</a>.</p>
 <p>Podemos preparar explícitamente las colecciones estudiadas:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const etiquetas = new Set([&quot;HTML&quot;, &quot;CSS&quot;]);
-const texto = JSON.stringify([...etiquetas]);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const categorias = new Set(["periféricos", "pantallas"]);
+const texto = JSON.stringify([...categorias]);
 
 const recuperadas = new Set(JSON.parse(texto));
 
-console.log(recuperadas.has(&quot;CSS&quot;)); // true
+console.log(recuperadas.has("pantallas")); // true
 </code></pre>
 <p>Con un <code>Map</code>, podemos representar sus entradas:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const precios = new Map([
-  [&quot;Teclado&quot;, 35],
-  [&quot;Ratón&quot;, 20]
+  ["Teclado", 35],
+  ["Ratón", 20]
 ]);
 
 const texto = JSON.stringify([...precios]);
 const recuperados = new Map(JSON.parse(texto));
 
-console.log(recuperados.get(&quot;Teclado&quot;)); // 35
+console.log(recuperados.get("Teclado")); // 35
 </code></pre>
 <p>En este ejemplo las claves son cadenas. Si fueran objetos, los objetos reconstruidos tendrían identidades nuevas.</p>
 <div class="card" data-kind="practice" data-label="Predice la salida" role="note" aria-label="Predice la salida">
@@ -4347,27 +4402,39 @@ console.log(JSON.stringify(datos));
 <p>Un <code>Set</code> sin preparar se convierte en <code>{}</code> y se pierden sus valores. La fecha se convierte en su texto ISO. La propiedad con valor <code>undefined</code> desaparece y <code>NaN</code> pasa a <code>null</code>.</p>
 </details>
 </div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-7-1">
+<p class="card-title">7.1. Implementación · Exportar la factura</p>
+<p>Programa el botón «Exportar» de tu proyecto.</p>
+<ol><li>Muestra en la consola <code>JSON.stringify(factura)</code> y comprueba qué datos faltan. Explica el motivo en un comentario.</li><li>Escribe <code>datosFactura(factura)</code>, que devuelva un objeto con los datos de la factura y sus líneas como objetos literales.</li><li>Al pulsar «Exportar», escribe en el área de texto <code>JSON.stringify(datosFactura(factura), null, 2)</code>.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Incluye en el JSON la estancia (fechas de entrada y salida) y comprueba en qué se convierten las fechas.</td></tr><tr><th scope="row">Gimnasio</th><td>Incluye los servicios contratados del socio, guardados en un <code>Set</code>: conviértelo antes en array.</td></tr><tr><th scope="row">Taller mecánico</th><td>Incluye el vehículo, con su matrícula, modelo y kilómetros.</td></tr><tr><th scope="row">Autoescuela</th><td>Incluye el expediente del alumno. Si tiene un método propio, comprueba que no aparece en el JSON.</td></tr><tr><th scope="row">Restaurante</th><td>Incluye la mesa y el número de comensales.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>El área de texto muestra un JSON con sangría que incluye el array <code>lineas</code>.</li><li>La fecha aparece como texto ISO (<code>"2026-12-02T09:15:00.000Z"</code>).</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/7.1/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 7.1</a> <a class="resource-link-btn" href="alumnado/u03/factura/7.1/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "7.1 Exportar a JSON"</code></p>
+</div>
 <h3 id="sec7_2">7.2. Gestionar errores: <code>try...catch...finally</code> y <code>throw</code></h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Programar el botón «Importar» para que sustituya las líneas de la factura por las del JSON del área de texto. El texto lo puede modificar cualquiera: si está mal escrito o contiene datos imposibles (unidades negativas, conceptos vacíos), la aplicación no debe romperse, sino explicar qué está mal.</p></div>
 <p>Presentamos este mecanismo con JSON porque es un caso habitual, pero <strong>sirve para cualquier operación que pueda lanzar una excepción</strong>: acceder a <code>localStorage</code>, validar datos de un formulario o, más adelante en el módulo, comunicarse con un servidor.</p>
 <p>Un texto recibido puede estar incompleto o mal formado. Si <code>JSON.parse()</code> no puede interpretarlo, lanza una <strong>excepción</strong>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = &#39;{&quot;nombre&quot;: &quot;Teclado&quot;,}&#39;;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = '{"concepto": "Teclado",}';
 
 // JSON.parse(texto);
 // SyntaxError: la coma final no está permitida.
 </code></pre>
 <p>Una excepción interrumpe el flujo normal de ejecución. Podemos capturarla para informar del problema o aplicar una recuperación prevista.</p>
 <h4>Capturar un error</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = &#39;{&quot;nombre&quot;: &quot;Teclado&quot;,}&#39;;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = '{"concepto": "Teclado",}';
 
 try {
-  const producto = JSON.parse(texto);
-  console.log(producto.nombre);
+  const linea = JSON.parse(texto);
+  console.log(linea.concepto);
 } catch (error) {
-  console.error(&quot;No se pudo interpretar el contenido.&quot;);
+  console.error("No se pudo interpretar el contenido.");
   console.error(error.message);
 }
 
-console.log(&quot;El programa continúa.&quot;);
+console.log("El programa continúa.");
 </code></pre>
 <ul>
 <li><code>try</code> contiene la operación que puede fallar.</li>
@@ -4377,52 +4444,56 @@ console.log(&quot;El programa continúa.&quot;);
 <p>Cuando ocurre el error, se omiten las instrucciones restantes del <code>try</code>. Si el <code>catch</code> termina normalmente, la ejecución continúa después de la estructura.</p>
 <h4>Comprobar también el contenido</h4>
 <p>Un JSON puede ser correcto sintácticamente y contener datos que nuestra aplicación no acepta:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = &#39;{&quot;nombre&quot;:&quot;Teclado&quot;,&quot;precio&quot;:&quot;gratis&quot;}&#39;;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = '{"concepto":"Teclado","unidades":"muchas"}';
 
-const producto = JSON.parse(texto); // No produce un error.
+const linea = JSON.parse(texto); // No produce un error.
 </code></pre>
 <p>Interpretar JSON no valida automáticamente los tipos, rangos ni campos obligatorios.</p>
-<p>Podemos utilizar <code>throw</code> para comunicar que una función ha encontrado datos no válidos:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function leerProducto(texto) {
-  const producto = JSON.parse(texto);
+<p>Podemos utilizar <code>throw</code> para comunicar que una función ha encontrado datos no válidos. Estas dos funciones de la aplicación leen y validan las líneas de un texto:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function esObjeto(valor) {
+  return valor !== null &amp;&amp; typeof valor === "object" &amp;&amp; !Array.isArray(valor);
+}
 
-  if (
-    producto === null ||
-    typeof producto !== &quot;object&quot; ||
-    Array.isArray(producto)
-  ) {
-    throw new TypeError(&quot;Se esperaba un objeto de producto.&quot;);
+function validarLineas(lineas) {
+  if (!Array.isArray(lineas)) {
+    throw new TypeError("Se esperaba un array «lineas».");
+  }
+  if (lineas.length === 0) {
+    throw new RangeError("La factura no tiene líneas.");
   }
 
-  if (
-    typeof producto.nombre !== &quot;string&quot; ||
-    producto.nombre.trim() === &quot;&quot;
-  ) {
-    throw new TypeError(&quot;El producto necesita un nombre.&quot;);
-  }
+  return lineas.map((linea, indice) =&gt; {
+    if (!esObjeto(linea) || typeof linea.concepto !== "string" || linea.concepto.trim() === "") {
+      throw new TypeError(`Línea ${indice + 1}: falta el concepto.`);
+    }
+    if (!Number.isInteger(linea.unidades) || linea.unidades &lt; 1) {
+      throw new RangeError(`Línea ${indice + 1}: las unidades deben ser un entero positivo.`);
+    }
+    if (!Number.isFinite(linea.precioUnitario) || linea.precioUnitario &lt; 0) {
+      throw new RangeError(`Línea ${indice + 1}: el precio no es válido.`);
+    }
+    return new LineaFactura(linea.codigo, linea.concepto.trim(), linea.categoria ?? "sin categoría", linea.unidades, linea.precioUnitario);
+  });
+}
 
-  if (
-    !Number.isFinite(producto.precio) ||
-    producto.precio &lt; 0
-  ) {
-    throw new RangeError(&quot;El precio debe ser un número finito no negativo.&quot;);
+function leerLineas(texto) {
+  const datos = JSON.parse(texto); // SyntaxError si está mal formado.
+  if (!esObjeto(datos)) {
+    throw new TypeError("Se esperaba un objeto con los datos de una factura.");
   }
-
-  return producto;
+  return validarLineas(datos.lineas);
 }
 </code></pre>
-<p>La función devuelve un producto válido o lanza una excepción. El código que la utiliza decide cómo responder:</p>
+<p><code>leerLineas()</code> devuelve líneas válidas o lanza una excepción. El código que la utiliza decide cómo responder:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">try {
-  const producto = leerProducto(
-    &#39;{&quot;nombre&quot;:&quot;Teclado&quot;,&quot;precio&quot;:35}&#39;
-  );
-
-  console.log(`${producto.nombre}: ${producto.precio} €`);
+  const lineas = leerLineas(campoJson.value);
+  factura.reemplazarLineas(lineas);
+  mostrarEstado(`Importadas ${lineas.length} líneas.`);
 } catch (error) {
-  console.error(&quot;No se pudo cargar el producto:&quot;, error.message);
+  mostrarEstado(`No se pudo importar (${error.name}): ${error.message}`);
 }
 </code></pre>
-<p>Utilizamos objetos de error para conservar información útil:</p>
+<p>Utilizamos objetos de error para conservar información útil. Su propiedad <code>name</code> indica el tipo y <code>message</code>, la explicación:</p>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 7" tabindex="0"><table>
 <thead>
 <tr>
@@ -4449,21 +4520,16 @@ const producto = JSON.parse(texto); // No produce un error.
 </tbody></table></div>
 <p><code>throw</code> detiene la función en ese punto. No debemos seguir trabajando con datos que ya hemos identificado como inválidos.</p>
 <h4>Ejecutar una acción final con <code>finally</code></h4>
-<p><code>finally</code> permite realizar una acción al salir de la estructura, tanto si la operación termina correctamente como si falla:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let procesando = false;
+<p><code>finally</code> permite realizar una acción al salir de la estructura, tanto si la operación termina correctamente como si falla. Por ejemplo, volver a habilitar el botón de importar:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">botonImportar.disabled = true;
 
 try {
-  procesando = true;
-
-  const producto = leerProducto(
-    &#39;{&quot;nombre&quot;:&quot;Teclado&quot;,&quot;precio&quot;:35}&#39;
-  );
-
-  console.log(producto);
+  const lineas = leerLineas(campoJson.value);
+  factura.reemplazarLineas(lineas);
 } catch (error) {
   console.error(error.message);
 } finally {
-  procesando = false;
+  botonImportar.disabled = false;
 }
 </code></pre>
 <p>Puede utilizarse para restablecer un estado o volver a habilitar un control después de una operación.</p>
@@ -4499,88 +4565,104 @@ D
 <h4>Cuándo utilizar cada mecanismo</h4>
 <p>Una condición con <code>if</code> es suficiente para situaciones normales, como un campo vacío que queremos señalar al usuario. <code>throw</code> permite que una función comunique que no puede completar su trabajo.</p>
 <p>Captura errores donde puedas darles una respuesta útil. Un <code>catch</code> vacío oculta el problema y dificulta encontrarlo.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-7-2">
+<p class="card-title">7.2. Implementación · Importar con validación</p>
+<p>Programa el botón «Importar» de forma que ningún texto pueda romper la aplicación.</p>
+<ol><li>Añade a <code>Factura</code> el método <code>reemplazarLineas(lineas)</code>.</li><li>Escribe <code>esObjeto()</code>, <code>validarLineas()</code> y <code>leerLineas()</code>. Cada problema lanza un <code>TypeError</code> o un <code>RangeError</code> con un mensaje que indique la línea afectada.</li><li>Al pulsar «Importar»: deshabilita el botón, lee y valida dentro de <code>try</code>, informa del error en <code>catch</code> con <code>error.name</code> y <code>error.message</code>, y vuelve a habilitar el botón en <code>finally</code>.</li><li>Prueba tres casos: un JSON válido modificado, un JSON con una coma final y un JSON con unidades negativas.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Valida además que ninguna línea de alojamiento tenga más de 30 noches.</td></tr><tr><th scope="row">Gimnasio</th><td>Valida además que solo haya una línea de la categoría «cuotas».</td></tr><tr><th scope="row">Taller mecánico</th><td>Valida además que las horas de mano de obra no superen 12 por línea.</td></tr><tr><th scope="row">Autoescuela</th><td>Valida además que no se importen más de 20 clases prácticas en total.</td></tr><tr><th scope="row">Restaurante</th><td>Valida además que el número de platos no supere 10 por comensal.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Un JSON válido actualiza las líneas, las fichas y el ticket.</li><li>Un JSON mal formado muestra «SyntaxError» y uno con unidades negativas, «RangeError»; la factura no cambia.</li><li>El botón «Importar» vuelve a estar habilitado tras cada intento.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/7.2/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 7.2</a> <a class="resource-link-btn" href="alumnado/u03/factura/7.2/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "7.2 Importar con try/catch"</code></p>
+</div>
 <h3 id="sec7_3">7.3. Personalizar la conversión: <code>toJSON()</code> y <code>reviver</code> — Ampliación</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p><code>datosFactura()</code> funciona, pero está fuera de la clase y hay que acordarse de usarla. Hacer que la propia factura (y cada línea) decida qué datos se guardan con <code>toJSON()</code>, y que al recuperar el texto la fecha vuelva a ser un objeto <code>Date</code>.</p></div>
 <p>A veces la representación que necesitamos guardar no coincide exactamente con el objeto utilizado durante la ejecución.</p>
 <p>Por ejemplo, una instancia puede tener métodos, datos internos y propiedades que no queremos incluir en el texto.</p>
 <p>Los ejemplos de este apartado utilizan la sintaxis <code>class</code> y el operador <code>instanceof</code> de la sección 3.</p>
 <h4>Elegir la representación con <code>toJSON()</code></h4>
-<p>Si un objeto tiene un método <code>toJSON()</code>, <code>JSON.stringify()</code> utiliza el valor que devuelve:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Producto {
-  constructor(nombre, precio) {
-    this.nombre = nombre;
-    this.precio = precio;
-    this.seleccionado = false;
+<p>Si un objeto tiene un método <code>toJSON()</code>, <code>JSON.stringify()</code> utiliza el valor que devuelve. Es la forma de incluir datos privados, como las unidades de una línea:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class LineaFactura {
+  #unidades = 0;
+
+  constructor(concepto, unidades, precioUnitario) {
+    this.concepto = concepto;
+    this.#unidades = unidades;
+    this.precioUnitario = precioUnitario;
   }
 
   toJSON() {
     return {
-      nombre: this.nombre,
-      precio: this.precio
+      concepto: this.concepto,
+      unidades: this.#unidades,
+      precioUnitario: this.precioUnitario
     };
   }
 }
 
-const producto = new Producto(&quot;Teclado&quot;, 35);
-producto.seleccionado = true;
+const linea = new LineaFactura("Teclado", 2, 35);
 
-console.log(JSON.stringify(producto));
-// {&quot;nombre&quot;:&quot;Teclado&quot;,&quot;precio&quot;:35}
+console.log(JSON.stringify(linea));
+// {"concepto":"Teclado","unidades":2,"precioUnitario":35}
 </code></pre>
-<p>Aquí guardamos los datos del producto y omitimos un estado temporal de la interfaz.</p>
-<p><code>toJSON()</code> devuelve los <strong>datos que deben serializarse</strong>, no una cadena JSON construida manualmente.</p>
+<p>Sin <code>toJSON()</code>, el resultado sería <code>{"concepto":"Teclado","precioUnitario":35}</code>: las unidades, privadas, se perderían.</p>
+<p><code>toJSON()</code> devuelve los <strong>datos que deben serializarse</strong>, no una cadena JSON construida manualmente. Si esos datos contienen otros objetos con <code>toJSON()</code>, también se usan: la <code>Factura</code> puede devolver directamente su array de líneas, y cada línea se convierte con su propio método.</p>
 <p>Al recuperarlos, no se reconstruye la clase automáticamente:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = JSON.stringify(producto);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = JSON.stringify(linea);
 const datos = JSON.parse(texto);
 
-console.log(datos instanceof Producto); // false
+console.log(datos instanceof LineaFactura); // false
 </code></pre>
-<p>Si necesitamos una instancia, debemos validar los datos y construirla explícitamente.</p>
+<p>Si necesitamos una instancia, debemos validar los datos y construirla explícitamente, como hace <code>validarLineas()</code>.</p>
 <h4>Las fechas ya utilizan este mecanismo</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const entrega = {
-  titulo: &quot;Práctica de objetos&quot;,
-  enviadaEn: new Date(&quot;2026-11-12T09:30:00Z&quot;)
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = {
+  numero: "F-2026-0001",
+  fecha: new Date("2026-12-02T09:15:00Z")
 };
 
-const texto = JSON.stringify(entrega);
+const texto = JSON.stringify(factura);
 
 console.log(texto);
-// {&quot;titulo&quot;:&quot;Práctica de objetos&quot;,&quot;enviadaEn&quot;:&quot;2026-11-12T09:30:00.000Z&quot;}
+// {"numero":"F-2026-0001","fecha":"2026-12-02T09:15:00.000Z"}
 </code></pre>
 <p>Después de interpretar el texto, la fecha será una cadena:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const recuperada = JSON.parse(texto);
 
-console.log(typeof recuperada.enviadaEn); // string
+console.log(typeof recuperada.fecha); // string
 </code></pre>
 <h4>Transformar valores al recuperar con <code>reviver</code></h4>
 <p>El segundo argumento de <code>JSON.parse()</code> puede ser una función que transforma los valores interpretados:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto =
-  &#39;{&quot;titulo&quot;:&quot;Práctica&quot;,&quot;enviadaEn&quot;:&quot;2026-11-12T09:30:00.000Z&quot;}&#39;;
-
-const entrega = JSON.parse(texto, (clave, valor) =&gt; {
-  if (clave === &quot;enviadaEn&quot;) {
-    if (typeof valor !== &quot;string&quot;) {
-      throw new TypeError(&quot;La fecha debe estar representada como texto.&quot;);
-    }
-
-    const fecha = new Date(valor);
-
-    if (Number.isNaN(fecha.getTime())) {
-      throw new RangeError(&quot;La fecha guardada no es válida.&quot;);
-    }
-
-    return fecha;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function reviverFechas(clave, valor) {
+  if (clave === "fecha") {
+    return new Date(valor);
   }
 
   return valor;
-});
+}
 
-console.log(entrega.enviadaEn instanceof Date); // true
-console.log(entrega.enviadaEn.getUTCFullYear());  // 2026
+const recuperada = JSON.parse(texto, reviverFechas);
+
+console.log(recuperada.fecha instanceof Date); // true
+console.log(recuperada.fecha.getUTCFullYear()); // 2026
 </code></pre>
-<p>En este formato hemos acordado que <code>enviadaEn</code> contiene una fecha. No intentamos convertir cualquier cadena que se parezca a una.</p>
+<p>En este formato hemos acordado que <code>fecha</code> contiene una fecha. No intentamos convertir cualquier cadena que se parezca a una.</p>
+<p>El reviver no comprueba si la fecha es válida: si lanzara un error, fallaría el <code>JSON.parse()</code> completo y perderíamos todos los datos, no solo la fecha dañada. Devolvemos el <code>Date</code>, aunque sea <code>Invalid Date</code>, y lo validamos después con <code>esFechaValida()</code> (apartado 5.1), al reconstruir cada objeto.</p>
 <p>El <code>reviver</code> procesa los valores anidados antes que sus contenedores. El valor que devuelve sustituye al original; si devuelve <code>undefined</code>, la propiedad se elimina. Por eso es importante escribir <code>return valor</code> para los datos que queremos conservar.</p>
 <p>También se llama para el resultado completo, con una clave vacía. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse">Referencia: <code>JSON.parse()</code> y <code>reviver</code>, MDN</a>.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-7-3">
+<p class="card-title">7.3. Implementación · Conversión personalizada (ampliación)</p>
+<p>Mueve la conversión a JSON dentro de las clases.</p>
+<ol><li>Añade <code>toJSON()</code> a <code>LineaFactura</code> (incluye <code>#unidades</code>) y a <code>Factura</code> (número, fecha, cliente, estado de pago, forma de pago y líneas).</li><li>Cambia «Exportar» para que use <code>JSON.stringify(factura, null, 2)</code> y elimina <code>datosFactura()</code>.</li><li>Escribe <code>reviverFechas()</code> y comprueba en la consola que, al recuperar el JSON de la factura, <code>fecha</code> es un <code>Date</code>, pero el resultado no es una <code>Factura</code>.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Haz que el reviver también convierta <code>fechaEntrada</code> y <code>fechaSalida</code>.</td></tr><tr><th scope="row">Gimnasio</th><td>Añade <code>toJSON()</code> a tu clase de socio para guardar los servicios del <code>Set</code> como array.</td></tr><tr><th scope="row">Taller mecánico</th><td>Añade <code>toJSON()</code> al vehículo para que no se guarde un dato interno, como si ya ha sido revisado.</td></tr><tr><th scope="row">Autoescuela</th><td>Haz que el reviver convierta la fecha del examen.</td></tr><tr><th scope="row">Restaurante</th><td>Haz que el reviver convierta la hora de la reserva.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>«Exportar» produce el mismo JSON que en 7.1, ahora sin función auxiliar.</li><li>La consola muestra <code>true</code> (es un <code>Date</code>) y <code>false</code> (no es una <code>Factura</code>).</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/7.3/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 7.3</a> <a class="resource-link-btn" href="alumnado/u03/factura/7.3/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "7.3 toJSON y reviver"</code></p>
+</div>
 <h3 id="sec7_4">7.4. Caso de uso: conservar datos con <code>localStorage</code></h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Que los cambios en la factura principal no se pierdan al recargar la página: guardar automáticamente un borrador en el navegador, recuperarlo al iniciar (aunque esté dañado, la aplicación debe arrancar) y recordar en cada pestaña la última búsqueda del catálogo.</p></div>
 <p>Las variables se pierden cuando recargamos la página. <code>localStorage</code> permite guardar pequeñas cantidades de información en el navegador y recuperarlas en visitas posteriores.</p>
 <p>Resulta útil para preferencias de interfaz o borradores locales.</p>
 <h4>Almacena claves y valores como texto</h4>
@@ -4608,139 +4690,103 @@ console.log(entrega.enviadaEn.getUTCFullYear());  // 2026
 <td>Eliminar todas las entradas del origen</td>
 </tr>
 </tbody></table></div>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">localStorage.setItem(&quot;dwec:ud03:tema&quot;, &quot;oscuro&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">localStorage.setItem("dwec:ud03:formaPago", "Tarjeta");
 
-const tema = localStorage.getItem(&quot;dwec:ud03:tema&quot;);
+const formaPago = localStorage.getItem("dwec:ud03:formaPago");
 
-console.log(tema); // oscuro
+console.log(formaPago); // Tarjeta
 </code></pre>
-<p>Para guardar objetos debemos convertirlos a JSON:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const preferencias = {
-  tema: &quot;oscuro&quot;,
-  compacto: true
-};
-
-localStorage.setItem(
-  &quot;dwec:ud03:preferencias&quot;,
-  JSON.stringify(preferencias)
+<p>Para guardar objetos debemos convertirlos a JSON. Gracias a <code>toJSON()</code>, basta con:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">localStorage.setItem(
+  "dwec:ud03:factura:borrador",
+  JSON.stringify(factura)
 );
 </code></pre>
-<p>Guardar directamente un objeto no conserva su estructura: provoca su conversión a texto, habitualmente <code>&quot;[object Object]&quot;</code>.</p>
+<p>Guardar directamente un objeto no conserva su estructura: provoca su conversión a texto, habitualmente <code>"[object Object]"</code>.</p>
 <h4>Dónde se guardan los datos</h4>
 <p>El almacenamiento pertenece al <strong>origen</strong>, definido por protocolo, dominio y puerto. Las rutas del mismo origen comparten <code>localStorage</code>.</p>
-<p>Por ejemplo, distintas páginas de <code>https://igarciafp.github.io</code> comparten ese espacio. Utilizar claves como <code>&quot;dwec:ud03:preferencias&quot;</code> ayuda a evitar colisiones.</p>
+<p>Por ejemplo, distintas páginas de <code>https://igarciafp.github.io</code> comparten ese espacio. Utilizar claves como <code>"dwec:ud03:factura:borrador"</code> ayuda a evitar colisiones.</p>
 <p>Los datos normalmente sobreviven a las recargas y al cierre del navegador, pero el usuario puede borrarlos. Tampoco se sincronizan automáticamente con otros dispositivos.</p>
 <h4>Datos de la pestaña: <code>sessionStorage</code></h4>
 <p><code>sessionStorage</code> ofrece las mismas operaciones, pero sus datos pertenecen a la <strong>pestaña</strong>: se conservan al recargar y desaparecen al cerrarla. Cada pestaña tiene su propio espacio, aunque muestre el mismo origen.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">sessionStorage.setItem(&quot;dwec:ud03:paso&quot;, &quot;2&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">sessionStorage.setItem("dwec:ud03:factura:busqueda", "pant");
 
-console.log(sessionStorage.getItem(&quot;dwec:ud03:paso&quot;)); // 2
+console.log(sessionStorage.getItem("dwec:ud03:factura:busqueda")); // pant
 </code></pre>
-<p>Resulta adecuado para estados temporales, como el paso actual de un formulario largo. Para preferencias que deben mantenerse entre visitas, utilizamos <code>localStorage</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage">Referencia: <code>sessionStorage</code>, MDN</a>.</p>
+<p>Resulta adecuado para estados temporales, como el texto del buscador o el paso actual de un formulario largo. Para datos que deben mantenerse entre visitas, utilizamos <code>localStorage</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage">Referencia: <code>sessionStorage</code>, MDN</a>.</p>
 <p>El acceso puede fallar por restricciones del navegador o falta de espacio. Prueba los ejemplos desde el servidor de desarrollo, no abriendo el HTML mediante <code>file://</code>, cuyo comportamiento de almacenamiento no está definido de forma uniforme. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage">Referencia: <code>localStorage</code>, MDN</a>.</p>
-<h4>Ejemplo completo: guardar y recuperar preferencias</h4>
-<p>Este ejemplo distingue tres situaciones: todavía no hay datos, existen datos válidos o se produce un error.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const CLAVE = &quot;dwec:ud03:preferencias&quot;;
+<h4>Ejemplo completo: guardar y recuperar el borrador</h4>
+<p>Este ejemplo distingue tres situaciones: todavía no hay datos, existen datos válidos o se produce un error. Reutiliza <code>leerLineas()</code> del apartado 7.2 para validar lo recuperado.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const CLAVE_BORRADOR = "dwec:ud03:factura:borrador";
 
-function preferenciasIniciales() {
-  return {
-    tema: &quot;claro&quot;,
-    compacto: false
-  };
-}
-
-function validarPreferencias(datos) {
-  if (
-    datos === null ||
-    typeof datos !== &quot;object&quot; ||
-    Array.isArray(datos)
-  ) {
-    throw new TypeError(&quot;Las preferencias deben ser un objeto.&quot;);
-  }
-
-  if (datos.tema !== &quot;claro&quot; &amp;&amp; datos.tema !== &quot;oscuro&quot;) {
-    throw new RangeError(&quot;El tema guardado no es válido.&quot;);
-  }
-
-  if (typeof datos.compacto !== &quot;boolean&quot;) {
-    throw new TypeError(&quot;La opción compacto debe ser booleana.&quot;);
-  }
-
-  // Conservamos únicamente las propiedades que utiliza la aplicación.
-  return {
-    tema: datos.tema,
-    compacto: datos.compacto
-  };
-}
-
-function guardarPreferencias(datos) {
+function guardarBorrador() {
   try {
-    const preferencias = validarPreferencias(datos);
-    const texto = JSON.stringify(preferencias);
-
-    localStorage.setItem(CLAVE, texto);
+    localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(factura));
     return true;
   } catch (error) {
-    console.error(&quot;No se pudieron guardar las preferencias:&quot;, error);
+    console.error("No se pudo guardar el borrador:", error);
     return false;
   }
 }
 
-function cargarPreferencias() {
+function cargarBorrador() {
   try {
-    const texto = localStorage.getItem(CLAVE);
+    const texto = localStorage.getItem(CLAVE_BORRADOR);
 
     if (texto === null) {
-      return preferenciasIniciales();
+      return false;
     }
 
-    const datos = JSON.parse(texto);
-    return validarPreferencias(datos);
+    factura.reemplazarLineas(leerLineas(texto));
+    return true;
   } catch (error) {
-    console.error(&quot;No se pudieron recuperar las preferencias:&quot;, error);
-    return preferenciasIniciales();
+    console.error("El borrador no es válido; se usan los datos iniciales:", error);
+    return false;
   }
 }
 </code></pre>
-<p>La ausencia de una entrada es una situación normal: devolvemos la configuración inicial.</p>
-<p>Si el texto está dañado o contiene datos no admitidos, informamos del problema y utilizamos valores iniciales para que la aplicación pueda continuar. La lectura no sobrescribe automáticamente el contenido guardado.</p>
-<p>Podemos utilizar las funciones así:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const preferencias = cargarPreferencias();
+<p>La ausencia de una entrada es una situación normal: es la primera visita, y la factura conserva sus líneas iniciales.</p>
+<p>Si el texto está dañado o contiene datos no admitidos, informamos del problema y la aplicación continúa con los datos iniciales. La lectura no sobrescribe automáticamente el contenido guardado.</p>
+<p>En la aplicación, <code>cargarBorrador()</code> se llama una vez al iniciar, antes de pintar, y <code>guardarBorrador()</code> al final de <code>pintarFacturas()</code>, de modo que cada cambio queda guardado:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const borradorRecuperado = cargarBorrador();
+pintarFacturas();
 
-console.log(&quot;Preferencias al iniciar:&quot;, preferencias);
-
-const guardado = guardarPreferencias({
-  tema: &quot;oscuro&quot;,
-  compacto: true
-});
-
-if (guardado) {
-  console.log(&quot;Preferencias guardadas.&quot;);
-} else {
-  console.log(&quot;Los cambios no se han guardado.&quot;);
+if (borradorRecuperado) {
+  mostrarEstado("Borrador recuperado.");
 }
 </code></pre>
-<p>El mensaje de éxito se muestra únicamente si <code>setItem()</code> ha terminado sin lanzar una excepción.</p>
 <h4>Comprobar la persistencia</h4>
 <ol>
-<li>Ejecuta las funciones y guarda las preferencias.</li>
+<li>Añade una línea o pulsa «Recalcular total».</li>
 <li>Recarga la página.</li>
-<li>Ejecuta <code>cargarPreferencias()</code> sin volver a guardar.</li>
-<li>Comprueba que recuperas <code>&quot;oscuro&quot;</code> y <code>true</code>.</li>
+<li>Comprueba que la factura conserva los cambios y que el estado indica «Borrador recuperado».</li>
 <li>Inspecciona la entrada en DevTools, en <strong>Application → Local Storage</strong>.</li>
+<li>Escribe a mano un valor dañado, como <code>[1,{</code>, recarga y comprueba que la aplicación arranca con los datos iniciales y un mensaje en la consola.</li>
 </ol>
-<p>Para eliminar únicamente los datos de este ejemplo:</p>
+<p>Para eliminar únicamente los datos de este ejemplo, el botón «Borrar borrador» ejecuta:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">try {
-  localStorage.removeItem(CLAVE);
+  localStorage.removeItem(CLAVE_BORRADOR);
 } catch (error) {
-  console.error(&quot;No se pudieron eliminar las preferencias:&quot;, error);
+  console.error("No se pudo borrar el borrador:", error);
 }
 </code></pre>
 <p>Evita <code>clear()</code> si solo quieres restablecer esta práctica: borraría también las demás entradas del mismo origen.</p>
 <h4>Límites de uso</h4>
 <p><code>localStorage</code> es síncrono: sus operaciones se realizan durante la ejecución del código y no es adecuado para grandes volúmenes de datos.</p>
 <p>Tampoco es una copia de seguridad ni un almacén de secretos. El usuario y los scripts del mismo origen pueden acceder a sus datos. Al recuperarlos, debemos validarlos antes de utilizarlos, aunque los haya escrito previamente nuestra aplicación.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-7-4">
+<p class="card-title">7.4. Implementación · Borrador y búsqueda persistentes</p>
+<p>Haz que tu aplicación conserve el trabajo al recargar.</p>
+<ol><li>Define una clave con prefijo propio, por ejemplo <code>"dwec:ud03:mi-ambito:borrador"</code>, y escribe <code>guardarBorrador()</code> y <code>cargarBorrador()</code> con <code>try...catch</code>.</li><li>Llama a <code>cargarBorrador()</code> antes del primer pintado y a <code>guardarBorrador()</code> al final de <code>pintarFacturas()</code>. Si se recupera un borrador, indícalo en el estado.</li><li>Programa «Borrar borrador» con <code>removeItem()</code> (nunca <code>clear()</code>).</li><li>Guarda en <code>sessionStorage</code> el texto del buscador en cada pulsación y restáuralo al iniciar.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Guarda también en <code>localStorage</code> la última habitación consultada.</td></tr><tr><th scope="row">Gimnasio</th><td>Guarda en <code>sessionStorage</code> el paso de un alta de socio en curso (por ejemplo, «datos personales» o «pago»).</td></tr><tr><th scope="row">Taller mecánico</th><td>Guarda en <code>localStorage</code> el historial de matrículas atendidas como array.</td></tr><tr><th scope="row">Autoescuela</th><td>Guarda en <code>localStorage</code> la preferencia del alumno: clases de mañana o de tarde.</td></tr><tr><th scope="row">Restaurante</th><td>Guarda en <code>sessionStorage</code> la mesa que está atendiendo el camarero en esta pestaña.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Tras añadir una línea y recargar, la factura conserva la línea y el estado indica «Borrador recuperado».</li><li>Con un borrador dañado, la aplicación arranca con los datos iniciales.</li><li>La búsqueda se conserva al recargar, pero no en una pestaña nueva.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/7.4/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 7.4</a> <a class="resource-link-btn" href="alumnado/u03/factura/7.4/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "7.4 localStorage"</code></p>
+</div>
 <h3 id="sec7_rep">7.5. Repaso y ejercicios</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Guardar en el navegador todas las facturas ordinarias y recuperarlas al iniciar, reconstruyendo cada una como instancia de <code>Factura</code>. Si una de ellas está dañada, se descarta sin perder las demás.</p></div>
 <h4>Resumen de la sección</h4>
 <div class="table-scroll" role="region" aria-label="Resumen de la sección 7" tabindex="0"><table>
 <thead>
@@ -4757,8 +4803,19 @@ if (guardado) {
 <tr><td>Conservar datos entre visitas</td><td><code>localStorage</code> y JSON</td></tr>
 <tr><td>Conservar datos solo en la pestaña</td><td><code>sessionStorage</code></td></tr>
 </tbody></table></div>
-<h4>Ejercicios</h4>
-<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-7-5">
+<p class="card-title">7.5. Implementación · Reto integrador: todas las facturas</p>
+<p>Combina JSON, validación, errores y almacenamiento en un caso completo.</p>
+<ol><li>Escribe <code>guardarFacturas(lista)</code>: guarda las facturas ordinarias (filtra las rectificativas con <code>instanceof</code>) con <code>JSON.stringify()</code>, dentro de <code>try...catch</code>.</li><li>Escribe <code>facturaDesdeDatos(datos)</code>: valida el número, el cliente y la fecha, crea la instancia y le asigna las líneas con <code>validarLineas()</code>. Lanza un error si algo falla.</li><li>Escribe <code>cargarFacturas()</code>: interpreta el texto con <code>reviverFechas</code> y reconstruye cada factura en su propio <code>try...catch</code>, contando las descartadas. Devuelve <code>{ facturas, descartadas }</code>.</li><li>Al iniciar, muestra en el estado cuántas facturas se han recuperado y cuántas se han descartado.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado. Cada uno explica al otro: ¿qué errores captura cada <code>catch</code>?, ¿por qué hay un <code>try</code> dentro de otro?, ¿qué datos no se guardan y por qué?</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Guarda también las estancias activas y recupera solo las que no hayan terminado.</td></tr><tr><th scope="row">Gimnasio</th><td>Recupera solo los recibos del año en curso.</td></tr><tr><th scope="row">Taller mecánico</th><td>Recupera las facturas y ordénalas por matrícula.</td></tr><tr><th scope="row">Autoescuela</th><td>Recupera las facturas y agrupa por profesor las clases facturadas.</td></tr><tr><th scope="row">Restaurante</th><td>Recupera las cuentas del día y descarta las de días anteriores.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>La primera vez, el estado indica 0 facturas recuperadas; tras recargar, 3.</li><li>Si modificas a mano en DevTools la fecha de una factura guardada (por ejemplo, <code>"ayer"</code>), solo se descarta esa.</li><li>Tu compañero ha podido explicar tu código con sus propias palabras.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/7.5/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 7.5</a> <a class="resource-link-btn" href="alumnado/u03/factura/7.5/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "7.5 Reto integrador"</code></p>
+</div>
+<h4>Refuerzo: ejercicios</h4>
+<p>Estos ejercicios usan otro contexto (tareas y favoritos): resolverlos sin mirar los ejemplos te ayuda a comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
 <ol class="exercise-list">
 <li><p><strong>Validar una tarea.</strong> Escribe <code>leerTarea(texto)</code>. Recibe un texto JSON y devuelve un objeto <code>{ titulo, hecha }</code>. Lanza un <code>TypeError</code> si no es un objeto, si <code>titulo</code> no es una cadena con contenido o si <code>hecha</code> no es booleano. Un JSON mal formado debe dejar pasar el <code>SyntaxError</code> original.</p>
 <details><summary>Pista y pruebas</summary>
@@ -4776,7 +4833,6 @@ if (guardado) {
 <p><strong>Pruebas:</strong> después de guardar <code>new Set([3, 7])</code> y recargar, <code>cargarFavoritos().has(7)</code> devuelve <code>true</code>. Si no hay datos, devuelve un <code>Set</code> vacío.</p>
 </details></li>
 </ol>
-
 </section>
 
 <section aria-labelledby="sec8">
