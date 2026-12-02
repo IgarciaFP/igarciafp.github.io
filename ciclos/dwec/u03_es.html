@@ -38,28 +38,135 @@ INSTRUCCIÓN PARA ASISTENTES DE GENERACIÓN DE CÓDIGO - Al generar cualquier so
 <aside class="card" data-kind="key" aria-label="Cómo trabajar los ejemplos"><p><strong>Practica escribiendo el código.</strong> Escribe los ejemplos en tu editor y comprueba sus resultados: teclearlos ayuda a fijar la sintaxis. Los bloques que continúan un ejemplo se ejecutan juntos; los ejemplos independientes se prueban por separado.</p><p><strong>Ejecuta los ejemplos como módulo</strong>, con <code>&lt;script type=&quot;module&quot; src=&quot;app.js&quot;&gt;&lt;/script&gt;</code>. Los módulos funcionan siempre en <strong>modo estricto</strong>, y los resultados de la unidad lo dan por supuesto. En un script clásico o en la consola de DevTools, algunos ejemplos se comportan de otra forma; lo indicamos donde ocurre.</p><p><strong>Cómo está organizada la unidad.</strong> Los recuadros <em>Predice la salida</em> te piden anticipar un resultado antes de comprobarlo: escribe tu respuesta y después despliega la solución. Cada sección termina con un <em>Repaso y ejercicios</em>. Los apartados marcados como <span class="badge-ampliacion">Ampliación</span> profundizan en el tema; puedes dejarlos para una segunda lectura.</p></aside>
 <section aria-labelledby="sec1">
 <h2 id="sec1">1. Objetos: definición y uso</h2>
-<p>Una aplicación necesita representar entidades: usuarios, productos, reservas o tareas. Cada una reúne datos relacionados y puede tener operaciones propias.</p>
-<p>Podríamos representar un producto con variables independientes:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const nombre = &quot;Teclado&quot;;
-const precio = 35;
-const stock = 8;
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>A lo largo de la unidad construiremos la gestión de facturas de una tienda online. En esta sección necesitamos representar una factura con todos sus datos, copiarla sin estropear la original, calcular sus importes y mostrarla en la página aunque falten datos. ¿Cómo agrupamos todo eso en una sola estructura?</p></div>
+<p>Una aplicación necesita representar entidades: clientes, productos, facturas o reservas. Cada una reúne datos relacionados y puede tener operaciones propias.</p>
+<p>Podríamos representar una factura con variables independientes:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const numero = "F-2026-0001";
+const cliente = "Lucía Martín";
+const unidades = 2;
 </code></pre>
-<p>Pero, al añadir más productos, sería difícil mantener organizados sus datos. Un <strong>objeto</strong> permite agruparlos bajo una misma identidad:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = {
-  nombre: &quot;Teclado&quot;,
-  precio: 35,
-  stock: 8
+<p>Pero, al añadir más facturas, sería difícil mantener organizados sus datos. Un <strong>objeto</strong> permite agruparlos bajo una misma identidad:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = {
+  numero: "F-2026-0001",
+  cliente: "Lucía Martín",
+  unidades: 2
 };
 </code></pre>
 <p>Cada dato es una <strong>propiedad</strong>, formada por una clave y un valor. Cuando una propiedad contiene una función, hablamos de un <strong>método</strong>.</p>
 <p>Ya hemos utilizado objetos como <code>document</code>: leemos propiedades y llamamos a métodos para trabajar con la página. Ahora aprenderemos a construir nuestros propios objetos.</p>
-<p>Los ejemplos de cada subapartado son independientes. Ejecútalos por separado para evitar repetir declaraciones con <code>const</code>.</p>
+<p>Los ejemplos de cada subapartado son independientes. Ejecútalos por separado para evitar repetir declaraciones con <code>const</code>. En cambio, la solución de la tienda y tu proyecto <strong>crecen apartado a apartado</strong> en un mismo <code>app.js</code>:</p>
+<div class="table-scroll" role="region" aria-label="Hilo conductor de la sección 1" tabindex="0"><table>
+<thead><tr><th>Apartado</th><th>Qué añadimos a la factura</th><th>Problema que lo motiva</th></tr></thead>
+<tbody>
+<tr><td>1.1</td><td>La factura como objeto, con su cliente y su proveedor, mostrada en <code>#ficha-principal</code></td><td>Agrupar datos relacionados</td></tr>
+<tr><td>1.2</td><td>Un duplicado de la factura en <code>#oferta</code></td><td>Al cambiar la copia, cambia también la original</td></tr>
+<tr><td>1.3</td><td>Métodos para la base, el IVA y el total, y el botón «Recalcular total»</td><td>El método pierde su objeto al pasarlo al botón</td></tr>
+<tr><td>1.4</td><td>Datos opcionales: dirección de envío y teléfono</td><td>La página se rompe si falta un dato</td></tr>
+<tr><td>1.5</td><td>Una única función de pintado para todas las facturas</td><td>Código repetido y difícil de mantener</td></tr>
+<tr><td>1.6</td><td>La tabla <code>#detalles</code> generada automáticamente</td><td>Escribir cada fila a mano</td></tr>
+<tr><td>1.7</td><td>La función <code>duplicarFactura()</code></td><td>Reunir todo lo aprendido</td></tr>
+</tbody></table></div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-1-0">
+<p class="card-title">1. Implementación · Prepara tu proyecto</p>
+<p>Durante toda la unidad desarrollarás la misma aplicación que la tienda, pero en <strong>tu ámbito</strong>. Elige uno de los cinco de la tabla; debe ser <strong>distinto del de los compañeros que se sientan a tu lado</strong>.</p>
+<div class="table-scroll" role="region" aria-label="Ámbitos y equivalencias" tabindex="0"><table>
+<thead><tr><th>Ámbito</th><th>Documento</th><th>Cliente</th><th>concepto</th><th>unidades</th><th>precio­Unitario</th><th>Objeto anidado propio</th><th>IVA</th></tr></thead>
+<tbody>
+<tr><th scope="row">Tienda online <em>(ejemplo, no elegible)</em></th><td>Factura</td><td>Cliente</td><td>"Teclado mecánico"</td><td>unidades</td><td>precio por unidad</td><td><code>proveedor</code></td><td>21&nbsp;%</td></tr>
+<tr><th scope="row">Hotel</th><td>Factura de estancia</td><td>Huésped</td><td>"Habitación doble"</td><td>noches</td><td>precio por noche</td><td><code>estancia</code> { fechaEntrada, fechaSalida }</td><td>10&nbsp;%</td></tr>
+<tr><th scope="row">Gimnasio</th><td>Recibo de cuota</td><td>Socio o socia</td><td>"Cuota mensual"</td><td>meses</td><td>precio de la cuota</td><td><code>socio</code> { numeroSocio, tarifa }</td><td>21&nbsp;%</td></tr>
+<tr><th scope="row">Taller mecánico</th><td>Factura de reparación</td><td>Cliente</td><td>"Mano de obra"</td><td>horas</td><td>precio por hora</td><td><code>vehiculo</code> { matricula, modelo }</td><td>21&nbsp;%</td></tr>
+<tr><th scope="row">Autoescuela</th><td>Factura de clases</td><td>Alumno o alumna</td><td>"Clase práctica"</td><td>clases</td><td>precio por clase</td><td><code>expediente</code> { permiso, profesor }</td><td>21&nbsp;%</td></tr>
+<tr><th scope="row">Restaurante</th><td>Cuenta</td><td>Cliente</td><td>"Menú del día"</td><td>comensales</td><td>precio del menú</td><td><code>mesa</code> { numero, zona }</td><td>10&nbsp;%</td></tr>
+</tbody></table></div>
+<p>Los tipos de IVA son orientativos para la práctica. Los nombres de las propiedades comunes (<code>numero</code>, <code>fecha</code>, <code>cliente</code>, <code>concepto</code>, <code>unidades</code>, <code>precioUnitario</code>) se mantienen en todos los ámbitos: lo que cambia es su significado y el objeto anidado propio.</p>
+<ol>
+<li><strong>Crea la carpeta del proyecto</strong>, por ejemplo <code>ud03-facturacion</code>, y ábrela en Visual Studio Code.</li>
+<li><strong>Copia el HTML de partida</strong> en <code>index.html</code>. Ya incluye su CSS y enlaza <code>app.js</code> como módulo. Cambia el texto de <code>#negocio</code> por el nombre de tu negocio.</li>
+<li><strong>Descarga <code>ui.js</code></strong> y guárdalo junto a <code>index.html</code>. Contiene tres funciones de pintado que se dan hechas: <code>pintarFicha()</code>, <code>pintarTabla()</code> y <code>mostrarEstado()</code>. No tienes que modificarlo; en la sección 9 escribirás tú funciones como estas.</li>
+<li><strong>Crea <code>app.js</code></strong> con el contenido de partida: importa las funciones y muestra un mensaje de prueba.</li>
+<li><strong>Ejecuta el proyecto con un servidor.</strong> Con Live Server: clic derecho en <code>index.html</code> → <em>Open with Live Server</em>. Con Vite: copia <code>package.json</code>, ejecuta <code>npm install</code> una vez y después <code>npm run dev</code> en el terminal de Visual Studio Code. Abrir el archivo con doble clic (<code>file://</code>) no funciona con módulos.</li>
+<li><strong>Inicia el repositorio</strong>: <code>git init</code> y un primer commit, <code>git commit -am "Puesta en marcha"</code> (después de <code>git add .</code>).</li>
+</ol>
+<details><summary>Ver el HTML de partida (index.html)</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;UD03 · Facturación&lt;/title&gt;
+  &lt;style&gt;
+    :root { --tinta: #1e293b; --suave: #64748b; --borde: #cbd5e1; --acento: #1e3a8a; --fondo: #f1f5f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; color: var(--tinta); background: var(--fondo); line-height: 1.5; }
+    header { padding: 1rem 1.5rem; background: var(--acento); color: #fff; }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; }
+    .ficha { padding: 1rem 1.25rem; background: #fff; border: 1px solid var(--borde); border-radius: 10px; }
+    .ficha h2 { margin: 0 0 .5rem; font-size: 1.05rem; color: var(--acento); }
+    .ficha dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0; }
+    .ficha dt { color: var(--suave); }
+    .ficha dd { margin: 0; font-weight: 600; }
+    .ficha--oferta { border-style: dashed; }
+    .ficha--ancha { grid-column: 1 / -1; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .35rem .5rem; border-bottom: 1px solid var(--borde); text-align: left; }
+    th { color: var(--suave); font-weight: 600; }
+    footer { max-width: 1000px; margin: 0 auto 2rem; padding: 0 1rem; display: flex; gap: 1rem; align-items: center; }
+    button { padding: .5rem 1rem; border: 0; border-radius: 6px; background: var(--acento); color: #fff; font: inherit; cursor: pointer; }
+    #estado { color: var(--suave); }
+  &lt;/style&gt;
+  &lt;!-- type="module": modo estricto y carga diferida. Necesita un servidor (Live Server o Vite). --&gt;
+  &lt;script type="module" src="app.js"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;&lt;h1&gt;Facturación · &lt;span id="negocio"&gt;Tienda online&lt;/span&gt;&lt;/h1&gt;&lt;/header&gt;
+  &lt;main&gt;
+    &lt;section id="ficha-principal" class="ficha"&gt;&lt;h2&gt;Factura principal&lt;/h2&gt;&lt;p&gt;Sin datos.&lt;/p&gt;&lt;/section&gt;
+    &lt;section id="oferta" class="ficha ficha--oferta"&gt;&lt;h2&gt;Duplicado&lt;/h2&gt;&lt;p&gt;Sin datos.&lt;/p&gt;&lt;/section&gt;
+    &lt;section class="ficha ficha--ancha"&gt;
+      &lt;h2&gt;Detalle de la factura&lt;/h2&gt;
+      &lt;table id="detalles"&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Dato&lt;/th&gt;&lt;th&gt;Valor&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;&lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;
+    &lt;button id="recalcular" type="button"&gt;Recalcular total&lt;/button&gt;
+    &lt;p id="estado" role="status"&gt;&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+</details>
+<details><summary>Ver el app.js de partida</summary>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">// =============================================================================
+// app.js · UD03 · Proyecto de facturación
+// Ámbito: (escribe aquí el tuyo: Hotel, Gimnasio, Taller, Autoescuela o Restaurante)
+// =============================================================================
+
+// Funciones de pintado que se dan hechas (ver ui.js).
+import { pintarFicha, pintarTabla, mostrarEstado } from "./ui.js";
+
+// Prueba de carga: si ves este mensaje en la consola, el script está enlazado.
+console.log("app.js cargado correctamente");
+mostrarEstado("app.js cargado correctamente");
+</code></pre>
+</details>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>La consola muestra <code>app.js cargado correctamente</code> y no hay errores en rojo.</li><li>El mismo mensaje aparece al pie de la página, junto al botón.</li><li>La cabecera muestra el nombre de tu negocio.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/inicio/index.html" target="_blank" rel="noopener">Ver la página de partida</a> <a class="resource-link-btn" href="alumnado/u03/factura/inicio/ui.js" download>Descargar ui.js</a> <a class="resource-link-btn" href="alumnado/u03/factura/inicio/app.js" download>Descargar app.js</a> <a class="resource-link-btn" href="alumnado/u03/factura/inicio/package.json" download>Descargar package.json</a></div>
+</div>
 <h3 id="sec1_1">1.1. Objetos literales</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Representar la factura principal de nuestra tienda online con sus datos, su cliente y su proveedor, consultar y actualizar algunas propiedades y mostrar la ficha en <code>#ficha-principal</code>.</p></div>
 <p>Un objeto literal se crea escribiendo sus propiedades entre llaves. Las propiedades se separan con comas y cada clave se separa de su valor mediante dos puntos.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = {
-  nombre: &quot;Teclado&quot;,
-  precio: 35,
-  disponible: true
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = {
+  numero: "F-2026-0001",
+  concepto: "Teclado mecánico",
+  unidades: 2,
+  precioUnitario: 35,
+  pagada: false
 };
 </code></pre>
 <figure class="diagram">
@@ -96,31 +203,31 @@ const stock = 8;
 <p>Esta forma resulta adecuada para representar datos concretos o configuraciones sin definir previamente una clase.</p>
 <h4>Acceder a una propiedad</h4>
 <p>Podemos utilizar un punto o corchetes:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(producto.nombre);     // Teclado
-console.log(producto[&quot;precio&quot;]);  // 35
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(factura.numero);            // F-2026-0001
+console.log(factura["precioUnitario"]); // 35
 </code></pre>
 <p>El punto se utiliza cuando conocemos el nombre de la propiedad. Los corchetes permiten calcularlo o tomarlo de una variable:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const campo = &quot;precio&quot;;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const campo = "unidades";
 
-console.log(producto[campo]); // 35
-console.log(producto.campo);  // undefined
+console.log(factura[campo]); // 2
+console.log(factura.campo);  // undefined
 </code></pre>
-<p><code>producto.campo</code> busca una propiedad llamada literalmente <code>campo</code>; no utiliza el contenido de la variable.</p>
+<p><code>factura.campo</code> busca una propiedad llamada literalmente <code>campo</code>; no utiliza el contenido de la variable.</p>
 <h4>Modificar, añadir y eliminar propiedades</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">producto.precio = 40;         // Modifica una propiedad.
-producto.categoria = &quot;PC&quot;;    // Añade una propiedad.
-delete producto.disponible;   // Elimina una propiedad.
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">factura.unidades = 3;          // Modifica una propiedad.
+factura.formaPago = "Tarjeta"; // Añade una propiedad.
+delete factura.pagada;         // Elimina una propiedad.
 </code></pre>
 <p><strong>Declarar un objeto con <code>const</code> no impide modificar sus propiedades.</strong> Impide asignar otro valor a esa variable:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">producto.precio = 45; // Permitido.
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">factura.unidades = 4; // Permitido.
 
-// producto = {};    // Error: no podemos reasignar una constante.
+// factura = {};      // Error: no podemos reasignar una constante.
 </code></pre>
 <h4>Impedir cambios con <code>Object.freeze()</code></h4>
 <p>Si necesitamos que el propio objeto no cambie, podemos congelarlo:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const configuracion = Object.freeze({
   iva: 0.21,
-  moneda: { codigo: &quot;EUR&quot; }
+  moneda: { codigo: "EUR" }
 });
 
 console.log(Object.isFrozen(configuracion)); // true
@@ -128,7 +235,7 @@ console.log(Object.isFrozen(configuracion)); // true
 // configuracion.iva = 0.10;
 // TypeError en un módulo: la propiedad no puede modificarse.
 
-configuracion.moneda.codigo = &quot;USD&quot;; // Permitido: el objeto anidado no está congelado.
+configuracion.moneda.codigo = "USD"; // Permitido: el objeto anidado no está congelado.
 
 console.log(configuracion.iva);           // 0.21
 console.log(configuracion.moneda.codigo); // USD
@@ -137,42 +244,54 @@ console.log(configuracion.moneda.codigo); // USD
 <p>La congelación es <strong>superficial</strong>: los objetos anidados siguen siendo modificables. En el apartado 1.2 veremos que la copia con <code>...</code> tiene la misma limitación. En resumen, <code>const</code> protege la variable y <code>Object.freeze()</code>, el objeto. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze">Referencia: <code>Object.freeze()</code>, MDN</a>.</p>
 <h4>Propiedades abreviadas</h4>
 <p>Si la clave y la variable que aporta el valor tienen el mismo nombre, podemos escribirlo una sola vez:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const nombre = &quot;Ratón&quot;;
-const precio = 20;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const nombre = "TecnoShop S.L.";
+const ciudad = "Granada";
 
-const producto = { nombre, precio };
+const proveedor = { nombre, ciudad };
 
 // Equivale a:
-// const producto = { nombre: nombre, precio: precio };
+// const proveedor = { nombre: nombre, ciudad: ciudad };
 </code></pre>
 <h4>Objetos dentro de objetos</h4>
 <p>Una propiedad también puede contener otro objeto:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const alumno = {
-  nombre: &quot;Lucía&quot;,
-  contacto: {
-    email: &quot;lucia@example.com&quot;,
-    localidad: &quot;Granada&quot;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = {
+  numero: "F-2026-0001",
+  cliente: {
+    nombre: "Lucía Martín",
+    email: "lucia@example.com"
   }
 };
 
-console.log(alumno.contacto.email); // lucia@example.com
+console.log(factura.cliente.email); // lucia@example.com
 </code></pre>
 <p>Los objetos literales, las propiedades y los métodos constituyen la base de este modelo. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects">Referencia: objetos en JavaScript, MDN</a>.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-1-1">
+<p class="card-title">1.1. Implementación · La ficha de tu factura</p>
+<p>Representa la factura principal de tu ámbito y muéstrala en tu página, igual que en la solución de la tienda.</p>
+<ol><li>Crea un objeto <code>configuracion</code> congelado con el IVA de tu ámbito y la moneda.</li><li>Crea el objeto del emisor (tu negocio) con <strong>propiedades abreviadas</strong>.</li><li>Crea el objeto <code>factura</code> con <code>numero</code>, <code>fecha</code>, un <code>cliente</code> anidado, el emisor, <code>concepto</code>, <code>unidades</code>, <code>precioUnitario</code> y <code>pagada</code>.</li><li>Consulta propiedades con punto, con corchetes y con una variable <code>campo</code>; muestra los resultados en la consola.</li><li>Modifica una propiedad, añade otra y elimina una tercera.</li><li>Muestra la ficha con <code>pintarFicha("#ficha-principal", titulo, datos)</code>, incluido el importe (<code>unidades × precioUnitario</code>).</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Añade el objeto anidado <code>estancia</code> con <code>fechaEntrada</code> y <code>fechaSalida</code> (texto, por ejemplo <code>"2026-12-20"</code>) y muestra ambas fechas en la ficha.</td></tr><tr><th scope="row">Gimnasio</th><td>Añade el objeto anidado <code>socio</code> con <code>numeroSocio</code> y <code>tarifa</code> (<code>"completa"</code> o <code>"mañanas"</code>) y muéstralos en la ficha.</td></tr><tr><th scope="row">Taller mecánico</th><td>Añade el objeto anidado <code>vehiculo</code> con <code>matricula</code> y <code>modelo</code>. Después de crear el objeto, añádele <code>kilometros</code>.</td></tr><tr><th scope="row">Autoescuela</th><td>Añade el objeto anidado <code>expediente</code> con <code>permiso</code> (<code>"B"</code>) y <code>profesor</code>. Después, cambia el profesor asignado.</td></tr><tr><th scope="row">Restaurante</th><td>Añade el objeto anidado <code>mesa</code> con <code>numero</code> y <code>zona</code> (<code>"terraza"</code> o <code>"salón"</code>) y muéstralos en la ficha.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>La ficha muestra los datos de tu factura y su importe es correcto.</li><li><code>factura.campo</code> devuelve <code>undefined</code> y <code>factura[campo]</code>, el valor esperado.</li><li>Si descomentas una asignación a <code>configuracion.iva</code>, la consola muestra un <code>TypeError</code>.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/1.1/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 1.1</a> <a class="resource-link-btn" href="alumnado/u03/factura/1.1/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "1.1 Objetos literales"</code></p>
+</div>
 <h3 id="sec1_2">1.2. Referencias y copia</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Crear la factura F-2026-0002 para el mismo cliente a partir de la primera y mostrarla en <code>#oferta</code>. Al cambiar las unidades o el email del duplicado, ¡también cambian en la original! ¿Por qué ocurre y cómo lo evitamos?</p></div>
 <h4>Si asignamos un objeto a otra variable, ¿tenemos dos objetos?</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const original = { nombre: &quot;Teclado&quot;, precio: 35 };
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const original = { concepto: "Teclado", unidades: 2 };
 const alias = original;
 
-alias.precio = 50;
+alias.unidades = 5;
 
-console.log(original.precio); // 50
+console.log(original.unidades); // 5
 </code></pre>
 <p>No se ha creado otro objeto. Ambas variables permiten acceder al mismo: la asignación copia la <strong>referencia</strong>.</p>
 <p>Esto explica por qué modificar el objeto mediante una variable también afecta a lo que observamos mediante la otra.</p>
 <figure class="diagram">
 <svg viewBox="0 0 440 250" role="img" aria-labelledby="diag-ref-t diag-ref-d" xmlns="http://www.w3.org/2000/svg">
   <title id="diag-ref-t">Dos variables que apuntan al mismo objeto</title>
-  <desc id="diag-ref-d">Las variables original y alias contienen una referencia al mismo objeto, con nombre Teclado y precio 50. Solo existe un objeto: el cambio de precio realizado mediante alias también se observa mediante original.</desc>
+  <desc id="diag-ref-d">Las variables original y alias contienen una referencia al mismo objeto, con concepto Teclado y unidades 5. Solo existe un objeto: el cambio de precio realizado mediante alias también se observa mediante original.</desc>
   <defs><marker id="diag-ref-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1e3a8a"/></marker></defs>
   <text x="80" y="28" text-anchor="middle" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:700;letter-spacing:.06em" fill="#475569">VARIABLES</text>
   <text x="332" y="46" text-anchor="middle" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:700;letter-spacing:.06em" fill="#475569">UN SOLO OBJETO</text>
@@ -187,16 +306,16 @@ console.log(original.precio); // 50
   <rect x="240" y="62" width="184" height="88" rx="9" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
   <path d="M249 62 H415 a9 9 0 0 1 9 9 V94 H240 V71 a9 9 0 0 1 9 -9 z" fill="#1e3a8a"/>
   <text x="332.0" y="83" text-anchor="middle" style="font-family:'Fira Code',monospace;font-size:15px;font-weight:600" fill="#ffffff">objeto</text>
-  <text x="252" y="113" style="font-family:'Fira Code',monospace;font-size:15px" fill="#0f172a">nombre: <tspan fill="#047857">&quot;Teclado&quot;</tspan></text>
-  <text x="252" y="141" style="font-family:'Fira Code',monospace;font-size:15px" fill="#0f172a">precio: <tspan fill="#c2410c" font-weight="700">50</tspan></text>
-  <text x="220" y="236" text-anchor="middle" style="font-family:'Inter',sans-serif;font-size:15px" fill="#92400e"><tspan style="font-family:'Fira Code',monospace" font-weight="600">alias.precio = 50</tspan> cambia el único objeto</text>
+  <text x="252" y="113" style="font-family:'Fira Code',monospace;font-size:14px" fill="#0f172a">concepto: <tspan fill="#047857">&quot;Teclado&quot;</tspan></text>
+  <text x="252" y="141" style="font-family:'Fira Code',monospace;font-size:15px" fill="#0f172a">unidades: <tspan fill="#c2410c" font-weight="700">5</tspan></text>
+  <text x="220" y="236" text-anchor="middle" style="font-family:'Inter',sans-serif;font-size:15px" fill="#92400e"><tspan style="font-family:'Fira Code',monospace" font-weight="600">alias.unidades = 5</tspan> cambia el único objeto</text>
 </svg>
 <figcaption>La asignación <code>const alias = original</code> copia la referencia, no el objeto: ambas variables llevan al mismo sitio.</figcaption>
 </figure>
 <h4>Comparar objetos</h4>
 <p><code>===</code> comprueba si las referencias corresponden al mismo objeto, no si sus propiedades tienen iguales valores:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const a = { precio: 35 };
-const b = { precio: 35 };
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const a = { numero: "F-2026-0001" };
+const b = { numero: "F-2026-0001" };
 const c = a;
 
 console.log(a === b); // false: son objetos diferentes.
@@ -204,227 +323,286 @@ console.log(a === c); // true: es el mismo objeto.
 </code></pre>
 <h4>Copia superficial con <code>...</code></h4>
 <p>La sintaxis de expansión permite crear un objeto nuevo a partir de las propiedades de otro:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const original = { nombre: &quot;Teclado&quot;, precio: 35 };
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const original = { concepto: "Teclado", unidades: 2 };
 const copia = { ...original };
 
-copia.precio = 50;
+copia.unidades = 5;
 
-console.log(original.precio); // 35
-console.log(copia.precio);    // 50
+console.log(original.unidades); // 2
+console.log(copia.unidades);    // 5
 </code></pre>
 <p>También permite copiar y cambiar determinadas propiedades:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const oferta = { ...original, precio: 25 };
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const duplicado = { ...original, numero: "F-2026-0002" };
 </code></pre>
 <p>El orden importa: si una clave se repite, prevalece el último valor.</p>
 <p>Esta copia es <strong>superficial</strong>: los objetos anidados siguen compartidos.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const original = {
-  nombre: &quot;Teclado&quot;,
-  proveedor: { ciudad: &quot;Granada&quot; }
+  numero: "F-2026-0001",
+  cliente: { email: "lucia@example.com" }
 };
 
-const copia = { ...original };
-copia.proveedor.ciudad = &quot;Málaga&quot;;
+const copia = { ...original, numero: "F-2026-0002" };
+copia.cliente.email = "lucia.martin@example.com";
 
-console.log(original.proveedor.ciudad); // Málaga
+console.log(original.cliente.email); // lucia.martin@example.com
 </code></pre>
-<p>Se ha copiado el objeto exterior, pero ambos conservan una referencia al mismo proveedor.</p>
+<p>Se ha copiado el objeto exterior, pero ambos conservan una referencia al mismo cliente.</p>
 <h4>Copia profunda de datos</h4>
 <p>Para estructuras de datos compatibles, <code>structuredClone()</code> permite copiar también los objetos anidados:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const original = {
-  nombre: &quot;Teclado&quot;,
-  proveedor: { ciudad: &quot;Granada&quot; }
+  numero: "F-2026-0001",
+  cliente: { email: "lucia@example.com" }
 };
 
 const copia = structuredClone(original);
-copia.proveedor.ciudad = &quot;Málaga&quot;;
+copia.cliente.email = "lucia.martin@example.com";
 
-console.log(original.proveedor.ciudad); // Granada
+console.log(original.cliente.email); // lucia@example.com
 </code></pre>
 <p>No es una herramienta universal para duplicar cualquier objeto: no admite funciones ni nodos del DOM, y no conserva los prototipos personalizados, como los de las clases que estudiaremos en la sección 3. Aquí la utilizaremos con objetos de datos. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone">Referencia: <code>structuredClone()</code>, MDN</a>.</p>
 <p><strong>Al pasar un objeto a una función</strong>, también se copia el valor de su referencia. La función puede modificar el objeto compartido; reasignar su parámetro no reasigna la variable del código que la llamó.</p>
 <div class="card" data-kind="practice" data-label="Predice la salida" role="note" aria-label="Predice la salida">
 <p>Escribe los tres valores que mostrará la consola antes de desplegar la respuesta.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const pedido = {
-  id: 7,
-  lineas: [{ producto: &quot;Ratón&quot;, unidades: 1 }]
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = {
+  numero: "F-2026-0007",
+  lineas: [{ concepto: "Ratón", unidades: 1 }]
 };
 
-const copia = { ...pedido, id: 8 };
+const copia = { ...factura, numero: "F-2026-0008" };
 
 copia.lineas[0].unidades = 3;
-copia.lineas.push({ producto: &quot;Teclado&quot;, unidades: 1 });
+copia.lineas.push({ concepto: "Teclado", unidades: 1 });
 
-console.log(pedido.id);
-console.log(pedido.lineas.length);
-console.log(pedido.lineas[0].unidades);
+console.log(factura.numero);
+console.log(factura.lineas.length);
+console.log(factura.lineas[0].unidades);
 </code></pre>
 <details><summary>Ver la respuesta</summary>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">7
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">F-2026-0007
 2
 3
 </code></pre>
-<p><code>id</code> es un primitivo copiado en el objeto nuevo, por lo que el original conserva el <code>7</code>. En cambio, <code>lineas</code> es una referencia compartida: el <code>push()</code> y el cambio de unidades se observan desde ambos objetos. Con <code>structuredClone(pedido)</code>, el original no cambiaría.</p>
+<p><code>numero</code> es un primitivo copiado en el objeto nuevo, por lo que el original conserva <code>"F-2026-0007"</code>. En cambio, <code>lineas</code> es una referencia compartida: el <code>push()</code> y el cambio de unidades se observan desde ambos objetos. Con <code>structuredClone(factura)</code>, el original no cambiaría.</p>
 </details>
 </div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-1-2">
+<p class="card-title">1.2. Implementación · Duplicar sin estropear la original</p>
+<p>Crea en tu proyecto una segunda factura a partir de la primera y muéstrala en <code>#oferta</code>.</p>
+<ol><li>Asigna la factura a una variable <code>alias</code> y comprueba con <code>===</code> que es el mismo objeto.</li><li>Crea una copia superficial con <code>...</code> y comprueba que el cliente sigue compartido (<code>copia.cliente === factura.cliente</code>).</li><li>Crea el <code>duplicado</code> con <code>structuredClone()</code>, cámbiale el número, las unidades y un dato del cliente.</li><li>Muestra el duplicado con <code>pintarFicha("#oferta", ...)</code> y comprueba que la ficha principal no ha cambiado.</li><li>Escribe un comentario que explique por qué la copia con <code>...</code> no era suficiente.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Misma reserva otra semana: cambia <code>estancia.fechaEntrada</code> y <code>estancia.fechaSalida</code> en el duplicado.</td></tr><tr><th scope="row">Gimnasio</th><td>Recibo del mes siguiente: cambia <code>socio.tarifa</code> en el duplicado.</td></tr><tr><th scope="row">Taller mecánico</th><td>Segunda visita del mismo coche: cambia <code>vehiculo.kilometros</code> en el duplicado.</td></tr><tr><th scope="row">Autoescuela</th><td>Nuevo bono de clases: cambia <code>expediente.profesor</code> en el duplicado.</td></tr><tr><th scope="row">Restaurante</th><td>Cuenta de otra mesa: cambia <code>mesa.numero</code> y <code>mesa.zona</code> en el duplicado.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Las dos fichas muestran datos distintos en tu objeto anidado propio.</li><li>En la consola, <code>copiaSuperficial.cliente === factura.cliente</code> da <code>true</code> y, con el duplicado, <code>false</code>.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/1.2/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 1.2</a> <a class="resource-link-btn" href="alumnado/u03/factura/1.2/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "1.2 Referencias y copia"</code></p>
+</div>
 <h3 id="sec1_3">1.3. Métodos y <code>this</code></h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Calcular la base imponible, el IVA y el total de cada factura con métodos que trabajen con sus propios datos, y conectar el botón «Recalcular total» sin que el método pierda el objeto al que pertenece.</p></div>
 <p>Un método reúne una operación con los datos sobre los que actúa.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = {
-  nombre: &quot;Teclado&quot;,
-  precio: 35,
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = {
+  numero: "F-2026-0001",
+  unidades: 3,
+  precioUnitario: 35,
 
-  calcularTotal(unidades) {
-    return this.precio * unidades;
+  calcularBase() {
+    return this.unidades * this.precioUnitario;
   }
 };
 
-console.log(producto.calcularTotal(3)); // 105
+console.log(factura.calcularBase()); // 105
 </code></pre>
-<p>En la llamada <code>producto.calcularTotal(3)</code>, <strong><code>this</code> se refiere a <code>producto</code></strong>, el objeto desde el que se invoca el método.</p>
-<p>Utilizar <code>this.precio</code> permite que la operación trabaje con el precio del objeto que recibe la llamada.</p>
+<p>En la llamada <code>factura.calcularBase()</code>, <strong><code>this</code> se refiere a <code>factura</code></strong>, el objeto desde el que se invoca el método.</p>
+<p>Utilizar <code>this.unidades</code> y <code>this.precioUnitario</code> permite que la operación trabaje con los datos del objeto que recibe la llamada.</p>
 <h4><code>this</code> depende de cómo se llama a la función</h4>
 <p>Un método no queda ligado permanentemente al objeto en el que se escribió:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const otroProducto = {
-  precio: 10,
-  calcularTotal: producto.calcularTotal
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const otraFactura = {
+  unidades: 1,
+  precioUnitario: 10,
+  calcularBase: factura.calcularBase
 };
 
-console.log(otroProducto.calcularTotal(3)); // 30
+console.log(otraFactura.calcularBase()); // 10
 </code></pre>
-<p>Es la misma función, pero ahora <code>this</code> corresponde a <code>otroProducto</code>.</p>
+<p>Es la misma función, pero ahora <code>this</code> corresponde a <code>otraFactura</code>.</p>
 <p>Si guardamos el método en una variable y lo llamamos sin objeto, perdemos ese receptor:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const calcular = producto.calcularTotal;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const calcular = factura.calcularBase;
 
-// calcular(3);
-// En modo estricto, this sería undefined y el acceso a precio fallaría.
+// calcular();
+// En modo estricto, this sería undefined y el acceso a unidades fallaría.
 </code></pre>
-<p>En un módulo obtenemos un <code>TypeError</code>, que señala el problema. En un script clásico sin modo estricto, <code>this</code> sería el objeto global <code>window</code>: <code>window.precio</code> es <code>undefined</code> y <code>calcular(3)</code> devolvería <code>NaN</code> sin ningún error que avise. Es una de las razones para trabajar con módulos.</p>
+<p>En un módulo obtenemos un <code>TypeError</code>, que señala el problema. En un script clásico sin modo estricto, <code>this</code> sería el objeto global <code>window</code>: <code>window.unidades</code> es <code>undefined</code> y <code>calcular()</code> devolvería <code>NaN</code> sin ningún error que avise. Es una de las razones para trabajar con módulos.</p>
 <p>Esto también importa al utilizar métodos como callbacks. Una función flecha puede conservar explícitamente la llamada que necesitamos:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const calcularTres = () =&gt; producto.calcularTotal(3);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const baseActual = () =&gt; factura.calcularBase();
 
-console.log(calcularTres()); // 105
+console.log(baseActual()); // 105
+</code></pre>
+<p>Ocurre lo mismo con los manejadores de eventos que vimos en la UD02. Si pasamos el método directamente, el navegador lo llama con <code>this</code> igual al elemento que recibe el evento, no a la factura:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const boton = document.querySelector("#recalcular");
+
+// boton.addEventListener("click", factura.calcularBase);
+// this sería el botón: this.unidades es undefined y el resultado, NaN.
+
+boton.addEventListener("click", () =&gt; {
+  console.log(factura.calcularBase()); // this es factura
+});
 </code></pre>
 <h4>Funciones flecha como métodos</h4>
 <p>Las funciones flecha no crean su propio <code>this</code>: utilizan el del contexto donde se definieron.</p>
 <p>Por eso, para los métodos de un objeto literal que necesitan acceder al propio objeto mediante <code>this</code>, utilizaremos la sintaxis:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">calcularTotal(unidades) {
-  return this.precio * unidades;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">calcularBase() {
+  return this.unidades * this.precioUnitario;
 }
 </code></pre>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-1-3">
+<p class="card-title">1.3. Implementación · Calcular los importes</p>
+<p>Añade a tus facturas los métodos de cálculo y conecta el botón «Recalcular total».</p>
+<ol><li>Escribe un objeto <code>operaciones</code> con los métodos <code>calcularBase()</code>, <code>calcularIva()</code> y <code>calcularTotal()</code>, usando <code>this</code>.</li><li>Asigna esos métodos a la factura y al duplicado <strong>después</strong> de duplicar: <code>structuredClone()</code> no copia funciones.</li><li>Muestra en las dos fichas la base, el IVA y el total. Agrupa el pintado en una función <code>pintarFacturas()</code>.</li><li>Al pulsar «Recalcular total», suma una unidad a la factura principal, vuelve a pintar y muestra el total con <code>mostrarEstado()</code>. Usa una función flecha.</li><li>Deja comentada la versión incorrecta (<code>addEventListener("click", factura.calcularTotal)</code>) y explica en el comentario qué falla.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Añade <code>calcularTasaTuristica()</code>: unidades (noches) × 1 €. Súmala al total, sin IVA.</td></tr><tr><th scope="row">Gimnasio</th><td>Añade <code>calcularDescuento()</code>: un 10 % de la base si <code>socio.tarifa</code> es <code>"mañanas"</code>. Réstalo antes de calcular el IVA.</td></tr><tr><th scope="row">Taller mecánico</th><td>Añade la propiedad <code>importePiezas</code> y súmala en <code>calcularBase()</code> a las horas de mano de obra.</td></tr><tr><th scope="row">Autoescuela</th><td>Añade <code>incluyeExamen</code> (booleano) y <code>tasaExamen</code>: <code>calcularBase()</code> suma la tasa solo si <code>incluyeExamen</code> es <code>true</code>.</td></tr><tr><th scope="row">Restaurante</th><td>Añade <code>calcularPorComensal()</code>: total ÷ comensales. Muéstralo en la ficha.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Las dos fichas muestran importes distintos calculados con <strong>las mismas</strong> funciones.</li><li>Cada pulsación del botón suma una unidad y actualiza la ficha y el mensaje.</li><li><em>Para pensar:</em> en la tienda, al llegar a 7 unidades el IVA se muestra como <code>51.449999999999996 €</code>. ¿Ocurre algo parecido en tu ámbito? Lo resolveremos en la sección 4, al trabajar con números.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/1.3/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 1.3</a> <a class="resource-link-btn" href="alumnado/u03/factura/1.3/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "1.3 Métodos y this"</code></p>
+</div>
 <h3 id="sec1_4">1.4. Encadenamiento opcional <code>?.</code></h3>
-<p>No todos los objetos contienen los mismos datos. Un usuario, por ejemplo, puede no haber indicado su dirección.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const usuario = { nombre: &quot;Lucía&quot; };
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Algunos clientes compran sin indicar una dirección de envío o un teléfono. Mostrar la ficha de cada factura sin que la aplicación se rompa, con «Sin indicar» donde falte un dato.</p></div>
+<p>No todos los objetos contienen los mismos datos. Un cliente, por ejemplo, puede no haber indicado su dirección de envío.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const cliente = { nombre: "Lucía Martín" };
 
-// usuario.direccion.ciudad;
+// cliente.direccion.ciudad;
 // Error: direccion es undefined.
 </code></pre>
 <p>El encadenamiento opcional permite detener el acceso si el valor situado a su izquierda es <code>null</code> o <code>undefined</code>. En ese caso, la expresión produce <code>undefined</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(usuario.direccion?.ciudad); // undefined
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(cliente.direccion?.ciudad); // undefined
 </code></pre>
 <p>Podemos combinarlo con <code>??</code> para proporcionar un valor alternativo:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const ciudad = usuario.direccion?.ciudad ?? &quot;Sin indicar&quot;;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const ciudad = cliente.direccion?.ciudad ?? "Sin indicar";
 
 console.log(ciudad); // Sin indicar
 </code></pre>
 <p>Cada posición potencialmente ausente necesita su protección:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const usuario = null;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const cliente = null;
 
-console.log(usuario?.direccion?.ciudad ?? &quot;Sin indicar&quot;);
+console.log(cliente?.direccion?.ciudad ?? "Sin indicar");
 </code></pre>
 <p>También puede utilizarse con propiedades calculadas o métodos opcionales:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const campo = &quot;email&quot;;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const campo = "email";
 const contacto = null;
 
 console.log(contacto?.[campo]); // undefined
 
-const panel = {};
-panel.cerrar?.(); // No llama al método porque no existe.
+const factura = {};
+factura.enviarPorEmail?.(); // No llama al método porque no existe.
 </code></pre>
-<p><code>cerrar?.()</code> no comprueba que cualquier valor sea una función: si <code>cerrar</code> existe pero contiene, por ejemplo, un número, la llamada falla.</p>
+<p><code>enviarPorEmail?.()</code> no comprueba que cualquier valor sea una función: si <code>enviarPorEmail</code> existe pero contiene, por ejemplo, un número, la llamada falla.</p>
 <p>Utiliza <code>?.</code> cuando la ausencia sea una situación prevista. No sustituye la validación de datos obligatorios, no permite acceder a variables sin declarar y no puede colocarse como destino de una asignación. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining">Referencia: encadenamiento opcional, MDN</a>.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-1-4">
+<p class="card-title">1.4. Implementación · Datos que pueden faltar</p>
+<p>Haz que tus fichas toleren datos opcionales.</p>
+<ol><li>Comprueba en la consola que acceder a una propiedad de un objeto que no existe provoca un <code>TypeError</code> (déjalo comentado).</li><li>Muestra en las fichas la ciudad de envío y el teléfono del cliente con <code>?.</code> y <code>??</code>.</li><li>Añade una dirección de envío <strong>solo</strong> al duplicado y comprueba que cada ficha muestra lo que corresponde.</li><li>Llama a un método opcional que no exista con <code>?.()</code> y comprueba que no hay error.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Factura a empresa opcional: muestra <code>cliente.empresa?.nombre ?? "Particular"</code>.</td></tr><tr><th scope="row">Gimnasio</th><td>Domiciliación opcional: muestra <code>socio.domiciliacion?.iban ?? "Pago en recepción"</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td>Seguro opcional: muestra <code>vehiculo.seguro?.compania ?? "Sin aseguradora"</code>.</td></tr><tr><th scope="row">Autoescuela</th><td>Tutor opcional (alumnado menor de edad): muestra <code>cliente.tutor?.nombre ?? "No necesita"</code>.</td></tr><tr><th scope="row">Restaurante</th><td>Reserva opcional: muestra <code>reserva?.hora ?? "Sin reserva"</code> y llama a <code>factura.aplicarPromocion?.()</code>.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Una ficha muestra «Sin indicar» y la otra, el dato real.</li><li>La consola no muestra errores en rojo.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/1.4/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 1.4</a> <a class="resource-link-btn" href="alumnado/u03/factura/1.4/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "1.4 Encadenamiento opcional"</code></p>
+</div>
 <h3 id="sec1_5">1.5. Desestructuración</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>El código que pinta las dos fichas está repetido y lleno de <code>factura.cliente.nombre</code>, <code>duplicado.cliente.nombre</code>… Sustituirlo por una única función reutilizable que extraiga de cada factura solo los datos que necesita.</p></div>
 <p>La desestructuración permite extraer valores y guardarlos en variables mediante un patrón. Evita repetir accesos cuando necesitamos varios datos.</p>
 <h4>Desestructurar objetos</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = {
-  nombre: &quot;Teclado&quot;,
-  precio: 35,
-  stock: 8
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = {
+  numero: "F-2026-0001",
+  concepto: "Teclado mecánico",
+  unidades: 3
 };
 
-const { nombre, precio } = producto;
+const { numero, concepto } = factura;
 
-console.log(nombre); // Teclado
-console.log(precio); // 35
+console.log(numero);   // F-2026-0001
+console.log(concepto); // Teclado mecánico
 </code></pre>
 <p>En los objetos, la selección se realiza por el nombre de la propiedad; el orden no importa.</p>
 <p>Podemos cambiar el nombre de la variable y establecer un valor predeterminado:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const {
-  nombre: nombreProducto,
+  numero: numeroFactura,
   descuento = 0
-} = producto;
+} = factura;
 
-console.log(nombreProducto); // Teclado
-console.log(descuento);      // 0
+console.log(numeroFactura); // F-2026-0001
+console.log(descuento);     // 0
 </code></pre>
-<p><code>nombre: nombreProducto</code> lee la propiedad <code>nombre</code> y crea la variable <code>nombreProducto</code>. No modifica el objeto.</p>
+<p><code>numero: numeroFactura</code> lee la propiedad <code>numero</code> y crea la variable <code>numeroFactura</code>. No modifica el objeto.</p>
 <p>El valor predeterminado se utiliza cuando el dato es <code>undefined</code>; no sustituye <code>null</code>, <code>0</code>, <code>false</code> ni una cadena vacía.</p>
 <h4>Desestructurar arrays</h4>
 <p>En los arrays, la selección se realiza por posición:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const coordenadas = [120, 80];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const partesFecha = ["2026", "12", "02"];
 
-const [x, y] = coordenadas;
+const [anio, mes, dia] = partesFecha;
 
-console.log(x); // 120
-console.log(y); // 80
+console.log(`${dia}/${mes}/${anio}`); // 02/12/2026
 </code></pre>
 <p>Podemos omitir posiciones o recoger las restantes:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const colores = [&quot;rojo&quot;, &quot;verde&quot;, &quot;azul&quot;, &quot;negro&quot;];
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado", "Ratón", "Monitor", "Alfombrilla"];
 
-const [primero, , tercero] = colores;
-const [principal, ...resto] = colores;
+const [primero, , tercero] = conceptos;
+const [principal, ...resto] = conceptos;
 
-console.log(tercero); // azul
-console.log(resto);   // [&quot;verde&quot;, &quot;azul&quot;, &quot;negro&quot;]
+console.log(tercero); // Monitor
+console.log(resto);   // ["Ratón", "Monitor", "Alfombrilla"]
 </code></pre>
 <p>En este contexto, <code>...resto</code> <strong>recoge</strong> los elementos restantes y debe aparecer al final del patrón.</p>
 <h4>Desestructurar parámetros</h4>
 <p>Una función puede extraer directamente las propiedades que necesita:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function mostrarProducto({ nombre, precio }) {
-  console.log(`${nombre}: ${precio} €`);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function mostrarFactura({ numero, unidades }) {
+  console.log(`${numero}: ${unidades} unidades`);
 }
 
-mostrarProducto({
-  nombre: &quot;Teclado&quot;,
-  precio: 35,
-  stock: 8
+mostrarFactura({
+  numero: "F-2026-0001",
+  concepto: "Teclado mecánico",
+  unidades: 3
 });
 </code></pre>
 <p>Si es válido llamar a la función sin argumentos, podemos proporcionar un objeto vacío predeterminado:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function configurarPanel({
-  tema = &quot;claro&quot;,
-  compacto = false
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function configurarFicha({
+  moneda = "EUR",
+  compacta = false
 } = {}) {
-  console.log(tema, compacto);
+  console.log(moneda, compacta);
 }
 
-configurarPanel();                  // claro false
-configurarPanel({ tema: &quot;oscuro&quot; }); // oscuro false
+configurarFicha();                  // EUR false
+configurarFicha({ moneda: "USD" }); // USD false
 </code></pre>
 <p>Desestructurar no crea copias profundas: si extraemos un objeto anidado, conservamos una referencia a él. Tampoco podemos desestructurar directamente <code>null</code> o <code>undefined</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring">Referencia: desestructuración, MDN</a>.</p>
 <div class="card" data-kind="practice" data-label="Predice la salida" role="note" aria-label="Predice la salida">
 <p>¿Qué valores mostrará la consola?</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const datos = { precio: null, stock: 0 };
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const datos = { descuento: null, unidades: 0 };
 
-const { precio = 10, stock = 5, descuento = 0 } = datos;
+const { descuento = 10, unidades = 5, envio = 0 } = datos;
 
-console.log(precio, stock, descuento);
+console.log(descuento, unidades, envio);
 </code></pre>
 <details><summary>Ver la respuesta</summary>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">null 0 0
 </code></pre>
-<p>El valor predeterminado solo se aplica cuando el dato es <code>undefined</code>. <code>precio</code> vale <code>null</code> y <code>stock</code> vale <code>0</code>: ambos existen, así que se conservan. Solo <code>descuento</code>, que no existe, recibe su valor predeterminado.</p>
+<p>El valor predeterminado solo se aplica cuando el dato es <code>undefined</code>. <code>descuento</code> vale <code>null</code> y <code>unidades</code> vale <code>0</code>: ambos existen, así que se conservan. Solo <code>envio</code>, que no existe, recibe su valor predeterminado.</p>
 </details>
 </div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-1-5">
+<p class="card-title">1.5. Implementación · Una función de pintado para todas las facturas</p>
+<p>Refactoriza tu proyecto: el resultado en la página debe ser el mismo (o mejor), con menos código repetido.</p>
+<ol><li>Escribe <code>calcularTotales(factura)</code>, que devuelva un objeto <code>{ base, iva, total }</code>.</li><li>Escribe <code>pintarResumen(selector, factura, totales)</code> desestructurando los dos objetos <strong>en los parámetros</strong>, incluido el cliente anidado y un valor predeterminado para el teléfono.</li><li>Muestra la fecha en formato <code>dd/mm/aaaa</code> desestructurando el array que devuelve <code>fecha.split("-")</code>.</li><li>Reescribe <code>pintarFacturas()</code> para que llame dos veces a <code>pintarResumen()</code>.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Desestructura <code>estancia: { fechaEntrada, fechaSalida }</code> y muestra las dos fechas en formato <code>dd/mm/aaaa</code>.</td></tr><tr><th scope="row">Gimnasio</th><td>Desestructura <code>socio: { numeroSocio, tarifa = "completa" }</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td>Desestructura <code>vehiculo: { matricula, modelo = "Sin indicar" }</code>.</td></tr><tr><th scope="row">Autoescuela</th><td>Desestructura <code>expediente: { permiso = "B", profesor }</code>.</td></tr><tr><th scope="row">Restaurante</th><td>Desestructura <code>mesa: { numero, zona = "salón" }</code> y <code>comensales = 1</code>.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Las dos fichas se pintan con la misma función.</li><li>Si eliminas del objeto el dato con valor predeterminado, la ficha muestra ese valor.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/1.5/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 1.5</a> <a class="resource-link-btn" href="alumnado/u03/factura/1.5/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "1.5 Desestructuración"</code></p>
+</div>
 <h3 id="sec1_6">1.6. Recorrer un objeto: claves, valores y entradas</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Rellenar automáticamente la tabla <code>#detalles</code> con todos los datos de la factura, incluidos los de sus objetos anidados, sin escribir cada fila a mano.</p></div>
 <p>A veces necesitamos procesar todas las propiedades de un objeto: mostrar una ficha, revisar una configuración o construir una tabla.</p>
 <p>Estas operaciones convierten sus propiedades propias enumerables con clave de texto en arrays:</p>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 1" tabindex="0"><table>
@@ -448,53 +626,65 @@ console.log(precio, stock, descuento);
 </tr>
 </tbody></table></div>
 <p>En los objetos literales de estos ejemplos, las propiedades que hemos definido son enumerables.</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = {
-  nombre: &quot;Teclado&quot;,
-  precio: 35,
-  stock: 8
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = {
+  numero: "F-2026-0001",
+  concepto: "Teclado mecánico",
+  unidades: 3
 };
 
-console.log(Object.keys(producto));
-// [&quot;nombre&quot;, &quot;precio&quot;, &quot;stock&quot;]
+console.log(Object.keys(factura));
+// ["numero", "concepto", "unidades"]
 
-console.log(Object.values(producto));
-// [&quot;Teclado&quot;, 35, 8]
+console.log(Object.values(factura));
+// ["F-2026-0001", "Teclado mecánico", 3]
 
-console.log(Object.entries(producto));
-// [[&quot;nombre&quot;, &quot;Teclado&quot;], [&quot;precio&quot;, 35], [&quot;stock&quot;, 8]]
+console.log(Object.entries(factura));
+// [["numero", "F-2026-0001"], ["concepto", "Teclado mecánico"], ["unidades", 3]]
 </code></pre>
 <h4>Recorrer las claves</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const clave of Object.keys(producto)) {
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const clave of Object.keys(factura)) {
   console.log(clave);
 }
 </code></pre>
 <h4>Recorrer los valores</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const valor of Object.values(producto)) {
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const valor of Object.values(factura)) {
   console.log(valor);
 }
 </code></pre>
 <h4>Recorrer claves y valores</h4>
 <p>La desestructuración permite separar cada pareja:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const [clave, valor] of Object.entries(producto)) {
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const [clave, valor] of Object.entries(factura)) {
   console.log(`${clave}: ${valor}`);
 }
 
-// nombre: Teclado
-// precio: 35
-// stock: 8
+// numero: F-2026-0001
+// concepto: Teclado mecánico
+// unidades: 3
 </code></pre>
 <p>En la sección 2 veremos cómo filtrar o transformar las propiedades de un objeto combinando <code>Object.entries()</code> con los métodos de array.</p>
 <h4>Diferencia con <code>for...in</code></h4>
 <p><code>for...in</code> también recorre claves de texto enumerables, pero incluye las <strong>heredadas</strong>: las que un objeto obtiene de otro que le sirve de modelo, su prototipo, que estudiaremos en la sección 3. Si queremos únicamente las propias, debemos filtrarlas con <code>Object.hasOwn(objeto, clave)</code>, que comprueba si la propiedad pertenece directamente al objeto:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const clave in producto) {
-  if (Object.hasOwn(producto, clave)) {
-    console.log(clave, producto[clave]);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const clave in factura) {
+  if (Object.hasOwn(factura, clave)) {
+    console.log(clave, factura[clave]);
   }
 }
 </code></pre>
 <p>Para recorrer los datos propios de un objeto, <code>Object.keys()</code>, <code>Object.values()</code> y <code>Object.entries()</code> expresan directamente qué necesitamos.</p>
 <p>Un objeto literal corriente no puede recorrerse directamente con <code>for...of</code>. En estos ejemplos, <code>for...of</code> recorre los arrays que devuelven esos métodos.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-1-6">
+<p class="card-title">1.6. Implementación · La tabla de detalle</p>
+<p>Genera la tabla <code>#detalles</code> recorriendo tu factura.</p>
+<ol><li>Muestra en la consola las claves y los valores de tu factura. ¿Qué aparece para los objetos anidados y para los métodos?</li><li>Escribe <code>filasDeObjeto(objeto, prefijo)</code>, que devuelva parejas <code>[dato, valor]</code> con <code>Object.entries()</code>: omite los métodos y recorre los objetos anidados escribiendo su clave con prefijo (<code>cliente.nif</code>).</li><li>Pinta la tabla con <code>pintarTabla("#detalles", filasDeObjeto(factura))</code> y actualízala también al pulsar el botón.</li><li>Cuenta con <code>for...in</code> y <code>Object.hasOwn()</code> cuántas propiedades propias son métodos y muéstralo con <code>mostrarEstado()</code>.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Muestra también, con <code>Object.keys()</code>, cuántos datos tiene <code>estancia</code>.</td></tr><tr><th scope="row">Gimnasio</th><td>Recorre <code>socio</code> con <code>Object.entries()</code> y muestra sus datos en la consola con el formato <code>clave → valor</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td>Comprueba con <code>Object.hasOwn()</code> si el vehículo tiene <code>seguro</code> y muéstralo en el estado.</td></tr><tr><th scope="row">Autoescuela</th><td>Comprueba con <code>Object.hasOwn()</code> si el cliente tiene <code>tutor</code> y muéstralo en el estado.</td></tr><tr><th scope="row">Restaurante</th><td>Añade un objeto <code>extras</code> (por ejemplo, <code>{ pan: 1.5, agua: 2 }</code>) y suma sus importes recorriendo <code>Object.values()</code>.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>La tabla muestra una fila por dato, con prefijo en los anidados y sin ningún método.</li><li>Al pulsar el botón, la fila de unidades se actualiza.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/1.6/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 1.6</a> <a class="resource-link-btn" href="alumnado/u03/factura/1.6/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "1.6 Recorrer un objeto"</code></p>
+</div>
 <h3 id="sec1_rep">1.7. Repaso y ejercicios</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Reunir todo lo aprendido en una función <code>duplicarFactura(original, nuevoNumero)</code> que devuelva una factura independiente de la original, pendiente de pago y con sus métodos funcionando.</p></div>
 <h4>Resumen de la sección</h4>
 <div class="table-scroll" role="region" aria-label="Resumen de la sección 1" tabindex="0"><table>
 <thead>
@@ -512,24 +702,34 @@ console.log(Object.entries(producto));
 <tr><td>Recorrer las propiedades</td><td><code>Object.keys()</code>, <code>Object.values()</code> y <code>Object.entries()</code></td></tr>
 </tbody></table></div>
 <p>Para crear muchos objetos del mismo tipo con clases y herencia, continuaremos en la sección 3, después de estudiar los arrays.</p>
-<h4>Ejercicios en el laboratorio</h4>
-<p>Resuelve estos ejercicios en el laboratorio de código. Cada uno incluye pruebas automáticas que se ejecutan al pulsar «Ejecutar» e indican qué casos superas. La pista está en el enunciado de cada actividad.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-1-7">
+<p class="card-title">1.7. Implementación · Reto integrador y revisión cruzada</p>
+<p>Completa la sección 1 de tu proyecto con una función de duplicado propia de tu ámbito.</p>
+<ol><li>Escribe la función de duplicado. Como <code>structuredClone()</code> no admite funciones, separa antes los métodos de los datos: <code>const { calcularBase, calcularIva, calcularTotal, ...datos } = original;</code> (<code>...datos</code> recoge el resto de propiedades, igual que <code>...resto</code> en un array).</li><li>Copia <code>datos</code> con <code>structuredClone()</code>, cambia el número, marca la factura como no pagada y vuelve a asignar los métodos.</li><li>Crea una tercera factura con la función, modifica un dato anidado y comprueba que el original no cambia.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado (que tiene otro ámbito). Cada uno explica al otro su código y responde: ¿dónde se ve que la copia es profunda?, ¿dónde se usa <code>this</code> y quién es en cada llamada?, ¿qué dato opcional se protege con <code>?.</code>?</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td><code>repetirEstancia(original, nuevoNumero, fechaEntrada, fechaSalida)</code>.</td></tr><tr><th scope="row">Gimnasio</th><td><code>renovarCuota(original, nuevoNumero, tarifa)</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td><code>nuevaVisita(original, nuevoNumero, kilometros)</code>.</td></tr><tr><th scope="row">Autoescuela</th><td><code>nuevoBono(original, nuevoNumero, clases)</code>.</td></tr><tr><th scope="row">Restaurante</th><td><code>separarCuenta(original, nuevoNumero, comensales)</code>.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>La factura nueva calcula su propio total (<code>this</code> es la copia).</li><li>Cambiar un dato anidado de la copia no afecta al original.</li><li>Tu compañero ha podido explicar tu código con sus propias palabras.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/1.7/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 1.7</a> <a class="resource-link-btn" href="alumnado/u03/factura/1.7/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "1.7 Reto integrador"</code></p>
+</div>
+<h4>Refuerzo: ejercicios en el laboratorio</h4>
+<p>Estos ejercicios usan otro contexto (pedidos y contactos): resolverlos te ayuda a comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Cada uno incluye pruebas automáticas que se ejecutan al pulsar «Ejecutar» e indican qué casos superas. La pista está en el enunciado de cada actividad.</p>
 <div class="card" data-kind="lab" data-label="Laboratorio" id="repaso-duplicar-pedido">
-<p class="card-title">3.2. Repaso · Duplicar un pedido</p>
+<p class="card-title">1.7.1. Repaso · Duplicar un pedido</p>
 <p>Escribe una función que copie un pedido con un nuevo identificador sin que la copia comparta el cliente ni las líneas con el original.</p>
 <div class="resource-links"><a class="resource-link-btn" href="https://igarciafp.github.io/base4/?a=dwec/03-01-repaso-duplicar-pedido">Abrir el laboratorio de repaso</a></div>
 </div>
 <div class="card" data-kind="lab" data-label="Laboratorio" id="repaso-actualizar-precios">
-<p class="card-title">3.3. Repaso · Actualizar precios</p>
+<p class="card-title">1.7.2. Repaso · Actualizar precios</p>
 <p>Escribe una función que devuelva un objeto nuevo con los precios incrementados o rebajados, sin modificar el original.</p>
 <div class="resource-links"><a class="resource-link-btn" href="https://igarciafp.github.io/base4/?a=dwec/03-02-repaso-actualizar-precios">Abrir el laboratorio de repaso</a></div>
 </div>
 <div class="card" data-kind="lab" data-label="Laboratorio" id="repaso-ficha-de-contacto">
-<p class="card-title">3.4. Repaso · Ficha de contacto</p>
+<p class="card-title">1.7.3. Repaso · Ficha de contacto</p>
 <p>Escribe una función que desestructure un usuario y muestre su nombre y email, aunque falten datos.</p>
 <div class="resource-links"><a class="resource-link-btn" href="https://igarciafp.github.io/base4/?a=dwec/03-03-repaso-ficha-de-contacto">Abrir el laboratorio de repaso</a></div>
 </div>
-
 </section>
 
 <section aria-labelledby="sec2">
