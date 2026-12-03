@@ -150,13 +150,9 @@ La lista de IP está en `contenido/redes.json`, no en cada actividad. Se compara
 
 ### Pérdida de foco: comportamiento predeterminado
 
-Todas las actividades de base4, actuales y nuevas, heredan este comportamiento de `contenido/config.json`: el margen inicial para regresar tras perder foco, visibilidad o pantalla completa es de 12 segundos. Al agotarlo aparece un aviso. Al pulsar Aceptar y recuperar pantalla completa, se descuenta el 25 % del tiempo que quede en ese momento; se conservan las respuestas y se reanuda el mismo intento. Si quedan 40 minutos se descuentan 10; si quedan 20, se descuentan 5. No hay que añadir opciones al `config.json` de cada actividad para activarlo.
+Cada pérdida de foco, visibilidad o pantalla completa abre un margen de 12 segundos para regresar. Al agotarse, el mismo aviso muestra un campo de contraseña. El profesor introduce la clave diaria y pulsa Desbloquear para reanudar el intento en pantalla completa. El reloj de la actividad sigue en marcha durante el bloqueo y al finalizar su duración se entrega el trabajo.
 
-El margen completo disminuye 3 segundos tras cada penalización: 12 → 9 → 6 → 3 segundos. Si se agotan esos últimos 3 segundos, se genera la entrega automática, sin otra penalización. El descuento y el margen se conservan al recargar. El reloj normal del examen continúa contando durante los avisos.
-
-Omitir `penalizacionSalidaPorcentaje` hereda el porcentaje común, actualmente 25. Un valor explícito permite configurar una excepción: `0` conserva la entrega automática anterior al agotar el margen, y otro porcentaje cambia el descuento. Un `penalizacionSalidaMinutos` positivo explícito conserva el descuento fijo si no se ha indicado porcentaje; un porcentaje positivo explícito tiene prioridad. No añadas excepciones al generar actividades salvo indicación expresa del profesor. Un valor de minutos `0` por sí solo no desactiva la política común.
-
-Las actividades cifradas también heredan la configuración común. Sus excepciones se leen del `config.json` público, sin regenerar las preguntas cifradas. El cambio no modifica versiones de actividades, borradores, límites de intentos, entregas ni notas existentes. El motor compartido sigue utilizando las opciones de cada aplicación: base3 y los demás laboratorios conservan su configuración.
+El margen se renueva en cada incidencia. Esta política se aplica también a las actividades cifradas y a las que conservan ajustes antiguos de penalización.
 
 ### Comprobación de JavaScript al ejecutar
 

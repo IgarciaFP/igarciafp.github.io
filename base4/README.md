@@ -109,11 +109,7 @@ Abrir `http://localhost:8000/base4/?a=diw/01-01-tarjeta-de-presentacion`.
 
 El icono de pin de «Resultado» abre la vista previa en un modal redimensionable. Arrastra su esquina inferior derecha o utiliza las flechas con el control de tamaño enfocado. Esc o el botón de cierre devuelven el resultado a su posición sin recargarlo; el indicador muestra el ancho y el alto reales de la vista previa. El CSS responde al ancho del propio resultado.
 
-La política común de `contenido/config.json` se aplica por defecto a todas las actividades actuales y nuevas: `guard.returnSeconds` vale 12 y `guard.returnPenaltyPercent` vale 25. Al perder pantalla completa, visibilidad o foco se bloquea el editor y se consume el margen vigente para regresar. Si se agota, aparece un aviso; al aceptar y recuperar pantalla completa se descuenta el 25 % del tiempo restante y se conserva el mismo intento con sus respuestas. El reloj normal continúa durante el aviso.
-
-Después de cada penalización aceptada, el margen se repone con 3 segundos menos: 12 → 9 → 6 → 3. Al agotar los últimos 3 segundos se entrega automáticamente, sin otra aceptación. El descuento solo se aplica una vez por aceptación y se conserva al recargar o recuperar un borrador. El final del tiempo de trabajo sigue provocando la entrega automática. Pausar detiene el trabajo sin iniciar el margen; tras cerrar se retoma el tiempo guardado en el último borrador.
-
-No se necesitan opciones en cada actividad. Las excepciones explícitas y la compatibilidad con el descuento fijo están descritas en [Apartados y herramientas](README-apartados.md#pérdida-de-foco-comportamiento-predeterminado). El cifrado no impide heredar esta política ni exige regenerar el paquete. No cambies la versión de las actividades para activar este valor común.
+Cada pérdida de foco, visibilidad o pantalla completa abre un margen de 12 segundos para regresar. Al agotarse, el mismo aviso muestra un campo de contraseña. El profesor introduce la clave diaria y pulsa Desbloquear para reanudar el intento en pantalla completa. El reloj de la actividad sigue en marcha durante el bloqueo y al finalizar su duración se entrega el trabajo.
 
 El receptor actualizado y `profesor.html` reconocen `guardPolicy: "return-timeout"` y `finishReason: "return-timeout"`. Actualiza la implementación de Apps Script para que la hoja muestre el nuevo motivo de cierre y el contador sin «/3».
 

@@ -298,7 +298,20 @@ function clock(){
 }
 function startClock(){if(started===null)started=Date.now();clock();}
 function stopClock(at=Date.now()){elapsed=timeSpent(at);started=null;clock();}
-function applyTimePenalty(ms){elapsed+=ms;clock();}
+function dailyUnlockCode(date){
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(date);
+ const hex=type=>Number(parts.find(part=>part.type===type).value).toString(16);
+ return (hex('year')+hex('day')+hex('month')).toUpperCase();
+}
+function checkUnlockPassword(){
+ const input=$('guard-password');
+ if(input.value.trim().toUpperCase()===dailyUnlockCode(new Date(Date.now())))return true;
+ $('guard-warning-error').textContent=uiLanguage==='en'?'Incorrect unlock password.':'Contraseña de desbloqueo incorrecta.';
+ input.focus();input.select();return false;
+}
+$('guard-password').addEventListener('keydown',event=>{
+ if(event.key==='Enter'){event.preventDefault();$('guard-continue').click();}
+});
 
 // ---------------------------------------------------------------- Editor
 const editorTabs=[...document.querySelectorAll('[data-editor]')];
@@ -735,25 +748,21 @@ function afterRender(state,ctx){
   $('guard-warning-count').textContent=$('guard-count').textContent;
   $('guard-continue').textContent=tr(ctx.restoring?'resumeAction':active?'continue':'understood');
  }
- if(ctx.returnSeconds && state.pending&&state.pending!=='penalty'){
-  $('guard-warning-title').textContent=uiLanguage==='en'?'Return to full screen':'Vuelve a pantalla completa';
-  $('guard-warning-text').textContent=uiLanguage==='en'?'Click Continue in full screen before the countdown ends. This allowance is shared across the whole exam. If it runs out, your work will be submitted automatically.':'Pulsa Continuar en pantalla completa antes de que termine el tiempo. El tiempo disponible es acumulado para toda la práctica. Si se agota, se entregará automáticamente tu código.';
-  $('guard-warning-count').textContent=ctx.remainingSeconds===null?'':(uiLanguage==='en'?'Automatic submission in ':'Entrega automática en ')+ctx.remainingSeconds+' s';
-  $('guard-continue').textContent=uiLanguage==='en'?'Continue in full screen':'Continuar en pantalla completa';
-  if(ctx.returnPenaltyMinutes||ctx.returnPenaltyPercent){
-   const amount=ctx.returnPenaltyPercent?(uiLanguage==='en'?ctx.returnPenaltyPercent+'% of your remaining time':ctx.returnPenaltyPercent+' % del tiempo restante'):(uiLanguage==='en'?ctx.returnPenaltyMinutes+' minutes':ctx.returnPenaltyMinutes+' minutos');
-   $('guard-warning-text').textContent=ctx.nextReturnSeconds<=0?(uiLanguage==='en'?'Return before this final allowance runs out. When it reaches zero, your work will be submitted automatically.':'Regresa antes de que se agote este último margen. Al llegar a cero se entregará automáticamente la práctica.'):(uiLanguage==='en'?'Return before the countdown ends. Otherwise, you must accept a deduction of '+amount+' to continue.':'Regresa antes de que termine la cuenta atrás. Si se agota, tendrás que aceptar un descuento de '+amount+' para continuar.');
-   $('guard-warning-count').textContent=(uiLanguage==='en'?'Time deduction in ':'Penalización en ')+ctx.remainingSeconds+' s';
-   if(ctx.nextReturnSeconds<=0)$('guard-warning-count').textContent=(uiLanguage==='en'?'Automatic submission in ':'Entrega automática en ')+ctx.remainingSeconds+' s';
-  }
+ const passwordBox=$('guard-password-box'), passwordInput=$('guard-password');
+ const needsPassword=state.phase==='active' && state.pending==='password';
+ const english=uiLanguage==='en';
+ if(passwordBox.hidden===needsPassword){
+  passwordBox.hidden=!needsPassword;
+  passwordInput.value='';
+  $('guard-warning-error').textContent='';
+  if(needsPassword && $('guard-warning').open)passwordInput.focus();
  }
- if(state.pending==='penalty'){
-  $('guard-warning-title').textContent=uiLanguage==='en'?'Time deduction':'Descuento de tiempo';
-  const amount=ctx.returnPenaltyPercent?(uiLanguage==='en'?ctx.returnPenaltyPercent+'% of your remaining time':ctx.returnPenaltyPercent+' % del tiempo restante'):(uiLanguage==='en'?ctx.returnPenaltyMinutes+' minutes':ctx.returnPenaltyMinutes+' minutos');
-  $('guard-warning-text').textContent=uiLanguage==='en'?'The return allowance has run out. Accepting will deduct '+amount+' and return you to full screen.':'Se ha agotado el margen de regreso. Al aceptar se descontará '+amount+' y volverás a pantalla completa.';
-  $('guard-warning-count').textContent=uiLanguage==='en'?'Next return allowance: '+ctx.nextReturnSeconds+' seconds.':'Margen para la próxima incidencia: '+ctx.nextReturnSeconds+' segundos.';
-  $('guard-continue').textContent=uiLanguage==='en'?'Accept':'Aceptar';
-  if($('guard-warning-error').textContent)$('guard-warning-error').textContent=uiLanguage==='en'?'Full screen could not be restored. Click Accept again; the time deduction has not been applied yet.':'No se pudo recuperar pantalla completa. Vuelve a pulsar Aceptar; todavía no se ha aplicado el descuento.';
+ if(ctx.returnSeconds && (state.pending==='resume'||needsPassword)){
+  $('guard-warning-title').textContent=needsPassword?(english?'Unlock activity':'Desbloquear práctica'):(english?'Return to full screen':'Vuelve a pantalla completa');
+  $('guard-warning-text').textContent=needsPassword?(english?'Ask your teacher to enter the unlock password.':'Pide al profesor que introduzca la contraseña de desbloqueo.'):(english?'Return to full screen before the countdown ends.':'Vuelve a pantalla completa antes de que termine la cuenta atrás.');
+  $('guard-warning-count').textContent=needsPassword?'':(english?'Password required in ':'Se pedirá contraseña en ')+ctx.remainingSeconds+' s';
+  $('guard-password-label').textContent=english?'Unlock password':'Contraseña de desbloqueo';
+  $('guard-continue').textContent=needsPassword?(english?'Unlock':'Desbloquear'):(english?'Continue in full screen':'Continuar en pantalla completa');
  }
  // Última entrega: accesible desde la pantalla de identificación.
  $('utility-actions').hidden=loading||recoveryMode||phase!=='ready';
@@ -1164,7 +1173,7 @@ if(sectionMode){
   save:()=>{invalidate();guard.saveEdit();}
  });
 }
-guard=window.createPracticeGuard({config,browserDrafts,beforeStart,applyTimePenalty,pauseFileResult:ok=>{$('guard-action-status').textContent=tr(ok?'fileSaved':'fileError');},beforeResume:()=>ensureRegistration(),startError(error){
+guard=window.createPracticeGuard({config,browserDrafts,beforeStart,checkUnlockPassword,pauseFileResult:ok=>{$('guard-action-status').textContent=tr(ok?'fileSaved':'fileError');},beforeResume:()=>ensureRegistration(),startError(error){
  $('guard-action-status').textContent=error.message==='ATTEMPTS_EXHAUSTED'?exhaustedMessage:error.message==='ALREADY_SUBMITTED'?'Este intento ya fue entregado.':'No se pudo registrar el intento. Comprueba la conexión y vuelve a iniciar.';
 },preservePendingEdits:true,renderStartButton:renderStartIcon,deliveryPanel:true,allowSubmittedRecovery:!browserDrafts,onAttemptStart,confirmDelivery:()=>confirmActionModal('Vas a finalizar la práctica. Al aceptar no podrás volver al editor. ¿Entregar la práctica?',incompleteWarning(),true),timeSpent,timeLimitMs:()=>durationMs,validEmail,savePracticeDocument,refreshPendingParameters:()=>0,empty,sanitize,snapshot,restore,setEnabled,startClock,stopClock,downloadReport,makeReport,setReport,canStart,afterRender,confirmText,onReset,validateFinish,
  async saveBeforeReset(current){

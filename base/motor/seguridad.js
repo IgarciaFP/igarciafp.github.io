@@ -57,6 +57,7 @@
     let confirmation = null, forcedBusy = false, rerollPending = false, fileRecovery=false;
     let focusTimer = null, returnTimer = null;
     const timed = CONFIG.returnSeconds > 0;
+    const passwordGuard=typeof adapter.checkUnlockPassword==='function';
     const penaltyEnabled=!!(CONFIG.returnPenaltyMs||CONFIG.returnPenaltyPercent);
     const penaltyLabel=()=>CONFIG.returnPenaltyPercent?CONFIG.returnPenaltyPercent+' % del tiempo restante':CONFIG.returnPenaltyMs/60000+' minutos';
     const allowanceFor=count=>Math.max(0,CONFIG.returnSeconds*1000-count*3000);
@@ -117,11 +118,11 @@
         || (['active','paused'].includes(s.phase) && s.count >= CONFIG.limit)
         || !Number.isInteger(s.clipboardBlocked) || s.clipboardBlocked < 0
         || s.clipboardBlocked > 1000000
-        || ![null,'first','last','reset','resume',...(penaltyEnabled?['penalty']:[])].includes(s.pending)
+        || ![null,'first','last','reset','resume',...(passwordGuard?['password','penalty']:penaltyEnabled?['penalty']:[])].includes(s.pending)
         || !s.data || !Array.isArray(s.events)) throw new Error('Estado inválido');
       return { ...fresh(), phase: s.phase, attempt: s.attempt, count: s.count,
         ...(penaltyEnabled?{returnPenalties:Number.isSafeInteger(s.returnPenalties)&&s.returnPenalties>=0?s.returnPenalties:0}:{}),
-        pending: s.pending, returnDeadline: stamp(s.returnDeadline) ? s.returnDeadline : null,
+        pending: passwordGuard && s.pending==='penalty' ? 'password' : s.pending, returnDeadline: stamp(s.returnDeadline) ? s.returnDeadline : null,
         returnRemainingMs: Number.isFinite(s.returnRemainingMs) ? Math.max(0, Math.min(penaltyEnabled?allowanceFor(Number.isSafeInteger(s.returnPenalties)&&s.returnPenalties>=0?s.returnPenalties:0):CONFIG.returnSeconds*1000, s.returnRemainingMs)) : CONFIG.returnSeconds * 1000, clipboardBlocked: s.clipboardBlocked,
         attemptAudit:sanitizeAudit(s.attemptAudit),
         recoveries: Number.isInteger(s.recoveries)&&s.recoveries>=0&&s.recoveries<=s.count?s.recoveries:0,
@@ -283,6 +284,7 @@
         last: ['Último aviso', 'Segunda incidencia. La próxima vez se cerrará el intento y se generará una entrega con las respuestas actuales.'],
         reset: ['Intento reiniciado', 'Tercera incidencia: se han vaciado respuestas, comprobaciones e informe. Puedes comenzar un nuevo intento vacío.'],
         resume: ['Reanudar el intento', 'Se han recuperado las respuestas y el contador. El reloj sigue contando. Debes recuperar pantalla completa y foco para seguir.'],
+        password: ['Desbloquear práctica', 'Introduce la contraseña de desbloqueo.'],
         penalty: ['Descuento de tiempo', 'Se ha agotado el margen de regreso. Al aceptar se descontará '+penaltyLabel()+' y volverás a pantalla completa.']
       };
       const [title, text] = texts[state.pending];
@@ -306,7 +308,7 @@
       if(excess<0)return false;
       const deadline=Date.now()-excess;
       // Si se agotó antes el margen de regreso, conserva ese motivo.
-      if(state.returnDeadline!==null&&state.returnDeadline<deadline)return false;
+      if(!passwordGuard&&state.returnDeadline!==null&&state.returnDeadline<deadline)return false;
       clearReturnTimer();
       state.closingAt=deadline;state.closingReason='duration-limit';state.attemptAudit.finishedAt=deadline;
       adapter.stopClock(deadline);state.data=adapter.snapshot();
@@ -336,6 +338,14 @@
       if (Date.now() < state.returnDeadline) return false;
       const deadline = state.returnDeadline;
       clearReturnTimer();
+      if(passwordGuard){
+        state.pending='password';state.data=adapter.snapshot();rerollPending=false;
+        if(confirmBox.open)confirmBox.close();
+        confirmation=null;
+        log('Margen de regreso agotado. Se requiere la contraseña de desbloqueo.');
+        if(persist())render();
+        return true;
+      }
       if(penaltyEnabled&&returnAllowance()>3000){
         state.pending='penalty';state.data=adapter.snapshot();rerollPending=false;
         if(confirmBox.open)confirmBox.close();confirmation=null;
@@ -361,6 +371,7 @@
     function record(reason) {
       if (!initialized || fatal || problem || restoring || fileRecovery || state.phase !== 'active') return;
       clearTimeout(timer);
+      if (passwordGuard && (state.pending==='password' || (!state.episode && state.returnDeadline!==null))) return;
       if (!state.episode) {
         state.data = adapter.snapshot();
         state.episode = { at: Date.now(), reasons: [reason] };
@@ -368,6 +379,7 @@
         state.count++;
         log(timed ? `Incidencia ${state.count}: ${WHY[reason]}.` : `Incidencia ${state.count}/${CONFIG.limit}: ${WHY[reason]}.`);
         if (timed) {
+          if(passwordGuard)state.returnRemainingMs=CONFIG.returnSeconds*1000;
           state.pending = 'resume'; armReturnTimer();
         } else if (state.count >= CONFIG.limit) {
           state.closingAt = Date.now();state.attemptAudit.finishedAt=state.closingAt;
@@ -433,6 +445,8 @@
     }
     async function startOrResume(resume) {
       if (checkReturnDeadline() || busy || problem || !supported || fatal) return;
+      const unlocking=resume && state.pending==='password';
+      if(unlocking && !adapter.checkUnlockPassword())return false;
       const penalize=!!(resume&&penaltyEnabled&&state.pending==='penalty');
       if (!resume && (!adapter.canStart() || !['ready','reset','review'].includes(state.phase))) return;
       const recovery=resume&&(restoring||state.phase==='paused');
@@ -448,6 +462,7 @@
         // Una tercera salida durante la petición no puede revivir el intento.
         if (resume && !['active','paused'].includes(state.phase)) return;
         if(resume&&drafts)await adapter.beforeResume?.();
+        if(resume && (checkReturnDeadline() || (state.pending==='password' && !unlocking)))return false;
         if(recovery){
           state.count++;state.recoveries++;rerollPending=false;
           recordIPUnavailable('recovery');
@@ -479,12 +494,18 @@
         }
         state.pending = null; state.episode = null; restoring = false;
         clearReturnTimer();
+        if(passwordGuard)state.returnRemainingMs=CONFIG.returnSeconds*1000;
+        if(unlocking)log('Desbloqueo correcto. Se reanuda el intento.');
         if (warning.open) warning.close();
         $('guard-action-status').textContent = '';
         adapter.startClock(); state.data = adapter.snapshot();
         if(checkReturnDeadline())return false;
         return persist();
       } catch (e) {
+        if(passwordGuard && resume && state.phase==='active'){
+          $('guard-warning-error').textContent=e.message;
+          return false;
+        }
         if(penalize){
           $('guard-warning-error').textContent='No se pudo recuperar pantalla completa. Vuelve a pulsar Aceptar; todavía no se ha aplicado el descuento.';
           return false;
@@ -513,6 +534,11 @@
         if(lastRaw!==null){
           state=validate(JSON.parse(lastRaw));
           if(state.data.values.student.trim().toLowerCase()!==email)throw Error('El borrador pertenece a otro correo.');
+          if(passwordGuard && state.phase==='active' && ['resume','password'].includes(state.pending)){
+            adapter.restore(state.data);
+            if(state.pending==='resume')armReturnTimer();
+            checkReturnDeadline();persist();render();return;
+          }
           const penaltyDue=penaltyEnabled&&(state.pending==='penalty'||(state.pending==='resume'&&state.returnRemainingMs<=0));
           state.data.started=null;state.pending=null;state.returnDeadline=null;
           if(penaltyDue){
@@ -813,6 +839,7 @@
     window.addEventListener('pageshow', e => {
       if (checkReturnDeadline()) return;
       if (e.persisted && state.phase === 'active') {
+        if(passwordGuard){environment('focus');render();return;}
         restoring = true; state.pending ||= 'resume'; state.episode = null; render();
       }
     });

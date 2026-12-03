@@ -78,8 +78,6 @@
     if(settingsResponse.status===404){notFound();return;}
     if(!settingsResponse.ok)throw Error('No se pudo cargar config.json de la actividad.');
     let supplied=await settingsResponse.json();
-    const publicPenaltyMinutes=supplied?.penalizacionSalidaMinutos;
-    const publicPenaltyPercent=supplied?.penalizacionSalidaPorcentaje;
     // Omitir cifrado o usar false mantiene el acceso y la carga habituales.
     if(supplied?.cifrado!==undefined&&supplied.cifrado!==false&&
       (!supplied.cifrado||typeof supplied.cifrado!=='object'||Array.isArray(supplied.cifrado)))
@@ -89,16 +87,11 @@
       const unlocked=await window.LabCipher.unlock(supplied,common.emailDomain,async name=>{const response=await read(folder+name);return response.json();});
       encryptedBundle=unlocked.bundle;protectedFolder=folder;initialEmail=unlocked.email;
       supplied=JSON.parse(encryptedBundle.files['config.json']);
-      if(publicPenaltyMinutes!==undefined)supplied.penalizacionSalidaMinutos=publicPenaltyMinutes;
-      if(publicPenaltyPercent!==undefined){supplied.penalizacionSalidaPorcentaje=publicPenaltyPercent;supplied.penalizacionSalidaMinutos=publicPenaltyMinutes??0;}
     }
     if(!supplied||typeof supplied!=='object'||Array.isArray(supplied))throw Error('config.json de la actividad no es válido.');
     // Política común de base4: las actividades actuales y nuevas la heredan.
-    const inheritedGuard={returnSeconds:12,returnPenaltyPercent:25,returnPenaltyMinutes:0,...common.guard};
-    const inheritedPercent=supplied.penalizacionSalidaMinutos>0?0:inheritedGuard.returnPenaltyPercent;
-    const settings={guardar:false,duracion:15,entregas:1,reiniciar:false,restringirHorario:false,penalizacionSalidaMinutos:inheritedGuard.returnPenaltyMinutes,penalizacionSalidaPorcentaje:inheritedPercent,...supplied};
-    if(!Number.isFinite(settings.penalizacionSalidaMinutos)||settings.penalizacionSalidaMinutos<0||settings.penalizacionSalidaMinutos>1440)throw Error('penalizacionSalidaMinutos debe ser un número entre 0 y 1440.');
-    if(!Number.isFinite(settings.penalizacionSalidaPorcentaje)||settings.penalizacionSalidaPorcentaje<0||settings.penalizacionSalidaPorcentaje>100)throw Error('penalizacionSalidaPorcentaje debe ser un número entre 0 y 100.');
+    const inheritedGuard={returnSeconds:12,...common.guard};
+    const settings={guardar:false,duracion:15,entregas:1,reiniciar:false,restringirHorario:false,...supplied};
     if(typeof settings.guardar!=='boolean'||typeof settings.reiniciar!=='boolean'||
       !Number.isFinite(settings.duracion)||settings.duracion<=0||settings.duracion>1440||
       !Number.isSafeInteger(settings.entregas)||settings.entregas<0||
@@ -135,8 +128,7 @@
       storage:{key:store+'-v1',legacyKey:store+'-anterior-v1',recovery:store+'-ultima-entrega-v1'},
       activityTitle:name,control:{servidor:server,clave:key},
       format:{...common.format,save:id+'-SAVE'}};
-    config.guard={...inheritedGuard,returnPenaltyPercent:settings.penalizacionSalidaPorcentaje,
-      returnPenaltyMinutes:settings.penalizacionSalidaPorcentaje>0?0:settings.penalizacionSalidaMinutos};
+    config.guard=inheritedGuard;
     if(settings.usuariosPermitidos!==undefined){
       if(!Array.isArray(settings.usuariosPermitidos)||settings.usuariosPermitidos.some(user=>typeof user!=='string'||!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(user)))throw Error('Lista de usuarios inválida.');
       config.allowedUsers=settings.usuariosPermitidos.slice();
