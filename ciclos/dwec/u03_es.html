@@ -1679,10 +1679,21 @@ undefined
 
 <section aria-labelledby="sec3">
 <h2 id="sec3">3. Clases y prototipos</h2>
-<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Nuestra aplicación crea muchas líneas y facturas con la misma estructura, pero cada una se escribe a mano, las operaciones están repartidas en funciones sueltas y cualquier parte del código puede modificar las líneas sin control. Necesitamos definir <strong>una sola vez</strong> cómo se construye cada tipo de objeto, qué puede hacer y qué datos protege.</p></div>
-<p>En las secciones anteriores hemos representado facturas, líneas y productos con objetos literales y los hemos reunido en arrays. Cuando una aplicación necesita muchos objetos con la misma estructura y las mismas operaciones, conviene definir una sola vez cómo se construyen y qué pueden hacer.</p>
-<p>En esta sección veremos cómo lo resuelve JavaScript: primero con funciones constructoras y prototipos, el mecanismo del lenguaje, y después con la sintaxis <code>class</code>, que es la que utilizaremos habitualmente.</p>
-<p>Los ejemplos de cada subapartado son independientes. Ejecútalos por separado para evitar repetir declaraciones con <code>const</code> o nombres de clases.</p>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Nuestra aplicación crea muchas líneas y facturas con la misma estructura, pero cada una se escribe a mano, las operaciones están repartidas en funciones sueltas y cualquier parte del código puede cambiar las líneas sin ningún control. Necesitamos definir <strong>una sola vez</strong> cómo se construye cada tipo de objeto, qué sabe hacer y qué datos protege.</p></div>
+<h4>¿Qué problema resuelve una clase?</h4>
+<p>Hasta ahora hemos creado cada línea de factura escribiendo un objeto literal. Funciona, pero tiene tres inconvenientes:</p>
+<ul>
+<li><strong>Repetimos la estructura</strong> en cada línea, y basta un error al escribir un nombre (<code>precioUnidad</code> en lugar de <code>precioUnitario</code>) para que una línea sea distinta de las demás.</li>
+<li><strong>Las operaciones están separadas de los datos</strong>: el importe se calcula con una función suelta, <code>importeLinea(linea)</code>, en vez de ser algo que la propia línea sabe hacer.</li>
+<li><strong>No hay control</strong>: cualquier parte del código puede poner unidades negativas o añadir líneas sin validar.</li>
+</ul>
+<p>La solución es definir un <strong>molde</strong>: describimos una sola vez cómo es una línea de factura (qué datos tiene y qué sabe hacer) y después fabricamos con él todas las líneas que necesitemos. Cada objeto fabricado con el molde se llama <strong>instancia</strong>.</p>
+<p>JavaScript ofrece dos formas de crear estos moldes, y las veremos en este orden:</p>
+<ol>
+<li><strong>Funciones constructoras y prototipos</strong> (apartados 3.1 y 3.2): el mecanismo interno del lenguaje. Conviene entenderlo porque explica cómo funciona todo lo demás y porque aparece en mucho código existente.</li>
+<li><strong>Clases</strong> (apartado 3.3): una forma de escribir lo mismo más clara y cómoda. Es la que usaremos habitualmente.</li>
+</ol>
+<p>Como en las secciones anteriores, prueba los ejemplos de los apuntes de uno en uno, porque repiten nombres de variables y de clases. Tu proyecto, en cambio, sigue creciendo en el mismo <code>app.js</code>:</p>
 <div class="table-scroll" role="region" aria-label="Hilo conductor de la sección 3" tabindex="0"><table>
 <thead><tr><th>Apartado</th><th>Qué cambia en la aplicación</th><th>Problema que lo motiva</th></tr></thead>
 <tbody>
@@ -1693,9 +1704,9 @@ undefined
 </tbody></table></div>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-3-0">
 <p class="card-title">3. Implementación · Prepara la sección 3</p>
-<p>Deja tu proyecto listo para reorganizarlo con clases.</p>
+<p>Deja tu proyecto preparado para reorganizarlo con clases.</p>
 <ol>
-<li><strong>Limpia <code>app.js</code>.</strong> Quita las pruebas de consola de la sección 2 y ordena el archivo por bloques: configuración, catálogo, líneas, facturas, presentación, eventos y pintado inicial. Así sabrás dónde va cada clase.</li>
+<li><strong>Limpia <code>app.js</code>.</strong> Borra las pruebas de consola de la sección 2 y ordena el archivo por bloques: configuración, catálogo, líneas, facturas, presentación, eventos y pintado inicial. Así sabrás dónde colocar cada clase.</li>
 <li><strong>Añade al HTML una tercera ficha</strong>, justo después de <code>#oferta</code>. En el apartado 3.3 mostrará la factura especial de tu ámbito:</li>
 </ol>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;section id="especial" class="ficha ficha--oferta"&gt;&lt;h2&gt;Factura especial&lt;/h2&gt;&lt;p&gt;Sin datos.&lt;/p&gt;&lt;/section&gt;
@@ -1706,8 +1717,12 @@ undefined
 </div>
 <h3 id="sec3_1">3.1. Funciones constructoras y <code>new</code></h3>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Todas las líneas de factura tienen la misma estructura, pero las escribimos como literales o con <code>crearLinea()</code>. Definir una función constructora <code>LineaFactura</code> y crear todas las líneas con <code>new</code>.</p></div>
-<p>Un objeto literal resuelve bien un caso concreto. Si necesitamos crear muchos objetos con la misma estructura, podemos definir cómo se construyen.</p>
-<p>Una <strong>función constructora</strong> inicializa los datos de cada objeto. Por convenio, su nombre comienza con mayúscula:</p>
+<p>Un objeto literal está bien para un caso concreto. Pero si vamos a crear muchos objetos con la misma estructura, es mejor escribir una función que los construya.</p>
+<p>Una <strong>función constructora</strong> es una función normal que se encarga de rellenar los datos de cada objeto nuevo. Se reconoce por dos detalles:</p>
+<ul>
+<li>Su nombre empieza por <strong>mayúscula</strong> (<code>LineaFactura</code>, no <code>lineaFactura</code>). No es obligatorio, pero es un convenio que todo el mundo sigue para indicar «esta función se usa con <code>new</code>».</li>
+<li>Dentro, usa <code>this</code> para guardar los datos en el objeto que se está construyendo.</li>
+</ul>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function LineaFactura(concepto, unidades, precioUnitario) {
   this.concepto = concepto;
   this.unidades = unidades;
@@ -1720,25 +1735,25 @@ const linea2 = new LineaFactura("Monitor", 1, 180);
 console.log(linea1.concepto); // Teclado
 console.log(linea2.concepto); // Monitor
 </code></pre>
-<p>Para una constructora como esta, <code>new</code>:</p>
+<p>La palabra clave <code>new</code> es la que hace el trabajo. Al escribir <code>new LineaFactura("Teclado", 2, 35)</code>, JavaScript da estos cuatro pasos:</p>
 <ol>
-<li>Crea un objeto.</li>
-<li>Lo enlaza con el prototipo de la constructora.</li>
-<li>Ejecuta la función utilizando el objeto como <code>this</code>.</li>
-<li>Devuelve el objeto creado.</li>
+<li>Crea un objeto vacío.</li>
+<li>Lo enlaza con el prototipo de la constructora (en el apartado 3.2 veremos para qué sirve).</li>
+<li>Ejecuta la función con ese objeto como <code>this</code>. Así, <code>this.concepto = concepto</code> guarda el dato en el objeto nuevo.</li>
+<li>Devuelve el objeto, ya relleno. No hace falta escribir <code>return</code>.</li>
 </ol>
-<p>Cada objeto construido es una <strong>instancia</strong> y mantiene sus propios datos:</p>
+<p>Cada objeto creado así es una <strong>instancia</strong> de <code>LineaFactura</code>. Las instancias se fabrican con el mismo molde, pero son objetos independientes, cada uno con sus propios datos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">linea1.unidades = 3;
 
 console.log(linea2.unidades); // 1
 </code></pre>
-<p>Las constructoras ayudan a entender el funcionamiento del lenguaje y aparecen en código existente. Para definir tipos con datos y métodos, también disponemos de la sintaxis <code>class</code>, que estudiaremos después de los prototipos.</p>
-<p><strong>No omitas <code>new</code></strong>: una llamada normal no realiza estos pasos. En modo estricto, <code>this</code> es <code>undefined</code> y el constructor falla al intentar escribir en él. En un script clásico, <code>this</code> sería <code>window</code>: <code>LineaFactura("Teclado", 2, 35)</code> crearía las variables globales <code>concepto</code>, <code>unidades</code> y <code>precioUnitario</code> y devolvería <code>undefined</code> sin avisar.</p>
+<p><strong>No olvides <code>new</code>.</strong> Sin él, <code>LineaFactura(...)</code> es una llamada normal: no se crea ningún objeto y <code>this</code> no apunta a nada útil. En un módulo, <code>this</code> vale <code>undefined</code> y la primera línea de la función produce un <code>TypeError</code>. En un script clásico es peor: <code>this</code> sería <code>window</code>, así que <code>LineaFactura("Teclado", 2, 35)</code> crearía sin avisar las variables globales <code>concepto</code>, <code>unidades</code> y <code>precioUnitario</code>, y devolvería <code>undefined</code>.</p>
+<p>Hoy en día, para crear moldes usaremos casi siempre la sintaxis <code>class</code> (apartado 3.3). Pero entender las constructoras te ayudará a saber qué hace una clase por dentro.</p>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-3-1">
 <p class="card-title">3.1. Implementación · Líneas con constructora</p>
 <p>Define cómo se construyen las líneas de tu factura y úsalo en todo el proyecto.</p>
 <ol><li>Escribe la función constructora <code>LineaFactura(codigo, concepto, categoria, unidades, precioUnitario)</code>.</li><li>Crea las líneas iniciales de la factura con <code>new LineaFactura(...)</code>.</li><li>Reescribe <code>crearLinea(producto, unidades)</code> para que devuelva <code>new LineaFactura(...)</code>.</li><li>Deja comentada una llamada sin <code>new</code> y explica en el comentario qué error produce en un módulo.</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Crea también la constructora <code>Estancia(fechaEntrada, fechaSalida)</code> y úsala para el objeto anidado de la factura.</td></tr><tr><th scope="row">Gimnasio</th><td>Crea también la constructora <code>Socio(numeroSocio, tarifa)</code> y úsala para el objeto anidado de la factura.</td></tr><tr><th scope="row">Taller mecánico</th><td>Crea también la constructora <code>Vehiculo(matricula, modelo, kilometros)</code> y úsala para el objeto anidado de la factura.</td></tr><tr><th scope="row">Autoescuela</th><td>Crea también la constructora <code>Expediente(permiso, profesor)</code> y úsala para el objeto anidado de la factura.</td></tr><tr><th scope="row">Restaurante</th><td>Crea también la constructora <code>Mesa(numero, zona)</code> y úsala para el objeto anidado de la factura.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
 <ul><li>La página funciona exactamente igual que antes: has cambiado cómo se crean los objetos, no lo que hacen.</li><li>Las líneas añadidas desde el formulario tienen las mismas propiedades que las iniciales.</li></ul>
@@ -1746,9 +1761,14 @@ console.log(linea2.unidades); // 1
 <p>Al terminar, guarda el avance: <code>git commit -am "3.1 Constructoras"</code></p>
 </div>
 <h3 id="sec3_2">3.2. Prototipos y herencia</h3>
-<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>El importe de una línea se calcula con una función suelta, <code>importeLinea(linea)</code>. Hacer que cada línea sepa calcular su importe sin crear una función en cada objeto. Al hacerlo, el duplicado de la factura dejará de funcionar: ¿por qué?</p></div>
-<p>Si todas las líneas necesitan calcular su importe, no hace falta crear una función distinta dentro de cada objeto. Podemos compartirla mediante un <strong>prototipo</strong>.</p>
-<p>Un prototipo es otro objeto al que JavaScript recurre cuando no encuentra una propiedad en el objeto consultado.</p>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>El importe de una línea se calcula con una función suelta, <code>importeLinea(linea)</code>. Queremos que cada línea sepa calcular su importe, pero sin crear una copia de la función en cada objeto. Al hacerlo, el duplicado de la factura dejará de funcionar: ¿por qué?</p></div>
+<h4>Dónde poner los métodos</h4>
+<p>Queremos que cada línea tenga un método <code>calcularImporte()</code>. Podríamos escribirlo dentro de la constructora (<code>this.calcularImporte = function () {…}</code>), pero entonces <strong>cada línea tendría su propia copia</strong> de la misma función. Con 100 líneas, 100 funciones idénticas.</p>
+<p>La alternativa es guardar el método en un único sitio que todas las líneas compartan: el <strong>prototipo</strong>.</p>
+<h4>Qué es un prototipo</h4>
+<p>Todo objeto de JavaScript tiene un enlace oculto a otro objeto, su <strong>prototipo</strong>. Cuando pedimos una propiedad que el objeto no tiene, JavaScript no se rinde: <strong>la busca en su prototipo</strong>.</p>
+<p>Es como trabajar en una oficina: si no tienes grapadora en tu mesa, usas la del armario común. No hace falta una grapadora por mesa; basta con una compartida, y todos saben dónde buscarla.</p>
+<p>Cada función constructora tiene una propiedad <code>prototype</code>: es el «armario común» de todas las instancias que crea. Recuerda el paso 2 de <code>new</code>: cada objeto nuevo queda enlazado con <code>LineaFactura.prototype</code>. Por tanto, si guardamos allí el método, todas las líneas pueden usarlo:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function LineaFactura(concepto, unidades, precioUnitario) {
   this.concepto = concepto;
   this.unidades = unidades;
@@ -1769,8 +1789,15 @@ console.log(
   linea1.calcularImporte === linea2.calcularImporte
 ); // true: comparten la función.
 </code></pre>
-<p>Al evaluar <code>linea1.calcularImporte</code>, JavaScript busca primero en <code>linea1</code>. Como allí no encuentra el método, continúa en <code>LineaFactura.prototype</code>.</p>
-<p>La búsqueda puede continuar por más prototipos hasta llegar a <code>null</code>. Esta secuencia se denomina <strong>cadena de prototipos</strong> y permite la herencia.</p>
+<p>Dentro del método, <code>this</code> sigue siendo el objeto que lo llama (apartado 1.3): en <code>linea1.calcularImporte()</code>, <code>this</code> es <code>linea1</code>. Por eso la misma función calcula 70 para una línea y 180 para la otra.</p>
+<h4>La cadena de prototipos</h4>
+<p>Veamos paso a paso qué ocurre al escribir <code>linea1.calcularImporte</code>:</p>
+<ol>
+<li>JavaScript busca <code>calcularImporte</code> en el propio objeto <code>linea1</code>. No está: <code>linea1</code> solo tiene <code>concepto</code>, <code>unidades</code> y <code>precioUnitario</code>.</li>
+<li>Sube a su prototipo, <code>LineaFactura.prototype</code>. Allí lo encuentra y lo usa.</li>
+</ol>
+<p>Si tampoco estuviera allí, seguiría subiendo, porque los prototipos también tienen prototipo. Por encima de <code>LineaFactura.prototype</code> está <code>Object.prototype</code>, que guarda métodos comunes a todos los objetos, como <code>toString()</code>. Y por encima ya no hay nada: <code>null</code>. Si se llega a <code>null</code> sin encontrar la propiedad, el resultado es <code>undefined</code>.</p>
+<p>Esta secuencia de enlaces se llama <strong>cadena de prototipos</strong>. Es la forma en que JavaScript implementa la <strong>herencia</strong>: un objeto «hereda» todo lo que hay en los objetos situados por encima de él en la cadena.</p>
 <figure class="diagram">
 <svg viewBox="0 0 440 420" role="img" aria-labelledby="diag-proto-t diag-proto-d" xmlns="http://www.w3.org/2000/svg">
   <title id="diag-proto-t">Cadena de prototipos</title>
@@ -1807,14 +1834,18 @@ console.log(
 <figcaption>Para evaluar <code>linea1.calcularImporte</code>, JavaScript busca primero en <code>linea1</code>; como no lo encuentra, sube a <code>LineaFactura.prototype</code>. Si tampoco estuviera allí, seguiría hasta <code>null</code>.</figcaption>
 </figure>
 <h4>Propiedad propia y propiedad heredada</h4>
+<p>Ahora podemos entender una distinción que ya apareció en el apartado 1.6. Una propiedad es <strong>propia</strong> si está en el mismo objeto, y <strong>heredada</strong> si se encuentra subiendo por la cadena:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Object.hasOwn(linea1, "concepto"));        // true
 console.log(Object.hasOwn(linea1, "calcularImporte")); // false
 
 console.log("calcularImporte" in linea1); // true
 </code></pre>
-<p><code>Object.hasOwn()</code> comprueba si la propiedad pertenece directamente al objeto. <code>in</code> también tiene en cuenta las heredadas.</p>
+<ul>
+<li><code>Object.hasOwn(objeto, clave)</code> solo mira en el propio objeto: <code>calcularImporte</code> no está en <code>linea1</code>, así que da <code>false</code>.</li>
+<li>El operador <code>in</code> busca en toda la cadena: como <code>calcularImporte</code> está en el prototipo, da <code>true</code>.</li>
+</ul>
 <h4>Las copias con <code>structuredClone()</code> pierden el prototipo</h4>
-<p>En el apartado 1.2 avisamos de que <code>structuredClone()</code> no conserva los prototipos personalizados. Ahora vemos la consecuencia: la copia tiene los datos, pero no los métodos heredados.</p>
+<p>En el apartado 1.2 avisamos de que <code>structuredClone()</code> copia datos, pero no conserva el «molde» de un objeto. Ahora vemos la consecuencia: la copia tiene los datos propios, pero ha perdido el enlace con <code>LineaFactura.prototype</code>, y con él, los métodos.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const copia = structuredClone(linea1);
 
 console.log(copia.concepto);             // Teclado
@@ -1822,13 +1853,13 @@ console.log("calcularImporte" in copia); // false
 
 // copia.calcularImporte(); // TypeError: no es una función.
 </code></pre>
-<p>Por eso, al duplicar una factura, hay que volver a construir sus líneas con <code>new</code>:</p>
+<p>Esta es la razón por la que, en el reto, el duplicado de la factura deja de funcionar: sus líneas copiadas ya no saben calcular su importe. La solución es volver a fabricar cada línea con el molde, usando <code>new</code> con los datos de la copia:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">copia.lineas = copia.lineas.map(linea =&gt;
   new LineaFactura(linea.concepto, linea.unidades, linea.precioUnitario)
 );
 </code></pre>
 <h4>Crear un objeto con un prototipo concreto <span class="badge-ampliacion">Ampliación</span></h4>
-<p><code>Object.create()</code> permite elegir directamente el prototipo:</p>
+<p>No siempre hace falta una constructora para usar prototipos. <code>Object.create(prototipo)</code> crea un objeto vacío y lo enlaza directamente con el prototipo que le indiquemos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const funcionesLinea = {
   describir() {
     return `${this.concepto}: ${this.unidades} × ${this.precioUnitario} €`;
@@ -1842,26 +1873,27 @@ linea.precioUnitario = 180;
 
 console.log(linea.describir()); // Monitor: 1 × 180 €
 </code></pre>
-<p>Para consultar el prototipo utilizamos <code>Object.getPrototypeOf()</code>:</p>
+<p><code>linea</code> no tiene <code>describir()</code>, pero lo hereda de <code>funcionesLinea</code>, su prototipo. Para averiguar cuál es el prototipo de un objeto usamos <code>Object.getPrototypeOf()</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(
   Object.getPrototypeOf(linea) === funcionesLinea
 ); // true
 </code></pre>
-<p>No confundas <code>LineaFactura.prototype</code>, la propiedad de la constructora que se utiliza al crear instancias, con el enlace interno al prototipo que tiene cada instancia.</p>
+<p>Un detalle que suele confundir: <code>LineaFactura.prototype</code> <strong>no es el prototipo de la función <code>LineaFactura</code></strong>. Es el objeto que <code>new</code> asignará como prototipo a cada instancia. Es decir, <code>Object.getPrototypeOf(linea1) === LineaFactura.prototype</code> da <code>true</code>.</p>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-3-2">
 <p class="card-title">3.2. Implementación · Métodos compartidos en el prototipo</p>
 <p>Sustituye las funciones sueltas por métodos del prototipo.</p>
-<ol><li>Añade <code>LineaFactura.prototype.calcularImporte()</code> y elimina <code>importeLinea()</code>. Sustituye todas sus llamadas por <code>linea.calcularImporte()</code>.</li><li>Comprueba en la consola que dos líneas comparten la misma función y que <code>calcularImporte</code> no es una propiedad propia (<code>Object.hasOwn()</code> frente a <code>in</code>).</li><li>Abre la página: el duplicado falla. Lee el error en la consola y arréglalo reconstruyendo las líneas copiadas con <code>new</code> en tu función de duplicado.</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<ol><li>Añade el método <code>LineaFactura.prototype.calcularImporte()</code> y borra la función <code>importeLinea()</code>. Cambia todas sus llamadas por <code>linea.calcularImporte()</code>.</li><li>Comprueba en la consola que dos líneas comparten la misma función y que <code>calcularImporte</code> no es una propiedad propia: compara el resultado de <code>Object.hasOwn()</code> con el de <code>in</code>.</li><li>Abre la página: el duplicado falla. Lee el error en la consola y arréglalo en tu función de duplicado, volviendo a crear con <code>new</code> las líneas copiadas.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Añade <code>Estancia.prototype.describir()</code>, que devuelva «20/12/2026 – 23/12/2026», y muéstralo en la ficha.</td></tr><tr><th scope="row">Gimnasio</th><td>Añade <code>Socio.prototype.esTarifaReducida()</code>, que devuelva <code>true</code> si la tarifa es «mañanas», y muéstralo en la ficha.</td></tr><tr><th scope="row">Taller mecánico</th><td>Añade <code>Vehiculo.prototype.necesitaRevision()</code>, que devuelva <code>true</code> si supera los 15 000 km, y muéstralo en la ficha.</td></tr><tr><th scope="row">Autoescuela</th><td>Añade <code>Expediente.prototype.describir()</code>, que devuelva «Permiso B · profesor: …», y muéstralo en la ficha.</td></tr><tr><th scope="row">Restaurante</th><td>Añade <code>Mesa.prototype.esTerraza()</code> y, si lo es, muestra un aviso en la ficha.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
-<ul><li>El duplicado vuelve a mostrar sus importes sin errores.</li><li>Tu objeto anidado propio también se reconstruye en el duplicado: si no lo haces, su método tampoco existirá en la copia.</li></ul>
+<ul><li>El duplicado vuelve a mostrar sus importes sin errores.</li><li>Tu objeto anidado propio también se vuelve a crear con <code>new</code> en el duplicado: si no lo haces, su método tampoco existirá en la copia.</li></ul>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/3.2/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 3.2</a> <a class="resource-link-btn" href="alumnado/u03/factura/3.2/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
 <p>Al terminar, guarda el avance: <code>git commit -am "3.2 Prototipos"</code></p>
 </div>
 <h3 id="sec3_3">3.3. Clases</h3>
-<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>La lógica de las facturas está repartida en funciones sueltas y cualquier parte del código puede añadir líneas sin validar o cambiar las unidades a un valor negativo. Reorganizar la aplicación con las clases <code>LineaFactura</code> y <code>Factura</code>, proteger sus datos internos y crear una <code>FacturaRectificativa</code> que anule una factura anterior.</p></div>
-<p>Una clase reúne la inicialización y los métodos de un tipo de objeto en una definición.</p>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>La lógica de las facturas está repartida en funciones sueltas, y cualquier parte del código puede añadir líneas sin validar o poner unidades negativas. Reorganizar la aplicación con las clases <code>LineaFactura</code> y <code>Factura</code>, proteger sus datos internos y crear una <code>FacturaRectificativa</code> que anule una factura anterior.</p></div>
+<h4>La sintaxis <code>class</code></h4>
+<p>Con constructoras, el molde queda repartido en dos sitios: la función, que rellena los datos, y <code>LineaFactura.prototype</code>, donde añadimos los métodos uno a uno. Una <strong>clase</strong> reúne todo en un solo bloque:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class LineaFactura {
   constructor(concepto, unidades, precioUnitario) {
     this.concepto = concepto;
@@ -1878,10 +1910,24 @@ const linea = new LineaFactura("Teclado", 2, 35);
 
 console.log(linea.calcularImporte()); // 70
 </code></pre>
-<p><code>constructor()</code> se ejecuta al crear una instancia con <code>new</code>. Los métodos de instancia definidos así se comparten mediante el prototipo.</p>
-<p>JavaScript sigue utilizando prototipos: las clases ofrecen una sintaxis para trabajar con ese modelo. Sus métodos se ejecutan en modo estricto. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_classes">Referencia: clases, MDN</a>.</p>
+<p>Dentro de la clase hay dos tipos de piezas:</p>
+<ul>
+<li><code>constructor()</code>: hace el papel de la función constructora. Se ejecuta automáticamente cada vez que creamos una instancia con <code>new</code>.</li>
+<li>Los <strong>métodos</strong>, como <code>calcularImporte()</code>: se escriben directamente en el cuerpo de la clase, sin la palabra <code>function</code> y sin comas entre ellos. JavaScript los guarda en el prototipo, así que se comparten entre todas las instancias, igual que en el apartado 3.2.</li>
+</ul>
+<p>Esta tabla muestra la equivalencia entre las dos formas de escribir el mismo molde:</p>
+<div class="table-scroll" role="region" aria-label="Equivalencia entre constructora y clase" tabindex="0"><table>
+<thead><tr><th>Con función constructora</th><th>Con clase</th></tr></thead>
+<tbody>
+<tr><td><code>function LineaFactura(concepto, …) { this.concepto = concepto; … }</code></td><td><code>class LineaFactura { constructor(concepto, …) { this.concepto = concepto; … } }</code></td></tr>
+<tr><td><code>LineaFactura.prototype.calcularImporte = function () { … };</code></td><td><code>calcularImporte() { … }</code>, dentro de la clase</td></tr>
+<tr><td><code>new LineaFactura("Teclado", 2, 35)</code></td><td><code>new LineaFactura("Teclado", 2, 35)</code> (igual)</td></tr>
+</tbody></table></div>
+<p>Las clases no son un mecanismo nuevo: por dentro, JavaScript sigue usando prototipos. Pero son más fáciles de leer y añaden ventajas, como que su código siempre se ejecuta en modo estricto y que dan un error si olvidamos <code>new</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_classes">Referencia: clases, MDN</a>.</p>
 <h4>Campos y métodos privados</h4>
-<p>Un nombre que empieza por <code>#</code> declara un miembro <strong>privado</strong>: solo puede utilizarse dentro del cuerpo de la clase. Así protegemos datos internos que deben cambiar únicamente mediante los métodos previstos.</p>
+<p>Hasta ahora, cualquier parte del código podía cambiar los datos de un objeto. Con una clase podemos <strong>proteger</strong> los datos internos para que solo se cambien a través de los métodos que nosotros decidamos, que pueden validar los cambios.</p>
+<p>Para ello, ponemos una almohadilla <code>#</code> delante del nombre. Un miembro cuyo nombre empieza por <code>#</code> es <strong>privado</strong>: solo se puede usar dentro del cuerpo de la clase. Desde fuera, no existe.</p>
+<p>En este ejemplo, una factura guarda sus líneas en un array privado. La única forma de añadir una línea es <code>agregarLinea()</code>, que antes comprueba que sea válida (el ejemplo usa la clase <code>LineaFactura</code> anterior):</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Factura {
   #lineas = [];
 
@@ -1916,15 +1962,21 @@ console.log(Object.keys(factura));   // ["numero"]
 // factura.#lineas = [];
 // SyntaxError: #lineas solo es accesible dentro de la clase.
 </code></pre>
+<p>Fíjate en estos detalles:</p>
 <ul>
-<li>Los campos privados se declaran en el cuerpo de la clase, como <code>#lineas = []</code>.</li>
-<li>Un método privado, como <code>#esLineaValida()</code>, organiza el código interno sin formar parte de lo que ofrece la clase. <code>Number.isInteger()</code> comprueba que el valor es un número entero; lo estudiaremos en el apartado 4.2.</li>
-<li>Acceder a <code>#lineas</code> desde fuera no es un error de ejecución: es un error de sintaxis, y el archivo completo no llega a ejecutarse.</li>
-<li>No aparecen en <code>Object.keys()</code> ni en <code>JSON.stringify()</code> (sección 7), y tampoco son accesibles desde una clase derivada.</li>
+<li>Los campos privados se <strong>declaran</strong> al principio del cuerpo de la clase, como <code>#lineas = [];</code>, con su valor inicial.</li>
+<li>Los métodos también pueden ser privados, como <code>#esLineaValida()</code>. Sirven para organizar el código interno de la clase sin que formen parte de lo que se puede usar desde fuera. (<code>Number.isInteger()</code> comprueba que un valor es un número entero; lo veremos en el apartado 4.2).</li>
+<li><code>factura.lineas</code> da <code>undefined</code>, porque <code>lineas</code> y <code>#lineas</code> son nombres distintos: la almohadilla forma parte del nombre.</li>
+<li>Escribir <code>factura.#lineas</code> fuera de la clase es un <strong>error de sintaxis</strong>. Esto significa que JavaScript lo detecta al leer el archivo, antes de ejecutar nada, y no se ejecuta ninguna línea del archivo.</li>
+<li>Los miembros privados no aparecen en <code>Object.keys()</code> ni en <code>JSON.stringify()</code> (sección 7). Tampoco puede usarlos una clase derivada (lo veremos más abajo, con <code>extends</code>).</li>
 </ul>
-<p>Un nombre como <code>_lineas</code> es solo un convenio: indica que no debería usarse desde fuera, pero no lo impide. La consola de DevTools permite inspeccionar los campos privados para depurar; el código de la página, no. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_properties">Referencia: propiedades privadas, MDN</a>.</p>
+<p>Quizá encuentres código antiguo con nombres como <code>_lineas</code>. El guion bajo es solo un convenio que significa «no lo toques desde fuera», pero no impide hacerlo. La consola de DevTools sí te deja ver los campos privados para depurar; el código de la página, no. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_properties">Referencia: propiedades privadas, MDN</a>.</p>
 <h4>Getters y setters</h4>
-<p>Permiten ejecutar código al leer o asignar una propiedad. Sirven, por ejemplo, para calcular un valor o controlar una modificación.</p>
+<p>Si los datos son privados, ¿cómo los leemos y los cambiamos desde fuera? Con <strong>getters</strong> y <strong>setters</strong>: métodos que, desde fuera, <strong>se usan como si fueran propiedades</strong>.</p>
+<ul>
+<li>Un <strong>getter</strong> (<code>get</code>) se ejecuta al <strong>leer</strong> la propiedad. Lo que devuelve es el valor que obtenemos.</li>
+<li>Un <strong>setter</strong> (<code>set</code>) se ejecuta al <strong>asignar</strong> un valor a la propiedad. Recibe ese valor y decide qué hacer con él.</li>
+</ul>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class LineaFactura {
   #unidades = 0;
 
@@ -1960,16 +2012,23 @@ console.log(linea.importe);  // 105
 linea.unidades = -5;
 console.log(linea.unidades); // 3
 </code></pre>
-<p><code>#unidades</code> es un campo privado, como vimos en el apartado anterior. El setter controla los cambios y, en este ejemplo, conserva el valor anterior cuando recibe un dato no válido.</p>
-<p>Los getters y setters se utilizan <strong>como propiedades, sin paréntesis</strong>.</p>
-<p>El setter escribe en <code>this.#unidades</code>. Si escribiera en <code>this.unidades</code>, volvería a invocarse a sí mismo indefinidamente.</p>
-<p>Un getter también permite consultar un campo privado sin dejar que se modifique desde fuera. Si devuelve una copia del array, un <code>push()</code> externo no afecta a la factura:</p>
+<p>Sigamos el ejemplo:</p>
+<ul>
+<li><code>#unidades</code> guarda el valor real. Es privado, así que nadie puede cambiarlo directamente.</li>
+<li>Al leer <code>linea.unidades</code> se ejecuta <code>get unidades()</code>, que devuelve <code>#unidades</code>.</li>
+<li>Al escribir <code>linea.unidades = -5</code> se ejecuta <code>set unidades(-5)</code>. Como -5 no es un entero positivo, el setter no hace nada y se conserva el 3. Incluso el constructor usa el setter, así que una línea no puede nacer con unidades no válidas.</li>
+<li><code>importe</code> solo tiene getter: es una propiedad <strong>calculada</strong>. Se calcula en el momento de leerla, así que siempre está actualizada. Como no tiene setter, no se puede asignar.</li>
+</ul>
+<p>Recuerda: getters y setters se usan <strong>sin paréntesis</strong>. Se escribe <code>linea.importe</code>, no <code>linea.importe()</code>.</p>
+<p>Un error típico: dentro del setter hay que escribir en <code>this.#unidades</code>, no en <code>this.unidades</code>. Asignar a <code>this.unidades</code> volvería a ejecutar el propio setter, que volvería a asignar, y así sin fin, hasta que el programa falla.</p>
+<p>Un getter también sirve para dejar <strong>consultar</strong> un dato privado sin dejar <strong>cambiarlo</strong>. Por ejemplo, en la clase <code>Factura</code> podemos añadir un getter que devuelva una copia del array de líneas. Si alguien hace <code>factura.lineas.push(...)</code>, estará modificando la copia, no las líneas de la factura:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">get lineas() {
   return [...this.#lineas];
 }
 </code></pre>
 <h4>Miembros estáticos</h4>
-<p>Un miembro estático pertenece a la clase. Resulta útil para operaciones o valores comunes que no necesitan una instancia concreta.</p>
+<p>Todo lo que hemos visto hasta ahora pertenece a cada instancia: cada línea tiene sus unidades y su importe. Pero a veces un dato o una operación pertenece a la <strong>clase en general</strong>, no a un objeto concreto. Por ejemplo, el tipo de IVA es el mismo para todas las facturas.</p>
+<p>Esos miembros se marcan con <code>static</code>. Siguiendo con la comparación del molde, son del molde, no de lo que se fabrica con él:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Factura {
   static IVA = 0.21;
 
@@ -1981,8 +2040,13 @@ console.log(linea.unidades); // 3
 console.log(Factura.IVA);              // 0.21
 console.log(Factura.calcularTotal(100)); // 121
 </code></pre>
-<p>Se accede a ellos mediante <code>Factura</code>, sin crear un objeto con <code>new</code>. <code>static</code> no significa que el valor sea constante.</p>
-<p>Un uso habitual es crear instancias a partir de otros datos. Así sustituimos <code>crearLinea()</code>:</p>
+<p>Para usarlos escribimos el nombre de la clase (<code>Factura.IVA</code>), sin crear ninguna instancia. Y al revés: una instancia no los ve.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = new Factura();
+
+console.log(factura.IVA); // undefined: IVA es de la clase, no de cada factura.
+</code></pre>
+<p>Ojo: <code>static</code> no significa «constante». <code>Factura.IVA</code> se puede cambiar como cualquier otra propiedad.</p>
+<p>Un uso muy habitual de los métodos estáticos es <strong>fabricar instancias</strong> a partir de otros datos. En el proyecto, el método estático <code>desdeProducto()</code> sustituye a <code>crearLinea()</code>: recibe un producto del catálogo y devuelve una línea nueva. Este fragmento va dentro de la clase <code>LineaFactura</code> del proyecto, cuyo constructor tiene cinco parámetros:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">static desdeProducto(producto, unidades) {
   return new LineaFactura(producto.id, producto.nombre, producto.categoria, unidades, producto.precio);
 }
@@ -1990,7 +2054,8 @@ console.log(Factura.calcularTotal(100)); // 121
 // Uso: LineaFactura.desdeProducto(producto, 2)
 </code></pre>
 <h4>Herencia con <code>extends</code> y <code>super</code></h4>
-<p>La herencia permite definir una especialización de otra clase. Por ejemplo, una factura rectificativa es una factura que, además, indica qué factura anterior corrige o anula:</p>
+<p>A veces un tipo de objeto es una <strong>versión especial</strong> de otro: tiene todo lo del primero y algo más. Una factura rectificativa, por ejemplo, es una factura que, además, indica qué factura anterior corrige o anula.</p>
+<p>En lugar de repetir todo el código de <code>Factura</code>, creamos una clase que <strong>hereda</strong> de ella con <code>extends</code>. La clase nueva (derivada) recibe todo lo de la clase original (base) y añade o cambia lo que necesite:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Factura {
   constructor(numero) {
     this.numero = numero;
@@ -2020,15 +2085,20 @@ const rectificativa = new FacturaRectificativa(
 console.log(rectificativa.describir());
 // Factura R-2026-0001 · rectifica F-2026-0002
 </code></pre>
-<p><code>extends</code> establece la herencia. <code>super(...)</code> ejecuta el constructor de la clase base y debe llamarse antes de utilizar <code>this</code> en el constructor derivado. <code>super.describir()</code> reutiliza su método.</p>
-<p>También podemos redefinir un getter. Una rectificativa que anula una factura devuelve su importe, así que su base es negativa; <code>iva</code> y <code>total</code>, que se calculan a partir de <code>this.base</code>, también lo serán:</p>
+<p>Las tres piezas clave:</p>
+<ul>
+<li><code>class FacturaRectificativa extends Factura</code>: «una factura rectificativa es una factura». Hereda todos sus métodos.</li>
+<li><code>super(numero)</code>: dentro del constructor, ejecuta el constructor de la clase base, que guarda el número. Es <strong>obligatorio</strong> llamarlo antes de usar <code>this</code>; si no, se produce un error.</li>
+<li><code>super.describir()</code>: dentro de un método, llama a la versión de la clase base. Así, <code>describir()</code> de la rectificativa reutiliza el de <code>Factura</code> y le añade el final, en lugar de escribirlo todo de nuevo.</li>
+</ul>
+<p>Cuando una clase derivada escribe un método con el mismo nombre que uno de la base, decimos que lo <strong>redefine</strong>. También se pueden redefinir getters. En el proyecto, la clase <code>Factura</code> tiene un getter <code>base</code>, y sus getters <code>iva</code> y <code>total</code> se calculan a partir de él. Una rectificativa que anula una factura devuelve su importe, así que su base debe ser negativa. Basta con redefinir <code>base</code> en la clase derivada; <code>iva</code> y <code>total</code> se heredan y, como usan <code>this.base</code>, también saldrán negativos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">get base() {
   return -super.base;
 }
 </code></pre>
-<p>Utiliza herencia cuando exista una relación clara de especialización. Si un objeto simplemente <strong>contiene</strong> otro —una factura contiene líneas—, represéntalo mediante propiedades.</p>
+<p>¿Cuándo usar herencia? Pregúntate si se cumple la frase «A <strong>es un</strong> B»: una factura rectificativa <em>es una</em> factura. Si la relación es «A <strong>tiene</strong> B» (una factura <em>tiene</em> líneas), no uses herencia: guarda B en una propiedad de A.</p>
 <h4>Comprobar el tipo con <code>instanceof</code></h4>
-<p>Continuando el ejemplo anterior, <code>instanceof</code> comprueba si un objeto se ha creado con una clase o con alguna de sus derivadas:</p>
+<p>El operador <code>instanceof</code> responde a la pregunta «¿se fabricó este objeto con esta clase, o con una derivada de ella?». Continuando el ejemplo anterior:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = new Factura("F-2026-0001");
 const datos = { numero: "F-2026-0001" };
 
@@ -2037,10 +2107,10 @@ console.log(rectificativa instanceof Factura);              // true: hereda de F
 console.log(factura instanceof FacturaRectificativa);       // false
 console.log(datos instanceof Factura);                      // false
 </code></pre>
-<p><code>instanceof</code> recorre la cadena de prototipos: comprueba si <code>Factura.prototype</code> aparece en ella. Por eso <code>rectificativa</code> es también una <code>Factura</code>. En nuestra aplicación lo usamos para añadir el motivo a la ficha solo cuando la factura es rectificativa.</p>
-<p>Un objeto literal con las mismas propiedades no es una instancia: no se creó con la clase. Lo utilizaremos más adelante para comprobar si un dato recuperado es un <code>Date</code> (apartado 7.3) o si el destino de un evento es un <code>Element</code> (apartado 9.3). Para los arrays, recuerda que existe <code>Array.isArray()</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/instanceof">Referencia: <code>instanceof</code>, MDN</a>.</p>
+<p>¿Por qué <code>rectificativa instanceof Factura</code> da <code>true</code>? Porque <code>instanceof</code> recorre la cadena de prototipos del objeto y comprueba si en algún punto aparece <code>Factura.prototype</code>. Como <code>FacturaRectificativa</code> hereda de <code>Factura</code>, aparece. En nuestra aplicación lo usamos para mostrar el motivo en la ficha solo cuando la factura es rectificativa.</p>
+<p>En cambio, <code>datos</code> no es una <code>Factura</code>, aunque tenga las mismas propiedades: es un objeto literal, no se fabricó con la clase. Más adelante usaremos <code>instanceof</code> para comprobar si un dato recuperado es una fecha (<code>Date</code>, apartado 7.3) o si el destino de un evento es un elemento de la página (<code>Element</code>, apartado 9.3). Para los arrays, recuerda que es mejor <code>Array.isArray()</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/instanceof">Referencia: <code>instanceof</code>, MDN</a>.</p>
 <div class="card" data-kind="practice" data-label="Predice la salida" role="note" aria-label="Predice la salida">
-<p>¿Qué mostrará cada línea? Fíjate en que <code>Proforma</code> no declara constructor.</p>
+<p>¿Qué mostrará cada línea? Fíjate en que <code>Proforma</code> no tiene constructor.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Factura {
   constructor(numero) {
     this.numero = numero;
@@ -2071,50 +2141,55 @@ false
 true
 true
 </code></pre>
-<p>Una clase derivada sin <code>constructor</code> recibe uno implícito que pasa sus argumentos a <code>super()</code>, así que <code>numero</code> se inicializa. <code>describir()</code> no es una propiedad propia de <code>a</code>: está en <code>Proforma.prototype</code> y todas las instancias comparten la misma función. Como <code>Factura.prototype</code> aparece en la cadena de prototipos de <code>a</code>, <code>instanceof Factura</code> devuelve <code>true</code>.</p>
+<ol>
+<li>Si una clase derivada no escribe <code>constructor</code>, JavaScript le pone uno automáticamente que pasa todos los argumentos a <code>super()</code>. Por eso <code>numero</code> se guarda y <code>describir()</code> funciona.</li>
+<li><code>describir()</code> no es una propiedad propia de <code>a</code>: está en <code>Proforma.prototype</code>.</li>
+<li>Por eso todas las instancias comparten la misma función.</li>
+<li><code>Factura.prototype</code> aparece en la cadena de prototipos de <code>a</code>, así que <code>a instanceof Factura</code> es <code>true</code>.</li>
+</ol>
 </details>
 </div>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-3-3">
 <p class="card-title">3.3. Implementación · La aplicación con clases</p>
-<p>Reorganiza tu proyecto con clases. El resultado en la página es el mismo, más la ficha especial; lo que cambia es dónde vive cada operación y qué datos quedan protegidos.</p>
-<ol><li>Convierte <code>LineaFactura</code> en clase con <code>#unidades</code> privado, getter y setter que solo admita enteros positivos, el getter <code>importe</code>, el estático <code>desdeProducto()</code> y un método <code>clonar()</code>.</li><li>Crea la clase <code>Factura</code> con <code>static IVA</code>, <code>#lineas</code> privado, getter <code>lineas</code> (copia), getters <code>base</code>, <code>iva</code> y <code>total</code>, y los métodos <code>agregarLinea()</code>, <code>quitarLinea()</code>, <code>esValida()</code>, <code>duplicar()</code> y <code>describir()</code>. Añade una forma de pago privada con un setter que solo admita valores de <code>Factura.FORMAS_PAGO</code>.</li><li>Sustituye las funciones sueltas (<code>crearLinea()</code>, <code>duplicarFactura()</code>, <code>facturaValida()</code>, <code>calcularTotales()</code>) por los métodos y getters de las clases, y simplifica los manejadores de eventos.</li><li>Adapta <code>pintarResumen(selector, factura)</code>: desestructura también los getters (<code>lineas</code>, <code>base</code>, <code>iva</code>, <code>total</code>) y usa <code>describir()</code> como título.</li><li>Crea la subclase propia de tu ámbito (ver la tabla), pinta una instancia en <code>#especial</code> y usa <code>instanceof</code> en <code>pintarResumen()</code> para mostrar su dato propio.</li><li>Comprueba en la consola que la tabla de detalle ya no muestra las líneas ni la forma de pago, y explica por qué en un comentario.</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<p>Reorganiza tu proyecto con clases. La página mostrará lo mismo que antes, más la ficha especial; lo que cambia es dónde está cada operación y qué datos quedan protegidos.</p>
+<ol><li>Convierte <code>LineaFactura</code> en una clase con:<ul><li>un campo privado <code>#unidades</code>, con un getter y un setter que solo admita enteros positivos;</li><li>el getter <code>importe</code>;</li><li>el método estático <code>desdeProducto()</code>;</li><li>un método <code>clonar()</code>, que devuelva una línea nueva con los mismos datos.</li></ul></li><li>Crea la clase <code>Factura</code> con:<ul><li>el campo estático <code>IVA</code>;</li><li>un campo privado <code>#lineas</code> y un getter <code>lineas</code> que devuelva una copia;</li><li>los getters <code>base</code>, <code>iva</code> y <code>total</code>;</li><li>los métodos <code>agregarLinea()</code>, <code>quitarLinea()</code>, <code>esValida()</code>, <code>duplicar()</code> y <code>describir()</code>;</li><li>una forma de pago privada, con un setter que solo admita los valores de <code>Factura.FORMAS_PAGO</code>.</li></ul></li><li>Sustituye las funciones sueltas (<code>crearLinea()</code>, <code>duplicarFactura()</code>, <code>facturaValida()</code>, <code>calcularTotales()</code>) por los métodos y getters de las clases, y simplifica los manejadores de eventos.</li><li>Adapta <code>pintarResumen(selector, factura)</code>: desestructura también los getters (<code>lineas</code>, <code>base</code>, <code>iva</code>, <code>total</code>) y usa <code>describir()</code> como título.</li><li>Crea la subclase propia de tu ámbito (consulta la tabla), muestra una instancia en <code>#especial</code> y usa <code>instanceof</code> en <code>pintarResumen()</code> para mostrar su dato propio.</li><li>Observa que la tabla de detalle ya no muestra las líneas ni la forma de pago. Explica en un comentario por qué (pista: <code>Object.entries()</code> y los campos privados).</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td><code>FacturaAgencia extends Factura</code>: añade <code>agencia</code> y redefine <code>base</code> para restar una comisión del 10 % a <code>super.base</code>.</td></tr><tr><th scope="row">Gimnasio</th><td><code>ReciboFamiliar extends Factura</code>: añade <code>miembros</code> y redefine <code>base</code> para aplicar un 15 % de descuento a <code>super.base</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td><code>FacturaGarantia extends Factura</code>: redefine <code>base</code> para que no se cobre la mano de obra (solo suman las piezas).</td></tr><tr><th scope="row">Autoescuela</th><td><code>FacturaBono extends Factura</code>: añade <code>clasesIncluidas</code> y un getter <code>clasesPendientes</code> (incluidas menos las facturadas).</td></tr><tr><th scope="row">Restaurante</th><td><code>CuentaGrupo extends Factura</code>: añade <code>comensales</code> y un getter <code>porComensal</code> (total ÷ comensales).</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
-<ul><li><code>factura.lineas.push(...)</code> desde la consola no cambia la factura.</li><li>Asignar unidades negativas a una línea no tiene efecto.</li><li>La ficha especial muestra la subclase con su dato propio, e <code>instanceof</code> distingue las dos clases.</li></ul>
+<ul><li>Si haces <code>factura.lineas.push(...)</code> desde la consola, la factura no cambia.</li><li>Asignar unidades negativas a una línea no tiene ningún efecto.</li><li>La ficha especial muestra la subclase con su dato propio, e <code>instanceof</code> distingue las dos clases.</li></ul>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/3.3/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 3.3</a> <a class="resource-link-btn" href="alumnado/u03/factura/3.3/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
 <p>Al terminar, guarda el avance: <code>git commit -am "3.3 Clases"</code></p>
 </div>
 <h3 id="sec3_rep">3.4. Repaso y ejercicios</h3>
-<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>El catálogo es el último array al que cualquiera puede añadir productos repetidos. Reunir lo aprendido en una clase <code>Catalogo</code> que proteja sus productos, impida códigos repetidos y ofrezca búsquedas y consultas.</p></div>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>El catálogo es el último array al que cualquiera puede añadir productos, incluso repetidos. Reunir lo aprendido en una clase <code>Catalogo</code> que proteja sus productos, impida códigos repetidos y ofrezca búsquedas y consultas.</p></div>
 <h4>Resumen de la sección</h4>
 <div class="table-scroll" role="region" aria-label="Resumen de la sección 3" tabindex="0"><table>
 <thead>
-<tr><th>Necesidad</th><th>Herramienta</th></tr>
+<tr><th>Si necesitas…</th><th>Usa…</th><th>Ejemplo</th></tr>
 </thead>
 <tbody>
-<tr><td>Crear muchos objetos con la misma estructura</td><td><code>class</code> y <code>new</code></td></tr>
-<tr><td>Compartir métodos entre instancias</td><td>El prototipo (automático en las clases)</td></tr>
-<tr><td>Distinguir propiedades propias y heredadas</td><td><code>Object.hasOwn()</code> frente a <code>in</code></td></tr>
-<tr><td>Proteger datos internos</td><td>Campos y métodos privados con <code>#</code></td></tr>
-<tr><td>Calcular o controlar una propiedad</td><td><code>get</code> y <code>set</code></td></tr>
-<tr><td>Valores u operaciones de la propia clase</td><td><code>static</code></td></tr>
-<tr><td>Definir una especialización</td><td><code>extends</code> y <code>super</code></td></tr>
-<tr><td>Comprobar con qué clase se creó un objeto</td><td><code>instanceof</code></td></tr>
+<tr><td>Crear muchos objetos con la misma estructura</td><td><code>class</code> y <code>new</code></td><td><code>new LineaFactura("Teclado", 2, 35)</code></td></tr>
+<tr><td>Que todas las instancias compartan un método</td><td>El prototipo (las clases lo hacen solas)</td><td><code>calcularImporte() { … }</code> dentro de la clase</td></tr>
+<tr><td>Saber si una propiedad es propia o heredada</td><td><code>Object.hasOwn()</code> frente a <code>in</code></td><td><code>Object.hasOwn(linea, "calcularImporte")</code> → <code>false</code></td></tr>
+<tr><td>Proteger datos internos</td><td>Campos y métodos privados con <code>#</code></td><td><code>#lineas = [];</code></td></tr>
+<tr><td>Calcular una propiedad o validar sus cambios</td><td><code>get</code> y <code>set</code></td><td><code>get importe() { … }</code></td></tr>
+<tr><td>Datos u operaciones de la clase, no de cada objeto</td><td><code>static</code></td><td><code>Factura.IVA</code></td></tr>
+<tr><td>Crear una versión especial de una clase</td><td><code>extends</code> y <code>super</code></td><td><code>class FacturaRectificativa extends Factura</code></td></tr>
+<tr><td>Saber con qué clase se creó un objeto</td><td><code>instanceof</code></td><td><code>rectificativa instanceof Factura</code></td></tr>
 </tbody></table></div>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-3-4">
 <p class="card-title">3.4. Implementación · Reto integrador y revisión cruzada</p>
-<p>Encapsula el catálogo de tu ámbito en una clase.</p>
-<ol><li>Crea la clase <code>Catalogo</code> con <code>#productos</code> privado. Su constructor recibe un array y añade cada producto con <code>agregar()</code>.</li><li><code>agregar(producto)</code> devuelve <code>false</code> si el código ya existe; <code>buscar(codigo)</code> sustituye a <code>buscarProducto()</code>.</li><li>Añade los getters <code>productos</code> (copia), <code>disponibles</code> y <code>cantidad</code>, y úsalos para pintar el catálogo y el estado inicial.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado. Cada uno explica al otro: ¿qué datos son privados y por qué?, ¿qué getters son calculados?, ¿qué añade su subclase y cómo usa <code>super</code>?</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<p>Convierte el catálogo de tu ámbito en una clase que proteja sus productos.</p>
+<ol><li>Crea la clase <code>Catalogo</code> con un campo privado <code>#productos</code>. Su constructor recibe un array de productos y añade cada uno con <code>agregar()</code>.</li><li><code>agregar(producto)</code> devuelve <code>false</code> si ya existe un producto con ese código. <code>buscar(codigo)</code> sustituye a <code>buscarProducto()</code>.</li><li>Añade los getters <code>productos</code> (una copia), <code>disponibles</code> y <code>cantidad</code>, y úsalos para pintar el catálogo y el mensaje de estado inicial.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado. Cada uno explica su código al otro y responde: ¿qué datos son privados y por qué?, ¿qué getters son calculados?, ¿qué añade tu subclase y cómo usa <code>super</code>?</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Getter <code>habitacionesLibres</code>: productos de la categoría «alojamiento» con stock.</td></tr><tr><th scope="row">Gimnasio</th><td>Método <code>buscarPorCategoria(categoria)</code>, que devuelva un array.</td></tr><tr><th scope="row">Taller mecánico</th><td>Método <code>reponer(codigo, unidades)</code>, que valide las unidades con un método privado.</td></tr><tr><th scope="row">Autoescuela</th><td>Getter <code>masEconomico</code>: el producto de menor precio.</td></tr><tr><th scope="row">Restaurante</th><td>Getter <code>carta</code>: los productos agrupados por categoría con <code>Object.groupBy()</code>.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
-<ul><li>Agregar un producto con un código repetido devuelve <code>false</code> y no cambia la cantidad.</li><li>Ninguna parte del código accede al array del catálogo directamente.</li><li>Tu compañero ha podido explicar tu código con sus propias palabras.</li></ul>
+<ul><li>Agregar un producto con un código repetido devuelve <code>false</code> y no cambia la cantidad.</li><li>Ninguna parte del código accede directamente al array del catálogo.</li><li>Tu compañero ha sabido explicar tu código con sus propias palabras.</li></ul>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/3.4/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 3.4</a> <a class="resource-link-btn" href="alumnado/u03/factura/3.4/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
 <p>Al terminar, guarda el avance: <code>git commit -am "3.4 Reto integrador"</code></p>
 </div>
 <h4>Refuerzo: ejercicios</h4>
-<p>Estos ejercicios usan otro contexto (alumnado y cuentas bancarias): resolverlos sin mirar los ejemplos te ayuda a comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<p>Estos ejercicios usan otro contexto (alumnado y cuentas bancarias). Resolverlos sin mirar los ejemplos te sirve para comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Las pistas están ocultas para que decidas tú cuándo consultarlas.</p>
 <ol class="exercise-list">
 <li><p><strong>De constructora a clase.</strong> Escribe una función constructora <code>Alumno(nombre, notas)</code> con un método <code>media()</code> compartido mediante el prototipo. Después reescríbela como clase y comprueba que ambas versiones se comportan igual.</p>
 <details><summary>Pista y pruebas</summary>
