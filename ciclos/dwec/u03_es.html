@@ -5445,53 +5445,101 @@ pantallaEstrecha.addEventListener("change", () =&gt; {
 
 <section aria-labelledby="sec9">
 <h2 id="sec9">9. DOM dinámico y eventos</h2>
-<p>En una página dinámica, los elementos pueden aparecer, cambiar o desaparecer después de cargar el documento. Una lista de tareas, por ejemplo, necesita crear elementos y responder a sus botones aunque todavía no existieran al iniciar la aplicación.</p>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Hasta ahora, <code>ui.js</code> pintaba por nosotros y la factura solo se podía tocar desde el formulario. Escribiremos nuestro propio pintado y haremos que la tabla responda: botones en cada línea, filas del catálogo que se seleccionan con un clic y un aviso común cada vez que la factura cambia.</p></div>
+<p>En una página dinámica, los elementos pueden aparecer, cambiar o desaparecer después de cargar el documento. Las líneas de la factura, por ejemplo, se vuelven a crear cada vez que cambian, y sus botones deben responder aunque no existieran al iniciar la aplicación.</p>
 <p>Para organizar estas interacciones debemos comprender cómo se propagan los eventos y dónde conviene registrar sus manejadores.</p>
-<p>Los ejemplos de cada subapartado son independientes. Carga su JavaScript mediante un módulo para que se ejecute después de analizar el HTML:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;app.js&quot;&gt;&lt;/script&gt;
+<p>Seguimos cargando el JavaScript como módulo, de modo que se ejecuta después de analizar el HTML:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;script type="module" src="app.js"&gt;&lt;/script&gt;
 </code></pre>
+<div class="table-scroll" role="region" aria-label="Hilo conductor de la sección 9" tabindex="0"><table>
+<thead><tr><th>Apartado</th><th>Qué añadimos a la aplicación</th><th>Problema que lo motiva</th></tr></thead>
+<tbody>
+<tr><td>9.1</td><td>Funciones de pintado propias (adiós a <code>ui.js</code>), botón «Quitar» en cada línea y aviso de factura vacía</td><td>Para quitar una línea hay que escribir su código; el pintado es una caja negra</td></tr>
+<tr><td>9.2</td><td>Seleccionar un producto pulsando su fila y botón «+1» en el catálogo</td><td>El clic en el botón también activa el de la fila</td></tr>
+<tr><td>9.3</td><td>Un único manejador por tabla y botones «−» y «+» en cada línea</td><td>Cada pintado crea botones nuevos que necesitan su propio manejador</td></tr>
+<tr><td>9.4</td><td>Evento <code>factura:cambiada</code>, historial de cambios y regla «al menos una línea»</td><td>Cada manejador tiene que acordarse de llamar a <code>pintarFacturas()</code></td></tr>
+<tr><td>9.5</td><td>Botón «Deshacer» tras quitar una línea</td><td>Reunir todo lo aprendido</td></tr>
+</tbody></table></div>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-9-0">
+<p class="card-title">9. Implementación · Prepara la sección 9</p>
+<p>En esta sección el HTML cambia poco a poco: cada implementación indica qué elementos añadir. Ahora solo necesitas las reglas CSS de la sección, al final de <code>&lt;style&gt;</code>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-css">/* Sección 9 */
+td button { padding: .2rem .6rem; font-size: .85rem; }
+td button + button { margin-left: .25rem; }
+#catalogo tbody tr[data-codigo] { cursor: pointer; }
+#catalogo tbody tr[data-codigo]:hover { background: var(--fondo); }
+#catalogo tr.seleccionada { background: #dbeafe; }
+.pista { margin: 0 0 .5rem; color: var(--suave); font-size: .9rem; }
+.vacio { color: var(--suave); font-style: italic; }
+#historial { margin: 0; padding-left: 1.25rem; color: var(--suave); font-size: .9rem; }
+#estado button { margin-left: .5rem; padding: .2rem .7rem; }
+</code></pre>
+<p><strong>Comprueba que:</strong> la página funciona igual que al terminar la sección 8.</p>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/9.0/index.html" target="_blank" rel="noopener">Punto de partida de la tienda (9.0)</a> <a class="resource-link-btn" href="alumnado/u03/factura/9.0/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar: <code>git commit -am "9.0 Estilos de la sección 9"</code></p>
+</div>
 <h3 id="sec9_1">9.1. Crear y eliminar nodos</h3>
-<p>Hasta ahora hemos seleccionado y modificado elementos existentes. También podemos construir nuevos elementos desde JavaScript.</p>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Dejar de usar <code>ui.js</code>: escribir nuestras propias funciones de pintado, añadir a cada línea de la factura un botón «Quitar» y mostrar «La factura no tiene líneas.» cuando quede vacía.</p></div>
+<p>Hasta ahora hemos seleccionado y modificado elementos existentes. También podemos construir nuevos elementos desde JavaScript. Es lo que hacía <code>ui.js</code>; ahora lo escribimos nosotros.</p>
 <h4>Crear no significa insertar</h4>
 <p><code>document.createElement()</code> crea un elemento, pero todavía no lo incorpora a la página:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const parrafo = document.createElement(&quot;p&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const celda = document.createElement("td");
 
-parrafo.textContent = &quot;Nueva tarea&quot;;
-parrafo.classList.add(&quot;tarea&quot;);
+celda.textContent = "Teclado mecánico";
+celda.classList.add("concepto");
 </code></pre>
 <p>El objeto existe en memoria. Para mostrarlo, debemos insertarlo en el documento. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement">Referencia: <code>createElement()</code>, MDN</a>.</p>
-<h4>Crear una lista de tareas</h4>
-<p>Partimos de este HTML:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;ul id=&quot;tareas&quot;&gt;&lt;/ul&gt;
+<p>Como lo haremos muchas veces, lo agrupamos en una pequeña función:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function crearElemento(etiqueta, texto = "") {
+  const elemento = document.createElement(etiqueta);
+  elemento.textContent = texto;
+  return elemento;
+}
 </code></pre>
-<p>Podemos construir un elemento completo antes de insertarlo:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const lista = document.querySelector(&quot;#tareas&quot;);
-
-const tarea = document.createElement(&quot;li&quot;);
-tarea.dataset.id = &quot;1&quot;;
-
-const texto = document.createElement(&quot;span&quot;);
-texto.textContent = &quot;Repasar los objetos&quot;;
-
-const boton = document.createElement(&quot;button&quot;);
-boton.type = &quot;button&quot;;
-boton.textContent = &quot;Eliminar&quot;;
-boton.dataset.accion = &quot;eliminar&quot;;
-
-tarea.append(texto, &quot; &quot;, boton);
-lista.append(tarea);
+<h4>Construir una fila de la factura</h4>
+<p>Partimos de la tabla de líneas, a la que añadimos una columna de acciones:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;table id="lineas"&gt;
+  &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Nº&lt;/th&gt;&lt;th&gt;Código&lt;/th&gt;&lt;th&gt;Concepto&lt;/th&gt;&lt;th&gt;Unidades&lt;/th&gt;&lt;th&gt;Precio&lt;/th&gt;&lt;th&gt;Importe&lt;/th&gt;&lt;th&gt;Acciones&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;&lt;/tbody&gt;
+&lt;/table&gt;
 </code></pre>
-<p><code>append()</code> añade nodos o texto al final del elemento.</p>
+<p>Podemos construir una fila completa antes de insertarla:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function crearBoton(texto, accion, descripcion) {
+  const boton = crearElemento("button", texto);
+  boton.type = "button";
+  boton.dataset.accion = accion;
+  boton.setAttribute("aria-label", descripcion);
+  return boton;
+}
+
+function crearFilaLinea(linea, indice) {
+  const fila = document.createElement("tr");
+  fila.dataset.codigo = String(linea.codigo);
+
+  const valores = [indice + 1, linea.codigo, linea.concepto, linea.unidades,
+    formatearImporte(linea.precioUnitario), formatearImporte(linea.importe)];
+  for (const valor of valores) {
+    fila.append(crearElemento("td", valor));
+  }
+
+  const acciones = document.createElement("td");
+  acciones.append(crearBoton("Quitar", "quitar", `Quitar la línea ${linea.concepto}`));
+  fila.append(acciones);
+  return fila;
+}
+</code></pre>
+<p><code>append()</code> añade nodos o texto al final del elemento. <code>aria-label</code> describe el botón completo para quien usa un lector de pantalla: oirá «Quitar la línea Teclado mecánico», no solo «Quitar».</p>
 <p><code>dataset</code> permite trabajar con atributos <code>data-*</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(tarea.dataset.id); // &quot;1&quot;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fila = crearFilaLinea(factura.lineas[0], 0);
+console.log(fila.dataset.codigo); // "101"
 </code></pre>
 <p>El resultado incluye:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;li data-id=&quot;1&quot;&gt;
-  &lt;span&gt;Repasar los objetos&lt;/span&gt;
-  &lt;button type=&quot;button&quot; data-accion=&quot;eliminar&quot;&gt;Eliminar&lt;/button&gt;
-&lt;/li&gt;
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;tr data-codigo="101"&gt;
+  &lt;td&gt;1&lt;/td&gt;&lt;td&gt;101&lt;/td&gt;&lt;td&gt;Teclado mecánico&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;35,00 €&lt;/td&gt;&lt;td&gt;70,00 €&lt;/td&gt;
+  &lt;td&gt;&lt;button type="button" data-accion="quitar" aria-label="Quitar la línea Teclado mecánico"&gt;Quitar&lt;/button&gt;&lt;/td&gt;
+&lt;/tr&gt;
 </code></pre>
-<p>Los valores de <code>dataset</code> son cadenas. Si representan números, debemos convertirlos cuando lo necesitemos.</p>
+<p>Los valores de <code>dataset</code> son cadenas. Si representan números, debemos convertirlos cuando lo necesitemos: <code>Number(fila.dataset.codigo)</code>.</p>
 <h4>Elegir dónde insertar</h4>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 9" tabindex="0"><table>
 <thead>
@@ -5522,37 +5570,74 @@ lista.append(tarea);
 </tr>
 </tbody></table></div>
 <p>Insertar un nodo que ya está en el documento <strong>lo mueve</strong>, no crea una copia:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">lista.prepend(tarea); // Mueve la tarea al principio.
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const cuerpo = document.querySelector("#lineas tbody");
+cuerpo.prepend(cuerpo.lastElementChild); // Mueve la última línea al principio.
 </code></pre>
 <h4>Eliminar elementos</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">tarea.remove();
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">fila.remove();
 </code></pre>
 <p><code>remove()</code> desconecta el elemento de su padre. Si conservamos una referencia, el objeto sigue disponible y podemos volver a insertarlo.</p>
 <p>Para vaciar un contenedor:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">lista.replaceChildren();
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">cuerpo.replaceChildren();
 </code></pre>
-<p>También podemos sustituir todos sus hijos por otros:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const aviso = document.createElement(&quot;li&quot;);
-aviso.textContent = &quot;No hay tareas pendientes.&quot;;
+<p>También podemos sustituir todos sus hijos por otros. Así funciona nuestra función general para rellenar una tabla; si no hay filas, muestra un aviso en una celda que ocupa todas las columnas:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function rellenarCuerpo(selector, filas, aviso = "Sin datos.") {
+  const tabla = document.querySelector(selector);
 
-lista.replaceChildren(aviso);
+  if (filas.length === 0) {
+    const celda = crearElemento("td", aviso);
+    celda.colSpan = tabla.tHead.rows[0].cells.length;
+    celda.classList.add("vacio");
+    const fila = document.createElement("tr");
+    fila.append(celda);
+    tabla.tBodies[0].replaceChildren(fila);
+    return;
+  }
+
+  tabla.tBodies[0].replaceChildren(...filas);
+}
+
+function pintarLineas(lineas = [...factura]) {
+  rellenarCuerpo("#lineas", lineas.map(crearFilaLinea), "La factura no tiene líneas.");
+}
 </code></pre>
+<p>Con <code>rellenarCuerpo()</code> escribimos también <code>pintarTabla()</code> (una celda por valor) y <code>pintarFicha()</code> (un <code>&lt;h2&gt;</code> y un <code>&lt;dl&gt;</code>). Con ellas, la línea <code>import</code> de <code>ui.js</code> ya no es necesaria.</p>
 <h4>Texto del usuario: <code>textContent</code></h4>
-<p>Si el contenido procede de un formulario, debe incorporarse como texto:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const textoUsuario = &quot;&lt;strong&gt;Repasar&lt;/strong&gt;&quot;;
-const tarea = document.createElement(&quot;li&quot;);
+<p>Si el contenido procede de un formulario o de un JSON importado, debe incorporarse como texto:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const concepto = "&lt;strong&gt;Teclado&lt;/strong&gt;";
+const celda = document.createElement("td");
 
-tarea.textContent = textoUsuario;
+celda.textContent = concepto;
 </code></pre>
 <p>Se mostrarán literalmente las etiquetas. Con <code>innerHTML</code>, el navegador las interpretaría como HTML.</p>
 <p>Además, reconstruir un contenedor con <code>innerHTML</code> reemplaza sus descendientes: los nuevos nodos no conservan los manejadores registrados directamente en los anteriores. Utilizar métodos del DOM permite controlar qué elementos se crean, conservan o eliminan.</p>
+<h4>Un manejador para cada botón (primera versión)</h4>
+<p>Para que «Quitar» funcione, registramos un manejador en cada botón al crearlo. El código de quitar, que antes estaba en el botón del formulario, pasa a una función que usan los dos:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const quitar = crearBoton("Quitar", "quitar", `Quitar la línea ${linea.concepto}`);
+quitar.addEventListener("click", () =&gt; quitarLineaDeFactura(linea.codigo));
+acciones.append(quitar);
+</code></pre>
+<p>Funciona, pero cada vez que la factura cambia, <code>pintarLineas()</code> crea botones nuevos y registra un manejador en cada uno. En 9.3 veremos una forma mejor.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-9-1">
+<p class="card-title">9.1. Implementación · Pintado propio y botón «Quitar»</p>
+<p>Sustituye las funciones de <code>ui.js</code> por las tuyas.</p>
+<ol><li>Escribe <code>crearElemento()</code>, <code>crearBoton()</code>, <code>escribirEstado()</code>, <code>rellenarCuerpo()</code>, <code>pintarTabla()</code> y <code>pintarFicha()</code>. Quita el <code>import</code> de <code>ui.js</code> y borra el archivo.</li><li>Añade la cabecera <code>&lt;th&gt;Acciones&lt;/th&gt;</code> a tu tabla de líneas.</li><li>Escribe <code>crearFilaLinea(linea, indice)</code> con <code>data-codigo</code> y un botón «Quitar» con su <code>aria-label</code>, y reescribe <code>pintarLineas()</code> con ella.</li><li>Pasa el código de quitar a <code>quitarLineaDeFactura(codigo)</code> y llámala desde el botón del formulario y desde cada botón de fila.</li><li>Cuando no queden líneas, la tabla muestra el aviso en una celda que ocupa todas las columnas.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Aviso vacío «La estancia no tiene servicios». Las líneas de alojamiento llevan la clase <code>alojamiento</code> y se ven destacadas.</td></tr><tr><th scope="row">Gimnasio</th><td>Aviso vacío «La cuota no tiene actividades». La línea de matrícula no tiene botón «Quitar»: es obligatoria.</td></tr><tr><th scope="row">Taller mecánico</th><td>Aviso vacío «La orden no tiene trabajos». En las líneas de mano de obra, las unidades se muestran como horas («2 h»).</td></tr><tr><th scope="row">Autoescuela</th><td>Aviso vacío «La matrícula no tiene clases». La tasa de examen de la DGT no tiene botón «Quitar».</td></tr><tr><th scope="row">Restaurante</th><td>Aviso vacío «La comanda está vacía». Bajo el nombre de cada plato, un <code>&lt;small&gt;</code> creado con <code>createElement()</code> muestra sus alérgenos.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>La página se ve igual que antes sin <code>ui.js</code>, y la consola no muestra errores.</li><li>Cada línea se quita con su botón y, al quitar la última, aparece el aviso.</li><li>Si importas una línea con el concepto <code>&lt;b&gt;pan&lt;/b&gt;</code>, se ve literalmente, sin negrita.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/9.1/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 9.1</a> <a class="resource-link-btn" href="alumnado/u03/factura/9.1/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "9.1 Crear y eliminar nodos"</code></p>
+</div>
 <h3 id="sec9_2">9.2. Propagación: burbujeo, captura y <code>stopPropagation()</code></h3>
-<h4>Si pulsamos un botón dentro de una tarjeta, ¿también hemos pulsado la tarjeta?</h4>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Al pulsar una fila del catálogo, el producto queda seleccionado: su código pasa al formulario y la fila se resalta. Cada fila tendrá además un botón «+1» que añade una unidad directamente. Una pista que invita a pulsar las filas desaparecerá tras el primer clic.</p></div>
+<h4>Si pulsamos un botón dentro de una fila, ¿también hemos pulsado la fila?</h4>
 <p>Un evento puede recorrer los antecesores del elemento donde se produjo. Por eso, una pulsación puede activar manejadores registrados en distintos niveles del documento.</p>
-<p>Consideremos este HTML:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;div id=&quot;panel&quot;&gt;
-  &lt;button id=&quot;accion&quot; type=&quot;button&quot;&gt;Pulsar&lt;/button&gt;
-&lt;/div&gt;
+<p>Cada fila del catálogo tendrá este aspecto:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;tr data-codigo="101"&gt;
+  &lt;td&gt;101&lt;/td&gt;&lt;td&gt;Teclado mecánico&lt;/td&gt;&lt;td&gt;periféricos&lt;/td&gt;&lt;td&gt;35,00 €&lt;/td&gt;&lt;td&gt;8&lt;/td&gt;
+  &lt;td&gt;&lt;button type="button" data-accion="sumar" aria-label="Añadir una unidad de Teclado mecánico"&gt;+1&lt;/button&gt;&lt;/td&gt;
+&lt;/tr&gt;
 </code></pre>
 <h4>Las fases del recorrido</h4>
 <p>Para un evento como <code>click</code>, distinguimos:</p>
@@ -5564,7 +5649,7 @@ tarea.textContent = textoUsuario;
 <figure class="diagram">
 <svg viewBox="0 0 440 330" role="img" aria-labelledby="diag-prop-t diag-prop-d" xmlns="http://www.w3.org/2000/svg">
   <title id="diag-prop-t">Fases de propagación de un evento click</title>
-  <desc id="diag-prop-d">Al pulsar el botón, el evento recorre el árbol del documento en tres fases. Primero la captura: desciende desde document, pasando por html, body y div con id panel, hasta el botón. Después el destino: se ejecutan los manejadores del botón. Por último el burbujeo: el evento asciende desde el botón hasta document.</desc>
+  <desc id="diag-prop-d">Al pulsar el botón «+1» de una fila del catálogo, el evento recorre el árbol del documento en tres fases. Primero la captura: desciende desde document, pasando por html, body, la tabla y la fila del producto, hasta el botón «+1». Después el destino: se ejecutan los manejadores del botón. Por último el burbujeo: el evento asciende desde el botón hasta document.</desc>
   <defs><marker id="diag-prop-mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1e3a8a"/></marker><marker id="diag-prop-mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c2410c"/></marker></defs>
   <rect x="150" y="18" width="140" height="36" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
   <text x="220" y="41" text-anchor="middle" style="font-family:'Fira Code',monospace;font-size:15px;" fill="#0f172a">document</text>
@@ -5575,10 +5660,10 @@ tarea.textContent = textoUsuario;
   <text x="220" y="149" text-anchor="middle" style="font-family:'Fira Code',monospace;font-size:15px;" fill="#0f172a">body</text>
   <line x1="220" y1="108" x2="220" y2="126" stroke="#94a3b8" stroke-width="1.5"/>
   <rect x="150" y="180" width="140" height="36" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-  <text x="220" y="203" text-anchor="middle" style="font-family:'Fira Code',monospace;font-size:15px;" fill="#0f172a">div#panel</text>
+  <text x="220" y="203" text-anchor="middle" style="font-family:'Fira Code',monospace;font-size:15px;" fill="#0f172a">tr (fila)</text>
   <line x1="220" y1="162" x2="220" y2="180" stroke="#94a3b8" stroke-width="1.5"/>
   <rect x="150" y="234" width="140" height="36" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="2.5"/>
-  <text x="220" y="257" text-anchor="middle" style="font-family:'Fira Code',monospace;font-size:15px;font-weight:700" fill="#047857">button#accion</text>
+  <text x="220" y="257" text-anchor="middle" style="font-family:'Fira Code',monospace;font-size:15px;font-weight:700" fill="#047857">button «+1»</text>
   <line x1="220" y1="216" x2="220" y2="234" stroke="#94a3b8" stroke-width="1.5"/>
   <line x1="120" y1="30" x2="120" y2="244" stroke="#1e3a8a" stroke-width="3" marker-end="url(#diag-prop-mk)"/>
   <line x1="320" y1="244" x2="320" y2="30" stroke="#c2410c" stroke-width="3" marker-end="url(#diag-prop-mp)"/>
@@ -5589,59 +5674,58 @@ tarea.textContent = textoUsuario;
   <text x="220" y="300" text-anchor="middle" style="font-family:'Inter',sans-serif;font-size:15px;font-weight:700" fill="#047857">2. Destino</text>
   <text x="220" y="320" text-anchor="middle" style="font-family:'Inter',sans-serif;font-size:13px" fill="#475569">manejadores del elemento pulsado</text>
 </svg>
-<figcaption>Recorrido de un <code>click</code> sobre el botón del ejemplo. Los manejadores registrados con <code>addEventListener()</code> escuchan por defecto en el burbujeo; con <code>{ capture: true }</code>, en la captura.</figcaption>
+<figcaption>Recorrido de un <code>click</code> sobre el botón «+1» de una fila del catálogo (entre body y la fila están también la tabla y su tbody). Los manejadores registrados con <code>addEventListener()</code> escuchan por defecto en el burbujeo; con <code>{ capture: true }</code>, en la captura.</figcaption>
 </figure>
-<p>Por defecto, los manejadores de los antecesores registrados con <code>addEventListener()</code> escuchan durante el burbujeo:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const panel = document.querySelector(&quot;#panel&quot;);
-const boton = document.querySelector(&quot;#accion&quot;);
-
-panel.addEventListener(&quot;click&quot;, () =&gt; {
-  console.log(&quot;Panel&quot;);
+<p>Por defecto, los manejadores de los antecesores registrados con <code>addEventListener()</code> escuchan durante el burbujeo. Al crear cada fila registramos dos:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">fila.addEventListener("click", () =&gt; {
+  console.log("Fila");
+  seleccionarProducto(producto.id);
 });
 
-boton.addEventListener(&quot;click&quot;, () =&gt; {
-  console.log(&quot;Botón&quot;);
+sumar.addEventListener("click", () =&gt; {
+  console.log("Botón");
+  anadirUnidad(producto.id, sumar);
 });
 </code></pre>
-<p>Al pulsar el botón, aparece:</p>
+<p>Al pulsar «+1», aparece:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">Botón
-Panel
+Fila
 </code></pre>
-<p>El segundo manejador se ejecuta porque el evento burbujea hasta el panel.</p>
+<p>El segundo manejador se ejecuta porque el evento burbujea hasta la fila: la unidad se añade, pero además el producto queda seleccionado, y eso no es lo que queríamos.</p>
 <h4>Escuchar durante la captura <span class="badge-ampliacion">Ampliación</span></h4>
 <p>Utilizamos la opción <code>capture: true</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">panel.addEventListener(&quot;click&quot;, () =&gt; {
-  console.log(&quot;Panel: captura&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">fila.addEventListener("click", () =&gt; {
+  console.log("Fila: captura");
 }, { capture: true });
 </code></pre>
 <p>Junto con los manejadores anteriores, el orden será:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">Panel: captura
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-text">Fila: captura
 Botón
-Panel
+Fila
 </code></pre>
 <p>La captura resulta útil cuando necesitamos observar un evento antes de que llegue al destino. En la mayoría de las interacciones habituales utilizaremos el comportamiento predeterminado. <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling">Referencia: propagación de eventos, MDN</a>.</p>
 <h4>Diferenciar <code>target</code> y <code>currentTarget</code></h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">panel.addEventListener(&quot;click&quot;, (evento) =&gt; {
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">fila.addEventListener("click", (evento) =&gt; {
   console.log(evento.target);
   console.log(evento.currentTarget);
 });
 </code></pre>
-<p>En este ejemplo, al pulsar el botón:</p>
+<p>En este ejemplo, al pulsar «+1»:</p>
 <ul>
 <li><code>target</code> identifica el elemento donde se originó el evento: el botón.</li>
-<li><code>currentTarget</code> identifica el elemento cuyo manejador se está ejecutando: el panel.</li>
+<li><code>currentTarget</code> identifica el elemento cuyo manejador se está ejecutando: la fila.</li>
 </ul>
-<p>Si el botón contiene un <code>&lt;span&gt;</code> y pulsamos sobre él, <code>target</code> puede ser ese <code>&lt;span&gt;</code>.</p>
+<p>Si pulsamos sobre el nombre del producto, <code>target</code> es su <code>&lt;td&gt;</code>, y <code>currentTarget</code> sigue siendo la fila.</p>
 <h4>Detener la propagación</h4>
 <p>Podemos impedir que el evento continúe hacia otros elementos:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">boton.addEventListener(&quot;click&quot;, (evento) =&gt; {
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">sumar.addEventListener("click", (evento) =&gt; {
   evento.stopPropagation();
-  console.log(&quot;Se ha pulsado el botón&quot;);
+  anadirUnidad(producto.id, sumar);
 });
 </code></pre>
-<p>Este ejemplo es una alternativa al manejador anterior del botón. Evita que el clic llegue al manejador de burbujeo del panel. No deshace los manejadores de captura que ya se hayan ejecutado.</p>
+<p>Este manejador sustituye al anterior del botón. Evita que el clic llegue al manejador de burbujeo de la fila. No deshace los manejadores de captura que ya se hayan ejecutado.</p>
 <p><code>stopPropagation()</code> tampoco impide que se ejecuten otros manejadores del mismo evento registrados en el mismo elemento. Para detener también los siguientes manejadores de ese elemento existe <code>stopImmediatePropagation()</code>.</p>
-<p>No detengas la propagación por costumbre: otros componentes pueden necesitar observar el evento.</p>
+<p>No detengas la propagación por costumbre: otros componentes pueden necesitar observar el evento. En nuestra aplicación ya ocurre: la pista que registraremos en la tabla (más abajo) no se entera de los clics en «+1».</p>
 <h4>Propagación y comportamiento predeterminado son distintos</h4>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 9" tabindex="0"><table>
 <thead>
@@ -5663,7 +5747,7 @@ Panel
 <td>Detiene los siguientes manejadores del mismo elemento y la propagación</td>
 </tr>
 </tbody></table></div>
-<p>Por ejemplo, detener la propagación de un clic en un enlace no evita por sí mismo la navegación. Para eso se utiliza <code>preventDefault()</code>.</p>
+<p>Por ejemplo, detener la propagación de un clic en un enlace no evita por sí mismo la navegación. Para eso se utiliza <code>preventDefault()</code>, como hacemos desde la sección 4 en el <code>submit</code> del formulario.</p>
 <h4>No todos los eventos burbujean</h4>
 <p><code>click</code> y <code>input</code> burbujean. <code>focus</code> y <code>blur</code> no lo hacen; para observar cambios de foco desde un antecesor podemos utilizar <code>focusin</code> y <code>focusout</code>, que sí burbujean, o escuchar durante la captura.</p>
 <div class="card" data-kind="practice" data-label="Predice la salida" role="note" aria-label="Predice la salida">
@@ -5697,132 +5781,183 @@ Botón 2
 </details>
 </div>
 <h4>Controlar la duración de los manejadores</h4>
-<p>Podemos registrar una acción que se ejecute una sola vez:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">boton.addEventListener(&quot;click&quot;, () =&gt; {
-  console.log(&quot;Primer clic&quot;);
+<p>Podemos registrar una acción que se ejecute una sola vez. Añadimos una pista sobre la tabla del catálogo:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;p id="pista-catalogo" class="pista"&gt;Pulsa una fila para seleccionar el producto, o «+1» para añadir una unidad.&lt;/p&gt;
+</code></pre>
+<p>y la retiramos con el primer clic en la tabla:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">document.querySelector("#catalogo").addEventListener("click", () =&gt; {
+  document.querySelector("#pista-catalogo").remove();
 }, { once: true });
 </code></pre>
+<p>Tras ejecutarse, el manejador se retira solo: el segundo clic no intenta borrar una pista que ya no existe.</p>
 <p>Para eliminar manualmente un manejador necesitamos conservar la misma función:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function informar() {
-  console.log(&quot;Clic registrado&quot;);
+  console.log("Clic en el catálogo");
 }
 
-boton.addEventListener(&quot;click&quot;, informar);
+tablaCatalogo.addEventListener("click", informar);
 
 // Cuando deje de ser necesario:
-boton.removeEventListener(&quot;click&quot;, informar);
+tablaCatalogo.removeEventListener("click", informar);
 </code></pre>
 <p>Una función nueva, aunque tenga el mismo código, no elimina la anterior. Al retirar el manejador también debe coincidir la opción de captura con la utilizada al registrarlo. <a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener">Referencia: <code>addEventListener()</code>, MDN</a>.</p>
 <h4>Retirar varios manejadores con <code>AbortController</code> <span class="badge-ampliacion">Ampliación</span></h4>
-<p>Cuando una parte de la interfaz registra varios manejadores y después deja de utilizarse, podemos asociarlos a una misma <strong>señal</strong> y retirarlos todos a la vez:</p>
+<p>Cuando una parte de la interfaz registra varios manejadores y después deja de utilizarse, podemos asociarlos a una misma <strong>señal</strong> y retirarlos todos a la vez. Por ejemplo, un modo de edición rápida del catálogo:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const controlador = new AbortController();
 const { signal } = controlador;
 
-boton.addEventListener(&quot;click&quot;, () =&gt; {
-  console.log(&quot;Clic&quot;);
+tablaCatalogo.addEventListener("click", () =&gt; {
+  console.log("Clic en el catálogo");
 }, { signal });
 
-window.addEventListener(&quot;keydown&quot;, (evento) =&gt; {
+window.addEventListener("keydown", (evento) =&gt; {
   console.log(`Tecla: ${evento.key}`);
 }, { signal });
 
-// Cuando esa parte de la interfaz deja de utilizarse:
+// Al salir del modo de edición:
 controlador.abort();
 </code></pre>
 <p><code>abort()</code> retira todos los manejadores registrados con esa señal. No necesitamos conservar cada función, por lo que también sirve con funciones flecha. Una señal abortada no puede reutilizarse: para registrar de nuevo los manejadores, creamos otro <code>AbortController</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController">Referencia: <code>AbortController</code>, MDN</a>.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-9-2">
+<p class="card-title">9.2. Implementación · Seleccionar con un clic y botón «+1»</p>
+<p>Haz que el catálogo de tu ámbito responda a los clics.</p>
+<ol><li>Añade <code>&lt;th&gt;Acciones&lt;/th&gt;</code> a la tabla del catálogo y la pista <code>#pista-catalogo</code> justo encima.</li><li>Escribe <code>crearFilaProducto(producto)</code> con <code>data-codigo</code>, la clase <code>seleccionada</code> si es el producto elegido y un botón «+1».</li><li>Escribe <code>seleccionarProducto(codigo)</code>: copia el código al formulario, resalta solo esa fila, lleva el foco al campo de unidades e informa en el estado. Escribe <code>anadirUnidad(codigo)</code>.</li><li>Registra en cada fila y en cada botón su manejador. Comprueba en la consola el orden «Botón, Fila» y corrígelo con <code>stopPropagation()</code>.</li><li>Haz desaparecer la pista con <code>{ once: true }</code>.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>El botón dice «+1 noche» y solo aparece en las habitaciones.</td></tr><tr><th scope="row">Gimnasio</th><td>Una actividad sin plazas tiene su botón «+1» desactivado (<code>disabled</code>) y, al pulsar su fila, el estado indica «Sin plazas».</td></tr><tr><th scope="row">Taller mecánico</th><td>Al seleccionar una pieza, el estado muestra también su referencia del fabricante.</td></tr><tr><th scope="row">Autoescuela</th><td>Las tasas no tienen botón «+1»: solo se pueden añadir una vez.</td></tr><tr><th scope="row">Restaurante</th><td>La pista dice «Pulsa un plato para elegirlo» y, al seleccionarlo, el campo de unidades muestra la etiqueta «Raciones».</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Pulsar una fila copia su código y la resalta; pulsar otra quita el resaltado de la primera.</li><li>Pulsar «+1» añade una unidad <em>sin</em> seleccionar la fila.</li><li>Si el primer clic es en «+1», la pista no desaparece: lo impide <code>stopPropagation()</code>. Lo resolveremos en 9.3.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/9.2/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 9.2</a> <a class="resource-link-btn" href="alumnado/u03/factura/9.2/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "9.2 Propagación"</code></p>
+</div>
 <h3 id="sec9_3">9.3. Delegación de eventos</h3>
-<p>Si una lista contiene muchos botones, podríamos registrar un manejador en cada uno. Sin embargo, los botones que añadamos después necesitarían su propio registro.</p>
-<p>La <strong>delegación de eventos</strong> consiste en registrar un manejador en un antecesor estable y utilizar el destino del evento para decidir qué elemento atender.</p>
-<h4>Un manejador para toda la lista</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;ul id=&quot;tareas&quot;&gt;
-  &lt;li data-id=&quot;1&quot;&gt;
-    &lt;span&gt;Repasar objetos&lt;/span&gt;
-    &lt;button type=&quot;button&quot; data-accion=&quot;eliminar&quot;&gt;
-      &lt;span&gt;Eliminar&lt;/span&gt;
-    &lt;/button&gt;
-  &lt;/li&gt;
-
-  &lt;li data-id=&quot;2&quot;&gt;
-    &lt;span&gt;Practicar arrays&lt;/span&gt;
-    &lt;button type=&quot;button&quot; data-accion=&quot;eliminar&quot;&gt;
-      &lt;span&gt;Eliminar&lt;/span&gt;
-    &lt;/button&gt;
-  &lt;/li&gt;
-&lt;/ul&gt;
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Sustituir todos los manejadores de filas y botones por uno solo en cada tabla, sin <code>stopPropagation()</code>, y añadir a cada línea de la factura los botones «−» y «+» para cambiar sus unidades.</p></div>
+<p>Cada vez que la factura cambia, <code>pintarLineas()</code> crea filas nuevas, y con ellas botones nuevos que necesitan su propio registro. Con el catálogo ocurre lo mismo al filtrar.</p>
+<p>La <strong>delegación de eventos</strong> consiste en registrar un manejador en un antecesor estable y utilizar el destino del evento para decidir qué elemento atender. Las filas cambian; la tabla permanece.</p>
+<h4>Un manejador para toda la tabla</h4>
+<p>Cada línea tiene ahora tres botones, que se distinguen por <code>data-accion</code>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;tr data-codigo="101"&gt;
+  &lt;td&gt;1&lt;/td&gt;&lt;td&gt;101&lt;/td&gt;&lt;td&gt;Teclado mecánico&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;35,00 €&lt;/td&gt;&lt;td&gt;70,00 €&lt;/td&gt;
+  &lt;td&gt;
+    &lt;button type="button" data-accion="restar" aria-label="Quitar una unidad de Teclado mecánico"&gt;−&lt;/button&gt;
+    &lt;button type="button" data-accion="sumar" aria-label="Añadir una unidad de Teclado mecánico"&gt;+&lt;/button&gt;
+    &lt;button type="button" data-accion="quitar" aria-label="Quitar la línea Teclado mecánico"&gt;Quitar&lt;/button&gt;
+  &lt;/td&gt;
+&lt;/tr&gt;
 </code></pre>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const lista = document.querySelector(&quot;#tareas&quot;);
+<p>Ninguno tiene manejador propio. Los atiende la tabla:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const tablaLineas = document.querySelector("#lineas");
 
-lista.addEventListener(&quot;click&quot;, (evento) =&gt; {
+tablaLineas.addEventListener("click", (evento) =&gt; {
   if (!(evento.target instanceof Element)) {
     return;
   }
 
-  const boton = evento.target.closest(
-    &#39;button[data-accion=&quot;eliminar&quot;]&#39;
-  );
+  const boton = evento.target.closest("button[data-accion]");
 
-  if (boton === null || !lista.contains(boton)) {
+  if (boton === null || !tablaLineas.contains(boton)) {
     return;
   }
 
-  const tarea = boton.closest(&quot;li[data-id]&quot;);
+  const fila = boton.closest("tr[data-codigo]");
+  const codigo = Number(fila.dataset.codigo);
 
-  if (tarea === null || tarea.parentElement !== lista) {
-    return;
+  if (boton.dataset.accion === "sumar") {
+    cambiarUnidades(codigo, 1, boton);
+  } else if (boton.dataset.accion === "restar") {
+    cambiarUnidades(codigo, -1, boton);
+  } else if (boton.dataset.accion === "quitar") {
+    quitarLineaDeFactura(codigo, boton);
   }
-
-  tarea.remove();
 });
 </code></pre>
-<p>El manejador realiza cuatro comprobaciones:</p>
+<p>El manejador realiza estas comprobaciones:</p>
 <ol>
 <li>El destino permite utilizar métodos de elementos: <code>instanceof Element</code> comprueba que es un elemento del DOM (vimos <code>instanceof</code> en el apartado 3.3).</li>
-<li>El clic procede de un botón de eliminar o de alguno de sus descendientes.</li>
-<li>El botón pertenece a la lista.</li>
-<li>La tarea es un hijo directo de esta lista.</li>
+<li>El clic procede de un botón con <code>data-accion</code> o de alguno de sus descendientes.</li>
+<li>El botón pertenece a esta tabla.</li>
+<li>La fila del botón indica, con <code>data-codigo</code>, a qué línea afecta. Como <code>dataset</code> devuelve cadenas, el código se convierte con <code>Number()</code>.</li>
 </ol>
+<p><code>cambiarUnidades()</code> modifica la línea; si se resta la última unidad, la quita:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function cambiarUnidades(codigo, cambio, origen) {
+  const linea = factura.lineas.find(linea =&gt; linea.codigo === codigo);
+  const nuevas = linea.unidades + cambio;
+
+  if (nuevas &lt; 1) {
+    quitarLineaDeFactura(codigo, origen);
+    return;
+  }
+
+  linea.unidades = nuevas;
+  pintarFacturas();
+  mostrarEstado(`«${linea.concepto}»: ${nuevas} unidades. ${estadoValidez()}`);
+}
+</code></pre>
 <h4>Por qué utilizamos <code>closest()</code></h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">evento.target.closest(&#39;button[data-accion=&quot;eliminar&quot;]&#39;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">evento.target.closest("button[data-accion]");
 </code></pre>
 <p><code>closest()</code> comprueba el propio elemento y después sus antecesores hasta encontrar una coincidencia.</p>
-<p>Así, el código funciona tanto si pulsamos el botón como si pulsamos el <code>&lt;span&gt;</code> que contiene. Comprobar únicamente <code>evento.target.tagName === &quot;BUTTON&quot;</code> no cubriría el segundo caso.</p>
-<h4>También funciona con elementos nuevos</h4>
-<p>Después de registrar el manejador anterior, podemos añadir una tarea:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const tarea = document.createElement(&quot;li&quot;);
-tarea.dataset.id = &quot;3&quot;;
+<p>Así, el código funciona tanto si pulsamos el botón como si pulsamos un elemento que contenga (un icono o un <code>&lt;span&gt;</code>, por ejemplo). Comprobar únicamente <code>evento.target.tagName === &quot;BUTTON&quot;</code> no cubriría el segundo caso.</p>
+<h4>Fila y botón en el mismo manejador, sin <code>stopPropagation()</code></h4>
+<p>En el catálogo, primero miramos si el clic viene del botón «+1» y, en ese caso, terminamos con <code>return</code>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const tablaCatalogo = document.querySelector("#catalogo");
 
-const texto = document.createElement(&quot;span&quot;);
-texto.textContent = &quot;Practicar eventos&quot;;
+tablaCatalogo.addEventListener("click", (evento) =&gt; {
+  if (!(evento.target instanceof Element)) {
+    return;
+  }
 
-const boton = document.createElement(&quot;button&quot;);
-boton.type = &quot;button&quot;;
-boton.dataset.accion = &quot;eliminar&quot;;
-boton.textContent = &quot;Eliminar&quot;;
+  const fila = evento.target.closest("tr[data-codigo]");
+  if (fila === null || !tablaCatalogo.contains(fila)) {
+    return; // Clic en la cabecera o en el aviso de «ningún producto».
+  }
 
-tarea.append(texto, &quot; &quot;, boton);
-lista.append(tarea);
+  const codigo = Number(fila.dataset.codigo);
+
+  if (evento.target.closest('button[data-accion="sumar"]') !== null) {
+    anadirUnidad(codigo, evento.target);
+    return;
+  }
+
+  seleccionarProducto(codigo);
+});
 </code></pre>
-<p>No necesitamos registrar otro manejador. El clic del nuevo botón también burbujea hasta <code>lista</code>.</p>
-<p>La delegación sigue funcionando mientras conservemos el contenedor donde registramos el manejador. Si sustituimos la propia lista por otro nodo, debemos registrar el manejador en la nueva lista o delegar desde un antecesor que permanezca.</p>
+<p>El evento sigue burbujeando con normalidad, así que la pista con <code>{ once: true }</code> ya desaparece también con el primer «+1».</p>
+<h4>También funciona con elementos nuevos</h4>
+<p>Después de registrar los manejadores, añadimos una línea desde el formulario o filtramos el catálogo: <code>rellenarCuerpo()</code> sustituye las filas del <code>&lt;tbody&gt;</code>, pero no la tabla.</p>
+<p>No necesitamos registrar otro manejador. El clic de los botones nuevos también burbujea hasta la tabla.</p>
+<p>La delegación sigue funcionando mientras conservemos el contenedor donde registramos el manejador. Si sustituimos la propia tabla por otro nodo, debemos registrar el manejador en la nueva tabla o delegar desde un antecesor que permanezca.</p>
 <h4>La interfaz y los datos deben mantenerse sincronizados</h4>
-<p>En el ejemplo, la tarea existe únicamente en el DOM. Si también tenemos un array de tareas, eliminar el elemento visual no modifica ese array.</p>
-<p>En ese caso, debemos identificar la tarea mediante <code>data-id</code>, actualizar los datos y reflejar el cambio en la interfaz.</p>
+<p>Si solo hiciéramos <code>fila.remove()</code>, la línea desaparecería de la pantalla, pero seguiría en la factura: el total, el ticket y el JSON no cambiarían.</p>
+<p>Por eso identificamos la línea mediante <code>data-codigo</code>, actualizamos los datos (<code>factura.quitarLinea()</code>) y reflejamos el cambio en la interfaz volviendo a pintar.</p>
 <h4>Cuándo delegar</h4>
-<p>La delegación resulta especialmente útil en listas, tablas o menús con elementos que se crean y eliminan.</p>
-<p>Para un botón único y estable, un manejador directo suele ser suficiente. Elige un contenedor cercano a los elementos que gestiona: no es necesario delegar todos los clics de la aplicación en <code>document</code>.</p>
+<p>La delegación resulta especialmente útil en listas, tablas o menús con elementos que se crean y eliminan, como nuestras líneas y el catálogo filtrado.</p>
+<p>Para un botón único y estable, como «Exportar», un manejador directo suele ser suficiente. Elige un contenedor cercano a los elementos que gestiona: no es necesario delegar todos los clics de la aplicación en <code>document</code>.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-9-3">
+<p class="card-title">9.3. Implementación · Un manejador por tabla</p>
+<p>Sustituye los manejadores individuales por delegación.</p>
+<ol><li>Borra los <code>addEventListener()</code> de <code>crearFilaLinea()</code> y <code>crearFilaProducto()</code>, y el <code>stopPropagation()</code>.</li><li>Añade a cada línea los botones «−» y «+» con su <code>data-accion</code> y su <code>aria-label</code>.</li><li>Registra un único manejador en la tabla de líneas que, según <code>data-accion</code>, llame a <code>cambiarUnidades()</code> o a <code>quitarLineaDeFactura()</code>.</li><li>Registra un único manejador en la tabla del catálogo que distinga el botón «+1» del resto de la fila.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>El «−» de una habitación no puede bajar de 1 noche: en su lugar, el estado lo explica.</td></tr><tr><th scope="row">Gimnasio</th><td>Un botón «Pausar» (<code>data-accion="pausar"</code>) alterna la clase <code>pausada</code> de la actividad sin quitarla.</td></tr><tr><th scope="row">Taller mecánico</th><td>Un botón «Garantía» deja a 0 € el precio de esa pieza.</td></tr><tr><th scope="row">Autoescuela</th><td>El «+» de las clases prácticas suma de 5 en 5 (bono de clases).</td></tr><tr><th scope="row">Restaurante</th><td>Un botón «Servido» marca el plato con la clase <code>servido</code>.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Los botones funcionan también en las líneas añadidas después de cargar la página y en el catálogo filtrado.</li><li>Al restar la última unidad, la línea se quita.</li><li>En el código no queda ningún <code>stopPropagation()</code> y la pista desaparece también con el primer «+1».</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/9.3/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 9.3</a> <a class="resource-link-btn" href="alumnado/u03/factura/9.3/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "9.3 Delegación de eventos"</code></p>
+</div>
 <h3 id="sec9_4">9.4. Eventos personalizados</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Cada manejador que cambia la factura llama a <code>pintarFacturas()</code>: si mañana queremos hacer algo más tras cada cambio, habrá que tocarlos todos. En su lugar, cada cambio se anunciará con un evento <code>factura:cambiada</code>. Lo aprovecharemos para pintar, para un historial de los últimos cambios y para impedir que se quite la última línea.</p></div>
 <p>Los eventos del navegador describen acciones como <code>click</code>, <code>input</code> o <code>submit</code>. Una aplicación también puede necesitar comunicar sucesos propios:</p>
 <ul>
-<li>Se ha añadido una tarea.</li>
-<li>Se ha actualizado un carrito.</li>
-<li>Se ha cambiado una preferencia.</li>
+<li>Se ha añadido una línea a la factura.</li>
+<li>Han cambiado las unidades o el total.</li>
+<li>Se ha importado una factura.</li>
 </ul>
 <p>Un <strong>evento personalizado</strong> permite anunciar un suceso para que otras partes del programa reaccionen sin que el emisor tenga que llamar directamente a todas ellas.</p>
 <h4>Crear un evento con datos</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const evento = new CustomEvent(&quot;tarea:creada&quot;, {
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const evento = new CustomEvent("factura:cambiada", {
   detail: {
-    id: 1,
-    titulo: &quot;Repasar objetos&quot;
+    motivo: "Añadido «Monitor 27 pulgadas» ×1",
+    lineas: 3,
+    total: 326.7
   },
   bubbles: true
 });
@@ -5831,111 +5966,108 @@ lista.append(tarea);
 <p><code>detail</code> contiene los datos asociados. <code>bubbles: true</code> permite que el evento se propague hacia los antecesores del nodo donde lo emitimos.</p>
 <p>Los eventos personalizados no burbujean por defecto. <a href="https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent/CustomEvent">Referencia: <code>CustomEvent</code>, MDN</a>.</p>
 <h4>Escuchar antes de emitir</h4>
-<p>Partimos de este HTML:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;section id=&quot;gestor&quot;&gt;
-  &lt;h2&gt;Tareas&lt;/h2&gt;
-  &lt;ul id=&quot;tareas&quot;&gt;&lt;/ul&gt;
-  &lt;p id=&quot;estado&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
-&lt;/section&gt;
+<p>Añadimos a la página una lista para el historial:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;section class="ficha"&gt;
+      &lt;h2&gt;Últimos cambios&lt;/h2&gt;
+      &lt;ol id="historial"&gt;&lt;/ol&gt;
+    &lt;/section&gt;
 </code></pre>
-<p>Registramos un manejador en la sección:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const gestor = document.querySelector(&quot;#gestor&quot;);
-const lista = document.querySelector(&quot;#tareas&quot;);
-const estado = document.querySelector(&quot;#estado&quot;);
+<p>Los cambios pueden originarse en cualquier parte de la página, así que registramos los manejadores en <code>document</code>, el antecesor común de todos:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">document.addEventListener("factura:cambiada", () =&gt; {
+  pintarFacturas();
+});
 
-gestor.addEventListener(&quot;tarea:creada&quot;, (evento) =&gt; {
-  estado.textContent = `Añadida: ${evento.detail.titulo}`;
+const historial = document.querySelector("#historial");
+
+document.addEventListener("factura:cambiada", (evento) =&gt; {
+  const { motivo, lineas, total } = evento.detail;
+  const textoLineas = lineas === 1 ? "1 línea" : `${lineas} líneas`;
+  const entrada = crearElemento("li", `${FORMATO_HORA.format(ahoraActual())} · ${motivo} · ${textoLineas} · ${formatearImporte(total)}`);
+  historial.prepend(entrada); // El más reciente, arriba.
+
+  while (historial.children.length &gt; 5) {
+    historial.lastElementChild.remove();
+  }
 });
 </code></pre>
-<p>Después podemos crear tareas y anunciar el resultado:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let siguienteId = 1;
-
-function crearTarea(titulo) {
-  const texto = titulo.trim();
-
-  if (texto === &quot;&quot;) {
-    return;
-  }
-
-  const id = siguienteId++;
-
-  const tarea = document.createElement(&quot;li&quot;);
-  tarea.dataset.id = String(id);
-  tarea.textContent = texto;
-
-  lista.append(tarea);
-
-  tarea.dispatchEvent(new CustomEvent(&quot;tarea:creada&quot;, {
-    detail: { id, titulo: texto },
+<p>Después, cada cambio se anuncia desde el elemento donde se originó:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function anunciarCambio(origen, motivo) {
+  origen.dispatchEvent(new CustomEvent("factura:cambiada", {
+    detail: { motivo, lineas: factura.lineas.length, total: factura.total },
     bubbles: true
   }));
 }
 
-crearTarea(&quot;Repasar objetos&quot;);
+// En el submit del formulario, en lugar de pintarFacturas():
+factura.agregarLinea(producto, unidades);
+anunciarCambio(formLinea, `Añadido «${producto.nombre}» ×${unidades}`);
 </code></pre>
-<p>La tarea se inserta antes de emitir el evento. Así, el evento puede recorrer sus antecesores hasta llegar a <code>gestor</code>.</p>
-<p><code>crearTarea()</code> se ocupa de crear y anunciar. El manejador de la sección decide cómo actualizar el mensaje.</p>
-<p>Podemos registrar otros manejadores del mismo evento sin cambiar la función que crea las tareas.</p>
+<p>El elemento de origen ya está en el documento cuando emitimos el evento. Así, el evento puede recorrer sus antecesores hasta llegar a <code>document</code>.</p>
+<p>Los manejadores que cambian la factura se ocupan de cambiarla y anunciarlo. Los manejadores de <code>document</code> deciden cómo reflejarlo.</p>
+<p>Podemos registrar otros manejadores del mismo evento sin cambiar ninguna de las funciones que modifican la factura: el historial es el segundo, y no ha hecho falta tocar el formulario, los botones ni la importación.</p>
 <h4><code>dispatchEvent()</code> ejecuta los manejadores de forma síncrona</h4>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">gestor.addEventListener(&quot;prueba&quot;, () =&gt; {
-  console.log(&quot;B&quot;);
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">document.addEventListener("prueba", () =&gt; {
+  console.log("B");
 });
 
-console.log(&quot;A&quot;);
-gestor.dispatchEvent(new CustomEvent(&quot;prueba&quot;));
-console.log(&quot;C&quot;);
+console.log("A");
+document.dispatchEvent(new CustomEvent("prueba"));
+console.log("C");
 
 // A
 // B
 // C
 </code></pre>
-<p>Los manejadores se ejecutan antes de que continúe la instrucción posterior a <code>dispatchEvent()</code>. Esto es diferente de programar una función con <code>setTimeout()</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent">Referencia: <code>dispatchEvent()</code>, MDN</a>.</p>
+<p>Los manejadores se ejecutan antes de que continúe la instrucción posterior a <code>dispatchEvent()</code>. Por eso, tras <code>anunciarCambio()</code> la tabla ya está pintada. Esto es diferente de programar una función con <code>setTimeout()</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent">Referencia: <code>dispatchEvent()</code>, MDN</a>.</p>
+<p>Por la misma razón, el botón «Quitar» puede emitir el evento aunque el pintado lo vaya a sustituir: el recorrido del evento se decide al emitirlo.</p>
 <h4>Solicitar una acción que pueda cancelarse <span class="badge-ampliacion">Ampliación</span></h4>
-<p>Un evento puede anunciar algo que ya ha ocurrido o solicitar una acción que todavía podemos impedir.</p>
+<p>Un evento puede anunciar algo que ya ha ocurrido o solicitar una acción que todavía podemos impedir. Nuestra regla de negocio: una factura necesita al menos una línea.</p>
 <p>Para permitir la cancelación, utilizamos <code>cancelable: true</code>:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">gestor.addEventListener(&quot;tarea:antes-de-eliminar&quot;, (evento) =&gt; {
-  if (evento.detail.protegida) {
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">document.addEventListener("factura:antes-de-quitar", (evento) =&gt; {
+  if (evento.detail.lineas === 1) {
     evento.preventDefault();
-    estado.textContent = &quot;La tarea está protegida.&quot;;
+    mostrarEstado("Una factura debe tener al menos una línea: añade otra antes de quitar esta.");
   }
 });
 </code></pre>
 <p>La función que emite el evento debe comprobar el resultado:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function eliminarTarea(tarea, protegida) {
-  const permitido = tarea.dispatchEvent(
-    new CustomEvent(&quot;tarea:antes-de-eliminar&quot;, {
-      detail: {
-        id: tarea.dataset.id,
-        protegida
-      },
-      bubbles: true,
-      cancelable: true
-    })
-  );
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function quitarLineaDeFactura(codigo, origen) {
+  const permitido = origen.dispatchEvent(new CustomEvent("factura:antes-de-quitar", {
+    detail: { codigo, lineas: factura.lineas.length },
+    bubbles: true,
+    cancelable: true
+  }));
 
   if (!permitido) {
     return;
   }
 
-  tarea.remove();
+  const quitada = factura.quitarLinea(codigo);
+  // ...
 }
 </code></pre>
 <p>Si un manejador cancela el evento mediante <code>preventDefault()</code>, <code>dispatchEvent()</code> devuelve <code>false</code>.</p>
-<p><strong>Cancelar el evento no deshace una operación realizada ni detiene automáticamente nuestra función.</strong> En este ejemplo, la eliminación se evita porque comprobamos <code>permitido</code> antes de llamar a <code>remove()</code>.</p>
-<p>Podemos probarlo sobre una tarea existente:</p>
-<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const tarea = lista.querySelector(&quot;li&quot;);
-
-if (tarea !== null) {
-  eliminarTarea(tarea, true); // El manejador impide la eliminación.
-}
-</code></pre>
+<p><strong>Cancelar el evento no deshace una operación realizada ni detiene automáticamente nuestra función.</strong> En este ejemplo, la eliminación se evita porque comprobamos <code>permitido</code> antes de llamar a <code>quitarLinea()</code>.</p>
+<p>Podemos probarlo con la factura reducida a una sola línea: su botón «Quitar» (o su «−» con 1 unidad) no hace nada salvo mostrar el aviso.</p>
 <h4>Los datos de <code>detail</code> no se copian automáticamente</h4>
-<p>Si incluimos un objeto existente, los manejadores reciben una referencia a ese objeto. Modificar sus propiedades puede afectar a quien lo emitió.</p>
-<p>Por eso conviene comunicar únicamente los datos necesarios y tratar el contenido recibido como información del evento.</p>
+<p>Si incluimos un objeto existente, por ejemplo la propia <code>factura</code>, los manejadores reciben una referencia a ese objeto. Modificar sus propiedades puede afectar a quien lo emitió.</p>
+<p>Por eso <code>anunciarCambio()</code> comunica únicamente los datos necesarios (el motivo, el número de líneas y el total, todos primitivos) y los manejadores tratan el contenido recibido como información del evento.</p>
 <h4>Elegir entre una función y un evento</h4>
-<p>Utiliza una llamada directa cuando una parte del programa necesita ejecutar una operación concreta y obtener su resultado.</p>
+<p>Utiliza una llamada directa cuando una parte del programa necesita ejecutar una operación concreta y obtener su resultado: <code>factura.quitarLinea()</code> devuelve la línea quitada.</p>
 <p>Utiliza un evento personalizado cuando una parte anuncia un suceso y otras pueden reaccionar de forma independiente. El evento expresa lo ocurrido; cada manejador decide qué hacer con esa información.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-9-4">
+<p class="card-title">9.4. Implementación · Anunciar los cambios de la factura</p>
+<p>Haz que cada cambio se anuncie y que otros reaccionen.</p>
+<ol><li>Escribe <code>anunciarCambio(origen, motivo)</code> y sustituye por ella cada llamada a <code>pintarFacturas()</code> de los manejadores (formulario, pedido rápido, importar, recalcular, botones de las tablas). <code>pintarFacturas()</code> solo se sigue llamando al iniciar.</li><li>Registra en <code>document</code> un manejador de <code>factura:cambiada</code> que pinte.</li><li>Añade la sección del historial y un segundo manejador que mantenga las cinco últimas entradas con <code>prepend()</code> y <code>remove()</code>.</li><li>Haz que <code>quitarLineaDeFactura(codigo, origen)</code> emita antes el evento cancelable <code>factura:antes-de-quitar</code> y registra la regla «al menos una línea».</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Un tercer manejador de <code>factura:cambiada</code> avisa en el estado cuando el total supera 1000 €.</td></tr><tr><th scope="row">Gimnasio</th><td>Un manejador de <code>factura:antes-de-quitar</code> impide quitar la cuota mensual.</td></tr><tr><th scope="row">Taller mecánico</th><td>Un tercer manejador de <code>factura:cambiada</code> muestra en el pie las horas totales de mano de obra.</td></tr><tr><th scope="row">Autoescuela</th><td>Un manejador de <code>factura:antes-de-quitar</code> impide quitar la tasa de examen si ya está pagada.</td></tr><tr><th scope="row">Restaurante</th><td>Un manejador de <code>factura:antes-de-quitar</code> impide quitar un plato marcado como servido.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Todas las acciones siguen actualizando la página, y cada una añade una entrada al historial (como máximo cinco).</li><li>Has añadido el historial sin modificar las funciones que cambian la factura.</li><li>Con una sola línea, «Quitar» muestra el aviso y la línea sigue ahí.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/9.4/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 9.4</a> <a class="resource-link-btn" href="alumnado/u03/factura/9.4/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "9.4 Eventos personalizados"</code></p>
+</div>
 <h3 id="sec9_rep">9.5. Repaso y ejercicios</h3>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Al quitar una línea, junto al mensaje de estado aparecerá un botón «Deshacer» que la devuelve a su posición. El botón desaparece con el mensaje, a los diez segundos.</p></div>
 <h4>Resumen de la sección</h4>
 <div class="table-scroll" role="region" aria-label="Resumen de la sección 9" tabindex="0"><table>
 <thead>
@@ -5953,8 +6085,19 @@ if (tarea !== null) {
 <tr><td>Retirar manejadores</td><td><code>removeEventListener()</code> o <code>AbortController</code></td></tr>
 <tr><td>Anunciar un suceso propio</td><td><code>CustomEvent</code> y <code>dispatchEvent()</code></td></tr>
 </tbody></table></div>
-<h4>Ejercicios</h4>
-<p>Resuélvelos sin mirar los ejemplos y comprueba tu solución con las pruebas indicadas. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<div class="card" data-kind="activity" data-label="Implementación" id="impl-9-5">
+<p class="card-title">9.5. Implementación · Reto integrador: deshacer la última línea quitada</p>
+<p>Combina la creación de nodos, los manejadores de un solo uso, los temporizadores y los eventos personalizados.</p>
+<ol><li>Añade a la factura el método <code>restaurarLinea(linea, indice)</code>: vuelve a insertar la línea en su posición con <code>splice()</code> o, si mientras tanto se ha añadido otra con el mismo código, suma las unidades.</li><li>En <code>quitarLineaDeFactura()</code>, guarda la posición de la línea antes de quitarla y muestra el mensaje durante 10 segundos.</li><li>Escribe <code>ofrecerDeshacer(linea, indice)</code>: crea el botón, regístrale un manejador con <code>{ once: true }</code> que restaure la línea y anuncie el cambio, e insértalo con <code>append()</code> en <code>#estado</code>.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado. Cada uno explica al otro: ¿por qué el botón «Deshacer» desaparece solo?, ¿por qué los manejadores de <code>factura:cambiada</code> están en <code>document</code> y no en <code>main</code>?, ¿qué pasaría sin <code>{ once: true }</code> con un doble clic?</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>«Deshacer» también aparece tras el botón «Quitar extras», que quita a la vez todos los servicios extra, y los restaura todos.</td></tr><tr><th scope="row">Gimnasio</th><td>Además del botón, la tecla <kbd>Escape</kbd> deshace la última eliminación mientras se ve el mensaje.</td></tr><tr><th scope="row">Taller mecánico</th><td>Al deshacer, la pieza recupera también su estado de garantía.</td></tr><tr><th scope="row">Autoescuela</th><td>No se ofrece «Deshacer» al quitar una tasa: <code>ofrecerDeshacer()</code> no crea el botón para ese tipo de línea.</td></tr><tr><th scope="row">Restaurante</th><td>Cada plato quitado deja en el historial su propio botón «Deshacer», atendido por delegación desde <code>#historial</code>.</td></tr></tbody></table></div>
+<p><strong>Comprueba que:</strong></p>
+<ul><li>Al quitar una línea aparece «Deshacer»; al pulsarlo, la línea vuelve a su posición y el historial lo registra.</li><li>Pasados diez segundos, el mensaje y el botón desaparecen.</li><li>Tu compañero ha podido explicar tu código con sus propias palabras.</li></ul>
+<div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/9.5/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 9.5</a> <a class="resource-link-btn" href="alumnado/u03/factura/9.5/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
+<p>Al terminar, guarda el avance: <code>git commit -am "9.5 Reto integrador"</code></p>
+</div>
+<h4>Refuerzo: ejercicios</h4>
+<p>Estos ejercicios usan otro contexto (una lista de la compra): resolverlos sin mirar los ejemplos te ayuda a comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
 <ol class="exercise-list">
 <li><p><strong>Lista de la compra.</strong> Crea un formulario con un campo de texto y una lista. Al enviarlo, añade un elemento con el texto y un botón <em>Eliminar</em>. Los productos se guardan también en un array, que debe coincidir siempre con lo que se ve. Cuando la lista quede vacía, muestra «No hay productos».</p>
 <details><summary>Pista y pruebas</summary>
