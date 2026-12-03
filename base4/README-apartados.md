@@ -93,6 +93,8 @@ Los identificadores permiten recuperar la respuesta de cada pregunta aunque se c
 
 ## Test: cuatro alternativas
 
+Para crear un cuestionario con opciones de respuesta, usa el tipo `test`. Base4 baraja las preguntas de cada apartado y las cuatro opciones de cada pregunta al iniciar cada intento, también cuando el alumno repite. La presentación se mantiene al navegar, cambiar de idioma o reanudar el intento. Asigna un ID estable a cada pregunta y conserva la correspondencia de las opciones entre idiomas. Redacta las alternativas de forma independiente de su posición (evita, por ejemplo, «a y c son correctas»).
+
 Cada pregunta tiene exactamente cuatro alternativas distintas y admite una única selección. Se puede cambiar de opción o usar el control de borrado para dejarla sin responder.
 
 ```json

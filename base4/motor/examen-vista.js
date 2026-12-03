@@ -12,7 +12,6 @@ window.createSectionView=function(sections,hooks){
    const controls=[...fields.querySelectorAll('[data-question]')].filter(el=>el.dataset.question===q.id);
    next.values[s.id][q.id]=q.format==='gaps'?model.gapAnswer(controls.map(el=>el.value)):s.type==='test'?controls.find(el=>el.checked)?.value||'':controls[0]?.value||'';
   }
-  next.presentationSeed=hooks.presentationSeed?.()||state.presentationSeed;
   state=model.sanitize(sections,next);return structuredClone(state);
  }
  const hasNext=()=>sections.findIndex(s=>s.id===state.active)<sections.length-1;
@@ -46,7 +45,7 @@ window.createSectionView=function(sections,hooks){
   });pre.append(line);box.append(pre);
  }
  function render(){
-  const s=active();state.presentationSeed=hooks.presentationSeed?.()||state.presentationSeed;state=model.sanitize(sections,state);
+  const s=active();state=model.sanitize(sections,state);
   $('activity-text').innerHTML=s.statement;$('section-heading').textContent=s.title+(Number.isFinite(s.points)?' · '+pointsText(s.points):'');$('section-heading').tabIndex=-1;nav.hidden=sections.length===1;
   nav.replaceChildren(...sections.map(section=>{const button=document.createElement('button');button.type='button';button.textContent=section.title;button.setAttribute('aria-current',String(section.id===s.id));button.disabled=!enabled;button.addEventListener('click',()=>navigate(section.id));return button;}));
   web.hidden=s.type!=='webcode';fields.hidden=s.type==='webcode';fields.disabled=!enabled;fields.replaceChildren();
@@ -82,7 +81,12 @@ window.createSectionView=function(sections,hooks){
   try{capture();$('section-status').textContent='';hooks.save();}catch(error){render();$('section-status').textContent=error.message;}
  }
  fields.addEventListener('input',edited);fields.addEventListener('change',edited);
- return {hasNext,next,snapshot:capture,restore(data){state=model.sanitize(sections,data);render();},
+ return {hasNext,next,snapshot:capture,
+  startAttempt(attemptId){
+   if(!sections.some(section=>section.type==='test'))return;
+   state.presentationSeed=attemptId;
+   render();
+  },restore(data){state=model.sanitize(sections,data);render();},
   enabled(value){enabled=value;fields.disabled=!value;for(const button of nav.querySelectorAll('button'))button.disabled=!value;},
   isAnswer:el=>fields.contains(el)&&el.matches('[data-question]'),isWeb:()=>active().type==='webcode',
   acceptCode(){try{capture();$('section-status').textContent='';return true;}catch(error){render();$('section-status').textContent=error.message;return false;}},answers:()=>model.pack(sections,capture()),render};

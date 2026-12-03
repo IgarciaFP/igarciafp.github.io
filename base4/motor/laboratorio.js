@@ -239,6 +239,7 @@ const randomHex=bytes=>Array.from(crypto.getRandomValues(new Uint8Array(bytes)),
 function onAttemptStart(){
  const cached=cachedOpportunity();
  attempt={id:randomHex(16),token:randomHex(32),number:cached.used+1,limit:cached.limit,registered:false};
+ sectionView?.startAttempt(attempt.id);
  initialEnvelopePromise=null;registrationPromise=null;panelEntered=false;deliveryComplete=false;lastDelivery=null;
  ++opportunitySerial;clearTimeout(opportunityTimer);
  if(fileMode){attempt.registered=true;saveOpportunity($('student').value.trim().toLowerCase(),attempt.number);return;}
@@ -1163,7 +1164,6 @@ toolbox=window.LabTools?.init(config.tools,{language:()=>uiLanguage,copyText:tex
 if(sectionMode){
  sectionView=window.createSectionView(sections,{
   language:()=>uiLanguage,
-  presentationSeed:()=>[$('student').value.trim().toLowerCase(),config.activity,config.version].join('|'),
   clearClipboard:()=>clipboard?.clear({gesture:true}),
   changed:syncFinishAction,
   canEdit:()=>!!guard?.canEdit(),
