@@ -2212,13 +2212,14 @@ true
 <section aria-labelledby="sec4">
 <h2 id="sec4">4. Tipos primitivos y sus objetos</h2>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Nuestra aplicación trabaja continuamente con números y textos: importes, unidades, números de factura, NIF o búsquedas. Pero los importes muestran decimales extraños, el formulario acepta datos erróneos y los textos se escriben a mano. Necesitamos <strong>convertir, comprobar, calcular y presentar</strong> números y textos correctamente.</p></div>
-<p>En una página web trabajamos continuamente con números y textos: precios, cantidades, nombres, contraseñas o búsquedas. JavaScript proporciona operaciones para comprobarlos, transformarlos y mostrarlos.</p>
-<p>Antes de utilizarlas, debemos resolver una aparente contradicción: <strong>si una cadena es un valor primitivo, ¿por qué podemos llamar a sus métodos?</strong></p>
+<p>Casi todos los datos de una aplicación web son <strong>números</strong> o <strong>textos</strong>: precios, unidades, nombres, NIF, lo que el usuario escribe en un buscador… En esta sección aprenderás a hacer cuatro cosas con ellos: <strong>convertirlos</strong> (por ejemplo, de texto a número), <strong>comprobar</strong> que son válidos, <strong>calcular</strong> con ellos sin errores y <strong>presentarlos</strong> bien en la página.</p>
+<p>Pero antes hay que aclarar algo que parece una contradicción. En la sección 3 vimos que los métodos pertenecen a los objetos. Sin embargo, un texto no es un objeto (es un valor <strong>primitivo</strong>) y aun así tiene métodos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const nombre = "Lucía Martín";
 
 console.log(typeof nombre);        // string
 console.log(nombre.toUpperCase()); // LUCÍA MARTÍN
 </code></pre>
+<p>¿Cómo es posible? Lo resolveremos en el apartado 4.1. Después veremos los números (4.2), los textos (4.3) y las expresiones regulares, que sirven para comprobar formatos (4.4).</p>
 <div class="table-scroll" role="region" aria-label="Hilo conductor de la sección 4" tabindex="0"><table>
 <thead><tr><th>Apartado</th><th>Qué añadimos a la aplicación</th><th>Problema que lo motiva</th></tr></thead>
 <tbody>
@@ -2232,8 +2233,8 @@ console.log(nombre.toUpperCase()); // LUCÍA MARTÍN
 <p class="card-title">4. Implementación · Prepara la sección 4</p>
 <p>Antes de empezar, prepara tu proyecto para trabajar con números y textos.</p>
 <ol>
-<li><strong>Limpia <code>app.js</code></strong>: quita las pruebas de consola de la sección 3.</li>
-<li><strong>Añade al HTML tres elementos</strong> que usarás en 4.3, 4.4 y 4.5: un buscador justo después del título del catálogo, un formulario de pedido rápido después del formulario de líneas y una ficha para el ticket al final de <code>&lt;main&gt;</code>.</li>
+<li><strong>Limpia <code>app.js</code></strong>: borra las pruebas de consola de la sección 3.</li>
+<li><strong>Añade al HTML tres elementos</strong> que usarás más adelante: un buscador justo después del título del catálogo (4.3), un formulario de pedido rápido después del formulario de líneas (4.4) y una ficha para el ticket al final de <code>&lt;main&gt;</code> (4.5).</li>
 <li><strong>Añade las reglas CSS</strong> al final de tu bloque <code>&lt;style&gt;</code>.</li>
 </ol>
 <details><summary>Ver el HTML que hay que añadir</summary>
@@ -2258,29 +2259,41 @@ console.log(nombre.toUpperCase()); // LUCÍA MARTÍN
 #ticket { margin: 0; font-family: ui-monospace, Consolas, monospace; white-space: pre; overflow-x: auto; }
 </code></pre>
 </details>
-<p><strong>Comprueba que:</strong> la página funciona igual que al terminar la sección 3 y muestra los nuevos elementos, todavía sin funcionar.</p>
+<p><strong>Comprueba que:</strong> la página funciona igual que al terminar la sección 3 y muestra los nuevos elementos, que todavía no hacen nada.</p>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/4.0/index.html" target="_blank" rel="noopener">Punto de partida de la tienda (4.0)</a> <a class="resource-link-btn" href="alumnado/u03/factura/4.0/app.js" target="_blank" rel="noopener">Ver el app.js limpio</a></div>
 <p>Al terminar: <code>git commit -am "4.0 Limpieza y HTML de la sección 4"</code></p>
 </div>
 <h3 id="sec4_1">4.1. Objetos envoltorio</h3>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Mostrar en cada ficha si la factura está pagada o pendiente. Antes, entender por qué <code>factura.numero.length</code> funciona aunque el número de factura sea un valor primitivo, y por qué nunca debemos guardar <code>pagada</code> como <code>new Boolean(false)</code>.</p></div>
-<p>Los valores primitivos no son objetos. JavaScript tiene siete tipos primitivos: <code>string</code>, <code>number</code>, <code>bigint</code>, <code>boolean</code>, <code>undefined</code>, <code>symbol</code> y <code>null</code>.</p>
-<p>Cuando accedemos a una propiedad o método de un primitivo que lo admite, JavaScript lo trata temporalmente mediante su <strong>objeto envoltorio</strong>. Así podemos utilizar las operaciones de <code>String</code>, <code>Number</code> o <code>Boolean</code> sin crear esos objetos manualmente.</p>
-<p>Esas operaciones no se copian en cada valor: están en <code>String.prototype</code>, <code>Number.prototype</code> y <code>Boolean.prototype</code>, y el envoltorio llega a ellas mediante la cadena de prototipos que vimos en la sección 3. Por eso todas las cadenas comparten el mismo método <code>toUpperCase()</code>.</p>
+<h4>Valores primitivos</h4>
+<p>En JavaScript hay dos grandes familias de valores: los <strong>objetos</strong> (objetos literales, arrays, instancias de clases…) y los <strong>primitivos</strong>, que son los valores más simples del lenguaje. Hay siete tipos primitivos:</p>
+<ul>
+<li><code>string</code>: textos, como <code>"F-2026-0001"</code>.</li>
+<li><code>number</code>: números, enteros o con decimales, como <code>35</code> o <code>19.95</code>.</li>
+<li><code>boolean</code>: <code>true</code> o <code>false</code>.</li>
+<li><code>undefined</code> y <code>null</code>: ausencia de valor.</li>
+<li><code>bigint</code> y <code>symbol</code>: menos habituales; no los usaremos en esta unidad.</li>
+</ul>
+<p>Un primitivo no es un objeto: no tiene propiedades ni métodos propios.</p>
+<h4>El objeto envoltorio: un préstamo momentáneo</h4>
+<p>Entonces, ¿por qué funciona <code>nombre.toUpperCase()</code>? Porque, cuando escribimos un punto detrás de un texto, un número o un booleano, JavaScript hace un pequeño truco: <strong>envuelve el valor en un objeto temporal</strong>, usa el método de ese objeto y, al terminar, descarta el objeto. Ese objeto temporal se llama <strong>objeto envoltorio</strong>.</p>
+<p>Es como pedir prestada una herramienta: el valor «toma prestado» un objeto solo durante la llamada y luego lo devuelve. El valor original no cambia y sigue siendo un primitivo.</p>
+<p>Cada tipo tiene su envoltorio: los textos usan <code>String</code>; los números, <code>Number</code>; y los booleanos, <code>Boolean</code>. Los métodos están en sus prototipos (<code>String.prototype</code>, <code>Number.prototype</code>…), y el envoltorio llega a ellos por la cadena de prototipos de la sección 3. Por eso todas las cadenas comparten el mismo <code>toUpperCase()</code>.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const numero = "F-2026-0001";
 const precio = 12.5;
 
 console.log(numero.length);     // 11
 console.log(precio.toFixed(2)); // "12.50"
 </code></pre>
-<p><code>numero</code> sigue siendo una cadena y <code>precio</code> sigue siendo un número. <code>null</code> y <code>undefined</code> no tienen envoltorio y no permiten acceder directamente a propiedades. <a href="https://developer.mozilla.org/en-US/docs/Glossary/Primitive">Referencia: valores primitivos, MDN</a>.</p>
+<p>Después de estas líneas, <code>numero</code> sigue siendo un texto y <code>precio</code> sigue siendo un número.</p>
+<p><code>null</code> y <code>undefined</code> no tienen envoltorio. Por eso, si intentas leer una propiedad de uno de ellos, se produce un error (lo vimos en el apartado 1.4, con <code>?.</code>). <a href="https://developer.mozilla.org/en-US/docs/Glossary/Primitive">Referencia: valores primitivos, MDN</a>.</p>
 <h4>Convertir un valor no es lo mismo que crear un objeto</h4>
-<p>Utilizaremos <code>String()</code>, <code>Number()</code> y <code>Boolean()</code> <strong>sin <code>new</code></strong> para realizar conversiones:</p>
+<p><code>String</code>, <code>Number</code> y <code>Boolean</code> también pueden usarse como funciones. Llamadas <strong>sin <code>new</code></strong>, convierten un valor en el tipo primitivo correspondiente. Este es el uso que les daremos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(String(25));      // "25"
 console.log(Number("25"));    // 25
 console.log(Boolean(0));      // false
 </code></pre>
-<p>Con <code>new</code>, se crean objetos envoltorio explícitos:</p>
+<p>Llamadas <strong>con <code>new</code></strong>, hacen otra cosa: crean un objeto envoltorio permanente. El resultado ya no es un primitivo, sino un objeto:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const unidades = 25;
 const objeto = new Number(25);
 
@@ -2289,19 +2302,19 @@ console.log(typeof objeto);   // object
 
 console.log(unidades === objeto); // false
 </code></pre>
-<p>Estos objetos pueden producir resultados inesperados. Por ejemplo, cualquier objeto es verdadero en un contexto booleano, aunque envuelva <code>false</code>. Una factura pendiente aparecería como pagada:</p>
+<p>Esto causa errores difíciles de ver. El más peligroso: <strong>cualquier objeto cuenta como verdadero</strong> en un <code>if</code>, aunque por dentro guarde <code>false</code>. Con un objeto <code>new Boolean(false)</code>, una factura pendiente aparecería como pagada:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const pagada = new Boolean(false);
 
 if (pagada) {
   console.log("Esta instrucción se ejecuta: la factura parece pagada");
 }
 </code></pre>
-<p><strong>Para representar textos, números y booleanos, utiliza valores primitivos.</strong> El acceso automático a sus métodos hace innecesario crear objetos envoltorio.</p>
+<div class="card" data-kind="key" data-label="Idea clave"><p>Guarda los textos, números y booleanos siempre como valores primitivos: <code>"Lucía"</code>, <code>25</code>, <code>false</code>. Para convertir, usa <code>String()</code>, <code>Number()</code> o <code>Boolean()</code> <strong>sin <code>new</code></strong>. Nunca necesitarás crear tú un objeto envoltorio: JavaScript lo hace solo cuando llamas a un método.</p></div>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-4-1">
 <p class="card-title">4.1. Implementación · Estado de pago y tipos primitivos</p>
 <p>Comprueba los tipos de los datos de tu factura y muestra su estado de pago.</p>
-<ol><li>Muestra en la consola el <code>typeof</code> del número de factura y de <code>pagada</code>, y la longitud del número con <code>.length</code>.</li><li>Añade a <code>pintarResumen()</code> la fila «Estado»: «Pagada» o «Pendiente de pago» según el booleano <code>pagada</code>.</li><li>Deja comentado el error de <code>new Boolean(false)</code> y explica en el comentario qué mostraría la ficha.</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<ol><li>Muestra en la consola el <code>typeof</code> del número de factura y de <code>pagada</code>, y la longitud del número de factura con <code>.length</code>.</li><li>Añade a <code>pintarResumen()</code> la fila «Estado», que muestre «Pagada» o «Pendiente de pago» según el booleano <code>pagada</code>.</li><li>Deja comentado el ejemplo erróneo con <code>new Boolean(false)</code> y explica en el comentario qué mostraría la ficha.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Comprueba con <code>typeof</code> las fechas de la estancia: son cadenas, no fechas (las fechas reales llegan en la sección 5).</td></tr><tr><th scope="row">Gimnasio</th><td>Convierte el número de socio con <code>String()</code> para mostrarlo y comprueba su tipo antes y después.</td></tr><tr><th scope="row">Taller mecánico</th><td>Si los kilómetros llegan como texto (<code>"15200"</code>), conviértelos con <code>Number()</code> y comprueba su tipo.</td></tr><tr><th scope="row">Autoescuela</th><td>Muestra «Sí» o «No» para <code>incluyeExamen</code> usando el booleano primitivo.</td></tr><tr><th scope="row">Restaurante</th><td>Comprueba con <code>typeof</code> que <code>comensales</code> es un número antes de dividir el total.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
 <ul><li>Las tres fichas muestran «Pendiente de pago».</li><li>En la consola, <code>typeof factura.pagada</code> es <code>boolean</code>, no <code>object</code>.</li></ul>
@@ -2310,40 +2323,50 @@ if (pagada) {
 </div>
 <h3 id="sec4_2">4.2. Números y <code>Math</code></h3>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Desde la sección 1 arrastramos un problema: con siete teclados, el IVA aparece como <code>51.449999999999996 €</code>. Además, el formulario no comprueba bien los datos que recibe. Calcular los importes en céntimos, redondear el IVA al céntimo, mostrar siempre dos decimales, validar los campos y dar a cada factura un identificador único.</p></div>
-<p>El tipo <code>number</code> representa tanto números enteros como decimales:</p>
+<p>En JavaScript solo hay un tipo para los números habituales, <code>number</code>, tanto para los enteros como para los que tienen decimales:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const unidades = 3;
 const precio = 19.95;
 
 console.log(typeof unidades); // number
 console.log(typeof precio);   // number
 </code></pre>
-<p>Para trabajar con ellos distinguiremos tres tareas: <strong>convertir datos</strong>, <strong>comprobarlos</strong> y <strong>realizar operaciones</strong>.</p>
+<p>Trabajar con números en una aplicación supone tres tareas, que veremos por orden: <strong>convertir</strong> lo que escribe el usuario en un número, <strong>comprobar</strong> que ese número es válido y <strong>operar</strong> con él (calcular, redondear, presentar).</p>
 <h4>Convertir texto en números</h4>
-<p>Los datos de un formulario suelen llegar como texto: <code>campoUnidades.value</code> es siempre una cadena, aunque el campo sea de tipo <code>number</code>. Antes de calcular, debemos convertirlos explícitamente.</p>
+<p>Todo lo que llega de un formulario es <strong>texto</strong>. <code>campoUnidades.value</code> devuelve una cadena, como <code>"3"</code>, aunque el campo sea de tipo <code>number</code>. Si calculamos sin convertir, los resultados serán erróneos (<code>"3" + 1</code> da <code>"31"</code>). Por eso, antes de operar, convertimos con <code>Number()</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const entrada = "25.50";
 const precio = Number(entrada);
 
 console.log(precio + 5); // 30.5
 </code></pre>
-<p><code>Number()</code> intenta convertir el contenido completo:</p>
+<p><code>Number()</code> es estricto: o todo el texto es un número, o el resultado es <code>NaN</code> (<em>Not a Number</em>, «no es un número»). Con una excepción importante: un texto vacío o con solo espacios se convierte en <code>0</code>.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Number("25.50"));    // 25.5
 console.log(Number("25 euros")); // NaN
 console.log(Number(""));         // 0
 console.log(Number("   "));      // 0
 </code></pre>
-<p>Una cadena vacía se convierte en cero. Por eso, <strong>convertir no basta para validar un campo obligatorio</strong>.</p>
-<p><code>Number.parseInt()</code> y <code>Number.parseFloat()</code> permiten interpretar un número al principio de una cadena:</p>
+<p>Esa excepción tiene una consecuencia: si el usuario deja un campo vacío, <code>Number()</code> no da error, sino <code>0</code>. Por eso <strong>convertir no basta para validar un campo obligatorio</strong>: hay que comprobar aparte que no esté vacío.</p>
+<p>Existe otra forma de convertir, más permisiva: <code>Number.parseInt()</code> (para enteros) y <code>Number.parseFloat()</code> (para decimales). Leen el texto desde el principio y se quedan con el número que encuentran, aunque detrás haya otras cosas:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Number.parseInt("24px", 10));   // 24
 console.log(Number.parseFloat("19.95 €"));  // 19.95
 console.log(Number.parseFloat("precio 19")); // NaN
 </code></pre>
-<p>En <code>parseInt()</code>, el segundo argumento indica la base: <code>10</code> corresponde al sistema decimal.</p>
-<p>Estas funciones son útiles cuando queremos extraer un prefijo numérico. No sirven para comprobar que todo el texto sea un número válido.</p>
-<p>La coma tampoco se interpreta como separador decimal:</p>
+<p>En <code>parseInt()</code>, el segundo argumento es la base del sistema de numeración. Escribe siempre <code>10</code>, el sistema decimal.</p>
+<p>Ninguna de las dos formas entiende la coma decimal: para JavaScript, el separador decimal es el punto.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Number("19,95"));            // NaN
 console.log(Number.parseFloat("19,95")); // 19
 </code></pre>
+<p>Esta tabla resume la diferencia:</p>
+<div class="table-scroll" role="region" aria-label="Number frente a parseFloat" tabindex="0"><table>
+<thead><tr><th>Texto</th><th><code>Number()</code></th><th><code>Number.parseFloat()</code></th></tr></thead>
+<tbody>
+<tr><td><code>"25.50"</code></td><td><code>25.5</code></td><td><code>25.5</code></td></tr>
+<tr><td><code>"25 euros"</code></td><td><code>NaN</code>: no todo es número</td><td><code>25</code>: se queda con el principio</td></tr>
+<tr><td><code>""</code></td><td><code>0</code></td><td><code>NaN</code></td></tr>
+<tr><td><code>"19,95"</code></td><td><code>NaN</code></td><td><code>19</code>: se detiene en la coma</td></tr>
+</tbody></table></div>
+<p>Regla práctica: para validar lo que escribe el usuario, usa <code>Number()</code>, que exige que todo el texto sea un número. Usa <code>parseInt()</code> o <code>parseFloat()</code> solo cuando quieras extraer el número del principio de un texto, como el <code>24</code> de <code>"24px"</code>.</p>
 <h4>Comprobar un número</h4>
+<p>Una vez convertido, hay que comprobar que el número sirve. <code>Number</code> ofrece varios métodos que responden <code>true</code> o <code>false</code>:</p>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 4" tabindex="0"><table>
 <thead>
 <tr>
@@ -2374,12 +2397,12 @@ console.log(Number.isFinite(Infinity));   // false
 console.log(Number.isFinite("25"));       // false
 console.log(Number.isInteger(3.5));       // false
 </code></pre>
-<p>Estos métodos no convierten automáticamente cadenas en números.</p>
-<p>Para comprobar <code>NaN</code>, no utilices una comparación de igualdad:</p>
+<p>Fíjate en <code>Number.isFinite("25")</code>: da <code>false</code> porque <code>"25"</code> es un texto. Estos métodos no convierten: primero conviertes con <code>Number()</code> y después compruebas.</p>
+<p>Un detalle curioso: <code>NaN</code> es el único valor de JavaScript que no es igual a sí mismo. Por eso no se puede comprobar con <code>===</code>; hay que usar <code>Number.isNaN()</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(NaN === NaN);       // false
 console.log(Number.isNaN(NaN)); // true
 </code></pre>
-<p>La comprobación de un campo obligatorio debe separar tres casos: que esté vacío, que no sea un número y que esté fuera de rango. Para las unidades de una línea:</p>
+<p>Con todo esto podemos validar un campo obligatorio. Hay que distinguir tres casos, en este orden: que esté <strong>vacío</strong>, que <strong>no sea un número</strong> del tipo esperado y que esté <strong>fuera del rango</strong> permitido. Para las unidades de una línea:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const entrada = " 3 ";
 const texto = entrada.trim(); // Elimina espacios de los extremos.
 const unidades = Number(texto);
@@ -2392,7 +2415,7 @@ if (texto === "") {
   console.log(`Unidades aceptadas: ${unidades}`);
 }
 </code></pre>
-<p>En la aplicación lo reunimos en una función que devuelve el número o <code>null</code>. Los atributos <code>required</code> y <code>min</code> del HTML ayudan, pero no sustituyen a esta comprobación: el código no debe confiar en ellos.</p>
+<p>En la aplicación reunimos esta comprobación en una función que devuelve el número si es válido, o <code>null</code> si no lo es:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function leerEnteroPositivo(texto) {
   const limpio = texto.trim();
   if (limpio === "") {
@@ -2402,21 +2425,23 @@ if (texto === "") {
   return Number.isInteger(numero) &amp;&amp; numero &gt; 0 ? numero : null;
 }
 </code></pre>
-<h4>Precisión y presentación</h4>
-<p>Los números utilizan representación binaria de coma flotante. Algunos decimales no pueden almacenarse exactamente:</p>
+<p>¿Y los atributos <code>required</code> y <code>min</code> del HTML? Ayudan al usuario, pero no son una garantía: se pueden saltar fácilmente (por ejemplo, desde DevTools). El código debe validar siempre por su cuenta.</p>
+<h4>Los decimales no siempre son exactos</h4>
+<p>Aquí está el origen del IVA extraño que arrastramos desde la sección 1. Prueba esto:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(0.1 + 0.2);         // 0.30000000000000004
 console.log(0.1 + 0.2 === 0.3); // false
 console.log(245 * 0.21);        // 51.449999999999996
 </code></pre>
-<p>La última línea es el IVA de nuestra factura con siete teclados. <code>toFixed()</code> permite obtener un texto con un número determinado de decimales:</p>
+<p>¿Por qué ocurre? El ordenador guarda los números en binario, y algunos decimales que en base 10 son sencillos, como <code>0.1</code>, en binario tienen infinitas cifras. Es lo mismo que nos pasa al escribir <code>1/3</code> en decimal: <code>0.3333…</code> nunca termina, así que hay que cortar en algún punto. Ese corte produce pequeñas diferencias, como el <code>0.00000000000000004</code> de más.</p>
+<p>Hay dos herramientas para manejarlo. La primera, <code>toFixed()</code>, sirve para <strong>presentar</strong> el número con los decimales que queramos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const iva = 245 * 0.21;
 const texto = iva.toFixed(2);
 
 console.log(texto);        // "51.45"
 console.log(typeof texto); // string
 </code></pre>
-<p><strong><code>toFixed()</code> sirve para presentar un resultado; no cambia la precisión del número original.</strong></p>
-<p>En operaciones sencillas con importes que tienen dos decimales, trabajar con cantidades enteras de céntimos ayuda a evitar estos errores:</p>
+<p>Atención: <code>toFixed()</code> devuelve un <strong>texto</strong>, no un número. Sirve para mostrar el resultado, pero no corrige el número original ni sirve para seguir calculando.</p>
+<p>La segunda herramienta evita el problema desde el origen: <strong>calcular en céntimos</strong>. Los céntimos son números enteros, y los enteros sí se guardan de forma exacta. Solo al final dividimos entre 100 para mostrar euros:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const precioCentimos = 1995;
 const unidades = 3;
 
@@ -2424,7 +2449,7 @@ const totalCentimos = precioCentimos * unidades;
 
 console.log((totalCentimos / 100).toFixed(2)); // "59.85"
 </code></pre>
-<p>Los cálculos con impuestos o descuentos también requieren decidir cómo y cuándo redondear. En la factura, la base se suma en céntimos y el IVA se redondea al céntimo con <code>Math.round()</code>, que veremos a continuación:</p>
+<p>Cuando hay porcentajes, como el IVA, el resultado en céntimos puede tener decimales, y hay que decidir cómo redondearlo. En la factura sumamos la base en céntimos y redondeamos el IVA al céntimo más próximo con <code>Math.round()</code>, que veremos enseguida:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const baseCentimos = 24500;
 const ivaCentimos = Math.round(baseCentimos * 0.21);
 
@@ -2432,7 +2457,7 @@ console.log(ivaCentimos);                   // 5145
 console.log((ivaCentimos / 100).toFixed(2)); // "51.45"
 </code></pre>
 <h4>Operaciones con <code>Math</code></h4>
-<p><code>Math</code> es un objeto que agrupa constantes y funciones matemáticas. No se utiliza con <code>new</code>.</p>
+<p><code>Math</code> es un objeto que reúne funciones y constantes matemáticas. Se usa directamente, sin <code>new</code>: <code>Math.round(4.6)</code>.</p>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 4" tabindex="0"><table>
 <thead>
 <tr>
@@ -2482,39 +2507,37 @@ console.log((ivaCentimos / 100).toFixed(2)); // "51.45"
 <td><code>Math.sqrt(81)</code> → <code>9</code></td>
 </tr>
 </tbody></table></div>
-<p><code>floor()</code> y <code>trunc()</code> no son equivalentes para números negativos:</p>
+<p>Las cuatro primeras redondean, pero de forma distinta. Con números positivos, <code>floor()</code> y <code>trunc()</code> dan lo mismo; con negativos, no. <code>floor()</code> siempre va hacia abajo en la recta numérica, mientras que <code>trunc()</code> simplemente borra los decimales:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Math.floor(-4.9)); // -5
 console.log(Math.trunc(-4.9)); // -4
 </code></pre>
-<p>En los empates, <code>Math.round()</code> elige el entero situado hacia más infinito:</p>
+<p>Cuando un número está justo en medio (<code>.5</code>), <code>Math.round()</code> redondea siempre <strong>hacia arriba</strong>, hacia el número mayor. Con negativos eso significa acercarse a cero:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Math.round(4.5));  // 5
 console.log(Math.round(-4.5)); // -4
 </code></pre>
-<p>También disponemos de constantes como <code>Math.PI</code>:</p>
+<p><code>Math</code> también incluye constantes, como <code>Math.PI</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const radio = 3;
 const area = Math.PI * radio ** 2;
 
 console.log(area.toFixed(2)); // "28.27"
 </code></pre>
-<h4>Números pseudoaleatorios</h4>
-<p><code>Math.random()</code> devuelve un número mayor o igual que <code>0</code> y menor que <code>1</code>.</p>
-<p>Podemos transformarlo para simular un dado:</p>
+<h4>Números aleatorios</h4>
+<p><code>Math.random()</code> devuelve un número al azar entre <code>0</code> (incluido) y <code>1</code> (sin incluir), como <code>0.7243…</code>. Para obtener un entero en un intervalo hay que transformarlo. Por ejemplo, para simular un dado:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const dado = Math.floor(Math.random() * 6) + 1;
 
 console.log(dado); // Un entero entre 1 y 6.
 </code></pre>
-<p>Multiplicar por seis produce un valor desde <code>0</code> hasta menos de <code>6</code>; <code>floor()</code> obtiene un entero entre <code>0</code> y <code>5</code>; sumar uno desplaza el intervalo a <code>1</code>–<code>6</code>.</p>
-<p>Es adecuado para juegos y simulaciones sencillas. No debe utilizarse para generar contraseñas o tokens de seguridad: sus valores pueden llegar a predecirse.</p>
-<h4>Valores aleatorios para seguridad: <code>crypto</code></h4>
-<p>El navegador ofrece un generador criptográficamente seguro mediante el objeto <code>crypto</code>:</p>
+<p>Paso a paso: al multiplicar por 6 obtenemos un número entre <code>0</code> y algo menos de <code>6</code>; <code>floor()</code> lo convierte en un entero entre <code>0</code> y <code>5</code>; y al sumar 1 queda entre <code>1</code> y <code>6</code>.</p>
+<p><code>Math.random()</code> sirve para juegos y simulaciones, pero <strong>no para nada relacionado con la seguridad</strong>, como contraseñas o códigos de acceso: sus resultados no son realmente impredecibles.</p>
+<h4>Valores aleatorios seguros: <code>crypto</code></h4>
+<p>Para esos casos, el navegador ofrece el objeto <code>crypto</code>, cuyo generador sí es seguro. Su método <code>randomUUID()</code> crea un identificador único:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const id = crypto.randomUUID();
 
 console.log(id);
 // Por ejemplo: "3b241101-e2bb-4255-8caf-4136c566a962"
 </code></pre>
-<p><code>randomUUID()</code> devuelve un identificador aleatorio de 36 caracteres. Resulta útil, por ejemplo, para identificar internamente cada factura, sin depender de su número visible. Solo está disponible en <strong>contextos seguros</strong>: páginas servidas mediante HTTPS o desde <code>localhost</code>, como el servidor de desarrollo.</p>
-<p>Si necesitamos números aleatorios seguros, <code>crypto.getRandomValues()</code> rellena un array de enteros con valores de ese generador. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto">Referencia: <code>Crypto</code>, MDN</a>.</p>
-<p>Las operaciones numéricas y las funciones matemáticas forman parte de las herramientas estándar del lenguaje. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings">Referencia: números y cadenas, MDN</a>.</p>
+<p>El resultado es un texto aleatorio de 36 caracteres, prácticamente imposible de repetir. En la aplicación lo usaremos para dar a cada factura un identificador interno, distinto de su número visible. Un detalle: solo funciona en páginas seguras, es decir, servidas por HTTPS o desde <code>localhost</code>, como tu servidor de desarrollo.</p>
+<p>Si necesitas números aleatorios seguros, <code>crypto.getRandomValues()</code> rellena un array con ellos. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto">Referencia: <code>Crypto</code>, MDN</a>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings">Referencia: números y cadenas, MDN</a>.</p>
 <div class="card" data-kind="practice" data-label="Predice la salida" role="note" aria-label="Predice la salida">
 <p>Anota los cinco resultados. El último suele sorprender.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(Number(""));
@@ -2530,32 +2553,40 @@ console.log((1.005).toFixed(2));
 -2
 "1.00"
 </code></pre>
-<p>Una cadena vacía se convierte en <code>0</code>. <code>parseInt()</code> interpreta el prefijo numérico. En el empate, <code>Math.round()</code> va hacia más infinito, así que <code>-2.5</code> pasa a <code>-2</code>, y <code>trunc()</code> también da <code>-2</code> porque elimina los decimales. <code>1.005</code> no puede almacenarse exactamente: su valor real es ligeramente menor, de modo que <code>toFixed(2)</code> produce <code>"1.00"</code>. La consola muestra el texto sin comillas; las indicamos para recordar que es una cadena.</p>
+<ol>
+<li>Un texto vacío se convierte en <code>0</code>.</li>
+<li><code>parseInt()</code> se queda con el número del principio: <code>8</code>.</li>
+<li>En un empate, <code>Math.round()</code> va hacia el número mayor: de <code>-2.5</code> pasa a <code>-2</code>.</li>
+<li><code>trunc()</code> borra los decimales: también <code>-2</code>.</li>
+<li><code>1.005</code> no se puede guardar exactamente en binario: en realidad se guarda un valor un poco menor, como <code>1.00499999…</code>, así que al redondear a dos decimales queda <code>"1.00"</code>.</li>
+</ol>
+<p>La consola muestra el último resultado sin comillas; aquí las ponemos para recordar que <code>toFixed()</code> devuelve un texto.</p>
 </details>
 </div>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-4-2">
 <p class="card-title">4.2. Implementación · Importes exactos y campos validados</p>
 <p>Corrige los cálculos de tu aplicación y valida lo que escribe el usuario.</p>
-<ol><li>Escribe <code>aCentimos(euros)</code> con <code>Math.round()</code> y añade a <code>LineaFactura</code> el getter <code>importeCentimos</code>; <code>importe</code> pasa a ser <code>importeCentimos / 100</code>.</li><li>En <code>Factura</code>, añade los getters <code>baseCentimos</code> e <code>ivaCentimos</code> (redondeado con <code>Math.round()</code>), y calcula <code>base</code>, <code>iva</code> y <code>total</code> a partir de ellos. En tu subclase, redefine el getter en céntimos.</li><li>Escribe <code>formatearImporte(euros)</code> con <code>toFixed(2)</code> y úsala en todos los importes de la página.</li><li>Escribe <code>leerEnteroPositivo(texto)</code> y úsala en el formulario y en «Quitar línea». Si el dato no es válido, muestra un aviso.</li><li>Asigna a cada factura <code>this.id = crypto.randomUUID()</code> en el constructor y comprueba que aparece en la tabla de detalle.</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<ol><li>Escribe <code>aCentimos(euros)</code>, que convierta euros en céntimos redondeando con <code>Math.round()</code>. Añade a <code>LineaFactura</code> el getter <code>importeCentimos</code>, y haz que <code>importe</code> devuelva <code>importeCentimos / 100</code>.</li><li>En <code>Factura</code>, añade los getters <code>baseCentimos</code> e <code>ivaCentimos</code> (este, redondeado con <code>Math.round()</code>), y calcula <code>base</code>, <code>iva</code> y <code>total</code> a partir de ellos. En tu subclase, redefine el getter en céntimos en lugar del getter en euros.</li><li>Escribe <code>formatearImporte(euros)</code> con <code>toFixed(2)</code> y úsala en todos los importes de la página.</li><li>Escribe <code>leerEnteroPositivo(texto)</code> y úsala en el formulario y en «Quitar línea». Si el dato no es válido, muestra un aviso.</li><li>En el constructor de <code>Factura</code>, asigna a cada factura <code>this.id = crypto.randomUUID()</code> y comprueba que aparece en la tabla de detalle.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Calcula la tasa turística en céntimos (noches × 100) para que nunca tenga decimales extraños.</td></tr><tr><th scope="row">Gimnasio</th><td>Calcula el descuento de tu recibo en céntimos y redondéalo con <code>Math.round()</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td>Admite horas de mano de obra con decimales (<code>1.5</code>): valídalas con <code>Number.isFinite()</code> y redondéalas a cuartos de hora con <code>Math.round(horas * 4) / 4</code>.</td></tr><tr><th scope="row">Autoescuela</th><td>Limita las clases de una línea entre 1 y 20 con <code>Math.min()</code> y <code>Math.max()</code>.</td></tr><tr><th scope="row">Restaurante</th><td>Calcula el importe por comensal redondeando hacia arriba al céntimo con <code>Math.ceil()</code>.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
-<ul><li>Con siete teclados, el IVA se muestra como <code>51.45 €</code> y todos los importes tienen dos decimales.</li><li>Si el campo de unidades está vacío o contiene <code>2.5</code>, aparece el aviso. Para probarlo, cambia temporalmente el <code>type</code> del campo a <code>text</code>: así ves que el código valida por sí mismo.</li></ul>
+<ul><li>Con siete teclados, el IVA se muestra como <code>51.45 €</code>, y todos los importes tienen dos decimales.</li><li>Si el campo de unidades está vacío o contiene <code>2.5</code>, aparece el aviso. Para probarlo, cambia temporalmente el <code>type</code> del campo a <code>text</code>: así compruebas que tu código valida por sí mismo, sin ayuda del HTML.</li></ul>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/4.2/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 4.2</a> <a class="resource-link-btn" href="alumnado/u03/factura/4.2/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
 <p>Al terminar, guarda el avance: <code>git commit -am "4.2 Números y Math"</code></p>
 </div>
 <h3 id="sec4_3">4.3. Cadenas</h3>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Los números de factura se escriben a mano, el NIF completo aparece en pantalla y los importes usan punto decimal. Generar los números automáticamente (<code>F-2026-0001</code>), ocultar parte del NIF (<code>*****678Z</code>), mostrar los importes con coma y programar el buscador del catálogo.</p></div>
-<p>Una cadena representa texto. Podemos escribirla con comillas simples, dobles o plantillas de cadena:</p>
+<p>Una cadena (<code>string</code>) es un texto. Se puede escribir entre comillas dobles, entre comillas simples o entre comillas invertidas (<code>`…`</code>):</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const cliente = "Lucía Martín";
 const numero = 'F-2026-0001';
 const mensaje = `${cliente} tiene la factura ${numero}.`;
 
 console.log(mensaje); // Lucía Martín tiene la factura F-2026-0001.
 </code></pre>
-<p>Las plantillas permiten insertar expresiones mediante <code>${...}</code> y escribir texto en varias líneas.</p>
+<p>Las comillas invertidas crean una <strong>plantilla de cadena</strong>: permiten insertar valores con <code>${...}</code> y escribir el texto en varias líneas. Las comillas simples y dobles son equivalentes; lo importante es ser coherente.</p>
+<div class="card" data-kind="key" data-label="Idea clave"><p>Una cadena se parece mucho a un array de caracteres: tiene <code>length</code>, se accede a cada carácter por su posición (empezando en 0) y comparte con los arrays varios métodos con el mismo nombre y el mismo comportamiento: <code>at()</code>, <code>slice()</code>, <code>includes()</code> e <code>indexOf()</code>. Si los entendiste en la sección 2, ya sabes usarlos con textos.</p><p>La gran diferencia: <strong>una cadena nunca se puede modificar</strong>. Todos sus métodos devuelven un texto nuevo.</p></div>
 <h4>Longitud y acceso por posición</h4>
-<p>Las posiciones empiezan en cero:</p>
+<p>Como en los arrays, las posiciones empiezan en cero, y <code>at()</code> acepta posiciones negativas para contar desde el final:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const numero = "F-2026-0001";
 
 console.log(numero.length); // 11
@@ -2563,12 +2594,11 @@ console.log(numero[0]);     // F
 console.log(numero.at(-1)); // 1
 console.log(numero[20]);    // undefined
 </code></pre>
-<p><code>at()</code> admite posiciones negativas: <code>-1</code> indica la última posición.</p>
-<p>Técnicamente, <code>length</code> cuenta unidades UTF-16. Algunos símbolos ocupan más de una, por lo que no siempre coincide con la cantidad de caracteres que percibimos:</p>
+<p>Un detalle técnico: <code>length</code> no cuenta exactamente «caracteres», sino unidades internas de memoria (llamadas UTF-16). Casi siempre coinciden, pero algunos símbolos, como los emojis, ocupan dos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log("😊".length); // 2
 </code></pre>
-<h4>Las cadenas son inmutables</h4>
-<p>Sus métodos no modifican la cadena original: devuelven un resultado nuevo.</p>
+<h4>Las cadenas no se pueden modificar</h4>
+<p>Las cadenas son <strong>inmutables</strong>: una vez creadas, no cambian. Ningún método modifica la cadena original; todos devuelven una cadena nueva. Si no guardamos ese resultado, se pierde:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const cliente = "Lucía";
 
 cliente.toUpperCase();
@@ -2577,13 +2607,14 @@ console.log(cliente); // Lucía
 const mayusculas = cliente.toUpperCase();
 console.log(mayusculas); // LUCÍA
 </code></pre>
-<p>Si queremos conservar una transformación en la misma variable, debemos poder reasignarla:</p>
+<p>La primera llamada a <code>toUpperCase()</code> no sirve de nada: crea <code>"LUCÍA"</code>, pero nadie lo guarda. Si queremos que la variable contenga el resultado, debemos asignárselo, y para eso la variable debe declararse con <code>let</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let cliente = "Lucía";
 cliente = cliente.toUpperCase();
 
 console.log(cliente); // LUCÍA
 </code></pre>
 <h4>Limpiar y transformar</h4>
+<p>Estos métodos sirven para «limpiar» lo que escribe el usuario antes de usarlo:</p>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 4" tabindex="0"><table>
 <thead>
 <tr>
@@ -2618,11 +2649,12 @@ const busqueda = entrada.trim().toLowerCase();
 console.log(busqueda); // teclado
 console.log(entrada);  // "  Teclado  "
 </code></pre>
-<p>Podemos encadenar estos métodos porque cada uno devuelve otra cadena. El buscador del catálogo normaliza así tanto lo que escribe el usuario como los nombres de los productos, para que «  TECLADO» encuentre «Teclado mecánico».</p>
-<p><code>trim()</code> conserva los espacios interiores:</p>
+<p>Como cada método devuelve una cadena, podemos encadenarlos: primero <code>trim()</code> y, sobre su resultado, <code>toLowerCase()</code>. El buscador del catálogo hará esto con lo que escribe el usuario y con los nombres de los productos. Así, «  TECLADO» encuentra «Teclado mecánico»: los dos textos se comparan limpios y en minúsculas.</p>
+<p><code>trim()</code> solo quita los espacios de los extremos; los de dentro se conservan:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log("  Lucía Martín  ".trim()); // "Lucía Martín"
 </code></pre>
 <h4>Buscar texto</h4>
+<p>Estos métodos buscan un fragmento dentro de un texto. Los tres primeros responden <code>true</code> o <code>false</code>; <code>indexOf()</code> devuelve la posición, o <code>-1</code> si no lo encuentra:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const numero = "F-2026-0001";
 
 console.log(numero.includes("2026"));  // true
@@ -2631,25 +2663,24 @@ console.log(numero.endsWith("0001"));  // true
 console.log(numero.indexOf("-"));      // 1
 console.log(numero.indexOf("x"));      // -1
 </code></pre>
-<p>Utiliza <code>includes()</code> si solo necesitas saber si aparece un fragmento. Utiliza <code>indexOf()</code> si necesitas su posición.</p>
-<p>Estas búsquedas distinguen mayúsculas y minúsculas:</p>
+<p>Usa <code>includes()</code> si solo quieres saber si aparece; <code>startsWith()</code> y <code>endsWith()</code>, si debe aparecer al principio o al final; e <code>indexOf()</code>, si necesitas saber dónde está.</p>
+<p>Todas estas búsquedas distinguen mayúsculas de minúsculas. Para que no lo hagan, convierte antes los dos textos a minúsculas:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const producto = "Teclado Mecánico";
 
 console.log(producto.includes("mecánico")); // false
 console.log(producto.toLowerCase().includes("mecánico")); // true
 </code></pre>
-<p>No utilices directamente el resultado de <code>indexOf()</code> como condición: <code>0</code> es una posición válida, pero se interpreta como falso; <code>-1</code> indica ausencia, pero se interpreta como verdadero.</p>
+<p>Y recuerda lo que vimos con arrays en el apartado 2.3: no uses el resultado de <code>indexOf()</code> directamente en un <code>if</code>. La posición <code>0</code> cuenta como falso aunque el texto sí aparezca; compara siempre con <code>-1</code>.</p>
 <h4>Extraer fragmentos</h4>
-<p><code>slice(inicio, fin)</code> devuelve un fragmento desde <code>inicio</code> hasta antes de <code>fin</code>:</p>
+<p><code>slice(inicio, fin)</code> funciona igual que con los arrays: devuelve el fragmento desde <code>inicio</code> hasta <strong>justo antes</strong> de <code>fin</code>. Si omitimos <code>fin</code>, llega hasta el final, y los números negativos cuentan desde el final:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const nif = "12345678Z";
 
 console.log(nif.slice(0, 8)); // 12345678
 console.log(nif.slice(8));    // Z
 console.log(nif.slice(-4));   // 678Z
 </code></pre>
-<p>Si omitimos <code>fin</code>, continúa hasta el final. Los índices negativos cuentan desde el final.</p>
 <h4>Reemplazar contenido</h4>
-<p>Cuando recibe una cadena como búsqueda, <code>replace()</code> sustituye únicamente la primera aparición. <code>replaceAll()</code> sustituye todas:</p>
+<p><code>replace(buscado, nuevo)</code> sustituye un fragmento por otro. Cuidado: con un texto como primer argumento, solo sustituye <strong>la primera</strong> aparición. Para sustituirlas todas, usa <code>replaceAll()</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const importe = (51.45).toFixed(2);
 
 console.log(importe.replace(".", ","));
@@ -2660,30 +2691,30 @@ const conceptos = "Teclado - Ratón - Monitor";
 console.log(conceptos.replaceAll(" - ", ", "));
 // Teclado, Ratón, Monitor
 </code></pre>
-<p>Así presentamos los importes con coma decimal: <code>formatearImporte()</code> combina <code>toFixed(2)</code> y <code>replace(".", ",")</code>.</p>
+<p>Así mostraremos los importes con coma decimal, como se escriben en español: <code>formatearImporte()</code> aplica primero <code>toFixed(2)</code> y después <code>replace(".", ",")</code>. Aquí basta con <code>replace()</code>, porque un importe solo tiene un punto.</p>
 <h4>Separar una cadena</h4>
-<p><code>split()</code> divide el texto utilizando un separador y devuelve un array:</p>
+<p><code>split(separador)</code> parte el texto por cada aparición del separador y devuelve un <strong>array</strong> con los trozos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const fecha = "2026-12-02";
 const partes = fecha.split("-");
 
 console.log(partes);    // ["2026", "12", "02"]
 console.log(partes[0]); // 2026
 </code></pre>
-<p>El resultado es un array como los de la sección 2: podemos recorrerlo o transformarlo con sus métodos. Es lo que hacemos desde 1.5 para mostrar la fecha como <code>02/12/2026</code>.</p>
-<h4>Completar una longitud</h4>
-<p><code>padStart()</code> y <code>padEnd()</code> añaden texto hasta alcanzar una longitud mínima:</p>
+<p>Es un array normal, como los de la sección 2: podemos recorrerlo o transformarlo con <code>map()</code>, <code>join()</code>… Desde el apartado 1.5 lo usamos para mostrar la fecha como <code>02/12/2026</code>.</p>
+<h4>Completar hasta una longitud</h4>
+<p><code>padStart(longitud, relleno)</code> añade caracteres de relleno <strong>por la izquierda</strong> hasta que el texto alcance la longitud indicada. <code>padEnd()</code> hace lo mismo <strong>por la derecha</strong>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const contador = "7";
 
 console.log(contador.padStart(4, "0")); // "0007"
 console.log(contador.padEnd(3, "."));   // "7.."
 </code></pre>
-<p>Resultan útiles para presentar códigos o numeraciones. Si la cadena ya alcanza esa longitud, no la recortan. Combinados con <code>slice()</code>, permiten generar números de factura u ocultar datos personales:</p>
+<p>Si el texto ya es igual de largo o más, no se recorta: se devuelve tal cual. Combinados con <code>slice()</code>, permiten generar números de factura con ceros a la izquierda u ocultar parte de un dato personal:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(`F-2026-${String(7).padStart(4, "0")}`); // F-2026-0007
 
 const nif = "12345678Z";
 console.log(nif.slice(-4).padStart(nif.length, "*")); // *****678Z
 </code></pre>
-<p>La inmutabilidad y la representación UTF-16 son importantes para interpretar correctamente estas operaciones. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String">Referencia: <code>String</code>, MDN</a>.</p>
+<p>En el segundo ejemplo, <code>slice(-4)</code> se queda con los cuatro últimos caracteres (<code>"678Z"</code>), y <code>padStart()</code> los completa con asteriscos hasta la longitud original del NIF. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String">Referencia: <code>String</code>, MDN</a>.</p>
 <div class="card" data-kind="practice" data-label="Predice la salida" role="note" aria-label="Predice la salida">
 <p>¿Qué mostrará cada línea?</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let numero = " f-2026-0001 ";
@@ -2702,17 +2733,22 @@ console.log("Mañana".indexOf("m"));
 ["a", "b", "", "c"]
 -1
 </code></pre>
-<p>Las cadenas son inmutables: <code>trim()</code> y <code>toUpperCase()</code> devuelven resultados nuevos que nadie guarda, así que <code>numero</code> no cambia. <code>slice(-4)</code> obtiene <code>"0001"</code> y <code>padStart()</code> lo completa hasta seis caracteres. Dos separadores seguidos producen una cadena vacía en el array. <code>indexOf()</code> distingue mayúsculas: <code>"Mañana"</code> no contiene ninguna <code>m</code> minúscula.</p>
+<ol>
+<li>Las cadenas son inmutables: <code>trim()</code> y <code>toUpperCase()</code> devuelven textos nuevos, pero nadie los guarda, así que <code>numero</code> no cambia.</li>
+<li><code>slice(-4)</code> obtiene <code>"0001"</code>, y <code>padStart()</code> lo completa con ceros hasta seis caracteres.</li>
+<li>Entre las dos comas seguidas no hay nada, así que <code>split()</code> produce ahí una cadena vacía.</li>
+<li><code>indexOf()</code> distingue mayúsculas: <code>"Mañana"</code> empieza por <code>M</code> mayúscula y no contiene ninguna <code>m</code> minúscula.</li>
+</ol>
 </details>
 </div>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-4-3">
 <p class="card-title">4.3. Implementación · Numeración, NIF y buscador</p>
 <p>Mejora la presentación de los textos de tu aplicación.</p>
-<ol><li>Escribe <code>siguienteNumero(serie)</code> con un objeto de contadores y <code>padStart(4, "0")</code>, y úsala para crear todas las facturas.</li><li>Escribe <code>ocultarNif(nif)</code> con <code>slice()</code> y <code>padStart()</code>, y úsala en la ficha.</li><li>Cambia <code>formatearImporte()</code> para mostrar coma decimal con <code>replace()</code>.</li><li>Escribe <code>normalizar(texto)</code> con <code>trim()</code> y <code>toLowerCase()</code>. Añade a <code>Catalogo</code> el método <code>filtrar(texto)</code>, que use <code>includes()</code> con el nombre y la categoría.</li><li>Programa el buscador con el evento <code>input</code>: pinta el catálogo filtrado y muestra cuántos productos coinciden.</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<ol><li>Escribe <code>siguienteNumero(serie)</code>, que lleve la cuenta de cada serie en un objeto de contadores (por ejemplo, <code>{ F: 2, R: 1 }</code>) y devuelva el número siguiente con <code>padStart(4, "0")</code>. Úsala para crear todas las facturas.</li><li>Escribe <code>ocultarNif(nif)</code> con <code>slice()</code> y <code>padStart()</code>, y úsala en la ficha.</li><li>Cambia <code>formatearImporte()</code> para que muestre coma decimal con <code>replace()</code>.</li><li>Escribe <code>normalizar(texto)</code> con <code>trim()</code> y <code>toLowerCase()</code>. Añade a <code>Catalogo</code> el método <code>filtrar(texto)</code>, que devuelva los productos cuyo nombre o categoría incluyan el texto buscado (<code>includes()</code>), comparando ambos normalizados.</li><li>Programa el buscador con el evento <code>input</code>, que se produce cada vez que cambia el contenido del campo: pinta el catálogo filtrado y muestra cuántos productos coinciden.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Genera también el número de reserva <code>H-2026-001</code> con <code>padStart(3, "0")</code> y muéstralo en la ficha.</td></tr><tr><th scope="row">Gimnasio</th><td>Muestra el número de socio con cinco cifras: <code>42</code> → <code>"00042"</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td>Normaliza la matrícula con <code>trim()</code>, <code>toUpperCase()</code> y <code>replaceAll(" ", "")</code>: <code>" 1234 bcd "</code> → <code>"1234BCD"</code>.</td></tr><tr><th scope="row">Autoescuela</th><td>Muestra las iniciales del alumno con <code>split()</code>, <code>map()</code> y <code>join()</code>: «Lucía Martín» → «L. M.».</td></tr><tr><th scope="row">Restaurante</th><td>Muestra la zona de la mesa con la inicial en mayúscula: <code>"terraza"</code> → <code>"Terraza"</code> (<code>at(0)</code> o <code>slice()</code>).</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
-<ul><li>Los números de factura se generan solos y siguen siendo <code>F-2026-0001</code>, <code>F-2026-0002</code> y <code>R-2026-0001</code>.</li><li>Buscar «  PERI» encuentra los productos de la categoría «periféricos».</li></ul>
+<ul><li>Los números de factura se generan solos y siguen siendo <code>F-2026-0001</code>, <code>F-2026-0002</code> y <code>R-2026-0001</code>.</li><li>Al buscar «  PERI» aparecen los productos de la categoría «periféricos».</li></ul>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/4.3/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 4.3</a> <a class="resource-link-btn" href="alumnado/u03/factura/4.3/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
 <p>Al terminar, guarda el avance: <code>git commit -am "4.3 Cadenas"</code></p>
 </div>
@@ -2739,92 +2775,50 @@ console.log("Mañana".indexOf("m"));
 </figure><ol><li>Implementa <code>binarioADecimal(texto)</code> sin acceder al DOM. Devuelve <code>null</code> si la longitud o algún carácter no son válidos; en otro caso devuelve el número decimal.</li><li>Recorre los caracteres: empieza con un acumulado de cero y, para cada bit, multiplica lo acumulado por 2 y suma el bit convertido a número. No uses <code>parseInt(texto, 2)</code> en esta práctica.</li><li>Registra <code>submit</code>, evita la recarga, lee el texto y retira los espacios exteriores con <code>trim()</code>.</li><li>Muestra el resultado con <code>textContent</code>. Ante un error muestra un mensaje claro y sustituye cualquier resultado anterior por «—». Comprueba <code>resultado === null</code>: cero sí es válido.</li></ol><p><strong>Pruebas:</strong> <code>0 → 0</code>, <code>0001 → 1</code>, <code>1010 → 10</code> y <code>11111111 → 255</code>. Rechaza vacío, <code>102</code>, <code>10 01</code> y nueve bits. Prueba válido → error → válido, con botón e Intro.</p><p>Inspiración: <a href="https://github.com/florinpop17/app-ideas/blob/master/Projects/1-Beginner/Bin2Dec-App.md">Bin2Dec</a>, con requisitos adaptados.</p><p><strong>Material facilitado:</strong> descarga estos archivos juntos en una carpeta llamada <code>binario</code>. El HTML y el CSS están preparados; completa <code>app.js</code>. La personalización visual es opcional.</p><div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/proyectos/binario/index.html" download="index.html">index.html</a> <a class="resource-link-btn" href="alumnado/u03/proyectos/binario/estilos.css" download="estilos.css">estilos.css</a> <a class="resource-link-btn" href="alumnado/u03/proyectos/binario/app.js" download="app.js">app.js</a> <a class="resource-link-btn" href="alumnado/u03/proyectos/binario/LEEME.txt" download="LEEME.txt">LEEME.txt</a></div><p><strong>Entrega:</strong> incluye los archivos del proyecto y <code>pruebas.txt</code> con los resultados esperados y observados. Se evalúa el comportamiento de JavaScript; no necesitas ampliar el CSS.</p><div class="delivery-tip"><a class="resource-link-btn" href="https://igarciafp.github.io/labs/entrega-practicas.html" target="_blank" rel="noopener noreferrer" aria-label="Entregar actividad (abre la página de entrega en una pestaña nueva)">Entregar actividad</a></div></div>
 <h3 id="sec4_4">4.4. Expresiones regulares</h3>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Hay comprobaciones que los métodos de cadena no resuelven bien: ¿tiene el NIF ocho cifras y una letra, y es la letra correcta? ¿Cómo leemos un pedido escrito como <code>101x2, 104 x 3</code>? Validar el NIF de cada cliente y programar el pedido rápido con expresiones regulares.</p></div>
-<p>Los métodos de cadenas resuelven búsquedas concretas, como comprobar si un texto contiene <code>"Teclado"</code>. Pero algunas necesidades describen una <strong>forma</strong>, no un texto fijo:</p>
+<h4>Buscar una forma, no un texto</h4>
+<p>Los métodos de cadena buscan un texto <strong>concreto</strong>: «¿contiene <code>"Teclado"</code>?». Pero muchas comprobaciones no buscan un texto fijo, sino una <strong>forma</strong>:</p>
 <ul>
-<li>Un número de factura debe tener una letra de serie, un guion, cuatro cifras, otro guion y cuatro cifras más.</li>
-<li>Queremos localizar cualquier secuencia de dígitos.</li>
-<li>Necesitamos sustituir varios espacios consecutivos por uno.</li>
+<li>Un número de factura debe tener una letra de serie, un guion, cuatro cifras, otro guion y cuatro cifras más. Da igual qué cifras.</li>
+<li>Queremos encontrar todos los números que aparecen en un texto, sean los que sean.</li>
+<li>Queremos sustituir cualquier grupo de espacios seguidos por uno solo.</li>
 </ul>
-<p>Una <strong>expresión regular</strong> es un patrón que permite reconocer esas coincidencias. En JavaScript se representa mediante un objeto <code>RegExp</code>.</p>
-<h4>Crear y comprobar un patrón</h4>
-<p>La forma literal utiliza barras:</p>
+<p>Para describir formas usamos <strong>expresiones regulares</strong>: patrones escritos con un pequeño lenguaje de símbolos. Por ejemplo, <code>\d</code> significa «cualquier cifra» y <code>{4}</code>, «cuatro veces». Así, <code>\d{4}</code> significa «cuatro cifras cualesquiera». En JavaScript, una expresión regular es un objeto de tipo <code>RegExp</code>.</p>
+<p>Al principio parecen jeroglíficos, pero se leen pieza a pieza, de izquierda a derecha. Haremos eso con cada ejemplo.</p>
+<h4>Crear un patrón y comprobar un texto</h4>
+<p>La forma habitual de escribir un patrón es entre barras <code>/…/</code>. Su método <code>test()</code> responde si el texto encaja, con <code>true</code> o <code>false</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const patron = /teclado/i;
 
 console.log(patron.test("Teclado mecánico")); // true
 console.log(patron.test("Monitor"));          // false
 </code></pre>
-<p><code>test()</code> devuelve un booleano. La bandera <code>i</code> permite ignorar diferencias entre mayúsculas y minúsculas.</p>
-<p>También existe el constructor:</p>
+<p>La <code>i</code> que hay después de la última barra es una <strong>bandera</strong>: modifica el comportamiento del patrón. En este caso, hace que no distinga mayúsculas de minúsculas. Veremos más banderas enseguida.</p>
+<p>También se puede crear un patrón con <code>new RegExp()</code>, pasándole el patrón como texto:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const patron = new RegExp("teclado", "i");
 </code></pre>
-<p>Utiliza la forma literal para patrones conocidos al escribir el programa. El constructor permite construirlos a partir de cadenas; esas cadenas se interpretan como patrones, no como texto literal.</p>
-<h4>Elementos básicos</h4>
-<div class="table-scroll" role="region" aria-label="Tabla del apartado 4" tabindex="0"><table>
-<thead>
-<tr>
-<th>Sintaxis</th>
-<th>Significado</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>^</code></td>
-<td>Inicio del texto, sin la bandera <code>m</code></td>
-</tr>
-<tr>
-<td><code>$</code></td>
-<td>Final del texto, sin la bandera <code>m</code></td>
-</tr>
-<tr>
-<td><code>[abc]</code></td>
-<td>Un carácter: <code>a</code>, <code>b</code> o <code>c</code></td>
-</tr>
-<tr>
-<td><code>[A-Z]</code></td>
-<td>Una letra entre <code>A</code> y <code>Z</code>, sin incluir <code>Ñ</code> ni letras acentuadas</td>
-</tr>
-<tr>
-<td><code>[0-9]</code> o <code>\d</code></td>
-<td>Un dígito del <code>0</code> al <code>9</code></td>
-</tr>
-<tr>
-<td><code>\s</code></td>
-<td>Un carácter de espacio, como espacio, tabulación o salto de línea</td>
-</tr>
-<tr>
-<td><code>.</code></td>
-<td>Un carácter, salvo terminadores de línea por defecto</td>
-</tr>
-<tr>
-<td><code>?</code></td>
-<td>Cero o una repetición del elemento anterior</td>
-</tr>
-<tr>
-<td><code>*</code></td>
-<td>Cero o más repeticiones</td>
-</tr>
-<tr>
-<td><code>+</code></td>
-<td>Una o más repeticiones</td>
-</tr>
-<tr>
-<td><code>{n}</code></td>
-<td>Exactamente <code>n</code> repeticiones</td>
-</tr>
-<tr>
-<td><code>{n,m}</code></td>
-<td>Entre <code>n</code> y <code>m</code> repeticiones</td>
-</tr>
-<tr>
-<td><code>(abc)</code></td>
-<td>Agrupa y captura ese fragmento</td>
-</tr>
-<tr>
-<td><code>a|b</code></td>
-<td>Una alternativa: <code>a</code> o <code>b</code></td>
-</tr>
+<p>Usa las barras siempre que conozcas el patrón al escribir el programa, que es lo normal. El constructor solo hace falta cuando el patrón se construye mientras se ejecuta el programa, a partir de un texto. En ese caso, recuerda que el texto se interpreta como patrón: sus símbolos especiales, como el punto, no significan lo mismo que en un texto normal.</p>
+<h4>Las piezas de un patrón</h4>
+<p>Un patrón se construye combinando estas piezas. No hace falta memorizarlas todas: consulta la tabla cuando lo necesites.</p>
+<div class="table-scroll" role="region" aria-label="Piezas de una expresión regular" tabindex="0"><table>
+<thead><tr><th>Tipo</th><th>Pieza</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><th scope="row" rowspan="2">Posición</th><td><code>^</code></td><td>Inicio del texto</td></tr>
+<tr><td><code>$</code></td><td>Final del texto</td></tr>
+<tr><th scope="row" rowspan="6">Un carácter</th><td><code>[abc]</code></td><td>Uno de estos: <code>a</code>, <code>b</code> o <code>c</code></td></tr>
+<tr><td><code>[A-Z]</code></td><td>Una letra mayúscula entre <code>A</code> y <code>Z</code>. No incluye la <code>Ñ</code> ni las letras con tilde</td></tr>
+<tr><td><code>[0-9]</code> o <code>\d</code></td><td>Una cifra del <code>0</code> al <code>9</code></td></tr>
+<tr><td><code>\s</code></td><td>Un espacio en blanco: espacio, tabulación o salto de línea</td></tr>
+<tr><td><code>.</code></td><td>Cualquier carácter, salvo un salto de línea</td></tr>
+<tr><td><code>\.</code></td><td>Un punto de verdad. La barra <code>\</code> quita el significado especial al símbolo que la sigue</td></tr>
+<tr><th scope="row" rowspan="5">Repetición<br>(del elemento anterior)</th><td><code>?</code></td><td>0 o 1 vez: es opcional</td></tr>
+<tr><td><code>*</code></td><td>0 o más veces</td></tr>
+<tr><td><code>+</code></td><td>1 o más veces</td></tr>
+<tr><td><code>{n}</code></td><td>Exactamente <code>n</code> veces</td></tr>
+<tr><td><code>{n,m}</code></td><td>Entre <code>n</code> y <code>m</code> veces</td></tr>
+<tr><th scope="row" rowspan="2">Grupos y alternativas</th><td><code>(abc)</code></td><td>Agrupa y «captura» ese fragmento para poder recuperarlo después</td></tr>
+<tr><td><code>a|b</code></td><td>Una cosa u otra: <code>a</code> o <code>b</code></td></tr>
 </tbody></table></div>
-<p>Los símbolos especiales deben escaparse con <code>\</code> cuando queremos buscarlos literalmente. Por ejemplo, <code>\.</code> representa un punto.</p>
 <h4>Validar un código completo</h4>
+<p>Combinando piezas, comprobamos que un número de factura tiene la forma correcta:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const patron = /^[FR]-\d{4}-\d{4}$/;
 
 console.log(patron.test("F-2026-0001"));  // true
@@ -2832,20 +2826,22 @@ console.log(patron.test("F-26-0001"));    // false
 console.log(patron.test("f-2026-0001"));  // false
 console.log(patron.test("F-2026-0001X")); // false
 </code></pre>
-<p>El patrón se interpreta así:</p>
+<p>Leamos el patrón <code>/^[FR]-\d{4}-\d{4}$/</code> pieza a pieza:</p>
 <ol>
-<li><code>^</code>: comienza el texto.</li>
-<li><code>[FR]</code>: aparece una <code>F</code> (factura) o una <code>R</code> (rectificativa).</li>
-<li><code>-</code>: aparece un guion.</li>
-<li><code>\d{4}</code>: aparecen cuatro dígitos, el año.</li>
-<li><code>-\d{4}</code>: otro guion y cuatro dígitos más, el contador.</li>
-<li><code>$</code>: termina el texto.</li>
+<li><code>^</code>: aquí empieza el texto.</li>
+<li><code>[FR]</code>: una <code>F</code> (factura) o una <code>R</code> (rectificativa).</li>
+<li><code>-</code>: un guion (fuera de los corchetes, el guion no es especial).</li>
+<li><code>\d{4}</code>: cuatro cifras, el año.</li>
+<li><code>-\d{4}</code>: otro guion y cuatro cifras más, el contador.</li>
+<li><code>$</code>: aquí termina el texto. No puede haber nada más.</li>
 </ol>
-<p>Sin los límites <code>^</code> y <code>$</code>, <code>test()</code> busca una coincidencia en cualquier parte:</p>
+<p>Por eso falla <code>"F-26-0001"</code> (el año tiene dos cifras), <code>"f-2026-0001"</code> (minúscula, y no hay bandera <code>i</code>) y <code>"F-2026-0001X"</code> (sobra la <code>X</code> antes del final).</p>
+<p><code>^</code> y <code>$</code> son esenciales para validar. Sin ellos, <code>test()</code> da <code>true</code> si encuentra la forma <strong>en cualquier parte</strong> del texto, aunque haya más cosas alrededor:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(/\d{4}/.test("Factura 2026 pendiente"));  // true
 console.log(/^\d{4}$/.test("Factura 2026 pendiente")); // false
 </code></pre>
 <h4>Banderas habituales</h4>
+<p>Las banderas se escriben tras la barra final y cambian cómo se aplica el patrón:</p>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 4" tabindex="0"><table>
 <thead>
 <tr>
@@ -2874,27 +2870,26 @@ console.log(/^\d{4}$/.test("Factura 2026 pendiente")); // false
 <td>Activa el tratamiento Unicode del patrón</td>
 </tr>
 </tbody></table></div>
-<p>Las banderas pueden combinarse, como en <code>/teclado/gi</code>.</p>
+<p>Se pueden combinar: <code>/teclado/gi</code> busca todas las apariciones sin distinguir mayúsculas.</p>
 <h4>Extraer coincidencias</h4>
-<p><code>match()</code> puede buscar todas las secuencias de dígitos de una cadena:</p>
+<p>Además de comprobar, un patrón sirve para <strong>sacar</strong> fragmentos de un texto. El método de cadena <code>match()</code>, con la bandera <code>g</code>, devuelve un array con todos los fragmentos que encajan. Aquí, <code>\d+</code> significa «una o más cifras seguidas»:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = "Pedido 125: 3 unidades";
 const numeros = texto.match(/\d+/g);
 
 console.log(numeros); // ["125", "3"]
 </code></pre>
-<p>El resultado contiene cadenas. Si no hay coincidencias, <code>match()</code> devuelve <code>null</code>:</p>
+<p>Fíjate en que el resultado contiene textos (<code>"125"</code>), no números. Y si no encuentra nada, <code>match()</code> devuelve <code>null</code>, no un array vacío:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log("Sin cantidades".match(/\d+/g)); // null
 </code></pre>
 <h4>Reemplazar mediante un patrón</h4>
-<p>Podemos convertir cualquier secuencia de espacios, tabulaciones o saltos de línea en un único espacio. Así mejora también el buscador del catálogo:</p>
+<p><code>replace()</code> también acepta un patrón. Con <code>\s+</code> («uno o más espacios en blanco seguidos») y la bandera <code>g</code> («todas las veces»), reducimos cualquier grupo de espacios a uno solo. Así mejorará también el buscador del catálogo:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const entrada = "  Lucía    Martín  ";
 const nombre = entrada.trim().replace(/\s+/g, " ");
 
 console.log(nombre); // Lucía Martín
 </code></pre>
-<p>La bandera <code>g</code> hace que <code>replace()</code> sustituya todas las coincidencias del patrón.</p>
 <h4>Extraer partes con grupos</h4>
-<p>Los paréntesis permiten capturar fragmentos. Un NIF tiene dos partes: el número y la letra.</p>
+<p>Los paréntesis tienen un segundo uso: <strong>capturar</strong> partes de la coincidencia para usarlas después. Un NIF tiene dos partes, el número y la letra; con dos grupos podemos recuperarlas por separado. Para ello usamos el método <code>exec()</code> del patrón:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const resultado = /^(\d{8})([A-Z])$/.exec("12345678Z");
 
 if (resultado !== null) {
@@ -2903,9 +2898,9 @@ if (resultado !== null) {
   console.log(resultado[2]); // Z: segundo grupo.
 }
 </code></pre>
-<p><code>exec()</code> devuelve información de una coincidencia o <code>null</code>. Los grupos permiten trabajar por separado con las partes reconocidas.</p>
+<p><code>exec()</code> devuelve <code>null</code> si el texto no encaja. Si encaja, devuelve un array especial: en la posición <code>0</code> está la coincidencia completa, y en las posiciones <code>1</code>, <code>2</code>… lo que ha capturado cada grupo, en el orden en que se abren los paréntesis.</p>
 <h4>Grupos con nombre</h4>
-<p>Si un patrón tiene varios grupos, acceder a ellos por posición dificulta la lectura. Con <code>(?&lt;nombre&gt;...)</code> damos un nombre a cada grupo:</p>
+<p>Acordarse de que el número es el grupo 1 y la letra el 2 hace el código difícil de leer. Es mejor ponerles nombre, escribiendo <code>?&lt;nombre&gt;</code> justo después del paréntesis de apertura:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const resultado = /^(?&lt;numero&gt;\d{8})(?&lt;letra&gt;[A-Z])$/.exec("12345678Z");
 
 if (resultado !== null) {
@@ -2915,14 +2910,15 @@ if (resultado !== null) {
   console.log(letra);  // Z
 }
 </code></pre>
-<p>Los grupos con nombre se reúnen en la propiedad <code>groups</code>, que podemos desestructurar. Si el patrón cambia y se añade otro grupo delante, el código que usa los nombres sigue funcionando.</p>
-<p>Con las partes separadas podemos comprobar también el significado: la letra del NIF es la que ocupa la posición «número entre 23» en una cadena fija. Una expresión regular comprueba el formato; el resto lo hace el código.</p>
+<p>Los grupos con nombre se guardan en la propiedad <code>groups</code> del resultado, un objeto que podemos desestructurar (apartado 1.5). Además, si un día añadimos otro grupo al patrón, el código que usa los nombres sigue funcionando; el que usa posiciones, no.</p>
+<p>Con las dos partes separadas podemos ir más allá del formato y comprobar si la letra es la correcta. La letra de un NIF se calcula así: se divide el número entre 23, y el resto de la división (operador <code>%</code>, un número del 0 al 22) indica qué letra le corresponde en una cadena fija:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const LETRAS_NIF = "TRWAGMYFPDXBNJZSQVHLCKE";
 
 console.log(LETRAS_NIF[Number("12345678") % 23]); // Z: la letra es correcta.
 </code></pre>
+<p>Esto ilustra una idea importante: la expresión regular comprueba la <strong>forma</strong> (ocho cifras y una letra), pero el <strong>significado</strong> (que la letra sea la correcta) lo comprueba el código.</p>
 <h4>Recorrer todas las coincidencias con <code>matchAll()</code></h4>
-<p><code>match()</code> con la bandera <code>g</code> devuelve solo los textos encontrados. <code>matchAll()</code> devuelve un iterador con la información completa de cada coincidencia, incluidos sus grupos. Es lo que necesitamos para el pedido rápido:</p>
+<p><code>match()</code> con <code>g</code> devuelve solo los textos encontrados, sin sus grupos. Cuando necesitamos los grupos de <strong>cada</strong> coincidencia, usamos <code>matchAll()</code>. Es justo lo que necesita el pedido rápido, donde cada fragmento <code>101x2</code> tiene un código y unas unidades:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = "101x2, 104 x 3";
 const patron = /(?&lt;codigo&gt;\d+)\s*x\s*(?&lt;unidades&gt;\d+)/gi;
 
@@ -2935,9 +2931,10 @@ for (const coincidencia of texto.matchAll(patron)) {
 // 101 → 2 unidades
 // 104 → 3 unidades
 </code></pre>
-<p><code>\s*</code> admite espacios opcionales alrededor de la <code>x</code>, y la bandera <code>i</code> acepta también <code>X</code>. <code>matchAll()</code> exige la bandera <code>g</code>: sin ella lanza un <code>TypeError</code>. Trabaja con una copia del patrón, de modo que no le afecta el problema de <code>lastIndex</code> que veremos a continuación. Estudiaremos los iteradores en la sección 6; por ahora basta con recorrerlos con <code>for...of</code>.</p>
+<p>Leamos el patrón: <code>(?&lt;codigo&gt;\d+)</code> captura unas cifras con el nombre <code>codigo</code>; <code>\s*x\s*</code> es una <code>x</code> con espacios opcionales a cada lado; y <code>(?&lt;unidades&gt;\d+)</code> captura otras cifras como <code>unidades</code>. La bandera <code>i</code> admite también <code>X</code>.</p>
+<p><code>matchAll()</code> exige la bandera <code>g</code>; sin ella, lanza un <code>TypeError</code>. Trabaja con una copia del patrón, así que no le afecta el problema de <code>lastIndex</code> que veremos al final del apartado. Devuelve un <strong>iterador</strong>, un tipo de objeto que estudiaremos en la sección 6; por ahora basta saber que se recorre con <code>for...of</code>.</p>
 <h4>Letras de cualquier idioma: <code>\p{L}</code> y la bandera <code>u</code></h4>
-<p>Como vimos en la tabla, <code>[A-Z]</code> no incluye la <code>Ñ</code> ni las letras acentuadas. Con la bandera <code>u</code>, <code>\p{L}</code> representa una letra de cualquier alfabeto:</p>
+<p>Ya vimos que <code>[A-Z]</code> no incluye la <code>Ñ</code> ni las letras con tilde, algo que en español es un problema. La solución es <code>\p{L}</code>, que significa «cualquier letra, de cualquier alfabeto». Para que funcione, el patrón necesita la bandera <code>u</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const soloAZ = /^[A-Za-z]+$/;
 const soloLetras = /^\p{L}+$/u;
 
@@ -2950,22 +2947,22 @@ const nombreCompleto = /^\p{L}+(?: \p{L}+)*$/u;
 console.log(nombreCompleto.test("Lucía Martín")); // true
 console.log(nombreCompleto.test("Lucía  Martín")); // false: dos espacios.
 </code></pre>
-<p><code>(?: \p{L}+)*</code> admite cero o más palabras adicionales precedidas de un espacio. <code>(?:...)</code> agrupa sin capturar: lo utilizamos cuando solo necesitamos aplicar una repetición al grupo. Sin la bandera <code>u</code>, <code>\p</code> no tiene este significado.</p>
+<p>El último patrón admite un nombre de una o varias palabras separadas por un único espacio. Pieza a pieza: <code>\p{L}+</code> es la primera palabra; <code>(?: \p{L}+)*</code> son cero o más palabras más, cada una precedida de un espacio. <code>(?:…)</code> es un grupo que <strong>no captura</strong>: solo sirve para aplicar el <code>*</code> al conjunto «espacio y palabra».</p>
 <h4>Dos errores frecuentes</h4>
-<p>Al construir el patrón desde una cadena, la barra inversa debe escaparse también en la cadena:</p>
+<p><strong>1. La barra inversa con <code>new RegExp()</code>.</strong> En un texto entre comillas, la barra inversa <code>\</code> ya tiene un significado especial. Por eso, si escribes el patrón como texto, cada <code>\</code> debe escribirse dos veces:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const literal = /^\d{4}$/;
 const desdeCadena = new RegExp("^\\d{4}$");
 
 console.log(literal.test("2026"));     // true
 console.log(desdeCadena.test("2026")); // true
 </code></pre>
-<p>Además, las expresiones con <code>g</code> conservan una posición de búsqueda en <code>lastIndex</code>. Reutilizarlas con <code>test()</code> puede producir resultados distintos entre llamadas:</p>
+<p><strong>2. La bandera <code>g</code> con <code>test()</code>.</strong> Un patrón con <code>g</code> «recuerda» dónde terminó la última búsqueda (en su propiedad <code>lastIndex</code>) y la siguiente empieza desde ahí. Si reutilizas el mismo patrón con <code>test()</code>, la misma comprobación puede dar resultados distintos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const patron = /\d/g;
 
 console.log(patron.test("7")); // true
 console.log(patron.test("7")); // false
 </code></pre>
-<p>Para comprobar repetidamente si cada valor cumple un formato, utiliza un patrón <strong>sin <code>g</code></strong>. Por eso <code>PATRON_NIF</code> no lleva esa bandera:</p>
+<p>En la segunda llamada, la búsqueda empieza después del <code>7</code> y ya no encuentra nada. La regla es sencilla: <strong>para validar, usa patrones sin <code>g</code></strong>. Por eso el patrón del NIF que usarás en el proyecto no lleva esa bandera:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const patron = /^\d$/;
 
 console.log(patron.test("7")); // true
@@ -2984,18 +2981,23 @@ true
 ["1", "22", "333"]
 ñ***ú
 </code></pre>
-<p>Con <code>^</code> y <code>$</code>, el texto completo debe tener exactamente tres cifras. Sin límites, basta con encontrar tres cifras seguidas en cualquier parte. <code>match()</code> con <code>g</code> devuelve todos los textos encontrados. <code>[a-z]</code> no incluye la <code>ñ</code> ni la <code>ú</code>, así que solo se sustituyen <code>a</code>, <code>n</code> y <code>d</code>.</p>
+<ol>
+<li>Con <code>^</code> y <code>$</code>, el texto completo debe tener exactamente tres cifras, y <code>"1234"</code> tiene cuatro.</li>
+<li>Sin <code>^</code> ni <code>$</code>, basta con encontrar tres cifras seguidas en cualquier parte.</li>
+<li><code>match()</code> con <code>g</code> devuelve todos los fragmentos que encajan, como textos.</li>
+<li><code>[a-z]</code> no incluye la <code>ñ</code> ni la <code>ú</code>, así que solo se sustituyen la <code>a</code>, la <code>n</code> y la <code>d</code>.</li>
+</ol>
 </details>
 </div>
-<p>Una expresión regular comprueba un patrón textual. Si un número de factura coincide con <code>F-2026-0001</code>, eso no demuestra que exista en nuestra aplicación. La comprobación del formato y la comprobación del significado son tareas distintas. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions">Referencia: expresiones regulares, MDN</a>.</p>
+<p>Recuerda el límite de las expresiones regulares: comprueban la forma de un texto, no su significado. Que <code>"F-2026-0001"</code> encaje en el patrón no demuestra que esa factura exista en la aplicación. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions">Referencia: expresiones regulares, MDN</a>.</p>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-4-4">
 <p class="card-title">4.4. Implementación · Validar el NIF y leer pedidos rápidos</p>
-<p>Aplica expresiones regulares a tu aplicación.</p>
-<ol><li>Escribe <code>esNifValido(nif)</code> con un patrón sin <code>g</code> y grupos con nombre (<code>numero</code> y <code>letra</code>), y comprueba también la letra con <code>LETRAS_NIF</code>.</li><li>Añade a la ficha la fila «NIF»: «Válido» o «No válido». Pon en el duplicado un NIF con la letra equivocada para comprobarlo.</li><li>Mejora <code>normalizar()</code> para que reduzca los espacios interiores repetidos con <code>replace(/\s+/g, " ")</code>.</li><li>Programa el pedido rápido: recorre el texto con <code>matchAll()</code> y un patrón con grupos con nombre, añade cada línea y avisa de los códigos que no existen.</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<p>Aplica las expresiones regulares a tu aplicación.</p>
+<ol><li>Escribe <code>esNifValido(nif)</code>. Usa un patrón sin <code>g</code> con dos grupos con nombre (<code>numero</code> y <code>letra</code>) para comprobar el formato y, después, comprueba que la letra es la correcta con <code>LETRAS_NIF</code>.</li><li>Añade a la ficha la fila «NIF», con el valor «Válido» o «No válido». Para comprobarlo, pon en el duplicado un NIF con la letra equivocada.</li><li>Mejora <code>normalizar()</code> para que reduzca a uno los espacios interiores repetidos, con <code>replace(/\s+/g, " ")</code>.</li><li>Programa el pedido rápido: recorre el texto con <code>matchAll()</code> y un patrón con grupos con nombre, añade una línea por cada coincidencia y avisa de los códigos que no existen en el catálogo.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Valida las fechas de la estancia con <code>/^(?&lt;anio&gt;\d{4})-(?&lt;mes&gt;\d{2})-(?&lt;dia&gt;\d{2})$/</code> y usa sus grupos.</td></tr><tr><th scope="row">Gimnasio</th><td>Valida el IBAN de domiciliación con <code>/^ES\d{22}$/</code>, después de quitar los espacios con <code>replace(/\s+/g, "")</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td>Valida la matrícula con el patrón del ejercicio 2 de este apartado: cuatro cifras, un espacio y tres consonantes.</td></tr><tr><th scope="row">Autoescuela</th><td>Valida el permiso con <code>/^(AM|A1|A2|A|B|C1|C|D)$/</code>.</td></tr><tr><th scope="row">Restaurante</th><td>Admite también comandas por nombre, como <code>"2 x Ensalada"</code>, con <code>\p{L}+</code> y la bandera <code>u</code>.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
-<ul><li>El duplicado muestra «NIF: No válido» y la factura principal, «Válido».</li><li>El pedido <code>101x2, 104 X 3, 999x1</code> añade dos líneas y avisa de que <code>999</code> no existe.</li></ul>
+<ul><li>El duplicado muestra «NIF: No válido», y la factura principal, «Válido».</li><li>El pedido <code>101x2, 104 X 3, 999x1</code> añade dos líneas y avisa de que el código <code>999</code> no existe.</li></ul>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/4.4/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 4.4</a> <a class="resource-link-btn" href="alumnado/u03/factura/4.4/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
 <p>Al terminar, guarda el avance: <code>git commit -am "4.4 Expresiones regulares"</code></p>
 </div>
@@ -3004,35 +3006,37 @@ true
 <h4>Resumen de la sección</h4>
 <div class="table-scroll" role="region" aria-label="Resumen de la sección 4" tabindex="0"><table>
 <thead>
-<tr><th>Necesidad</th><th>Herramienta</th></tr>
+<tr><th>Si necesitas…</th><th>Usa…</th><th>Ejemplo</th></tr>
 </thead>
 <tbody>
-<tr><td>Convertir un texto completo en número</td><td><code>Number()</code></td></tr>
-<tr><td>Extraer un número al principio de un texto</td><td><code>Number.parseInt()</code>, <code>Number.parseFloat()</code></td></tr>
-<tr><td>Comprobar que un valor es un número utilizable</td><td><code>Number.isFinite()</code>, <code>Number.isInteger()</code></td></tr>
-<tr><td>Mostrar un número con decimales fijos</td><td><code>toFixed()</code> (devuelve texto)</td></tr>
-<tr><td>Redondear y operar</td><td><code>Math</code></td></tr>
-<tr><td>Generar un valor aleatorio para un juego</td><td><code>Math.random()</code></td></tr>
-<tr><td>Generar identificadores o valores seguros</td><td><code>crypto.randomUUID()</code>, <code>crypto.getRandomValues()</code></td></tr>
-<tr><td>Limpiar y normalizar texto</td><td><code>trim()</code>, <code>toLowerCase()</code>, <code>toUpperCase()</code></td></tr>
-<tr><td>Buscar un fragmento fijo</td><td><code>includes()</code>, <code>startsWith()</code>, <code>indexOf()</code></td></tr>
-<tr><td>Extraer o dividir</td><td><code>slice()</code>, <code>split()</code></td></tr>
-<tr><td>Validar un formato</td><td>Expresión regular con <code>^</code>, <code>$</code> y <code>test()</code></td></tr>
-<tr><td>Extraer las partes de cada coincidencia</td><td>Grupos con nombre y <code>matchAll()</code></td></tr>
+<tr><td>Convertir un texto completo en número</td><td><code>Number()</code></td><td><code>Number("25.5")</code> → <code>25.5</code></td></tr>
+<tr><td>Extraer el número del principio de un texto</td><td><code>Number.parseInt()</code>, <code>Number.parseFloat()</code></td><td><code>Number.parseInt("24px", 10)</code> → <code>24</code></td></tr>
+<tr><td>Comprobar que un valor es un número utilizable</td><td><code>Number.isFinite()</code>, <code>Number.isInteger()</code></td><td><code>Number.isInteger(3.5)</code> → <code>false</code></td></tr>
+<tr><td>Calcular importes sin errores de decimales</td><td>Céntimos (enteros) y <code>Math.round()</code></td><td><code>Math.round(24500 * 0.21)</code> → <code>5145</code></td></tr>
+<tr><td>Mostrar un número con decimales fijos</td><td><code>toFixed()</code> (devuelve texto)</td><td><code>(51.449).toFixed(2)</code> → <code>"51.45"</code></td></tr>
+<tr><td>Redondear y operar</td><td><code>Math</code></td><td><code>Math.max(8, 3, 5)</code> → <code>8</code></td></tr>
+<tr><td>Un valor al azar para un juego</td><td><code>Math.random()</code></td><td><code>Math.floor(Math.random() * 6) + 1</code></td></tr>
+<tr><td>Un identificador o valor aleatorio seguro</td><td><code>crypto.randomUUID()</code>, <code>crypto.getRandomValues()</code></td><td><code>crypto.randomUUID()</code></td></tr>
+<tr><td>Limpiar y normalizar texto</td><td><code>trim()</code>, <code>toLowerCase()</code>, <code>toUpperCase()</code></td><td><code>"  Teclado ".trim().toLowerCase()</code> → <code>"teclado"</code></td></tr>
+<tr><td>Buscar un fragmento fijo</td><td><code>includes()</code>, <code>startsWith()</code>, <code>indexOf()</code></td><td><code>"F-2026".startsWith("F-")</code> → <code>true</code></td></tr>
+<tr><td>Extraer o dividir</td><td><code>slice()</code>, <code>split()</code></td><td><code>"2026-12-02".split("-")</code></td></tr>
+<tr><td>Completar hasta una longitud</td><td><code>padStart()</code>, <code>padEnd()</code></td><td><code>"7".padStart(4, "0")</code> → <code>"0007"</code></td></tr>
+<tr><td>Validar un formato</td><td>Expresión regular con <code>^</code>, <code>$</code> y <code>test()</code></td><td><code>/^\d{4}$/.test("2026")</code> → <code>true</code></td></tr>
+<tr><td>Extraer las partes de cada coincidencia</td><td>Grupos con nombre y <code>matchAll()</code></td><td><code>(?&lt;codigo&gt;\d+)x(?&lt;unidades&gt;\d+)</code></td></tr>
 </tbody></table></div>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-4-5">
 <p class="card-title">4.5. Implementación · Reto integrador: el ticket</p>
 <p>Genera el ticket de tu factura y muéstralo en <code>#ticket</code>.</p>
-<ol><li>Escribe <code>filaTicket(texto, importe)</code>: completa el texto con puntos por la derecha (<code>padEnd()</code>) y el importe formateado con espacios por la izquierda (<code>padStart()</code>), para que todas las filas midan lo mismo.</li><li>Escribe <code>generarTicket(factura)</code>: título en mayúsculas, cliente con el NIF oculto, una línea separadora (<code>"".padEnd(ancho, "-")</code>), una fila por línea de factura y las filas de base, IVA y total. Une todo con <code>join("\n")</code>.</li><li>Muestra el ticket con <code>textContent</code> cada vez que se pintan las facturas.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado. Cada uno explica al otro: ¿dónde se trabaja en céntimos y por qué?, ¿qué devuelve <code>toFixed()</code>?, ¿qué partes del NIF capturan los grupos?</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<ol><li>Escribe <code>filaTicket(texto, importe)</code>. Debe completar el texto con puntos por la derecha (<code>padEnd()</code>) y el importe formateado con espacios por la izquierda (<code>padStart()</code>), para que todas las filas tengan la misma longitud y los importes queden alineados.</li><li>Escribe <code>generarTicket(factura)</code>, que construya un array con estas filas: el título en mayúsculas, el cliente con el NIF oculto, una línea separadora (<code>"".padEnd(ancho, "-")</code>), una fila por cada línea de factura y las filas de base, IVA y total. Al final, une el array con <code>join("\n")</code> (<code>"\n"</code> es un salto de línea).</li><li>Muestra el ticket con <code>textContent</code> cada vez que se pintan las facturas.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado. Cada uno explica su código al otro y responde: ¿dónde trabajas en céntimos y por qué?, ¿qué tipo de valor devuelve <code>toFixed()</code>?, ¿qué partes del NIF capturan los grupos?</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Añade al ticket la fila «Estancia: 20/12/2026 – 23/12/2026».</td></tr><tr><th scope="row">Gimnasio</th><td>Añade al ticket el número de socio con cinco cifras y la tarifa en mayúsculas.</td></tr><tr><th scope="row">Taller mecánico</th><td>Añade al ticket la matrícula normalizada y el modelo del vehículo.</td></tr><tr><th scope="row">Autoescuela</th><td>Añade al ticket las iniciales del alumno y el permiso.</td></tr><tr><th scope="row">Restaurante</th><td>Añade al final del ticket el importe por comensal.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
-<ul><li>Los importes del ticket quedan alineados en la misma columna.</li><li>Al añadir una línea o pulsar «Recalcular», el ticket se actualiza.</li><li>Tu compañero ha podido explicar tu código con sus propias palabras.</li></ul>
+<ul><li>Los importes del ticket quedan alineados en la misma columna.</li><li>Al añadir una línea o pulsar «Recalcular», el ticket se actualiza.</li><li>Tu compañero ha sabido explicar tu código con sus propias palabras.</li></ul>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/4.5/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 4.5</a> <a class="resource-link-btn" href="alumnado/u03/factura/4.5/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
 <p>Al terminar, guarda el avance: <code>git commit -am "4.5 Reto integrador"</code></p>
 </div>
 <h4>Refuerzo: ejercicios</h4>
-<p>Estos ejercicios usan otro contexto (nombres, matrículas e importes en un texto): resolverlos sin mirar los ejemplos te ayuda a comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<p>Estos ejercicios usan otro contexto (nombres, matrículas e importes dentro de un texto). Resolverlos sin mirar los ejemplos te sirve para comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Las pistas están ocultas para que decidas tú cuándo consultarlas.</p>
 <ol class="exercise-list">
 <li><p><strong>Normalizar un nombre.</strong> Escribe <code>normalizarNombre(texto)</code>: elimina los espacios de los extremos, reduce los espacios interiores repetidos a uno y escribe cada palabra con la inicial en mayúscula y el resto en minúscula.</p>
 <details><summary>Pista y pruebas</summary>
