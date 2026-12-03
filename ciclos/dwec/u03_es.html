@@ -3594,13 +3594,13 @@ console.log(siguiente.month);      // 2: los meses empiezan en 1.
 <section aria-labelledby="sec6">
 <h2 id="sec6">6. Iterables y colecciones</h2>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Nuestra aplicación usa arrays para todo: las líneas, el catálogo, los códigos desconocidos… Pero no todas las colecciones tienen las mismas necesidades. Buscar un producto por su código no debería obligar a recorrer todo el catálogo, y algunas listas no deberían tener repetidos. Elegir la colección adecuada para cada caso.</p></div>
-<p>Un array permite guardar una secuencia de elementos, pero no todas las colecciones tienen las mismas necesidades:</p>
+<h4>Una colección para cada necesidad</h4>
+<p>Hasta ahora hemos guardado todas las listas en arrays. Un array es perfecto para una <strong>secuencia ordenada</strong>, como las líneas de una factura, pero no es la mejor herramienta para todo:</p>
 <ul>
-<li>Para conservar la lista ordenada de líneas de una factura, utilizamos un <strong>array</strong>.</li>
-<li>Para asociar cada código con su producto, podemos utilizar un <strong><code>Map</code></strong>.</li>
-<li>Para almacenar las categorías de una factura sin repeticiones, podemos utilizar un <strong><code>Set</code></strong>.</li>
+<li>Para encontrar un producto por su código en un array, hay que recorrerlo hasta dar con él. Si el catálogo tiene miles de productos, son miles de comprobaciones. Lo ideal sería ir directamente al producto, como cuando buscas una palabra en un diccionario. Para eso existe el <strong><code>Map</code></strong>, que asocia cada clave (el código) con su valor (el producto).</li>
+<li>Para guardar las categorías de una factura sin que se repitan, con un array tendríamos que comprobar antes de añadir cada una. El <strong><code>Set</code></strong> lo hace solo: es una colección que nunca admite valores repetidos.</li>
 </ul>
-<p>Estas estructuras comparten una característica: son <strong>iterables</strong>, por lo que podemos recorrer sus elementos con <code>for...of</code>.</p>
+<p>Arrays, <code>Map</code> y <code>Set</code> tienen algo en común: son <strong>iterables</strong>, es decir, se pueden recorrer elemento a elemento con <code>for...of</code>. Empezaremos por esa idea (6.1), después veremos <code>Map</code> (6.2) y <code>Set</code> (6.3), y terminaremos con sus versiones «débiles» (6.4, ampliación).</p>
 <div class="table-scroll" role="region" aria-label="Hilo conductor de la sección 6" tabindex="0"><table>
 <thead><tr><th>Apartado</th><th>Qué añadimos a la aplicación</th><th>Problema que lo motiva</th></tr></thead>
 <tbody>
@@ -3613,7 +3613,7 @@ console.log(siguiente.month);      // 2: los meses empiezan en 1.
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-6-0">
 <p class="card-title">6. Implementación · Prepara la sección 6</p>
 <ol>
-<li><strong>Limpia <code>app.js</code></strong>: quita las pruebas de consola de la sección 5.</li>
+<li><strong>Limpia <code>app.js</code></strong>: borra las pruebas de consola de la sección 5.</li>
 <li><strong>Añade al HTML una ficha</strong> para el resumen por cliente, justo después de la ficha «Importe por categoría». La usarás en 6.5:</li>
 </ol>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-html">&lt;section class="ficha"&gt;
@@ -3624,14 +3624,15 @@ console.log(siguiente.month);      // 2: los meses empiezan en 1.
       &lt;/table&gt;
     &lt;/section&gt;
 </code></pre>
-<p><strong>Comprueba que:</strong> la página funciona igual que al terminar la sección 5 y muestra la nueva tabla vacía.</p>
+<p><strong>Comprueba que:</strong> la página funciona igual que al terminar la sección 5 y muestra la nueva tabla, vacía.</p>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/6.0/index.html" target="_blank" rel="noopener">Punto de partida de la tienda (6.0)</a> <a class="resource-link-btn" href="alumnado/u03/factura/6.0/app.js" target="_blank" rel="noopener">Ver el app.js limpio</a></div>
 <p>Al terminar: <code>git commit -am "6.0 Limpieza y resumen por cliente"</code></p>
 </div>
 <h3 id="sec6_1">6.1. Iterables</h3>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Para recorrer las líneas de una factura escribimos <code>factura.lineas</code>, que crea una copia del array cada vez. Hacer que la propia factura sea <strong>iterable</strong>, para escribir <code>for (const linea of factura)</code>, <code>[...factura]</code> o <code>Array.from(factura, ...)</code>.</p></div>
-<p>Un iterable es un valor que proporciona un mecanismo para obtener sus elementos de forma secuencial.</p>
-<p>Ya hemos trabajado con varios iterables: arrays, cadenas y el iterador que devuelve <code>matchAll()</code> (apartado 4.4).</p>
+<h4>Qué es un iterable</h4>
+<p>Un <strong>iterable</strong> es cualquier valor que se puede recorrer elemento a elemento, en orden. Lo que tienen en común es que saben responder a la pregunta «¿cuál es el siguiente elemento?», una y otra vez, hasta que no quedan más.</p>
+<p>Ya conoces varios: los arrays, las cadenas (que se recorren letra a letra) y el resultado de <code>matchAll()</code> (apartado 4.4):</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado mecánico", "Monitor 27 pulgadas", "Alfombrilla"];
 
 for (const concepto of conceptos) {
@@ -3642,9 +3643,9 @@ for (const letra of "IVA") {
   console.log(letra);
 }
 </code></pre>
-<p>Ser iterable no significa tener índices ni una propiedad <code>length</code>. Significa que JavaScript sabe cómo solicitar sus elementos durante un recorrido.</p>
-<h4>Operaciones que utilizan iterables</h4>
-<p>Además de <code>for...of</code>, podemos utilizar la expansión y la desestructuración:</p>
+<p>Ser iterable no significa tener índices ni <code>length</code>. Un <code>Set</code>, como veremos, no tiene posiciones, pero se puede recorrer. Basta con que sepa ir entregando sus elementos uno detrás de otro.</p>
+<h4>Qué se puede hacer con un iterable</h4>
+<p>Muchas herramientas que ya conoces funcionan con <strong>cualquier</strong> iterable, no solo con arrays. Además de <code>for...of</code>, la expansión <code>...</code> y la desestructuración de arrays (apartado 1.5):</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const texto = "IVA";
 
 const letras = [...texto];
@@ -3654,17 +3655,18 @@ console.log(letras);  // ["I", "V", "A"]
 console.log(primera); // I
 console.log(segunda); // V
 </code></pre>
-<p>También podemos convertir un iterable en array mediante <code>Array.from()</code>:</p>
+<p><code>Array.from()</code> convierte cualquier iterable en un array de verdad. Es útil cuando necesitamos los métodos de array, como <code>map()</code> o <code>filter()</code>, y la colección no los tiene:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const letras = Array.from("IVA");
 
 console.log(letras); // ["I", "V", "A"]
 </code></pre>
-<p>Esto resulta útil cuando necesitamos métodos de array, como <code>map()</code> o <code>filter()</code>, sobre una colección que no los proporciona. <code>Array.from()</code> admite además una función que transforma cada elemento mientras lo convierte:</p>
+<p>Como segundo argumento, <code>Array.from()</code> acepta una función que transforma cada elemento durante la conversión, como haría <code>map()</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const codigos = Array.from("101", caracter =&gt; Number(caracter));
 
 console.log(codigos); // [1, 0, 1]
 </code></pre>
-<h4>Un objeto literal corriente no es iterable</h4>
+<h4>Un objeto literal no es iterable</h4>
+<p>Un objeto corriente no sabe cómo entregar «el siguiente elemento»: ¿serían sus claves, sus valores, ambos? Por eso no se puede recorrer con <code>for...of</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const factura = {
   numero: "F-2026-0001",
   total: 647.35
@@ -3673,19 +3675,20 @@ console.log(codigos); // [1, 0, 1]
 // for (const dato of factura) { ... }
 // Error: factura no es iterable.
 </code></pre>
-<p>Podemos obtener un array con sus entradas y recorrerlo:</p>
+<p>La solución, como vimos en el apartado 1.6, es convertirlo primero en un array con <code>Object.keys()</code>, <code>Object.values()</code> u <code>Object.entries()</code>, y recorrer ese array:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const [clave, valor] of Object.entries(factura)) {
   console.log(clave, valor);
 }
 </code></pre>
-<p>La expansión dentro de un array y dentro de un objeto realiza operaciones distintas:</p>
+<p>Esto explica una diferencia entre los dos usos de <code>...</code>. Dentro de unas <strong>llaves</strong> copia las propiedades, y funciona con cualquier objeto. Dentro de unos <strong>corchetes</strong> recorre los elementos, y solo funciona con iterables:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const copia = { ...factura }; // Copia propiedades.
 
 // const datos = [...factura];
 // Error: requiere que factura sea iterable.
 </code></pre>
 <h4>Hacer iterable una clase propia</h4>
-<p>Una clase puede declarar cómo se recorren sus instancias con un método especial, <code>[Symbol.iterator]()</code>. La forma más sencilla es devolver el iterador de una colección que ya lo tiene. Nuestra <code>Factura</code> devuelve el de su array privado de líneas:</p>
+<p>Podemos decidir que las instancias de una clase se puedan recorrer. Para ello, la clase debe tener un método con un nombre especial: <code>[Symbol.iterator]()</code>. Es el método que buscan <code>for...of</code>, <code>...</code> y <code>Array.from()</code> cuando les pasamos un valor.</p>
+<p>No hace falta programar el recorrido a mano. Lo más sencillo es «prestar» el recorrido de una colección que ya lo tiene. Nuestra <code>Factura</code> guarda las líneas en un array privado, así que devuelve el recorrido de ese array:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Factura {
   #lineas = [];
 
@@ -3694,7 +3697,7 @@ console.log(codigos); // [1, 0, 1]
   }
 }
 </code></pre>
-<p>Desde ese momento, todas las operaciones que trabajan con iterables funcionan con una factura:</p>
+<p>Los corchetes alrededor de <code>Symbol.iterator</code> indican que el nombre del método no es un texto, sino un valor especial del lenguaje (un <em>símbolo</em>). Desde ese momento, una factura se comporta como cualquier otro iterable:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const linea of factura) {
   console.log(`${linea.concepto}: ${linea.unidades}`);
 }
@@ -3703,9 +3706,9 @@ console.log([...factura].length); // 2
 
 const conceptos = Array.from(factura, linea =&gt; linea.concepto);
 </code></pre>
+<p>Al recorrer la factura obtenemos sus líneas directamente, sin pedir antes una copia con <code>factura.lineas</code>. Y las líneas siguen protegidas: quien recorre la factura puede leer cada línea, pero no añadir ni quitar líneas del array privado.</p>
 <h4>Cómo funciona el recorrido <span class="badge-ampliacion">Ampliación</span></h4>
-<p>Un iterable proporciona un método identificado mediante <code>Symbol.iterator</code>. Este devuelve un <strong>iterador</strong>, cuyo método <code>next()</code> permite solicitar el siguiente elemento.</p>
-<p>No necesitamos implementar este mecanismo para utilizar las colecciones habituales, pero podemos observarlo:</p>
+<p>¿Qué hace <code>for...of</code> por dentro? Llama a <code>[Symbol.iterator]()</code> y recibe un <strong>iterador</strong>: un objeto con un método <code>next()</code>. Cada llamada a <code>next()</code> entrega el siguiente elemento. Podemos verlo llamando a <code>next()</code> a mano:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const conceptos = ["Teclado", "Monitor"];
 const iterador = conceptos[Symbol.iterator]();
 
@@ -3718,22 +3721,23 @@ console.log(iterador.next());
 console.log(iterador.next());
 // { value: undefined, done: true }
 </code></pre>
-<p><code>value</code> contiene el valor obtenido y <code>done</code> indica si el recorrido ha terminado. <code>for...of</code> gestiona estas llamadas automáticamente. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Iterators_and_generators">Referencia: iterables e iteradores, MDN</a>.</p>
+<p>Cada llamada devuelve un objeto con dos propiedades: <code>value</code>, el elemento, y <code>done</code>, que indica si el recorrido ha terminado. <code>for...of</code> llama a <code>next()</code> por nosotros hasta que <code>done</code> vale <code>true</code>. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Iterators_and_generators">Referencia: iterables e iteradores, MDN</a>.</p>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-6-1">
 <p class="card-title">6.1. Implementación · Una factura iterable</p>
 <p>Haz que tus facturas se puedan recorrer directamente.</p>
-<ol><li>Añade a <code>Factura</code> el método <code>[Symbol.iterator]()</code>, que devuelva el iterador de <code>#lineas</code>.</li><li>Recorre una factura con <code>for...of</code> en la consola y comprueba la longitud de <code>[...factura]</code>.</li><li>En <code>copiarLineasDe()</code>, recorre la otra factura directamente: <code>for (const linea of otra)</code>.</li><li>Usa <code>[...factura]</code> como valor por defecto de <code>pintarLineas()</code> y <code>Array.from(factura, ...)</code> para construir las filas del ticket.</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<ol><li>Añade a <code>Factura</code> el método <code>[Symbol.iterator]()</code>, que devuelva el iterador de <code>#lineas</code>.</li><li>En la consola, recorre una factura con <code>for...of</code> y comprueba la longitud de <code>[...factura]</code>.</li><li>En <code>copiarLineasDe()</code>, recorre la otra factura directamente: <code>for (const linea of otra)</code>.</li><li>Usa <code>[...factura]</code> como valor por defecto del parámetro de <code>pintarLineas()</code>, y <code>Array.from(factura, ...)</code> para construir las filas del ticket.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Haz iterable también la estancia: que su iterador recorra las fechas de entrada y salida (<code>[this.fechaEntrada, this.fechaSalida][Symbol.iterator]()</code>).</td></tr><tr><th scope="row">Gimnasio</th><td>Muestra en la consola las letras del número de socio con <code>[...String(numeroSocio)]</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td>Convierte la matrícula en un array de caracteres con <code>Array.from()</code> y cuenta cuántos son letras.</td></tr><tr><th scope="row">Autoescuela</th><td>Usa <code>Array.from(factura, ...)</code> para obtener solo las clases prácticas.</td></tr><tr><th scope="row">Restaurante</th><td>Recorre la factura con <code>for...of</code> para contar el número total de platos.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
-<ul><li>La página funciona igual que antes, pero el código ya no usa <code>factura.lineas</code> para recorrer.</li><li>En la consola, <code>[...factura]</code> devuelve las líneas.</li></ul>
+<ul><li>La página funciona igual que antes, pero el código ya no usa <code>factura.lineas</code> para recorrer las líneas.</li><li>En la consola, <code>[...factura]</code> devuelve las líneas.</li></ul>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/6.1/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 6.1</a> <a class="resource-link-btn" href="alumnado/u03/factura/6.1/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
 <p>Al terminar, guarda el avance: <code>git commit -am "6.1 Iterables"</code></p>
 </div>
 <h3 id="sec6_2">6.2. <code>Map</code></h3>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>El catálogo guarda sus productos en un array, así que cada búsqueda por código recorre la lista. Guardar el catálogo en un <code>Map</code> indexado por código, acumular el importe por categoría con un <code>Map</code> y agrupar las facturas por cliente con <code>Map.groupBy()</code>.</p></div>
-<p>Un <code>Map</code> almacena asociaciones de <strong>clave y valor</strong>. Cada clave aparece una sola vez y permite recuperar el valor asociado.</p>
-<p>Resulta útil cuando la operación principal es buscar datos por un identificador, como un producto por su código:</p>
+<h4>Qué es un <code>Map</code></h4>
+<p>Un <code>Map</code> guarda parejas <strong>clave → valor</strong>, como un diccionario: buscas una palabra (la clave) y obtienes su definición (el valor). Cada clave aparece una sola vez.</p>
+<p>Su gran ventaja es la búsqueda: <code>catalogo.get(101)</code> va directamente al producto 101, sin recorrer los demás, igual que no lees el diccionario entero para encontrar una palabra.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const catalogo = new Map();
 
 catalogo.set(101, "Teclado mecánico");
@@ -3741,9 +3745,9 @@ catalogo.set(102, "Ratón inalámbrico");
 
 console.log(catalogo.get(101)); // Teclado mecánico
 </code></pre>
-<p>A diferencia de las propiedades de un objeto, las claves de un <code>Map</code> pueden ser valores de cualquier tipo, incluidos números y objetos.</p>
+<p>Quizá pienses que un objeto hace lo mismo (<code>catalogo[101]</code>). Se parecen, pero un <code>Map</code> tiene ventajas cuando las claves cambian mientras se ejecuta el programa: las claves pueden ser de cualquier tipo (números, objetos…), sabe cuántas entradas tiene y se puede recorrer directamente.</p>
 <h4>Crear un <code>Map</code> con datos iniciales</h4>
-<p>El constructor admite un iterable de parejas <code>[clave, valor]</code>:</p>
+<p>Al crearlo, podemos pasarle un array de parejas <code>[clave, valor]</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const catalogo = new Map([
   [101, "Teclado mecánico"],
   [102, "Ratón inalámbrico"],
@@ -3752,8 +3756,9 @@ console.log(catalogo.get(101)); // Teclado mecánico
 
 console.log(catalogo.size); // 3
 </code></pre>
-<p>Utilizamos <code>size</code> para consultar el número de entradas; no <code>length</code>.</p>
+<p>Para saber cuántas entradas tiene se usa <code>size</code>, no <code>length</code>.</p>
 <h4>Operaciones básicas</h4>
+<p>Un <code>Map</code> no se maneja con corchetes ni con puntos, sino con estos métodos:</p>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 6" tabindex="0"><table>
 <thead>
 <tr>
@@ -3806,7 +3811,8 @@ console.log(precios.has("monitor")); // false
 console.log(precios.delete("raton")); // true
 console.log(precios.size);            // 1
 </code></pre>
-<p>Si guardamos <code>undefined</code> como valor, <code>get()</code> no permite distinguirlo de una clave inexistente. Para comprobar la existencia, utilizamos <code>has()</code>:</p>
+<p>Fíjate en que <code>set()</code> sirve tanto para añadir como para cambiar: si la clave ya existe, sustituye su valor.</p>
+<p>Para saber si una clave existe, usa <code>has()</code>, no <code>get()</code>. <code>get()</code> devuelve <code>undefined</code> tanto si la clave no existe como si existe y su valor es <code>undefined</code>, así que no permite distinguir los dos casos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const cliente = new Map([
   ["telefono", undefined]
 ]);
@@ -3816,6 +3822,7 @@ console.log(cliente.has("telefono")); // true
 console.log(cliente.has("email"));    // false
 </code></pre>
 <h4>Las claves conservan su tipo</h4>
+<p>En un objeto, todas las claves se convierten en texto. En un <code>Map</code>, no: el número <code>101</code> y el texto <code>"101"</code> son claves distintas.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const catalogo = new Map([
   [101, "Teclado mecánico"]
 ]);
@@ -3823,14 +3830,14 @@ console.log(cliente.has("email"));    // false
 console.log(catalogo.get(101));   // Teclado mecánico
 console.log(catalogo.get("101")); // undefined
 </code></pre>
-<p>Esto importa al utilizar datos de formularios: el valor de un campo es el texto <code>"101"</code>, y el texto y el número <code>101</code> son claves diferentes. Por eso convertimos el código con <code>leerEnteroPositivo()</code> (apartado 4.2) antes de buscarlo.</p>
-<p>Para trabajar con las entradas debemos utilizar los métodos del mapa:</p>
+<p>Esto es importante con los formularios. Lo que escribe el usuario llega como texto (<code>"101"</code>), pero en el catálogo las claves son números. Si buscamos el texto, no encontraremos nada. Por eso convertimos el código con <code>leerEnteroPositivo()</code> (apartado 4.2) antes de buscarlo.</p>
+<p>Otro error típico es usar corchetes con un <code>Map</code>. Funciona sin dar error, pero no hace lo que esperamos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const precios = new Map();
 
 precios.set("teclado", 35); // Entrada del Map.
 </code></pre>
-<p>Escribir <code>precios["teclado"] = 35</code> añadiría una propiedad al objeto, pero no una entrada gestionada por <code>get()</code>, <code>has()</code> o <code>size</code>.</p>
-<p>Con estas operaciones, la clase <code>Catalogo</code> guarda sus productos en un <code>Map</code> privado y ya no necesita recorrerlos para buscar:</p>
+<p>Escribir <code>precios["teclado"] = 35</code> no crea una entrada del <code>Map</code>: añade una propiedad normal al objeto, que <code>get()</code>, <code>has()</code> y <code>size</code> ignoran. Con un <code>Map</code>, usa siempre sus métodos.</p>
+<p>Con estas operaciones, la clase <code>Catalogo</code> guarda sus productos en un <code>Map</code> privado cuya clave es el código. Ya no necesita recorrer nada para buscar ni para comprobar si un código existe:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">class Catalogo {
   #productos = new Map(); // Código → producto.
 
@@ -3852,7 +3859,7 @@ precios.set("teclado", 35); // Entrada del Map.
 }
 </code></pre>
 <h4>Recorrer un <code>Map</code></h4>
-<p>El recorrido produce parejas <code>[clave, valor]</code> en orden de inserción:</p>
+<p>Un <code>Map</code> es iterable: al recorrerlo, entrega parejas <code>[clave, valor]</code>, que separamos con desestructuración. El orden es el de inserción, es decir, el orden en que se añadieron las claves:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const precios = new Map([
   ["Teclado", 35],
   ["Ratón", 20]
@@ -3862,8 +3869,8 @@ for (const [nombre, precio] of precios) {
   console.log(`${nombre}: ${precio} €`);
 }
 </code></pre>
-<p>Actualizar una clave existente no cambia su posición. Si la eliminamos y volvemos a insertarla, queda al final.</p>
-<p>Podemos recorrer solo las claves o los valores:</p>
+<p>Cambiar el valor de una clave que ya existe no cambia su posición. Si la borramos y la volvemos a añadir, pasa al final.</p>
+<p>Con <code>keys()</code> y <code>values()</code> podemos recorrer solo las claves o solo los valores:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (const nombre of precios.keys()) {
   console.log(nombre);
 }
@@ -3872,7 +3879,7 @@ for (const precio of precios.values()) {
   console.log(precio);
 }
 </code></pre>
-<p>Y convertirlos en arrays. Así obtiene el catálogo su lista de productos: <code>[...this.#productos.values()]</code>.</p>
+<p>Y, como cualquier iterable, podemos convertirlos en arrays con <code>...</code>. Así obtiene el catálogo su lista de productos: <code>[...this.#productos.values()]</code>.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const nombres = [...precios.keys()];
 const importes = [...precios.values()];
 const entradas = [...precios];
@@ -3881,7 +3888,7 @@ console.log(nombres); // ["Teclado", "Ratón"]
 console.log(importes); // [35, 20]
 </code></pre>
 <h4>Objetos como claves</h4>
-<p>Cuando la clave es un objeto, se compara su identidad:</p>
+<p>Un <code>Map</code> admite objetos como claves. En ese caso, como siempre con objetos, cuenta la identidad (apartado 1.2): solo encuentra la entrada si le pasamos <strong>el mismo</strong> objeto, no otro con el mismo contenido.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const cliente = { nombre: "Lucía" };
 const pendiente = new Map();
 
@@ -3890,9 +3897,8 @@ pendiente.set(cliente, 647.35);
 console.log(pendiente.get(cliente));               // 647.35
 console.log(pendiente.get({ nombre: "Lucía" })); // undefined
 </code></pre>
-<p>El segundo objeto tiene las mismas propiedades, pero es otro objeto.</p>
 <h4>Ejemplo: contar apariciones</h4>
-<p>Un mapa permite asociar cada categoría con el número de veces que aparece:</p>
+<p>Un uso muy habitual de <code>Map</code> es llevar una cuenta: cuántas veces aparece cada categoría.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const categorias = ["periféricos", "pantallas", "periféricos", "accesorios", "periféricos"];
 const recuento = new Map();
 
@@ -3905,7 +3911,8 @@ console.log(recuento.get("periféricos")); // 3
 console.log(recuento.get("pantallas"));   // 1
 console.log(recuento.get("accesorios"));  // 1
 </code></pre>
-<p>Si todavía no existe la clave, <code>get()</code> devuelve <code>undefined</code> y <code>?? 0</code> proporciona el valor inicial. En la aplicación usamos el mismo patrón para acumular el importe de cada categoría, en céntimos:</p>
+<p>La clave está en la línea <code>recuento.get(categoria) ?? 0</code>. La primera vez que aparece una categoría, todavía no está en el <code>Map</code>: <code>get()</code> devuelve <code>undefined</code> y <code>??</code> lo sustituye por <code>0</code>. Las siguientes veces, <code>get()</code> devuelve la cuenta actual. En los dos casos, sumamos 1 y guardamos.</p>
+<p>En la aplicación usamos el mismo patrón para acumular, en céntimos, el importe de cada categoría:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const importes = new Map();
 
 for (const linea of factura) {
@@ -3913,9 +3920,9 @@ for (const linea of factura) {
   importes.set(linea.categoria, acumulado + linea.importeCentimos);
 }
 </code></pre>
-<p>Un objeto resulta natural para representar una entidad con propiedades conocidas; un <code>Map</code>, para gestionar asociaciones cuyas claves añadimos, consultamos o eliminamos durante la ejecución. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map">Referencia: <code>Map</code>, MDN</a>.</p>
+<p>¿Objeto o <code>Map</code>? Usa un <strong>objeto</strong> para representar una cosa con propiedades conocidas de antemano, como una factura con su número y su fecha. Usa un <strong><code>Map</code></strong> para una colección de asociaciones que se añaden, consultan y eliminan mientras se ejecuta el programa, como el catálogo. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map">Referencia: <code>Map</code>, MDN</a>.</p>
 <h4>Agrupar en un <code>Map</code></h4>
-<p><code>Map.groupBy()</code> funciona como <code>Object.groupBy()</code> (apartado 2.4), pero devuelve un <code>Map</code>. Así, las claves conservan su tipo y pueden ser objetos:</p>
+<p><code>Map.groupBy()</code> funciona igual que <code>Object.groupBy()</code> (apartado 2.4), pero el resultado es un <code>Map</code>: cada grupo es una entrada cuya clave es el nombre del grupo y cuyo valor es un array con sus elementos. Como es un <code>Map</code>, las claves pueden ser de cualquier tipo, incluidos objetos.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const facturas = [
   { numero: "F-2026-0001", cliente: "Lucía", total: 35 },
   { numero: "F-2026-0002", cliente: "Marcos", total: 20 },
@@ -3937,9 +3944,9 @@ for (const [cliente, lista] of porCliente) {
 <p><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/groupBy">Referencia: <code>Map.groupBy()</code>, MDN</a>.</p>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-6-2">
 <p class="card-title">6.2. Implementación · Catálogo y acumuladores con <code>Map</code></p>
-<p>Sustituye los arrays por mapas donde la operación principal es buscar por una clave.</p>
-<ol><li>Cambia el campo privado del catálogo por <code>#productos = new Map()</code>. Reescribe <code>agregar()</code> con <code>has()</code> y <code>set()</code>, <code>buscar()</code> con <code>get()</code>, <code>productos</code> con <code>[...this.#productos.values()]</code> y <code>cantidad</code> con <code>size</code>.</li><li>Reescribe <code>pintarCategorias()</code> con un <code>Map</code> acumulador y el patrón <code>get() ?? 0</code>.</li><li>Crea otra factura para un cliente distinto y un array <code>facturas</code> con todas. Agrúpalas por cliente con <code>Map.groupBy()</code> y muestra en la consola cuántas tiene cada uno.</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<p>Sustituye los arrays por mapas allí donde la operación principal es buscar por una clave.</p>
+<ol><li>Cambia el campo privado del catálogo por <code>#productos = new Map()</code>, con el código como clave. Reescribe:<ul><li><code>agregar()</code> con <code>has()</code> y <code>set()</code>;</li><li><code>buscar()</code> con <code>get()</code>;</li><li>el getter <code>productos</code> con <code>[...this.#productos.values()]</code>;</li><li>el getter <code>cantidad</code> con <code>size</code>.</li></ul></li><li>Reescribe <code>pintarCategorias()</code> con un <code>Map</code> acumulador y el patrón <code>get() ?? 0</code>.</li><li>Crea otra factura para un cliente distinto y un array <code>facturas</code> con todas. Agrúpalas por cliente con <code>Map.groupBy()</code> y muestra en la consola cuántas tiene cada uno.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Usa un <code>Map</code> de número de habitación → huésped para saber qué habitaciones están ocupadas.</td></tr><tr><th scope="row">Gimnasio</th><td>Usa un <code>Map</code> de número de socio → fecha de la última cuota pagada.</td></tr><tr><th scope="row">Taller mecánico</th><td>Usa un <code>Map</code> de matrícula → número de visitas al taller, con el patrón <code>get() ?? 0</code>.</td></tr><tr><th scope="row">Autoescuela</th><td>Usa un <code>Map</code> de profesor → número de clases impartidas.</td></tr><tr><th scope="row">Restaurante</th><td>Usa un <code>Map</code> de número de mesa → cuenta abierta.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
 <ul><li>El catálogo, el buscador y el pedido rápido funcionan igual que antes.</li><li>La tabla de categorías muestra los mismos importes, ahora calculados con un <code>Map</code>.</li></ul>
@@ -3948,7 +3955,8 @@ for (const [cliente, lista] of porCliente) {
 </div>
 <h3 id="sec6_3">6.3. <code>Set</code></h3>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Mostrar en cada ficha las categorías de la factura sin repetir, evitar que el pedido rápido avise dos veces del mismo código desconocido y averiguar qué productos han comprado en común dos clientes.</p></div>
-<p>Un <code>Set</code> almacena <strong>valores únicos</strong>. Es útil cuando necesitamos evitar duplicados o comprobar si un valor pertenece a una colección.</p>
+<h4>Qué es un <code>Set</code></h4>
+<p>Un <code>Set</code> (conjunto) es una colección de valores <strong>sin repeticiones</strong>. Piensa en la lista de invitados de una fiesta: no tiene sentido apuntar dos veces a la misma persona. Si intentas añadir un valor que ya está, el <code>Set</code> simplemente lo ignora.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const categorias = new Set();
 
 categorias.add("periféricos");
@@ -3957,13 +3965,15 @@ categorias.add("periféricos");
 
 console.log(categorias.size); // 2
 </code></pre>
-<p>Añadir de nuevo un valor existente no crea otra entrada.</p>
+<p>Sirve para dos cosas: <strong>evitar duplicados</strong> y <strong>comprobar rápidamente si un valor está</strong> en la colección.</p>
 <h4>Crear un conjunto con datos iniciales</h4>
+<p>Al crearlo podemos pasarle un array, o cualquier iterable. Los repetidos se descartan:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const categorias = new Set(["periféricos", "pantallas", "periféricos", "accesorios"]);
 
 console.log(categorias.size); // 3
 </code></pre>
 <h4>Operaciones básicas</h4>
+<p>Sus métodos se parecen a los de <code>Map</code>, pero con valores sueltos en lugar de parejas:</p>
 <div class="table-scroll" role="region" aria-label="Tabla del apartado 6" tabindex="0"><table>
 <thead>
 <tr>
@@ -4008,12 +4018,11 @@ favoritos.delete(101);
 
 console.log(favoritos.size); // 2
 </code></pre>
-<p>Un <code>Set</code> no proporciona acceso por índice:</p>
+<p>Un <code>Set</code> no tiene posiciones: no existe «el primer elemento» al que acceder con <code>[0]</code>. Solo podemos preguntar si un valor está (<code>has()</code>) o recorrerlo entero.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">console.log(favoritos[0]); // undefined
 </code></pre>
-<p>Para comprobar la presencia de un valor utilizamos <code>has()</code>.</p>
 <h4>Recorrer y convertir en array</h4>
-<p>Los valores se recorren en orden de inserción:</p>
+<p>Un <code>Set</code> es iterable, y se recorre en el orden en que se añadieron los valores. Si necesitamos métodos de array, lo convertimos con <code>...</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const categorias = new Set(["periféricos", "pantallas", "accesorios"]);
 
 for (const categoria of categorias) {
@@ -4024,21 +4033,21 @@ const lista = [...categorias];
 
 console.log(lista); // ["periféricos", "pantallas", "accesorios"]
 </code></pre>
-<h4>Eliminar valores repetidos de un array</h4>
+<h4>Eliminar los repetidos de un array</h4>
+<p>Combinando las dos ideas obtenemos un truco muy habitual. Para quitar los repetidos de un array, lo convertimos en un <code>Set</code> (que descarta los repetidos) y lo volvemos a convertir en array con <code>...</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const categoriasLineas = ["periféricos", "pantallas", "periféricos", "accesorios"];
 const unicas = [...new Set(categoriasLineas)];
 
 console.log(unicas); // ["periféricos", "pantallas", "accesorios"]
 </code></pre>
-<p>El conjunto elimina las repeticiones y la expansión convierte el resultado en un array.</p>
-<p>Se conserva el orden de la primera aparición de cada valor. Así obtenemos la fila «Categorías» de la ficha: <code>[...new Set(lineas.map(linea => linea.categoria))].join(", ")</code>.</p>
-<h4>Qué se considera repetido</h4>
-<p>No se convierten los tipos ni se ignoran las mayúsculas:</p>
+<p>Cada valor conserva el lugar de su primera aparición. Así obtenemos la fila «Categorías» de la ficha: sacamos la categoría de cada línea con <code>map()</code>, quitamos los repetidos con un <code>Set</code> y unimos el resultado con <code>join()</code>: <code>[...new Set(lineas.map(linea =&gt; linea.categoria))].join(", ")</code>.</p>
+<h4>Qué cuenta como repetido</h4>
+<p>Un <code>Set</code> compara los valores de forma estricta, como <code>===</code>: no convierte tipos ni ignora las mayúsculas. Para él, estos cuatro valores son distintos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const valores = new Set([101, "101", "Periféricos", "periféricos"]);
 
 console.log(valores.size); // 4
 </code></pre>
-<p>Si necesitamos tratar textos equivalentes como un único valor, debemos normalizarlos según las reglas de la aplicación:</p>
+<p>Si en tu aplicación «Periféricos» y «periféricos» deben contar como la misma categoría, normaliza los textos antes de añadirlos (apartado 4.3):</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const entradas = [" Periféricos ", "periféricos", "pantallas"];
 
 const categorias = new Set(
@@ -4047,7 +4056,7 @@ const categorias = new Set(
 
 console.log([...categorias]); // ["periféricos", "pantallas"]
 </code></pre>
-<p>Los objetos se comparan por identidad:</p>
+<p>Con objetos, cuenta la identidad: dos objetos distintos con el mismo contenido son dos valores diferentes.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const a = { codigo: 101 };
 const b = { codigo: 101 };
 
@@ -4055,10 +4064,10 @@ const objetos = new Set([a, a, b]);
 
 console.log(objetos.size); // 2
 </code></pre>
-<p>Por tanto, <code>new Set(lineas)</code> no elimina líneas distintas que simplemente tengan el mismo código.</p>
-<p>En <code>Map</code> y <code>Set</code>, <code>NaN</code> se considera igual a otro <code>NaN</code> para identificar entradas; <code>0</code> y <code>-0</code> también se consideran iguales. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set">Referencia: <code>Set</code>, MDN</a>.</p>
+<p>Por tanto, <code>new Set(lineas)</code> no elimina dos líneas que tengan el mismo código: son objetos distintos. Para eso habría que meter en el <code>Set</code> los códigos, no las líneas.</p>
+<p>Como curiosidad, hay dos casos en que <code>Map</code> y <code>Set</code> no siguen exactamente a <code>===</code>: consideran que <code>NaN</code> es igual a <code>NaN</code>, y que <code>0</code> y <code>-0</code> son iguales. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set">Referencia: <code>Set</code>, MDN</a>.</p>
 <h4>Operaciones entre conjuntos</h4>
-<p>Los conjuntos permiten expresar relaciones entre grupos. Por ejemplo, los códigos de los productos que ha comprado cada cliente:</p>
+<p>Los conjuntos permiten responder preguntas sobre dos grupos, como en matemáticas: ¿qué tienen en común?, ¿qué tiene uno que no tenga el otro? Tomemos los códigos de los productos que ha comprado cada cliente:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const lucia = new Set([101, 103]);
 const marcos = new Set([101, 104]);
 </code></pre>
@@ -4091,14 +4100,14 @@ const marcos = new Set([101, 104]);
 <td>103, 104</td>
 </tr>
 </tbody></table></div>
-<p>Estos métodos devuelven conjuntos nuevos:</p>
+<p>Estos métodos no modifican los conjuntos: devuelven uno nuevo.</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const comunes = lucia.intersection(marcos);
 
 console.log([...comunes]); // [101]
 console.log(lucia.size);   // 2: el original se conserva.
 </code></pre>
 <h4>Comprobar relaciones entre conjuntos <span class="badge-ampliacion">Ampliación</span></h4>
-<p>También podemos comprobar relaciones:</p>
+<p>Otros tres métodos responden con <code>true</code> o <code>false</code> a preguntas sobre la relación entre dos conjuntos:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const seleccion = new Set([101]);
 
 console.log(seleccion.isSubsetOf(lucia));   // true
@@ -4106,11 +4115,11 @@ console.log(lucia.isSupersetOf(seleccion)); // true
 console.log(lucia.isDisjointFrom(marcos));  // false
 </code></pre>
 <ul>
-<li><code>isSubsetOf()</code> comprueba si todos los valores están en el otro conjunto.</li>
-<li><code>isSupersetOf()</code> comprueba si contiene todos los valores del otro.</li>
-<li><code>isDisjointFrom()</code> comprueba si no comparten ninguno.</li>
+<li><code>a.isSubsetOf(b)</code>: ¿están todos los valores de <code>a</code> también en <code>b</code>?</li>
+<li><code>a.isSupersetOf(b)</code>: ¿contiene <code>a</code> todos los valores de <code>b</code>? Es la pregunta anterior, al revés.</li>
+<li><code>a.isDisjointFrom(b)</code>: ¿no tienen ningún valor en común?</li>
 </ul>
-<p>Si una aplicación debe funcionar en navegadores antiguos, debemos comprobar la compatibilidad de estos métodos. Las operaciones también pueden expresarse con las herramientas ya estudiadas:</p>
+<p>Estos métodos son recientes. Si tu aplicación debe funcionar en navegadores antiguos, comprueba su compatibilidad. En cualquier caso, todas estas operaciones se pueden escribir con lo que ya sabes. Por ejemplo, la intersección es filtrar los valores de un conjunto que también están en el otro:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const comunes = new Set(
   [...lucia].filter(codigo =&gt; marcos.has(codigo))
 );
@@ -4131,27 +4140,34 @@ número
 2
 ban
 </code></pre>
-<p>El conjunto distingue mayúsculas: <code>&quot;js&quot;</code> y <code>&quot;JS&quot;</code> son valores distintos, y solo se descarta el segundo <code>&quot;js&quot;</code>. En el mapa, la cadena <code>&quot;1&quot;</code> y el número <code>1</code> son claves diferentes. Una cadena es iterable: el conjunto recibe sus letras y conserva la primera aparición de cada una.</p>
+<ol>
+<li>El conjunto distingue mayúsculas: <code>"js"</code> y <code>"JS"</code> son valores distintos. Solo se descarta el segundo <code>"js"</code>, y quedan tres valores.</li>
+<li>En el mapa, el texto <code>"1"</code> y el número <code>1</code> son claves diferentes: <code>get(1)</code> devuelve el valor asociado al número.</li>
+<li>Por la misma razón, el mapa tiene dos entradas.</li>
+<li>Una cadena es iterable: el conjunto recibe sus letras una a una (<code>b</code>, <code>a</code>, <code>n</code>, <code>a</code>, <code>n</code>, <code>a</code>) y se queda con la primera aparición de cada una.</li>
+</ol>
 </details>
 </div>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-6-3">
 <p class="card-title">6.3. Implementación · Valores únicos con <code>Set</code></p>
-<p>Usa conjuntos donde no deba haber repeticiones.</p>
-<ol><li>Añade a la ficha la fila «Categorías», con las categorías de la factura sin repetir (<code>Set</code> + expansión + <code>join()</code>).</li><li>En el pedido rápido, guarda los códigos desconocidos en un <code>Set</code>: si el usuario escribe dos veces el mismo código erróneo, el aviso lo muestra una sola vez.</li><li>Crea un <code>Set</code> con los códigos de cada una de dos facturas (<code>Array.from(factura, linea => linea.codigo)</code>) y muestra en la consola su intersección, su diferencia y su unión.</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<p>Usa conjuntos allí donde no deba haber repeticiones.</p>
+<ol><li>Añade a la ficha la fila «Categorías», con las categorías de la factura sin repetir (<code>Set</code>, expansión y <code>join()</code>).</li><li>En el pedido rápido, guarda los códigos desconocidos en un <code>Set</code>. Así, si el usuario escribe dos veces el mismo código erróneo, el aviso lo mostrará una sola vez.</li><li>Crea un <code>Set</code> con los códigos de cada una de dos facturas (<code>Array.from(factura, linea =&gt; linea.codigo)</code>) y muestra en la consola su intersección, su diferencia y su unión.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Usa un <code>Set</code> para registrar las habitaciones ocupadas y comprueba con <code>has()</code> si una está libre.</td></tr><tr><th scope="row">Gimnasio</th><td>Usa un <code>Set</code> con los servicios contratados por un socio y compáralo con los de otro con <code>intersection()</code>.</td></tr><tr><th scope="row">Taller mecánico</th><td>Usa un <code>Set</code> con las piezas cambiadas en dos visitas del mismo vehículo y muestra las que se repiten.</td></tr><tr><th scope="row">Autoescuela</th><td>Usa un <code>Set</code> con los permisos de los alumnos para listar los distintos que se imparten.</td></tr><tr><th scope="row">Restaurante</th><td>Usa un <code>Set</code> con los platos pedidos por cada mesa y muestra los que se han pedido en todas.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
-<ul><li>Pedir <code>999x1, 999x2</code> avisa una sola vez del código 999.</li><li>La consola muestra <code>[101]</code> como productos comunes entre las dos facturas de ejemplo.</li></ul>
+<ul><li>El pedido <code>999x1, 999x2</code> avisa una sola vez del código 999.</li><li>La consola muestra <code>[101]</code> como productos comunes entre las dos facturas de ejemplo.</li></ul>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/6.3/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 6.3</a> <a class="resource-link-btn" href="alumnado/u03/factura/6.3/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
 <p>Al terminar, guarda el avance: <code>git commit -am "6.3 Set"</code></p>
 </div>
 <h3 id="sec6_4">6.4. <code>WeakMap</code> y <code>WeakSet</code> — Ampliación</h3>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Al pulsar «Recalcular total» queremos ver en la ficha cuánto ha cambiado el total desde la última vez (<code>Cambio: +35,00 €</code>). Para eso hay que recordar el total anterior de cada factura sin añadirle una propiedad nueva al objeto.</p></div>
-<p>Un programa crea objetos y deja de necesitarlos. El motor de JavaScript puede liberar su memoria cuando ya no son alcanzables desde el código activo: este proceso se denomina <strong>recolección de basura</strong>.</p>
-<p>Las colecciones normales conservan referencias a sus objetos. Por ejemplo, guardar un objeto en un <code>Set</code> puede mantenerlo en memoria aunque hayamos dejado de utilizarlo en otras partes del programa.</p>
-<p><code>WeakMap</code> y <code>WeakSet</code> permiten asociar información o registrar pertenencia <strong>sin mantener por sí solos esos objetos en memoria</strong>.</p>
-<p>En los ejemplos utilizaremos objetos. Estas colecciones también admiten símbolos no registrados, pero no cadenas ni números como claves de <code>WeakMap</code> o elementos de <code>WeakSet</code>.</p>
+<h4>La memoria y la recolección de basura</h4>
+<p>Para entender este apartado hay que saber cómo gestiona JavaScript la memoria. Cada objeto que creamos ocupa memoria. Cuando ninguna parte del programa puede llegar ya a un objeto (porque ninguna variable, array ni propiedad lo referencia), el motor de JavaScript lo borra automáticamente para liberar espacio. Este proceso se llama <strong>recolección de basura</strong>.</p>
+<p>El problema es que las colecciones normales <strong>sujetan</strong> a sus elementos. Si guardas un objeto en un <code>Map</code> o en un <code>Set</code>, ese objeto no se borrará mientras siga en la colección, aunque el resto del programa ya no lo use. Si nos olvidamos de sacarlo, la memoria nunca se libera.</p>
+<p><code>WeakMap</code> y <code>WeakSet</code> (<em>weak</em> significa «débil») son versiones que <strong>no sujetan</strong> a sus elementos. Si un objeto solo está en un <code>WeakMap</code>, el motor puede borrarlo, y su entrada desaparece con él. Es como una nota adhesiva pegada al objeto: si tiras el objeto, la nota se va con él.</p>
+<p>A cambio, tienen una limitación: sus claves (en <code>WeakMap</code>) o sus valores (en <code>WeakSet</code>) solo pueden ser <strong>objetos</strong> (o símbolos no registrados, un caso que no veremos). No admiten textos ni números.</p>
 <h4><code>WeakMap</code>: asociar información a un objeto</h4>
+<p>Un <code>WeakMap</code> permite guardar datos <strong>sobre</strong> un objeto sin añadirle propiedades. El objeto es la clave, y los datos, el valor:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const estados = new WeakMap();
 
 let factura = { numero: "F-2026-0001" };
@@ -4164,13 +4180,12 @@ estados.set(factura, {
 console.log(estados.get(factura).revisada); // false
 console.log(estados.has(factura));         // true
 </code></pre>
-<p>El objeto <code>factura</code> actúa como clave. El valor asociado puede ser de cualquier tipo.</p>
-<p>Si eliminamos las demás referencias a esa factura, el <code>WeakMap</code> no impide que se libere:</p>
+<p>Si después el programa deja de usar esa factura, el <code>WeakMap</code> no impide que se borre:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">factura = null;
 </code></pre>
-<p>Esto <strong>no ordena borrar inmediatamente el objeto</strong>. El motor decide cuándo realizar la recolección.</p>
-<p><code>WeakMap</code> permite consultar una clave conocida con <code>get()</code> y <code>has()</code>, añadir asociaciones con <code>set()</code> y eliminarlas con <code>delete()</code>.</p>
-<p>Es útil para guardar información auxiliar de objetos —por ejemplo, estados asociados a elementos del DOM— sin añadirles propiedades y sin prolongar su vida únicamente por estar registrados en la colección. En nuestra aplicación guarda el último total pintado de cada factura:</p>
+<p>Ojo: esto no borra el objeto al instante. Solo lo deja libre para que el motor lo borre cuando decida hacer limpieza, algo que no podemos controlar.</p>
+<p>Un <code>WeakMap</code> tiene <code>get()</code>, <code>has()</code>, <code>set()</code> y <code>delete()</code>, que funcionan igual que en un <code>Map</code>.</p>
+<p>Es útil para guardar información auxiliar de objetos que no son nuestros o que no queremos modificar, como elementos de la página. En nuestra aplicación lo usamos para recordar el último total pintado de cada factura, y así mostrar cuánto ha cambiado:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const totalesAnteriores = new WeakMap();
 
 // Dentro de pintarResumen():
@@ -4180,9 +4195,9 @@ if (anterior !== undefined &amp;&amp; anterior !== total) {
 }
 totalesAnteriores.set(unaFactura, total);
 </code></pre>
-<p>La factura no recibe ninguna propiedad nueva, así que la tabla de detalle no cambia. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap">Referencia: <code>WeakMap</code>, MDN</a>.</p>
-<h4><code>WeakSet</code>: registrar objetos</h4>
-<p>Un <code>WeakSet</code> permite marcar qué objetos pertenecen a un grupo, sin asociarles otro valor:</p>
+<p>Si guardáramos el total anterior en una propiedad de la factura, aparecería en la tabla de detalle. Con el <code>WeakMap</code>, la factura no recibe ninguna propiedad nueva. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap">Referencia: <code>WeakMap</code>, MDN</a>.</p>
+<h4><code>WeakSet</code>: marcar objetos</h4>
+<p>Un <code>WeakSet</code> sirve para <strong>marcar</strong> objetos: anotar que un objeto pertenece a un grupo («ya enviada», «ya revisada»), sin guardar ningún otro dato:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const enviadas = new WeakSet();
 
 const factura = { numero: "F-2026-0001" };
@@ -4191,7 +4206,7 @@ enviadas.add(factura);
 
 console.log(enviadas.has(factura)); // true
 </code></pre>
-<p>Podemos utilizarlo para evitar enviar dos veces la misma factura por correo:</p>
+<p>Por ejemplo, para no enviar dos veces la misma factura por correo:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const enviadas = new WeakSet();
 
 function enviar(factura) {
@@ -4208,48 +4223,23 @@ const factura = { numero: "F-2026-0001" };
 enviar(factura); // Muestra el mensaje.
 enviar(factura); // No vuelve a enviarla.
 </code></pre>
-<p>Otro objeto con el mismo número se considera diferente. <code>WeakSet</code> registra identidades, no compara propiedades. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakSet">Referencia: <code>WeakSet</code>, MDN</a>.</p>
+<p>Recuerda que cuenta la identidad: otro objeto con el mismo número de factura sería, para el <code>WeakSet</code>, una factura distinta. <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakSet">Referencia: <code>WeakSet</code>, MDN</a>.</p>
 <h4>Por qué no se pueden recorrer</h4>
-<p>Estas colecciones no proporcionan <code>size</code>, no son iterables y no permiten listar sus entradas. Si pudieran enumerarse, su contenido observable dependería de cuándo decide el motor liberar memoria.</p>
-<p>Para consultarlas necesitamos conservar una referencia al objeto concreto.</p>
-<div class="table-scroll" role="region" aria-label="Tabla del apartado 6" tabindex="0"><table>
-<thead>
-<tr>
-<th>Necesidad</th>
-<th>Estructura adecuada</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Guardar una secuencia y acceder por posición</td>
-<td><code>Array</code></td>
-</tr>
-<tr>
-<td>Representar una entidad con propiedades</td>
-<td>Objeto</td>
-</tr>
-<tr>
-<td>Asociar claves con valores y recorrerlos</td>
-<td><code>Map</code></td>
-</tr>
-<tr>
-<td>Mantener valores únicos y recorrerlos</td>
-<td><code>Set</code></td>
-</tr>
-<tr>
-<td>Asociar información a objetos sin retenerlos por esa asociación</td>
-<td><code>WeakMap</code></td>
-</tr>
-<tr>
-<td>Registrar objetos sin retenerlos por su pertenencia</td>
-<td><code>WeakSet</code></td>
-</tr>
+<p><code>WeakMap</code> y <code>WeakSet</code> no tienen <code>size</code>, no son iterables y no permiten listar su contenido. La razón: su contenido puede cambiar en cualquier momento, cuando el motor decide borrar objetos. Si pudiéramos contarlos o recorrerlos, el resultado dependería de cuándo se hizo la limpieza, y el programa se comportaría de forma impredecible.</p>
+<p>Por eso solo se pueden consultar teniendo el objeto concreto en la mano: «¿tienes datos de <strong>esta</strong> factura?».</p>
+<div class="table-scroll" role="region" aria-label="Map y Set frente a WeakMap y WeakSet" tabindex="0"><table>
+<thead><tr><th></th><th><code>Map</code> / <code>Set</code></th><th><code>WeakMap</code> / <code>WeakSet</code></th></tr></thead>
+<tbody>
+<tr><th scope="row">Claves o valores</th><td>De cualquier tipo</td><td>Solo objetos</td></tr>
+<tr><th scope="row">¿Impiden que se borre el objeto?</th><td>Sí, mientras esté en la colección</td><td>No</td></tr>
+<tr><th scope="row">¿Se pueden contar y recorrer?</th><td>Sí: <code>size</code> y <code>for...of</code></td><td>No</td></tr>
+<tr><th scope="row">Úsalas para…</th><td>Colecciones que quieres listar o contar</td><td>Datos auxiliares o marcas de objetos</td></tr>
 </tbody></table></div>
-<p>Utiliza las colecciones débiles cuando necesites ese comportamiento de memoria. Si necesitas listar, contar o mostrar sus elementos, utiliza <code>Map</code> o <code>Set</code>.</p>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-6-4">
 <p class="card-title">6.4. Implementación · Datos auxiliares con <code>WeakMap</code> (ampliación)</p>
-<p>Muestra en la ficha cuánto ha cambiado el total sin modificar las facturas.</p>
-<ol><li>Crea <code>const totalesAnteriores = new WeakMap()</code>.</li><li>En <code>pintarResumen()</code>, consulta el total anterior de la factura; si existe y es distinto del actual, añade la fila «Cambio» con la diferencia y su signo. Después guarda el total actual.</li><li>Comprueba que la tabla de detalle no muestra ninguna propiedad nueva.</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<p>Muestra en la ficha cuánto ha cambiado el total, sin modificar las facturas.</p>
+<ol><li>Crea <code>const totalesAnteriores = new WeakMap()</code>.</li><li>En <code>pintarResumen()</code>, consulta el total anterior de la factura. Si existe y es distinto del actual, añade la fila «Cambio» con la diferencia y su signo (<code>+</code> o <code>-</code>). Después, guarda el total actual.</li><li>Comprueba que la tabla de detalle no muestra ninguna propiedad nueva.</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Usa un <code>WeakSet</code> para marcar las reservas cuya confirmación ya se ha enviado.</td></tr><tr><th scope="row">Gimnasio</th><td>Usa un <code>WeakMap</code> para guardar las notas del entrenador de cada socio sin modificar el objeto.</td></tr><tr><th scope="row">Taller mecánico</th><td>Usa un <code>WeakSet</code> para marcar los vehículos ya revisados en la inspección de entrada.</td></tr><tr><th scope="row">Autoescuela</th><td>Usa un <code>WeakMap</code> para guardar las observaciones del profesor sobre cada alumno.</td></tr><tr><th scope="row">Restaurante</th><td>Usa un <code>WeakSet</code> para marcar las mesas a las que ya se ha servido el postre.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
 <ul><li>Al pulsar «Recalcular total», la ficha principal muestra «Cambio: +42,35 €» (una unidad de teclado con IVA).</li><li>Si vuelves a pintar sin cambios, la fila «Cambio» desaparece.</li></ul>
@@ -4258,20 +4248,35 @@ enviar(factura); // No vuelve a enviarla.
 </div>
 <h3 id="sec6_rep">6.5. Repaso y ejercicios</h3>
 <div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto"><p>Rellenar la tabla «Resumen por cliente» con una fila por cliente: cuántas facturas tiene, cuántos productos distintos ha comprado y cuánto ha facturado en total, restando las rectificativas.</p></div>
-<p>La tabla final del apartado 6.4 resume qué estructura elegir según la necesidad.</p>
+<h4>Resumen de la sección: qué colección elegir</h4>
+<div class="table-scroll" role="region" aria-label="Resumen de la sección 6" tabindex="0"><table>
+<thead>
+<tr><th>Si necesitas…</th><th>Usa…</th><th>Ejemplo en la aplicación</th></tr>
+</thead>
+<tbody>
+<tr><td>Una secuencia ordenada, con acceso por posición</td><td><code>Array</code></td><td>Las líneas de una factura</td></tr>
+<tr><td>Representar una cosa con propiedades conocidas</td><td>Objeto</td><td>Una factura: <code>numero</code>, <code>fecha</code>, <code>cliente</code>…</td></tr>
+<tr><td>Buscar valores por una clave, y añadir o quitar entradas</td><td><code>Map</code></td><td>El catálogo: código → producto</td></tr>
+<tr><td>Valores sin repeticiones, o comprobar si un valor está</td><td><code>Set</code></td><td>Las categorías de una factura</td></tr>
+<tr><td>Comparar dos grupos</td><td><code>union()</code>, <code>intersection()</code>, <code>difference()</code></td><td>Productos comunes a dos clientes</td></tr>
+<tr><td>Que una clase propia se pueda recorrer</td><td><code>[Symbol.iterator]()</code></td><td><code>for (const linea of factura)</code></td></tr>
+<tr><td>Convertir cualquier iterable en array</td><td><code>[...iterable]</code> o <code>Array.from()</code></td><td><code>[...catalogo.values()]</code></td></tr>
+<tr><td>Guardar datos sobre un objeto sin modificarlo</td><td><code>WeakMap</code></td><td>El último total pintado de cada factura</td></tr>
+<tr><td>Marcar objetos sin guardar más datos</td><td><code>WeakSet</code></td><td>Las facturas ya enviadas</td></tr>
+</tbody></table></div>
 <div class="card" data-kind="activity" data-label="Implementación" id="impl-6-5">
 <p class="card-title">6.5. Implementación · Reto integrador: resumen por cliente</p>
 <p>Combina iterables, <code>Map</code> y <code>Set</code> en una sola función.</p>
-<ol><li>Escribe <code>resumenClientes(facturas)</code>: agrupa las facturas con <code>Map.groupBy()</code> usando el nombre normalizado del cliente como clave.</li><li>Para cada grupo, recorre sus facturas y, dentro de cada una, sus líneas (la factura es iterable). Guarda los códigos en un <code>Set</code> y suma los totales en céntimos.</li><li>Devuelve un array de filas <code>[cliente, facturas, productos, total]</code> y píntalo en <code>#clientes</code> desde <code>pintarFacturas()</code>.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado. Cada uno explica al otro: ¿por qué el catálogo usa un <code>Map</code> y las líneas un array?, ¿qué evita cada <code>Set</code>?, ¿qué hace <code>[Symbol.iterator]()</code>?</li></ol>
-<p><strong>Exigencia propia de tu ámbito.</strong> Además de lo anterior, incorpora este requisito, que no existe en la tienda:</p>
+<ol><li>Escribe <code>resumenClientes(facturas)</code>. Primero, agrupa las facturas con <code>Map.groupBy()</code>, usando como clave el nombre del cliente normalizado (así «Lucía» y « lucía » serán el mismo cliente).</li><li>Para cada grupo, recorre sus facturas y, dentro de cada factura, sus líneas (la factura es iterable). Guarda los códigos de producto en un <code>Set</code>, para contar los productos distintos, y suma los totales en céntimos.</li><li>Devuelve un array de filas <code>[cliente, facturas, productos, total]</code> y píntalo en <code>#clientes</code> desde <code>pintarFacturas()</code>.</li><li><strong>Revisión cruzada.</strong> Intercambia el proyecto con el compañero de al lado. Cada uno explica su código al otro y responde: ¿por qué el catálogo usa un <code>Map</code> y las líneas un array?, ¿qué repeticiones evita cada <code>Set</code>?, ¿qué hace <code>[Symbol.iterator]()</code>?</li></ol>
+<p><strong>Exigencia propia de tu ámbito.</strong> Añade también este requisito, que la tienda no tiene:</p>
 <div class="table-scroll" role="region" aria-label="Exigencias por ámbito" tabindex="0"><table><thead><tr><th>Ámbito</th><th>Exigencia propia</th></tr></thead><tbody><tr><th scope="row">Hotel</th><td>Resumen por huésped: noches totales y servicios extra distintos.</td></tr><tr><th scope="row">Gimnasio</th><td>Resumen por socio: cuotas pagadas y servicios distintos contratados.</td></tr><tr><th scope="row">Taller mecánico</th><td>Resumen por vehículo (matrícula): visitas, piezas distintas cambiadas y total.</td></tr><tr><th scope="row">Autoescuela</th><td>Resumen por alumno: clases recibidas, tasas pagadas y total.</td></tr><tr><th scope="row">Restaurante</th><td>Resumen por mesa: comensales atendidos, platos distintos servidos y total.</td></tr></tbody></table></div>
 <p><strong>Comprueba que:</strong></p>
-<ul><li>La tabla muestra a Lucía con 3 facturas y a Marcos con 1.</li><li>El total de Lucía tiene en cuenta la rectificativa (que resta).</li><li>Tu compañero ha podido explicar tu código con sus propias palabras.</li></ul>
+<ul><li>La tabla muestra a Lucía con 3 facturas y a Marcos con 1.</li><li>El total de Lucía tiene en cuenta la rectificativa, que resta.</li><li>Tu compañero ha sabido explicar tu código con sus propias palabras.</li></ul>
 <div class="resource-links"><a class="resource-link-btn" href="alumnado/u03/factura/6.5/index.html" target="_blank" rel="noopener">Solución de la tienda hasta 6.5</a> <a class="resource-link-btn" href="alumnado/u03/factura/6.5/app.js" target="_blank" rel="noopener">Ver su app.js</a></div>
 <p>Al terminar, guarda el avance: <code>git commit -am "6.5 Reto integrador"</code></p>
 </div>
 <h4>Refuerzo: ejercicios</h4>
-<p>Estos ejercicios usan otro contexto (palabras, talleres y productos): resolverlos sin mirar los ejemplos te ayuda a comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Las pistas están ocultas para que decidas cuándo consultarlas.</p>
+<p>Estos ejercicios usan otro contexto (palabras, talleres y productos). Resolverlos sin mirar los ejemplos te sirve para comprobar que sabes aplicar lo aprendido fuera de tu proyecto. Las pistas están ocultas para que decidas tú cuándo consultarlas.</p>
 <ol class="exercise-list">
 <li><p><strong>Frecuencia de palabras.</strong> Escribe <code>frecuencias(texto)</code>, que devuelve un <code>Map</code> con cada palabra en minúsculas y el número de veces que aparece. Ignora signos de puntuación y admite letras con tilde y <code>ñ</code>.</p>
 <details><summary>Pista y pruebas</summary>
