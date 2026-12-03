@@ -90,7 +90,7 @@
     }
     if(!supplied||typeof supplied!=='object'||Array.isArray(supplied))throw Error('config.json de la actividad no es válido.');
     // Política común de base4: las actividades actuales y nuevas la heredan.
-    const inheritedGuard={returnSeconds:12,...common.guard};
+    const inheritedGuard={returnSeconds:3,...common.guard};
     const settings={guardar:false,duracion:15,entregas:1,reiniciar:false,restringirHorario:false,...supplied};
     if(typeof settings.guardar!=='boolean'||typeof settings.reiniciar!=='boolean'||
       !Number.isFinite(settings.duracion)||settings.duracion<=0||settings.duracion>1440||

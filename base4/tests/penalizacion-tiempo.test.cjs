@@ -31,7 +31,7 @@ const server=http.createServer(async(req,res)=>{
 let browser;
 async function boot(context,language='es',activity='dwec/03-03-repaso-ficha-de-contacto'){
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(base+activity+'&lang='+language);await identify(page);assert.equal(await page.evaluate(()=>window.Lab.config.guard.returnSeconds),12);return {page,errors};
+ await page.goto(base+activity+'&lang='+language);await identify(page);assert.equal(await page.evaluate(()=>window.Lab.config.guard.returnSeconds),3);return {page,errors};
 }
 async function identify(page){await page.locator('#student').waitFor({state:'visible'});await page.locator('#student').fill(email);await page.waitForFunction(()=>window.Lab?.ready);await page.locator('#guard-start').click();}
 const state=page=>page.evaluate(()=>{const c=window.Lab.config;return JSON.parse(localStorage.getItem(c.storage.key+'-draft-'+encodeURIComponent(c.version)+'-'+encodeURIComponent(document.getElementById('student').value)));});
@@ -44,14 +44,14 @@ async function exceed(page,seconds,expectWarning=true){await page.evaluate(secon
  const context=await browser.newContext({viewport:{width:1280,height:950}});
  await context.addInitScript(()=>{if(window!==window.top)return;window.__offset=Number(sessionStorage.getItem('qa-clock-offset')||0);window.__focused=true;Date.now=()=>Date.UTC(2026,11,3,12)+window.__offset;document.hasFocus=()=>window.__focused;});
  const {page,errors}=await boot(context),downloads=[];page.on('download',d=>downloads.push(d));
- await page.locator('#cuaderno').waitFor({state:'visible'});assert.equal((await state(page)).returnRemainingMs,12000);
+ await page.locator('#cuaderno').waitFor({state:'visible'});assert.equal((await state(page)).returnRemainingMs,3000);
  await page.locator('[data-editor=js]').click();await page.locator('#js').fill('// Respuesta conservada');
- await focusLoss(page);await exceed(page,11);
+ await focusLoss(page);await exceed(page,2);
  assert.equal(await page.locator('#guard-password').isVisible(),false);
  await page.locator('#guard-continue').click();
  await page.waitForFunction(()=>!document.getElementById('answer-fields').disabled);
  for(let incident=0;incident<2;incident++){
-  await focusLoss(page);await exceed(page,12);
+  await focusLoss(page);await exceed(page,3);
   await page.locator('#guard-password').waitFor({state:'visible'});
   assert.equal((await state(page)).pending,'password');
   if(incident===0){
@@ -62,7 +62,7 @@ async function exceed(page,seconds,expectWarning=true){await page.evaluate(secon
   assert.equal(await page.locator('#answer-fields').isDisabled(),true);
   await page.locator('#guard-password').fill('7ea3c');await page.locator('#guard-password').press('Enter');
   await page.waitForFunction(()=>!document.getElementById('answer-fields').disabled);
-  assert.equal((await state(page)).returnRemainingMs,12000);
+  assert.equal((await state(page)).returnRemainingMs,3000);
   assert.equal(await page.locator('#js').inputValue(),'// Respuesta conservada');
  }
  assert.deepEqual(errors,[]);assert.equal(downloads.length,0);

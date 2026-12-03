@@ -150,7 +150,7 @@ La lista de IP está en `contenido/redes.json`, no en cada actividad. Se compara
 
 ### Pérdida de foco: comportamiento predeterminado
 
-Cada pérdida de foco, visibilidad o pantalla completa abre un margen de 12 segundos para regresar. Al agotarse, el mismo aviso muestra un campo de contraseña. El profesor introduce la clave diaria y pulsa Desbloquear para reanudar el intento en pantalla completa. El reloj de la actividad sigue en marcha durante el bloqueo y al finalizar su duración se entrega el trabajo.
+Cada pérdida de foco, visibilidad o pantalla completa abre un margen de 3 segundos para regresar. Al agotarse, el mismo aviso muestra un campo de contraseña. El profesor introduce la clave diaria y pulsa Desbloquear para reanudar el intento en pantalla completa. El reloj de la actividad sigue en marcha durante el bloqueo y al finalizar su duración se entrega el trabajo.
 
 El margen se renueva en cada incidencia. Esta política se aplica también a las actividades cifradas y a las que conservan ajustes antiguos de penalización.
 
