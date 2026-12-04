@@ -15,6 +15,8 @@
 (() => {
     'use strict';
 
+    const english = document.documentElement.lang === 'en';
+
     const THEME_KEY = 'apuntes-tema';
     const root = document.documentElement;
     const container = document.querySelector('.document-container');
@@ -28,7 +30,7 @@
     const svgIcon = path => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`;
 
     // ------------------------------------------------------------------ 1. Tema
-    const themeButtons = [...document.querySelectorAll('.tb-seg[aria-label="Tema"] button')];
+    const themeButtons = [...document.querySelectorAll('.tb-seg:is([aria-label="Tema"], [aria-label="Theme"]) button')];
     function applyTheme(theme) {
         if (theme === 'dark') root.dataset.theme = 'dark';
         else delete root.dataset.theme;
@@ -175,7 +177,7 @@
         const dialog = document.createElement('dialog');
         dialog.className = className;
         dialog.setAttribute('aria-labelledby', `${id}-titulo`);
-        dialog.innerHTML = `<div class="dialog-panel"><header class="dialog-header"><h2 class="dialog-title" id="${id}-titulo"></h2><div class="dialog-actions"><button type="button" class="dialog-btn close-dialog">Cerrar</button></div></header></div>`;
+        dialog.innerHTML = `<div class="dialog-panel"><header class="dialog-header"><h2 class="dialog-title" id="${id}-titulo"></h2><div class="dialog-actions"><button type="button" class="dialog-btn close-dialog">${english ? 'Close' : 'Cerrar'}</button></div></header></div>`;
         dialog.querySelector('.dialog-title').textContent = title;
         dialog.querySelector('.close-dialog').addEventListener('click', () => dialog.close());
         dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
@@ -255,14 +257,14 @@
 
     const codeBlocks = container ? [...container.querySelectorAll('h2, h3, h4, h5, h6, pre')] : [];
     if (codeBlocks.some(item => item.tagName === 'PRE') && typeof HTMLDialogElement === 'function') {
-        const codeDialog = makeDialog('code-dialog', 'Ejemplo de código');
+        const codeDialog = makeDialog('code-dialog', (english ? 'Code example' : 'Ejemplo de código'));
         codeDialog.id = 'code-dialog';
         const panel = codeDialog.querySelector('.dialog-panel');
         const actions = codeDialog.querySelector('.dialog-actions');
         const copyButton = document.createElement('button');
         copyButton.type = 'button';
         copyButton.className = 'dialog-btn copy-example';
-        copyButton.textContent = 'Copiar código';
+        copyButton.textContent = english ? 'Copy code' : 'Copiar código';
         actions.prepend(copyButton);
         panel.insertAdjacentHTML('beforeend', '<p class="copy-status" role="status" aria-live="polite"></p><div class="code-intro"></div><pre tabindex="0"><code></code></pre><div class="code-explanation"></div>');
         document.body.append(codeDialog);
@@ -270,7 +272,7 @@
         const dialogCode = codeDialog.querySelector('pre code');
         const copyStatus = codeDialog.querySelector('.copy-status');
 
-        let context = 'Ejemplo de código';
+        let context = (english ? 'Code example' : 'Ejemplo de código');
         for (const item of codeBlocks) {
             if (item.tagName !== 'PRE') { context = headingText(item); continue; }
             // Se respetan los bloques que actualiza un laboratorio (llevan id).
@@ -296,8 +298,8 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'example-expand';
-            button.title = 'Ampliar código';
-            button.setAttribute('aria-label', `Ampliar código: ${title}`);
+            button.title = english ? 'Expand code' : 'Ampliar código';
+            button.setAttribute('aria-label', `${english ? 'Expand code' : 'Ampliar código'}: ${title}`);
             button.setAttribute('aria-haspopup', 'dialog');
             button.setAttribute('aria-controls', 'code-dialog');
             button.innerHTML = expandIcon;
@@ -329,7 +331,7 @@
         copyButton.addEventListener('click', async () => {
             try {
                 await navigator.clipboard.writeText(dialogCode.textContent);
-                copyStatus.textContent = 'Código copiado.';
+                copyStatus.textContent = (english ? 'Code copied.' : 'Código copiado.');
             } catch (error) {
                 // Sin permiso para el portapapeles: se selecciona el código para copiarlo a mano.
                 const range = document.createRange();
@@ -338,8 +340,8 @@
                 selection.removeAllRanges();
                 selection.addRange(range);
                 copyStatus.textContent = document.execCommand('copy')
-                    ? 'Código copiado.'
-                    : 'Código seleccionado. Usa la opción Copiar de tu dispositivo.';
+                    ? (english ? 'Code copied.' : 'Código copiado.')
+                    : (english ? 'Code selected. Use your device’s Copy command.' : 'Código seleccionado. Usa la opción Copiar de tu dispositivo.');
             }
         });
     }
@@ -421,7 +423,7 @@
             const query = fold(input.value.trim()).norm;
             results.replaceChildren();
             if (query.length < 2) {
-                status.textContent = query ? 'Escribe al menos dos caracteres.' : '';
+                status.textContent = query ? (english ? 'Enter at least two characters.' : 'Escribe al menos dos caracteres.') : '';
                 return;
             }
             const terms = [...new Set(query.split(/\s+/).filter(Boolean))];
@@ -429,12 +431,13 @@
                 .filter(block => terms.every(term => block.folded.norm.includes(term)))
                 .sort((a, b) => Number(b.heading) - Number(a.heading));
             if (found.length === 0) {
-                status.textContent = 'No hay resultados.';
+                status.textContent = english ? 'No results.' : 'No hay resultados.';
                 return;
             }
             status.textContent = found.length > MAX
-                ? `${found.length} resultados. Se muestran los ${MAX} primeros: añade otra palabra para afinar.`
-                : `${found.length} ${found.length === 1 ? 'resultado' : 'resultados'}.`;
+                ? english ? `${found.length} results. Showing the first ${MAX}. Add another word to narrow your search.`
+                    : `${found.length} resultados. Se muestran los ${MAX} primeros: añade otra palabra para afinar.`
+                : `${found.length} ${found.length === 1 ? (english ? 'result' : 'resultado') : (english ? 'results' : 'resultados')}.`;
             for (const block of found.slice(0, MAX)) {
                 if (!block.element.id) block.element.id = `busqueda-${++counter}`;
                 const item = document.createElement('li');
