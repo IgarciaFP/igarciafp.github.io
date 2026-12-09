@@ -38,6 +38,8 @@ Las actividades se nombran `MÓDULO NN-MM-Nombre de la actividad`: el alumno ve 
 
 Ejemplos incluidos: `?a=diw/01-01-tarjeta-de-presentacion` (con los tres archivos) y `?a=dwec/01-01-contador-de-pulsaciones` (solo JavaScript).
 
+> **Exámenes:** no incluir **nunca** la rúbrica (`rubrica.json` / `rubrica-en.json`) en la carpeta ni en el paquete del examen, y mantener `"herramientas": { "rubrica": false }`. La rúbrica es pública y visible para el alumnado durante la prueba.
+
 ## Entrega
 
 Desde la revisión del 26/11/2026, el comprobante descargado es texto plano (JSON del informe y código SHA-256). La hoja Entregas conserva el informe comprimido y cifrado con la contraseña del profesor. Los archivos históricos comprimidos siguen admitidos. Los enlaces publicados en DIW, DWEC, SSII y revisor.html se generan sin cifrado después de corregir; el original de Entregas permanece cifrado.

@@ -34,7 +34,7 @@ El paquete contiene un `config.json` público con el descriptor generado:
 }
 ```
 
-Los enunciados, preguntas, traducciones y JavaScript de partida quedan en el paquete AES-GCM. Las rúbricas y los archivos proporcionados `codigo.html` y `codigo.css` permanecen públicos. La lista opcional `usuariosPermitidos` limita los correos admitidos; si se omite, se acepta cualquier correo del dominio configurado.
+Los enunciados, preguntas, traducciones y JavaScript de partida quedan en el paquete AES-GCM. Las rúbricas y los archivos proporcionados `codigo.html` y `codigo.css` permanecen públicos; por ello, **en los exámenes no se debe incluir nunca `rubrica.json` ni `rubrica-en.json`** (y debe dejarse `"rubrica": false` en `herramientas`). La lista opcional `usuariosPermitidos` limita los correos admitidos; si se omite, se acepta cualquier correo del dominio configurado.
 
 El alumno escribe el correo una sola vez en el acceso original de base4. El contenido se prepara en segundo plano y el botón habitual Empezar se habilita al terminar; el intento y el reloj comienzan al pulsarlo. No se añade otra pantalla ni se autentica la cuenta. El dominio es público: este mecanismo oculta los enunciados del repositorio, pero no constituye una clave secreta ni acredita la titularidad del correo.
 
@@ -113,7 +113,9 @@ Esta primera implementación registra las respuestas para revisión del profesor
 
 ### Rúbrica opcional
 
-Si la carpeta de la actividad contiene `rubrica.json`, aparece el icono «Rúbrica de la actividad» en la barra de herramientas. Se consulta dentro del laboratorio y no modifica las respuestas. Si el archivo no existe, el icono no aparece. Para ocultarlo expresamente, usa `"herramientas": {"rubrica": false}`.
+> **IMPORTANTE — Exámenes:** en los **exámenes** no se debe incluir **nunca** la rúbrica (`rubrica.json` ni `rubrica-en.json`) y se debe mantener `"herramientas": { "rubrica": false }`. Los archivos de rúbrica permanecen públicos y visibles durante la prueba (también en actividades cifradas), por lo que incluirla en un examen puede exponer soluciones, criterios detallados o pistas al alumnado.
+
+Si la carpeta de la actividad (prácticas o ejercicios, nunca exámenes) contiene `rubrica.json`, aparece el icono «Rúbrica de la actividad» en la barra de herramientas. Se consulta dentro del laboratorio y no modifica las respuestas. Si el archivo no existe, el icono no aparece. Para ocultarlo expresamente, usa `"herramientas": {"rubrica": false}`.
 
 El JSON contiene `titulo` y una lista `criterios`. Cada criterio tiene `titulo`, `puntos` (máximo) y `niveles`, con pares `puntos` y `descripcion`. Los niveles deben incluir cero y la puntuación máxima, sin puntuaciones repetidas ni superiores al máximo. La puntuación total se calcula sumando los máximos de los criterios. La rúbrica sirve para consulta y valoración del profesor; no realiza autocorrección. Hay un ejemplo completo en `actividades/dwec/02-02-mover-cuadrado-con-teclado/rubrica.json`.
 
