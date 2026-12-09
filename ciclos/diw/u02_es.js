@@ -10,7 +10,7 @@
   // ------------------------------------------------------------ Contenido básico / ampliado
   // «Básico» oculta las fichas de consulta y las ampliaciones (ruta esencial).
   const ROUTE_KEY = 'diw-u02-solo-esencial';
-  const routeButtons = [...document.querySelectorAll('.tb-seg[aria-label="Contenido"] button')];
+  const routeButtons = [...document.querySelectorAll('[data-unit-level] button')];
   function applyRoute(basic) {
     document.documentElement.classList.toggle('solo-esencial', basic);
     routeButtons[0]?.setAttribute('aria-pressed', String(basic));
@@ -24,9 +24,6 @@
     try { localStorage.setItem(ROUTE_KEY, position === 0 ? '1' : '0'); } catch (error) { /* sin almacenamiento */ }
   }));
 
-  // ------------------------------------------------------------ Idioma
-  const english = document.querySelector('.tb-seg[aria-label="Idioma"] button:nth-child(2)');
-  english?.addEventListener('click', () => { location.href = 'u02_en.html'; });
 
   // ------------------------------------------------------------ Tarjetas
   const icons = {
@@ -139,6 +136,7 @@
       dialog.setAttribute('aria-label', label);
       dialog.innerHTML = '<div class="dialog-panel"><header class="dialog-header"><h2 class="dialog-title"></h2><div class="dialog-actions"><button type="button" class="dialog-btn">Cerrar</button></div></header></div>';
       dialog.querySelector('.dialog-title').textContent = label;
+      if (document.documentElement.lang === 'en') dialog.querySelector('.dialog-btn').textContent = 'Close';
       if (title && title.parentElement === card && !card.matches('.modal-table')) title.classList.add('card-title');
       const reference = card.matches('.modal-table') && card.querySelector(':scope > p > a.resource-link-btn[href^="https://developer.mozilla.org/"]');
       if (reference) {

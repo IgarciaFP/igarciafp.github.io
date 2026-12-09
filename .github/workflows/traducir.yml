@@ -2,20 +2,15 @@ name: Traducir HTML
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
-      - 'ciclos/diw/u01_es.html'
-      - 'ciclos/dwec/u01_es.html'
-      - 'ciclos/dwec/u02_es.html'
-      - 'ciclos/ssii/u01_es.html'
+      - 'ciclos/*/u[0-9]*_es.html'
       - 'traducir.py'
       - 'requirements-translate.txt'
       - 'test/test_traducir.py'
       - '.github/workflows/traducir.yml'
   pull_request:
-    branches:
-      - main
+    branches: [main]
     paths:
       - 'traducir.py'
       - 'requirements-translate.txt'
@@ -24,8 +19,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
+  contents: read
 
 concurrency:
   group: traducir-html-${{ github.ref }}
@@ -34,84 +28,104 @@ concurrency:
 env:
   HF_HUB_DOWNLOAD_TIMEOUT: '60'
   HF_HUB_ETAG_TIMEOUT: '30'
-  HF_HUB_DISABLE_TELEMETRY: '1'
   TOKENIZERS_PARALLELISM: 'false'
 
 jobs:
-  translate:
+  descubrir:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-
+    outputs:
+      pendientes: ${{ steps.unidades.outputs.pendientes }}
     steps:
-      - name: Checkout del repositorio
-        uses: actions/checkout@v7
-
-      - name: Configurar Python
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-          cache: 'pip'
-          cache-dependency-path: 'requirements-translate.txt'
+      - run: python -m pip install "$(sed -n '/^beautifulsoup4==/p' requirements-translate.txt)"
+      - run: python -m unittest discover -s test -p 'test_traducir.py'
+      - id: unidades
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            echo 'pendientes=["ciclos/ssii/u01_es.html"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "pendientes=$(python traducir.py --pendientes)" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Instalar PyTorch para CPU
-        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.8.0+cpu'
-
-      - name: Instalar dependencias
-        run: python -m pip install -r requirements-translate.txt
-
-      - name: Comprobar regresiones del traductor
-        run: python -m unittest discover -s test -p 'test_traducir.py'
-
-      - name: Restaurar caché del modelo
-        id: cache-modelo
-        uses: actions/cache@v6
+  traducir:
+    needs: descubrir
+    if: needs.descubrir.outputs.pendientes != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        unidad: ${{ fromJSON(needs.descubrir.outputs.pendientes) }}
+    env:
+      UNIDAD: ${{ matrix.unidad }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-translate.txt
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.8.0+cpu'
+      - run: python -m pip install -r requirements-translate.txt
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface/hub
           key: marian-es-en-c96e2c5399eb
-
-      - name: Descargar modelo si no está en caché
-        if: steps.cache-modelo.outputs.cache-hit != 'true'
+      - name: Preparar modelo fijado
         run: |
           python - <<'PY'
           from huggingface_hub import snapshot_download
-
-          snapshot_download(
-              repo_id="Helsinki-NLP/opus-mt-es-en",
-              revision="c96e2c5399ebfae4fc43d9669556b9afa74bb69d",
-          )
+          snapshot_download("Helsinki-NLP/opus-mt-es-en", revision="c96e2c5399ebfae4fc43d9669556b9afa74bb69d")
           PY
-
-      - name: Probar traductor offline
-        if: github.event_name == 'pull_request'
-        run: |
-          python -u traducir.py --smoke-test
-          python -u traducir.py ciclos/ssii/u01_es.html
+      - name: Traducir y comprobar la unidad
         env:
           HF_HUB_OFFLINE: '1'
-
-      - name: Traducir archivos
-        if: github.event_name != 'pull_request'
-        run: python -u traducir.py
-        env:
-          HF_HUB_OFFLINE: '1'
-
-      - name: Guardar cambios en GitHub
-        if: github.event_name != 'pull_request'
         run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add ciclos/diw/u01_en.html ciclos/dwec/u01_en.html ciclos/dwec/u02_en.html ciclos/ssii/u01_en.html
+          python -u traducir.py "$UNIDAD"
+          python traducir.py --verificar "$UNIDAD"
+          mkdir -p "$RUNNER_TEMP/unidades"
+          cp --parents -- "${UNIDAD%_es.html}_en.html" "$RUNNER_TEMP/unidades/"
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unidad-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/unidades/
+          if-no-files-found: error
+          retention-days: 3
 
-          if git diff --staged --quiet; then
-            echo "La traducción no produjo cambios."
-            exit 0
+  publicar:
+    needs: traducir
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Comprobar la revisión de los originales
+        run: git diff --exit-code "$GITHUB_SHA" HEAD -- ':(glob)ciclos/*/u*_es.html' traducir.py requirements-translate.txt .github/workflows/traducir.yml
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: unidad-*
+          merge-multiple: true
+          path: .
+      - name: Guardar todas las traducciones juntas
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add -- ':(glob)ciclos/*/u[0-9]*_en.html'
+          if ! git diff --cached --quiet; then
+            git commit -m "Actualizar las versiones inglesas de las unidades didácticas"
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
-
-          git commit -m "Traducción automática de unidades HTML"
-          git push
-
       - name: Publicar traducciones en GitHub Pages
-        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent

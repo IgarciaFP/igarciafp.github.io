@@ -9,15 +9,20 @@
 <meta content="0" http-equiv="Expires"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>UD01 Frontend Architecture — 2nd DAW</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&amp;family=Inter:wght@300;400;500;600;700&amp;family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&amp;display=swap" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
-<link href="u01.css" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/apuntes.css">
+<script>try { if (localStorage.getItem('apuntes-tema') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (error) {}</script>
+<noscript><style>.tb-toc,.tb-lupa,.tb-search{display:none!important}.sidebar-toc,.sidebar-toc:hover,.sidebar-toc:focus-within{position:static;transform:none;visibility:visible;width:100%;height:auto;max-height:none;margin-bottom:24px;border:1px solid var(--border-color);border-radius:8px;box-shadow:none}</style></noscript>
+<script src="/assets/prism.min.js" defer></script>
+<script src="/assets/apuntes.js" defer></script>
 </head>
 <body>
-<nav aria-label="Contents Index" class="sidebar-toc"><h4><i aria-hidden="true" class="fa-solid fa-list-ol"></i> Contents</h4><ul><li><a href="#sec1">1. Web technology</a></li><li><a class="subsection-link" href="#sec1_1">1.1. The World Wide Web</a></li><li><a class="subsection-link" href="#sec1_2">1.2. Internet and Web: two related concepts</a></li><li><a class="subsection-link" href="#sec1_3">1.3. Client-server architecture</a></li><li><a href="#sec2">2. The Web browser</a></li><li><a class="subsection-link" href="#sec2_1">2.1. JavaScript render engines and engines</a></li><li><a class="subsection-link" href="#sec2_2">2.2. The DOM</a></li><li><a class="subsection-link" href="#sec2_3">2.3. Compatibility between browsers</a></li><li><a href="#sec3">3. HTTP Protocol</a></li><li><a class="subsection-link" href="#sec3_1">3.1. Handshake HTTPS</a></li><li><a class="subsection-link" href="#sec3_2">3.2. HTTP request: request</a></li><li><a class="subsection-link" href="#sec3_3">3.3. HTTP response: response</a></li><li><a class="subsection-link" href="#sec3_4">3.4. Main HTTP methods</a></li><li><a href="#sec4">4. HTTP headers and message structure</a></li><li><a class="subsection-link" href="#sec4_1">4.1. Request Headers</a></li><li><a class="subsection-link" href="#sec4_2">4.2. Response and content heads</a></li><li><a class="subsection-link" href="#sec4_3">4.3. HTTP response codes</a></li><li><a class="subsection-link" href="#sec4_4">4.4. Cache management</a></li><li><a class="subsection-link" href="#sec4_5">4.5. CORS: access from other sources</a></li><li><a class="subsection-link" href="#sec4_6">4.6. User-Agent</a></li></ul></nav>
-<div class="document-wrapper"><main class="document-container"><div class="header-banner"><div class="header-top-row"><span class="module-tag">Web Development in Client Environment • 2nd DAW</span><a aria-label="Read this page in Spanish" class="language-switch" href="u01_es.html" hreflang="es" lang="es"><i aria-hidden="true" class="fa-solid fa-language"></i> Español</a></div><h1>UD01 Frontend Architecture</h1><p class="header-subtitle">Components, layers and flow of a web application in the browser</p></div><div class="image-container"><img alt="Frontend architecture with its layers, technologies and communication with the backend" decoding="async" height="901" loading="lazy" src="assets/u01/ilustracion-01.webp" width="1352"/></div><h2 id="sec1"><i aria-hidden="true" class="fa-solid fa-globe"></i> 1. Web technology</h2>
+<header class="topbar"><a class="tb-brand" href="#top" aria-label="DWEC · UD01, back to top"><span class="tb-brand-mod">DWEC · </span>UD01</a><span class="tb-current" aria-hidden="true"></span><form class="tb-search" role="search" aria-label="Search this unit"><label class="sr-only" for="unit-search-input">Search this unit</label><input id="unit-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search this unit" aria-controls="unit-search-panel" aria-describedby="unit-search-status"><kbd class="tb-kbd" aria-hidden="true">/</kbd><div class="tb-drop" id="unit-search-panel"><p id="unit-search-status" role="status" aria-live="polite"></p><ol id="unit-search-results"></ol></div></form><div class="tb-tools"><div class="tb-seg tb-languages" role="group" aria-label="Language"><a class="tb-language" href="u01_es.html" hreflang="es" lang="es" aria-label="Español" translate="no">ES</a><a class="tb-language" href="u01_en.html" hreflang="en" lang="en" aria-label="English" aria-current="page" translate="no">EN</a></div><div class="tb-seg" role="group" data-unit-theme aria-label="Theme"><button type="button" aria-pressed="true" aria-label="Light theme" title="Light theme"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button><button type="button" aria-pressed="false" aria-label="Dark theme" title="Dark theme"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg></button></div><div class="tb-seg" role="group" data-unit-level="shared" aria-label="Content"><button type="button" aria-pressed="false" aria-label="Basic content" title="Basic content"><svg class="seg-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 4.5h8M4 8h8M4 11.5h5"/></svg><span class="seg-txt">Basic</span></button><button type="button" aria-pressed="true" aria-label="Extended content" title="Extended content"><svg class="seg-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2.5 4.5h7M2.5 8h7M2.5 11.5h4.5M12.5 6.5v5M10 9h5"/></svg><span class="seg-txt">Extended</span></button></div></div><button class="tb-btn tb-lupa" type="button" aria-label="Search this unit" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg></button><button class="tb-btn tb-toc" type="button" aria-expanded="false" aria-controls="unit-toc"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12"/></svg><span>Contents</span></button></header>
+<nav aria-label="Contents Index" class="sidebar-toc" id="unit-toc"><h4><i aria-hidden="true" class="fa-solid fa-list-ol"></i> Contents</h4><ul><li><a href="#sec1">1. Web technology</a></li><li><a class="subsection-link" href="#sec1_1">1.1. The World Wide Web</a></li><li><a class="subsection-link" href="#sec1_2">1.2. Internet and Web: two related concepts</a></li><li><a class="subsection-link" href="#sec1_3">1.3. Client-server architecture</a></li><li><a href="#sec2">2. The Web browser</a></li><li><a class="subsection-link" href="#sec2_1">2.1. Rendering engines and JavaScript engines</a></li><li><a class="subsection-link" href="#sec2_2">2.2. The DOM</a></li><li><a class="subsection-link" href="#sec2_3">2.3. Compatibility between browsers</a></li><li><a href="#sec3">3. HTTP Protocol</a></li><li><a class="subsection-link" href="#sec3_1">3.1. Handshake HTTPS</a></li><li><a class="subsection-link" href="#sec3_2">3.2. HTTP request: request</a></li><li><a class="subsection-link" href="#sec3_3">3.3. HTTP response: response</a></li><li><a class="subsection-link" href="#sec3_4">3.4. Main HTTP methods</a></li><li><a href="#sec4">4. HTTP headers and message structure</a></li><li><a class="subsection-link" href="#sec4_1">4.1. Request Headers</a></li><li><a class="subsection-link" href="#sec4_2">4.2. Response and content headers</a></li><li><a class="subsection-link" href="#sec4_3">4.3. HTTP response codes</a></li><li><a class="subsection-link" href="#sec4_4">4.4. Cache management</a></li><li><a class="subsection-link" href="#sec4_5">4.5. CORS: access from other sources</a></li><li><a class="subsection-link" href="#sec4_6">4.6. User-Agent</a></li></ul></nav>
+<div class="document-wrapper" id="top"><main class="document-container"><div class="header-banner"><div class="header-top-row"><span class="module-tag">Web Development in Client Environment • 2nd DAW</span></div><h1>UD01 Frontend Architecture</h1><p class="header-subtitle">Components, layers and flow of a web application in the browser</p></div><div class="image-container"><img alt="Frontend architecture with its layers, technologies and communication with the backend" decoding="async" height="901" loading="lazy" src="assets/u01/ilustracion-01.webp" width="1352"/></div><h2 id="sec1"><i aria-hidden="true" class="fa-solid fa-globe"></i> 1. Web technology</h2>
 <h3 id="sec1_1">1.1. The World Wide Web</h3>
 <p>Often confused <strong>Internet with the Web</strong>Other services such as email, IRC, telnet, FTP, etc. arrived much earlier.</p>
 <div class="image-container"><img alt="Visual comparison between the Internet and the World Wide Web" decoding="async" height="901" loading="lazy" src="assets/u01/ilustracion-02.webp" width="1352"/></div><p>In 1989, <strong>Tim Berners-Lee</strong> The scientists needed to share documents between different computers. Their proposal was to connect them via links to
@@ -26,9 +31,9 @@
 <p>At the end of <strong>1990</strong> the first server and the first browser, called <strong>WorldWideWeb</strong> and renamed after <strong>Nexus</strong>. This program also allowed to edit pages. The project brought together three pieces: HTML to organize documents, addresses to locate resources and HTTP to request and receive them. The online browser extended access to other computers.</p>
 <p>In <strong>1993</strong>, <strong>Mosaic</strong> helped popularize graphic navigation with text and images. That same year, CERN put Web software in the public domain. <strong>Netscape Navigator</strong> arrived in <strong>1994</strong> e <strong>Internet Explorer</strong> in <strong>1995</strong>The Web moved from connecting documents to hosting newspapers, stores, applications, etc.</p>
 <p>In turn, fierce competition to dominate the emerging World Wide Web market unleashed the so-called “<strong>Navigators' War</strong>”.</p>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Further reading">
 <div class="resource-card-header">
-<span class="resource-title"><i class="fa-brands fa-youtube"></i> Browser War</span>
+<span class="card-title resource-title"><i class="fa-brands fa-youtube"></i> Browser War</span>
 <span class="resource-badge badge-video">Video</span>
 </div>
 <div class="resource-description">Documentary about the browser warfare and the first stage of the World Wide Web.</div>
@@ -38,9 +43,9 @@
 <p>Internet is the network of networks that communicate equipment. <strong>World Wide Web</strong>, or WWW, is one of the services that works on it, but it is not the only one. For example, the <strong>email</strong> also uses the Internet, but it is not mandatory for you to use a Web interface.</p>
 <p>On the other hand, it is appropriate to differentiate between the
 <strong>browser</strong>, for its part, is the program we use to visit pages; a <strong>search engine</strong> It's a service that helps find them.</p>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Further reading">
 <div class="resource-card-header">
-<span class="resource-title"><i class="fa-solid fa-globe"></i> Origins of the World Wide Web</span>
+<span class="card-title resource-title"><i class="fa-solid fa-globe"></i> Origins of the World Wide Web</span>
 <span class="resource-badge badge-video">Web and video</span>
 </div>
 <div class="resource-description">Explore CERN's first website and review on video the problem Tim Berners-Lee was trying to solve.</div>
@@ -126,7 +131,7 @@
 <strong>DevTools</strong>. Real implementations vary between engines and platforms.</p>
 <h4 class="content-subtitle">URL</h4>
 <p>A URL identifies the location of a resource anywhere on the Internet and contains different parts: protocol, server name, folder, etc.</p>
-<div class="image-container"><img alt="Navigation process and resource loading in the browser" decoding="async" height="901" loading="lazy" src="assets/u01/ilustracion-07.webp" width="1352"/></div><h3 id="sec2_1">2.1. JavaScript render engines and engines</h3>
+<div class="image-container"><img alt="Navigation process and resource loading in the browser" decoding="async" height="901" loading="lazy" src="assets/u01/ilustracion-07.webp" width="1352"/></div><h3 id="sec2_1">2.1. Rendering engines and JavaScript engines</h3>
 <p><img alt="Comparison of Web engines and JavaScript engines" decoding="async" height="627" loading="lazy" src="assets/u01/ilustracion-08.webp" style="display: block; width: 50%; max-width: 627px; height: auto; margin: 0 auto 1rem;" width="627"/>We should not confuse a browser with its internal engines.</p>
 <p>In today's main families:</p>
 <div class="image-container"><img alt="Engines used by major browser families" decoding="async" height="1199" loading="lazy" src="assets/u01/ilustracion-09.webp" width="1312"/></div><p><strong>Chromium</strong> calls its render engine Blink; V8 is officially defined as the JavaScript engine and
@@ -134,12 +139,12 @@
 <p>Mozilla defines Gecko as its web engine, responsible for, among other things, HTML analysis and representation, network and DOM, and SpiderMonkey as the JavaScript and WebAssembly implementation used by Firefox.</p>
 <p>Apple/WebKit defines WebKit as the web engine used by Safari, while JavaScriptCore is the JavaScript engine included in WebKit and implements ECMASscript.</p>
 <p>Thus, with Chromium's example:</p>
-<pre><code>Chrome ≠ Blink ≠ V8
+<pre><code class="language-plain">Chrome ≠ Blink ≠ V8
 Chrome             aplicación/navegador
 Blink              	motor web
 V8                 	motor JavaScript</code></pre>
 <p>The distinction will be useful later in studying why the same application can show differences between browsers or why a JavaScript feature can depend on the engine version.</p>
-<div class="activity-card activity-callout" id="actividad-investigacion-navegadores">
+<div class="card activity-card activity-callout" id="actividad-investigacion-navegadores" data-kind="activity" data-label="Activity">
 <p><strong>Interactive Practice · Browser Detectives</strong></p>
 <p>Research the market share, engines and special browsers; choose with judgment those you would use to audit web pages, install at least three and prepare delivery for Word.</p>
 <a class="resource-link-btn" href="https://igarciafp.github.io/ciclos/dwec/alumnado/p0103.html" rel="noopener noreferrer" target="_blank"><i aria-hidden="true" class="fa-solid fa-arrow-up-right-from-square"></i> Open Interactive Practice</a>
@@ -147,38 +152,38 @@ V8                 	motor JavaScript</code></pre>
 <h3 id="sec2_2">2.2. The DOM</h3>
 <p>The DOM —Document Object Model — is a memory representation of the document structure. MDN explains that it connects the page to scripts by representing documents as HTML by means of a memory structure. The DOM is not simply "the HTML code": it is the model of objects that the browser builds and that can change while the application is running.</p>
 <div class="image-container"><img alt="Representation of the DOM as a node tree" decoding="async" height="1199" loading="lazy" src="assets/u01/ilustracion-10.webp" width="1312"/></div><p>The DOM also provides the basis for events and for many of the APIs that link JavaScript to documents.</p>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Further reading">
 <div class="resource-card-header">
-<span class="resource-title"><i class="fa-solid fa-diagram-project"></i> Document Object Model (DOM)</span>
+<span class="card-title resource-title"><i class="fa-solid fa-diagram-project"></i> Document Object Model (DOM)</span>
 <span class="resource-badge badge-reading">Reading</span>
 </div>
 <div class="resource-description">MDN documentation on the object model that represents an HTML document in memory.</div>
 <a class="resource-link-btn" href="https://developer.mozilla.org/es/docs/conflicting/Web/API/Document_Object_Model_a0b90593de4c5cb214690e823be115a18d605d4bc7719ba296e212da2abe18ef" rel="noopener noreferrer" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Consult MDN</a>
 </div>
-<div class="activity-card activity-callout">
+<div class="card activity-card activity-callout" data-kind="activity" data-label="Activity">
 <p><strong>Research</strong> The window object does not belong to the DOM. Why? What are your methods?</p>
 </div>
 <h3 id="sec2_3">2.3. Compatibility between browsers</h3>
 <p>The Web relies on common standards, but <strong>their implementations evolve independently</strong>. A feature may arrive in different versions or require corrections. As an example dated, WebKit announced March 24, 2026 new features and fixes for Safari 26.4. It is not a reference to the latest version.</p>
 <p>Therefore, the correct strategy is not:</p>
-<pre><code>"Funciona en mi navegador → funciona en todos."</code></pre>
+<pre><code class="language-plain">"Funciona en mi navegador → funciona en todos."</code></pre>
 <p>but:</p>
-<pre><code>1. Usar tecnologías estandarizadas.
+<pre><code class="language-plain">1. Usar tecnologías estandarizadas.
 2. Consultar compatibilidad documentada.
 3. Probar en más de un motor.
 4. Evitar depender innecesariamente de comportamientos propietarios.
 5. Diseñar alternativas cuando una característica lo requiera.</code></pre>
 <p>MDN includes browser compatibility tables in API documentation, e.g. its page <code>localStorage</code> classifies it as a widely available feature and offers the corresponding table.</p>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Further reading">
 <div class="resource-card-header">
-<span class="resource-title"><i class="fa-solid fa-database"></i> Local storage (localStorage)</span>
+<span class="card-title resource-title"><i class="fa-solid fa-database"></i> Local storage (localStorage)</span>
 <span class="resource-badge badge-reading">Reading</span>
 </div>
 <div class="resource-description">MDN reference to the browser's persistent storage API and its compatibility.</div>
 <a class="resource-link-btn" href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage" rel="noopener noreferrer" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Consult MDN</a> <a class="resource-link-btn" href="https://caniuse.com/?search=localStorage" rel="noopener noreferrer" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Consult CanIuse</a>
 </div>
 <p>This also explains why it is didactically preferable to try at least with:</p>
-<pre><code>Chromium/Blink
+<pre><code class="language-plain">Chromium/Blink
 Firefox/Gecko
 Safari/WebKit, cuando esté disponible</code></pre>
 <p>and not limit a check to Chrome and Edge thinking that they necessarily represent totally different web implementations.</p>
@@ -186,9 +191,9 @@ Safari/WebKit, cuando esté disponible</code></pre>
 <p>A <strong>protocol</strong> is a set of rules that allows two systems to communicate in a compatible way. On the web, the client requests information or services and the server processes the request and returns a response.</p>
 <div class="image-container"><img alt="Technologies and evolution of the Web" decoding="async" height="675" loading="lazy" src="assets/u01/ilustracion-11.webp" width="1350"/></div><p><strong>HTTP</strong> means Hypertext Transfer Protocol, or Hypertext Transfer Protocol. Sets how information is exchanged between clients and web servers.</p>
 <p>The basic cycle consists of a request from the client and a response from the server. For example, the browser asks for a page and the server sends its content or communicates an error.</p>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Further reading">
 <div class="resource-card-header">
-<span class="resource-title"><i class="fa-brands fa-youtube"></i> Operation of the Internet</span>
+<span class="card-title resource-title"><i class="fa-brands fa-youtube"></i> Operation of the Internet</span>
 <span class="resource-badge badge-video">Video</span>
 </div>
 <div class="resource-description">Extension video on the intrinsic functioning of the Internet..</div>
@@ -197,12 +202,12 @@ Safari/WebKit, cuando esté disponible</code></pre>
 <div class="image-container"><img alt="Flow of HTTP communication between client and server" decoding="async" height="901" loading="lazy" src="assets/u01/ilustracion-12.webp" width="1352"/></div><p>HTTP is a protocol of <strong>Application layer</strong> model-based <strong>client-server</strong>. The browser sends requests and the server returns responses that may contain HTML, CSS, JavaScript, images or data.</p>
 <div class="image-container"><img alt="General structure of a request and an HTTP response" decoding="async" height="901" loading="lazy" src="assets/u01/ilustracion-13.webp" width="1352"/></div><p>In this section it is sufficient to recognize that an HTTP communication contains control information in the form of <strong>headers</strong> and that these appear both in petitions and in answers.</p>
 <h3 id="sec3_1">3.1. Handshake HTTPS</h3>
-<div class="image-container"><img alt="Main steps of establishing an HTTPS connection" decoding="async" height="901" loading="lazy" src="assets/u01/ilustracion-14.webp" width="1352"/></div><div class="didactic-note curiosity-card">
+<div class="image-container"><img alt="Main steps of establishing an HTTPS connection" decoding="async" height="901" loading="lazy" src="assets/u01/ilustracion-14.webp" width="1352"/></div><div class="card didactic-note curiosity-card" data-kind="curiosity" data-label="Did you know?">
 <blockquote>
 <p>HTTP defines how they exchange client and server messages; HTTPS protects that communication using TLS.</p>
 </blockquote>
 </div>
-<div class="activity-card activity-callout">
+<div class="card activity-card activity-callout" data-kind="activity" data-label="Activity">
 <p><strong>Activity</strong> Related: HTTP - TLS - Public Key - Let's Encrypt.</p>
 </div>
 <h3 id="sec3_2">3.2. HTTP request: request</h3>
@@ -258,7 +263,7 @@ Safari/WebKit, cuando esté disponible</code></pre>
 </tbody>
 </table>
 </div><h4 class="content-subtitle">Example of request</h4>
-<pre><code>POST /alumnos HTTP/1.1
+<pre><code class="language-plain">POST /alumnos HTTP/1.1
 Host: ejemplo.com
 Content-Type: application/json
 {
@@ -267,7 +272,7 @@ Content-Type: application/json
 }</code></pre><p>POST indicates the operation; /students identifies the resource; Host and Content-Type are headers. The JSON object forms the body and contains the student data.</p>
 <h3 id="sec3_3">3.3. HTTP response: response</h3>
 <p>It is the message that the server returns when processing a request. It includes a status code, headers and, where applicable, a body with requested data or result information.</p>
-<div class="image-container"><img alt="Anatomy of an HTTP response" decoding="async" height="761" loading="lazy" src="assets/u01/ilustracion-16.webp" width="1352"/></div><pre><code>HTTP/1.1 200 OK
+<div class="image-container"><img alt="Anatomy of an HTTP response" decoding="async" height="761" loading="lazy" src="assets/u01/ilustracion-16.webp" width="1352"/></div><pre><code class="language-plain">HTTP/1.1 200 OK
 Content-Type: application/json
 {
 "id": 25,
@@ -353,25 +358,25 @@ Content-Type: application/json
 </tbody>
 </table>
 </div><p>Regular relationship with CRUD: POST is often used to create, GET to read, PUT or PATCH to update and DELETE to delete. It is a design convention, not a universal equivalence: POST requests processing and PUT can also create the target resource.</p>
-<div class="activity-card activity-callout">
+<div class="card activity-card activity-callout" data-kind="activity" data-label="Activity">
 <p>Activity: Read the following article from the MDN website:</p>
 <p><a href="https://developer.mozilla.org/es/docs/Web/HTTP/Guides/Overview" rel="noopener noreferrer" target="_blank">https://developer.mozilla.org/en/docs/Web/HTTP/Guides/Overview</a></p>
 </div>
 <h2 id="sec4"><i aria-hidden="true" class="fa-solid fa-server"></i> 4. HTTP headers and message structure</h2>
 <p>Headers are name form fields: value that accompany requests and responses. They provide metadata about the content and terms of the exchange: format, authentication, language, cache or cookies. The main resource is usually found in the body, not in the headers.</p>
 <h4 class="content-subtitle">Example of HTTP/1.1 request</h4>
-<pre><code>GET /api/alumnos/42 HTTP/1.1
+<pre><code class="language-plain">GET /api/alumnos/42 HTTP/1.1
 Host: ejemplo.com
 Accept: application/json
 Authorization: Bearer token-de-ejemplo
 User-Agent: ClienteAula/1.0</code></pre><p>The first line contains the method, the destination of the request and the version of the protocol. Then the headers appear. A blank line separates them from the body, if any. This GET request does not include body.</p>
-<pre><code>POST /api/alumnos HTTP/1.1
+<pre><code class="language-plain">POST /api/alumnos HTTP/1.1
 Host: ejemplo.com
 Content-Type: application/json
 Content-Length: 34
 {"nombre":"Ana","curso":"4º ESO"}</code></pre><p>In the second example, the body occupies exactly 34 bytes in UTF-8, without a final line jump. Content-Length counts bytes, not characters:
 <strong>the symbol ‘o’ occupies two bytes in UTF-8.</strong> In real applications, this calculation should be left to the HTTP library.</p>
-<div class="activity-card activity-callout">
+<div class="card activity-card activity-callout" data-kind="activity" data-label="Activity">
 <p><strong>Activity</strong></p>
 <p>Write in Console new TextEncoder().encode('{"name":"An","course":"4o ESO"}'.length and check the result</p>
 </div>
@@ -499,7 +504,7 @@ Content-Length: 34
 </tbody>
 </table>
 </div><p>Host is required in HTTP/1.1. Origin does not appear in all requests and should not be confused with IP address. A web source is defined by schema, host and port.</p>
-<h3 id="sec4_2">4.2. Response and content heads</h3>
+<h3 id="sec4_2">4.2. Response and content headers</h3>
 <p>The server reports the result and how it should be treated. Some content headers are also used in body-bearing requests; they are not exclusive to responses.</p>
 <div aria-label="Table 6" class="table-scroll" role="region" tabindex="0"><table>
 <colgroup>
@@ -622,27 +627,27 @@ Content-Length: 34
 </tr>
 </tbody>
 </table>
-</div><div class="resource-card expansion-card">
+</div><div class="card resource-card expansion-card" data-kind="expansion" data-label="Further reading">
 <div class="resource-card-header">
-<span class="resource-title"><i class="fa-solid fa-book-open"></i> What HTTP is and how it works</span>
+<span class="card-title resource-title"><i class="fa-solid fa-book-open"></i> What HTTP is and how it works</span>
 <span class="resource-badge badge-reading">Reading</span>
 </div>
 <div class="resource-description">Introductory article on the request and response cycle, the most common HTTP headers and their query using curl and browser tools.</div>
 <a class="resource-link-btn" href="https://www.makingscience.es/blog/que-es-http-y-como-funciona/" rel="noopener noreferrer" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Read the article</a>
 </div>
-<div class="activity-card activity-callout" id="actividad-cabeceras-curl-devtools">
+<div class="card activity-card activity-callout" id="actividad-cabeceras-curl-devtools" data-kind="activity" data-label="Activity">
 <p><strong>Step by step activity · Check headers with curl and DevTools</strong></p>
 <p>Analyze the same page in the two tools:
 <code>https://igarciafp.github.io/ciclos/dwec/u01_es.html</code>.</p>
 <ol>
 <li><p>Read the previous article and identify what a request, a response, and an HTTP header are.</p></li>
 <li><p>Opens a terminal and requests only the reply headers:</p>
-<pre><code>curl -I https://igarciafp.github.io/ciclos/dwec/u01_es.html</code></pre>
+<pre><code class="language-plain">curl -I https://igarciafp.github.io/ciclos/dwec/u01_es.html</code></pre>
 <p>On Windows, yes <code>curl</code> runs another PowerShell command, uses <code>curl.exe</code>. Write down HTTP version, status code and headers <code>content-type</code>, <code>content-length</code>, <code>cache-control</code> y <code>server</code> when they appear. <code>-I</code> normally makes a request <code>HEAD</code>: asks for headers without downloading the body.</p></li>
 <li><p>Now execute a request <code>GET</code>, discards the body and retains its headboards:</p>
-<pre><code>curl -sS -D - -o /dev/null https://igarciafp.github.io/ciclos/dwec/u01_es.html</code></pre></li>
+<pre><code class="language-plain">curl -sS -D - -o /dev/null https://igarciafp.github.io/ciclos/dwec/u01_es.html</code></pre></li>
 <li><p>To observe both what the client sends and what the server responds, run:</p>
-<pre><code>curl -v -o /dev/null https://igarciafp.github.io/ciclos/dwec/u01_es.html</code></pre>
+<pre><code class="language-plain">curl -v -o /dev/null https://igarciafp.github.io/ciclos/dwec/u01_es.html</code></pre>
 <p>In the detailed output, the lines that begin with <code>&gt;</code> the request and those that begin with <code>&lt;</code> Locates the method, <code>Host</code>, <code>User-Agent</code>, status code and two response headers.</p></li>
 <li><p>Opens the same URL in the browser, starts DevTools and enters <strong>Network/Network</strong>. Active <strong>Disable cache/Disable cache</strong>, reload and select the document <code>u01_es.html</code>.</p></li>
 <li><p>In <strong>Headers/Headers</strong>, observe <strong>General</strong>, <strong>Request Headers</strong> y <strong>Response Headers</strong>Check the method <code>GET</code>, the status code, <code>User-Agent</code>, <code>Accept</code>, <code>Accept-Encoding</code>, <code>Content-Type</code> and available cache headers.</p></li>
@@ -668,9 +673,9 @@ Content-Length: 34
 </table></div>
 <p><strong>Delivery:</strong> the completed table, a terminal capture, a DevTools capture and an explanation of three observed differences. It also indicates why <code>curl -I</code> and the normal browser load can use different methods.</p>
 </div>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Further reading">
 <div class="resource-card-header">
-<span class="resource-title"><i class="fa-brands fa-youtube"></i> XSS and cookie security</span>
+<span class="card-title resource-title"><i class="fa-brands fa-youtube"></i> XSS and cookie security</span>
 <span class="resource-badge badge-video">Video</span>
 </div>
 <div class="resource-description">Example of how an XSS vulnerability can allow improper access to cookies and why secure programming and protection attributes should be combined such as <code>HttpOnly</code>.</div>
@@ -678,7 +683,7 @@ Content-Length: 34
 </div>
 <h3 id="sec4_3">4.3. HTTP response codes</h3>
 <p>Each response has a three-digit status code that summarizes the result. In HTTP/1.1 it appears in the initial line, before the headers:</p>
-<pre><code>HTTP/1.1 200 OK
+<pre><code class="language-plain">HTTP/1.1 200 OK
 Content-Type: application/json</code></pre><p>HTTP/1.1 is the version; 200, the code; OK, a descriptive phrase. The number determines the meaning. In HTTP/2 and HTTP/3 it is transmitted by :status, without that text line.</p>
 <div aria-label="Table 7" class="table-scroll" role="region" tabindex="0"><table>
 <colgroup>
@@ -757,7 +762,7 @@ Content-Type: application/json</code></pre><p>HTTP/1.1 is the version; 200, the 
 </table>
 </div><p>As a first approximation, 200 OK indicates a correctly answered request and 404 Not Found that the resource was not found or its existence is not revealed. The complete catalog is developed later.</p>
 <p>If a client does not recognize a particular code, it interprets it according to his family. 1xx responses usually precede a final response. A DNS, TLS or connection error can occur before receiving any HTTP code.</p>
-<div class="activity-card activity-callout" id="actividad-devtools-https">
+<div class="card activity-card activity-callout" id="actividad-devtools-https" data-kind="activity" data-label="Activity">
 <p><strong>Step by step activity · Analyze the transfer of this page and HTTPS</strong></p>
 <ol>
 <li><p>Open this same unit in <code>https://igarciafp.github.io/ciclos/dwec/u01_es.html</code> and open DevTools with <kbd>F12</kbd> o <kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>I</kbd>.</p></li>
@@ -856,11 +861,11 @@ Content-Type: application/json</code></pre><p>HTTP/1.1 is the version; 200, the 
 <p>The main control is done using HTTP headers.</p>
 <p>The cache retains answers to reuse them. There are private caches, such as browser caches, and shared, such as certain proxies and CDNs. Rules should <strong>preventing personal data from being reused</strong>
 for other users.</p>
-<pre><code>HTTP/1.1 200 OK
+<pre><code class="language-plain">HTTP/1.1 200 OK
 Cache-Control: max-age=3600
 ETag: "imagen-v3"
 Content-Type: image/png</code></pre><p>The answer can be considered fresh for 3600 seconds, depending on your age and cache rules. When you need to be revalidated, the customer can send:</p>
-<pre><code>GET /logo.png HTTP/1.1
+<pre><code class="language-plain">GET /logo.png HTTP/1.1
 Host: ejemplo.com
 If-None-Match: "imagen-v3"</code></pre><p>If the representation did not change, the server can respond 304 Not Modified, bodyless. The client reuses the stored content. If changed, it usually receives 200 with the new content and a new validator.</p>
 <div aria-label="Table 9" class="table-scroll" role="region" tabindex="0"><table>
@@ -923,7 +928,7 @@ If-None-Match: "imagen-v3"</code></pre><p>If the representation did not change, 
 </table>
 </div><div class="image-container"><img alt="Operation and revalidation of the web cache" decoding="async" height="901" loading="lazy" src="assets/u01/ilustracion-17.webp" width="1352"/></div><p><strong>Important</strong>: no-cache does not mean "do not save". To prohibit storage, non-store is used. ETag is an opaque validator: it does not have to be a version number or a hash.</p>
 <p>For versioned resources, <strong>change the URL when updating content</strong> makes it easy to use extended cache. In custom data it is important to explicitly decide whether and where they can be stored.</p>
-<div class="activity-card activity-callout">
+<div class="card activity-card activity-callout" data-kind="activity" data-label="Activity">
 <p><strong>Activity</strong></p>
 <p>Find out how to empty the cache in Devtools. Reload the center page with cache enabled and then with Disable cache active, keeping DevTools open. Register status and transfer. Track: there may be 200, 304 or local reuse; explain the real case without requiring 304.</p>
 </div>
@@ -932,9 +937,9 @@ If-None-Match: "imagen-v3"</code></pre><p>If the representation did not change, 
 <p>The configuration is published by the server via HTTP headers, and is enforced by the browser. Therefore, a request can work with curl or from your backend and fail when you do it with JavaScript on a page. Reference: MDN.</p>
 <p>The policy of the same origin prevents, for example, that a malicious page freely reads data from another website where you are logged in. CORS allows to authorize exceptions. MDN: policy of the same origin.</p>
 <div class="image-container"><img alt="Operation of CORS between different origins" decoding="async" height="901" loading="lazy" src="assets/u01/ilustracion-18.webp" width="1352"/></div>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Further reading">
 <div class="resource-card-header">
-<span class="resource-title"><i class="fa-brands fa-youtube"></i> How CORS works</span>
+<span class="card-title resource-title"><i class="fa-brands fa-youtube"></i> How CORS works</span>
 <span class="resource-badge badge-video">Video</span>
 </div>
 <div class="resource-description">Explanation of policy of the same origin, simple requests and requests with preflight.</div>
@@ -944,9 +949,9 @@ If-None-Match: "imagen-v3"</code></pre><p>If the representation did not change, 
 <p>You need to have Node.js installed. Create a folder
 <code>cors-simple</code> with these two files.</p>
 <p><strong>1. File <code>datos.json</code></strong></p>
-<pre><code>{"mensaje": "¡La petición funciona!"}</code></pre>
+<pre><code class="language-json">{"mensaje": "¡La petición funciona!"}</code></pre>
 <p><strong>2. File <code>index.html</code></strong></p>
-<pre><code>&lt;button id="boton"&gt;Pedir datos&lt;/button&gt;
+<pre><code class="language-html">&lt;button id="boton"&gt;Pedir datos&lt;/button&gt;
 &lt;pre id="salida"&gt;&lt;/pre&gt;
 
 &lt;script&gt;
@@ -959,7 +964,7 @@ boton.onclick = () =&gt; {
 &lt;/script&gt;</code></pre>
 <p><strong>3. Causes error</strong></p>
 <p>Opens two terminals within <code>cors-simple</code> and executes:</p>
-<pre><code># Terminal 1: sirve la página
+<pre><code class="language-plain"># Terminal 1: sirve la página
 npx http-server -p 8000
 
 # Terminal 2: sirve el JSON sin permiso CORS
@@ -971,11 +976,11 @@ npx http-server -p 8001</code></pre>
 <p><strong>4. Solution</strong></p>
 <p>Stop the second terminal with <kbd>Ctrl</kbd> + <kbd>C</kbd> and restarts only the JSON server with the option
 <code>--cors</code>:</p>
-<pre><code>npx http-server -p 8001 --cors</code></pre>
+<pre><code class="language-plain">npx http-server -p 8001 --cors</code></pre>
 <p>Reload the page and press the button again. Now it will appear "The request works!" <strong>Network</strong>, select
 <code>datos.json</code> and check that the answer contains
 <code>Access-Control-Allow-Origin: *</code>.</p>
-<div class="activity-card activity-callout" id="actividad-cors-repeticion">
+<div class="card activity-card activity-callout" id="actividad-cors-repeticion" data-kind="activity" data-label="Activity">
 <p><strong>Activity · Repeat the test</strong></p>
 <ol>
 <li><p>Copy the example to another folder and change the message from <code>datos.json</code> by your name.</p></li>
@@ -990,7 +995,7 @@ npx http-server -p 8001</code></pre>
 <p>Its syntax allows products with version and comments. A simple customer can send User-Agent: ClientAula/1.0. Browsers usually use longer strings for historical compatibility reasons.</p>
 <div class="image-container"><img alt="Components of a User-Agent chain" decoding="async" height="675" loading="lazy" src="assets/u01/ilustracion-19.webp" width="1350"/></div><h4 class="content-subtitle">Anatomy of a browser string</h4>
 <p>Next <strong>example</strong> is visually divided to facilitate reading. In HTTP/1.1 it would be sent as a single field on a line, without these jumps:</p>
-<pre><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+<pre><code class="language-plain">Mozilla/5.0 (Windows NT 10.0; Win64; x64)
 AppleWebKit/537.36 (KHTML, like Gecko)
 Chrome/140.0.0.0 Safari/537.36</code></pre><div aria-label="Table 10" class="table-scroll" role="region" tabindex="0"><table>
 <colgroup>
@@ -1067,28 +1072,28 @@ Chrome/140.0.0.0 Safari/537.36</code></pre><div aria-label="Table 10" class="tab
 </tbody>
 </table>
 </div><p>Chrome uses Blink, even if its string includes AppleWebKit. Other Chromium-based browsers can also contain Chrome. Therefore, searching for an isolated word does not reliably identify the browser. These tokens were accumulated to prevent hard-detected sites from rejecting supported customers.</p>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Further reading">
 <div class="resource-card-header">
-<span class="resource-title"><i class="fa-brands fa-youtube"></i> Browser Fingerprinting Expanded</span>
+<span class="card-title resource-title"><i class="fa-brands fa-youtube"></i> Browser Fingerprinting Expanded</span>
 <span class="resource-badge badge-video">Video</span>
 </div>
 <div class="resource-description">Introduction to the browser's fingerprint: what data form it and how it can be used to recognize a device.</div>
 <a class="resource-link-btn" href="https://youtu.be/EDUdvPhz_lQ" rel="noopener noreferrer" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Watch the video about browser fingerprinting</a>
 </div>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Further reading">
 <div class="resource-card-header">
-<span class="resource-title"><i class="fa-solid fa-file-pdf"></i> Fingerprinting or device fingerprinting</span>
+<span class="card-title resource-title"><i class="fa-solid fa-file-pdf"></i> Fingerprinting or device fingerprinting</span>
 <span class="resource-badge badge-reading">Reading</span>
 </div>
 <div class="resource-description">Study of the Spanish Data Protection Agency on fingerprinting techniques, their identification capacity and the protection measures available to the user.</div>
 <a class="resource-link-btn" href="https://www.aepd.es/guias/estudio-fingerprinting-huella-digital.pdf" rel="noopener noreferrer" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Consult the study of the AEPD</a>
 </div>
-<div class="activity-card activity-callout" id="actividad-huella-navegador">
+<div class="card activity-card activity-callout" id="actividad-huella-navegador" data-kind="activity" data-label="Activity">
 <p><strong>Individual Practice · Fingerprint Operation</strong></p>
 <p>Check your browser’s footprint and uniqueness, experiment with Chrome DevTools, and contrast changes in AmIUnique or BrowserLeaks. When you finish, download your report in TXT.</p>
 <a class="resource-link-btn" href="https://igarciafp.github.io/labs/fingerprint/" rel="noopener noreferrer" target="_blank"><i aria-hidden="true" class="fa-solid fa-arrow-up-right-from-square"></i> Open Operation Fingerprint</a>
 </div>
-<div class="activity-card activity-callout" id="examen-prueba-unidad-1">
+<div class="card activity-card activity-callout" id="examen-prueba-unidad-1" data-kind="activity" data-label="Activity">
 <p><strong>Test examination · Unit 1 (unofficial)</strong></p>
 <p>Answer all 16 questions, generate your TXT report and then check out the solutions to check your answers.</p>
 <a class="resource-link-btn" href="https://igarciafp.github.io/ciclos/dwec/alumnado/examen_prueba_u01.html" rel="noopener noreferrer" target="_blank"><i aria-hidden="true" class="fa-solid fa-arrow-up-right-from-square"></i> Open the Test Test</a>

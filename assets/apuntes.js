@@ -5,7 +5,7 @@
      <script src="/assets/apuntes.js" defer></script>
 
    Módulos (cada uno se activa solo si la página tiene los elementos):
-   1. Tema claro/oscuro         · .tb-seg[aria-label="Tema"]
+   1. Tema claro/oscuro         · [data-unit-theme]
    2. Selectores                · .tb-seg
    3. Barra y contenidos        · .topbar, #unit-toc
    4. Tarjetas en ventana       · .card[data-launch], .card[data-collapsible]
@@ -21,6 +21,52 @@
     const bar = document.querySelector('.topbar');
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+    const english = root.lang.toLowerCase().startsWith('en');
+    const label = (es, en) => english ? en : es;
+    const languageLinks = bar?.querySelectorAll('.tb-languages a') || [];
+    function syncFragment() {
+        for (const link of languageLinks) link.hash = location.hash;
+    }
+    syncFragment();
+    addEventListener('hashchange', syncFragment);
+
+    const levels = bar?.querySelector('[data-unit-level="shared"]');
+    if (levels) {
+        // Agrupa la ampliación marcada con un título hasta el siguiente título del mismo nivel.
+        for (const heading of container.querySelectorAll('h3[data-extra-section], h4:has(.badge-ampliacion)')) {
+            if (heading.closest('[data-unit-extra]')) continue;
+            const group = document.createElement('div');
+            group.setAttribute('data-unit-extra', '');
+            heading.before(group);
+            const level = Number(heading.tagName.slice(1));
+            let node = heading;
+            while (node) {
+                if (node !== heading && /^H[1-6]$/.test(node.tagName) && Number(node.tagName.slice(1)) <= level) break;
+                const next = node.nextElementSibling;
+                group.append(node);
+                node = next;
+            }
+        }
+        const [basic, extended] = levels.querySelectorAll('button');
+        const setBasic = value => {
+            root.classList.toggle('unit-basic', value);
+            basic.setAttribute('aria-pressed', String(value));
+            extended.setAttribute('aria-pressed', String(!value));
+        };
+        basic.addEventListener('click', () => setBasic(true));
+        extended.addEventListener('click', () => setBasic(false));
+        function revealExtra(hash) {
+            if (!hash || !root.classList.contains('unit-basic')) return;
+            let id;
+            try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
+            if (document.getElementById(id)?.closest('[data-unit-extra], [data-kind="expansion"], [data-kind="curiosity"]')) extended.click();
+        }
+        document.addEventListener('click', event => {
+            const link = event.target.closest('a[href^="#"]');
+            if (link) revealExtra(link.hash);
+        }, true);
+        addEventListener('hashchange', () => revealExtra(location.hash));
+    }
     const focusTarget = target => {
         target.setAttribute('tabindex', '-1');
         target.focus({ preventScroll: true });
@@ -28,7 +74,7 @@
     const svgIcon = path => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`;
 
     // ------------------------------------------------------------------ 1. Tema
-    const themeButtons = [...document.querySelectorAll('.tb-seg[aria-label="Tema"] button')];
+    const themeButtons = [...document.querySelectorAll('[data-unit-theme] button')];
     function applyTheme(theme) {
         if (theme === 'dark') root.dataset.theme = 'dark';
         else delete root.dataset.theme;
@@ -47,7 +93,7 @@
 
     // ------------------------------------------------------------------ 2. Selectores
     // La opción activa se marca con una pieza que se desliza entre opciones.
-    const segments = [...document.querySelectorAll('.tb-seg')];
+    const segments = [...document.querySelectorAll('.tb-seg:not(.tb-languages)')];
     function placeThumb(segment) {
         const active = segment.querySelector('[aria-pressed="true"]');
         if (!active) return;
@@ -175,7 +221,7 @@
         const dialog = document.createElement('dialog');
         dialog.className = className;
         dialog.setAttribute('aria-labelledby', `${id}-titulo`);
-        dialog.innerHTML = `<div class="dialog-panel"><header class="dialog-header"><h2 class="dialog-title" id="${id}-titulo"></h2><div class="dialog-actions"><button type="button" class="dialog-btn close-dialog">Cerrar</button></div></header></div>`;
+        dialog.innerHTML = `<div class="dialog-panel"><header class="dialog-header"><h2 class="dialog-title" id="${id}-titulo"></h2><div class="dialog-actions"><button type="button" class="dialog-btn close-dialog">${label('Cerrar', 'Close')}</button></div></header></div>`;
         dialog.querySelector('.dialog-title').textContent = title;
         dialog.querySelector('.close-dialog').addEventListener('click', () => dialog.close());
         dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
@@ -255,22 +301,22 @@
 
     const codeBlocks = container ? [...container.querySelectorAll('h2, h3, h4, h5, h6, pre')] : [];
     if (codeBlocks.some(item => item.tagName === 'PRE') && typeof HTMLDialogElement === 'function') {
-        const codeDialog = makeDialog('code-dialog', 'Ejemplo de código');
+        const codeDialog = makeDialog('code-dialog', label('Ejemplo de código', 'Code example'));
         codeDialog.id = 'code-dialog';
         const panel = codeDialog.querySelector('.dialog-panel');
         const actions = codeDialog.querySelector('.dialog-actions');
         const copyButton = document.createElement('button');
         copyButton.type = 'button';
         copyButton.className = 'dialog-btn copy-example';
-        copyButton.textContent = 'Copiar código';
-        actions.prepend(copyButton);
+        copyButton.textContent = label('Copiar código', 'Copy code');
+        if (!container.hasAttribute('data-no-copy')) actions.prepend(copyButton);
         panel.insertAdjacentHTML('beforeend', '<p class="copy-status" role="status" aria-live="polite"></p><div class="code-intro"></div><pre tabindex="0"><code></code></pre><div class="code-explanation"></div>');
         document.body.append(codeDialog);
         const dialogTitle = codeDialog.querySelector('.dialog-title');
         const dialogCode = codeDialog.querySelector('pre code');
         const copyStatus = codeDialog.querySelector('.copy-status');
 
-        let context = 'Ejemplo de código';
+        let context = label('Ejemplo de código', 'Code example');
         for (const item of codeBlocks) {
             if (item.tagName !== 'PRE') { context = headingText(item); continue; }
             // Se respetan los bloques que actualiza un laboratorio (llevan id).
@@ -296,8 +342,8 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'example-expand';
-            button.title = 'Ampliar código';
-            button.setAttribute('aria-label', `Ampliar código: ${title}`);
+            button.title = label('Ampliar código', 'Expand code');
+            button.setAttribute('aria-label', `${button.title}: ${title}`);
             button.setAttribute('aria-haspopup', 'dialog');
             button.setAttribute('aria-controls', 'code-dialog');
             button.innerHTML = expandIcon;
@@ -329,7 +375,7 @@
         copyButton.addEventListener('click', async () => {
             try {
                 await navigator.clipboard.writeText(dialogCode.textContent);
-                copyStatus.textContent = 'Código copiado.';
+                copyStatus.textContent = label('Código copiado.', 'Code copied.');
             } catch (error) {
                 // Sin permiso para el portapapeles: se selecciona el código para copiarlo a mano.
                 const range = document.createRange();
@@ -338,8 +384,8 @@
                 selection.removeAllRanges();
                 selection.addRange(range);
                 copyStatus.textContent = document.execCommand('copy')
-                    ? 'Código copiado.'
-                    : 'Código seleccionado. Usa la opción Copiar de tu dispositivo.';
+                    ? label('Código copiado.', 'Code copied.')
+                    : label('Código seleccionado. Usa la opción Copiar de tu dispositivo.', 'Code selected. Use the copy command on your device.');
             }
         });
     }
@@ -421,7 +467,7 @@
             const query = fold(input.value.trim()).norm;
             results.replaceChildren();
             if (query.length < 2) {
-                status.textContent = query ? 'Escribe al menos dos caracteres.' : '';
+                status.textContent = query ? label('Escribe al menos dos caracteres.', 'Enter at least two characters.') : '';
                 return;
             }
             const terms = [...new Set(query.split(/\s+/).filter(Boolean))];
@@ -429,12 +475,12 @@
                 .filter(block => terms.every(term => block.folded.norm.includes(term)))
                 .sort((a, b) => Number(b.heading) - Number(a.heading));
             if (found.length === 0) {
-                status.textContent = 'No hay resultados.';
+                status.textContent = label('No hay resultados.', 'No results.');
                 return;
             }
             status.textContent = found.length > MAX
-                ? `${found.length} resultados. Se muestran los ${MAX} primeros: añade otra palabra para afinar.`
-                : `${found.length} ${found.length === 1 ? 'resultado' : 'resultados'}.`;
+                ? label(`${found.length} resultados. Se muestran los ${MAX} primeros: añade otra palabra para afinar.`, `${found.length} results. Showing the first ${MAX}. Add another word to narrow your search.`)
+                : `${found.length} ${found.length === 1 ? label('resultado', 'result') : label('resultados', 'results')}.`;
             for (const block of found.slice(0, MAX)) {
                 if (!block.element.id) block.element.id = `busqueda-${++counter}`;
                 const item = document.createElement('li');

@@ -1,28 +1,75 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup, Comment, Doctype, NavigableString
 from bs4.element import Tag
 
 
-ARCHIVOS_ORIGEN = [
-    "ciclos/diw/u01_es.html",
-    "ciclos/dwec/u01_es.html",
-    "ciclos/dwec/u02_es.html",
-    "ciclos/ssii/u01_es.html",
-]
+def unidades(carpeta: Path = Path("ciclos")) -> list[Path]:
+    return sorted(
+        ruta for ruta in carpeta.glob("*/u*_es.html")
+        if ruta.is_file() and re.fullmatch(r"u[0-9]+_es\.html", ruta.name)
+    )
+
+
+def destino(ruta: Path) -> Path:
+    return ruta.with_name(ruta.name.removesuffix("_es.html") + "_en.html")
+
+
+def firma(ruta: Path) -> str:
+    datos = hashlib.sha256(Path(__file__).read_bytes())
+    datos.update(ruta.read_bytes())
+    return datos.hexdigest()
+
+
+def pendiente(ruta: Path) -> bool:
+    salida = destino(ruta)
+    if not salida.exists():
+        return True
+    etiqueta = f'<!-- traduccion-origen: {firma(ruta)} -->'
+    return etiqueta not in salida.read_text(encoding="utf-8")[:512]
+
 
 MODELO = "Helsinki-NLP/opus-mt-es-en"
 REVISION_MODELO = "c96e2c5399ebfae4fc43d9669556b9afa74bb69d"
 TAMANO_LOTE = 16
 MAX_TOKENS_ENTRADA = 450
 MAX_TOKENS_SALIDA = 512
-ETIQUETAS_NO_TRADUCIBLES = {"script", "style", "code", "pre", "kbd", "samp", "noscript"}
-ATRIBUTOS_TRADUCIBLES = ("alt", "title", "aria-label", "placeholder")
+ETIQUETAS_NO_TRADUCIBLES = {"script", "style", "code", "pre", "kbd", "samp", "textarea"}
+ATRIBUTOS_TRADUCIBLES = (
+    "alt", "title", "aria-label", "aria-description", "aria-valuetext",
+    "placeholder", "data-label", "data-title", "data-meta", "data-example-title", "data-titulo",
+)
+# Términos técnicos, controles y títulos que requieren una traducción estable.
+GLOSARIO = {
+    "ES": "ES", "EN": "EN", "DWEC": "DWEC", "DIW": "DIW", "SSII": "SSII",
+    "Idioma": "Language", "Tema": "Theme", "Contenido": "Content",
+    "Español": "Spanish", "English": "English", "Básico": "Basic", "Ampliado": "Extended",
+    "Tema claro": "Light theme", "Tema oscuro": "Dark theme", "Contenidos": "Contents",
+    "Contenido básico": "Basic content", "Contenido ampliado": "Extended content",
+    "Buscar en la unidad": "Search this unit", "Ampliación": "Further reading",
+    "Migas Amigas": "Migas Amigas", "Reto": "Challenge", "Actividad": "Activity",
+    "Laboratorio": "Lab", "Curiosidad": "Did you know?", "Repaso": "Review",
+    "2. Interacción Persona-Ordenador": "2. Human–computer interaction",
+    "2.1. Motores de renderizado y motores JavaScript": "2.1. Rendering engines and JavaScript engines",
+    "1.2. JavaScript y ECMAScript": "1.2. JavaScript and ECMAScript",
+    "3.2. Mayúsculas y signos de delimitación": "3.2. Case sensitivity and delimiters",
+    "4.6. Cadenas e interpolación": "4.6. Strings and interpolation",
+    "6.1. Condiciones y valores truthy y falsy": "6.1. Conditions and truthy and falsy values",
+    "6.4. Operador ternario": "6.4. Ternary operator",
+    "Créditos de las actividades": "Activity credits",
+    "1.2. Informática y Ordenador": "1.2. Computing and computers",
+    "4.9. Benchmarks: medir antes de concluir": "4.9. Benchmarks: measure before drawing conclusions",
+    "6.6. Licencias: libre no significa gratuito": "6.6. Software licences: freedom and price",
+}
+
 
 
 class TraductorOffline:
@@ -47,7 +94,7 @@ class TraductorOffline:
             local_files_only=solo_archivos_locales,
         )
         self._model.eval()
-        self._cache: dict[str, str] = {}
+        self._cache: dict[str, str] = dict(GLOSARIO)
         print(f"Modelo cargado; usando {hilos} hilos de CPU.", flush=True)
 
     def _numero_tokens(self, texto: str) -> int:
@@ -163,7 +210,11 @@ class TraductorOffline:
         if fragmentos:
             traducidos = self._traducir_fragmentos(fragmentos)
             for original, (inicio, fin) in rangos.items():
-                self._cache[original] = " ".join(traducidos[inicio:fin])
+                ingles = " ".join(traducidos[inicio:fin])
+                ingles = re.sub(r"\bECMASScript\b", "ECMAScript", ingles, flags=re.I)
+                if "Migas Amigas" in original:
+                    ingles = re.sub(r"\bMigas[- ]Friends\b", "Migas Amigas", ingles, flags=re.I)
+                self._cache[original] = ingles
 
         return [self._cache[texto] for texto in textos]
 
@@ -175,7 +226,9 @@ def nodo_traducible(nodo: NavigableString) -> bool:
         return False
     texto = nodo.strip()
     # Una letra, un símbolo o un valor hexadecimal es un dato, no una frase.
-    if len(texto) == 1:
+    if len(texto) == 1 or re.fullmatch(r"(?:https?://|www\.)\S+|(?:[A-Z]{2,6}\s*·\s*)?UD\d+", texto):
+        return False
+    if nodo.find_parent(class_=["glyph", "axis-label", "code-number", "hex-number"]):
         return False
     svg = nodo.find_parent("svg")
     if svg is not None:
@@ -186,6 +239,8 @@ def nodo_traducible(nodo: NavigableString) -> bool:
     for padre in nodo.parents:
         if getattr(padre, "name", None) in ETIQUETAS_NO_TRADUCIBLES:
             return False
+        if getattr(padre, "attrs", {}).get("lang", "").lower().startswith("en"):
+            return False
         if getattr(padre, "attrs", {}).get("translate") == "no":
             return False
     return True
@@ -195,6 +250,7 @@ def etiqueta_traducible(etiqueta: Tag) -> bool:
     return not any(
         getattr(ancestro, "name", None) in ETIQUETAS_NO_TRADUCIBLES
         or getattr(ancestro, "attrs", {}).get("translate") == "no"
+        or getattr(ancestro, "attrs", {}).get("lang", "").lower().startswith("en")
         for ancestro in [etiqueta, *etiqueta.parents]
     )
 
@@ -208,6 +264,24 @@ def restaurar_espacios(texto: str, traduccion: str) -> str:
 def configurar_documento_ingles(soup: BeautifulSoup, ruta_es: Path) -> None:
     if soup.html:
         soup.html["lang"] = "en"
+
+    for enlace in soup.select(".tb-languages a[hreflang]"):
+        if enlace["hreflang"] == "en":
+            enlace["aria-current"] = "page"
+        else:
+            enlace.attrs.pop("aria-current", None)
+    # En el pie y en los apuntes, seguir en inglés cuando el destino es otra unidad.
+    for enlace in soup.select('a[href]'):
+        if enlace.has_attr("hreflang") or "language-switch" in enlace.get("class", []):
+            continue
+        url = urlsplit(enlace["href"])
+        if url.scheme not in {"", "http", "https"} or url.netloc not in {"", "igarciafp.github.io"}:
+            continue
+        if not re.fullmatch(r"(?:[.\w/-]+/)?u[0-9]+_es\.html", url.path):
+            continue
+        archivo = Path(url.path.lstrip("/")) if url.path.startswith("/") else ruta_es.parent / url.path
+        if archivo.is_file():
+            enlace["href"] = urlunsplit(url._replace(path=url.path.removesuffix("_es.html") + "_en.html"))
 
     selector_idioma = soup.select_one("a.language-switch")
     if not selector_idioma:
@@ -257,7 +331,12 @@ def traducir_archivo(ruta_es: Path, traductor: TraductorOffline) -> None:
     for etiqueta in soup.find_all(True):
         if not etiqueta_traducible(etiqueta):
             continue
-        for atributo in ATRIBUTOS_TRADUCIBLES:
+        atributos = ATRIBUTOS_TRADUCIBLES
+        if etiqueta.name == "meta" and etiqueta.get("name") == "description":
+            atributos += ("content",)
+        if etiqueta.name == "input" and etiqueta.get("type") in {"button", "submit", "reset"}:
+            atributos += ("value",)
+        for atributo in atributos:
             valor = etiqueta.get(atributo)
             if isinstance(valor, str) and valor.strip() and any(c.isalpha() for c in valor):
                 referencias.append((etiqueta, atributo))
@@ -270,7 +349,7 @@ def traducir_archivo(ruta_es: Path, traductor: TraductorOffline) -> None:
 
     configurar_documento_ingles(soup, ruta_es)
 
-    ruta_en = ruta_es.with_name(ruta_es.name.replace("_es.html", "_en.html"))
+    ruta_en = destino(ruta_es)
     ruta_temporal = ruta_en.with_suffix(f"{ruta_en.suffix}.tmp")
     documento = str(soup)
     etiquetas_css = {
@@ -287,9 +366,33 @@ def traducir_archivo(ruta_es: Path, traductor: TraductorOffline) -> None:
             original,
         )
         documento = documento.replace(original, traducido)
+    sello = f'<!-- traduccion-origen: {firma(ruta_es)} -->'
+    if soup.find(string=lambda nodo: isinstance(nodo, Doctype)):
+        documento = re.sub(r"(?i)(<!DOCTYPE[^>]*>)", lambda m: m[0] + "\n" + sello, documento, count=1)
+    else:
+        documento = sello + "\n" + documento
     ruta_temporal.write_text(documento, encoding="utf-8")
     os.replace(ruta_temporal, ruta_en)
     print(f"Creado con éxito: {ruta_en}", flush=True)
+
+
+def verificar(ruta: Path) -> None:
+    if pendiente(ruta):
+        raise ValueError(f"Traducción pendiente o desactualizada: {ruta}")
+    origen, ingles = [
+        BeautifulSoup(archivo.read_text(encoding="utf-8"), "html.parser")
+        for archivo in (ruta, destino(ruta))
+    ]
+    if not ingles.html or ingles.html.get("lang") != "en":
+        raise ValueError(f"Idioma incorrecto en {destino(ruta)}")
+    if [n.get("id") for n in origen.select("[id]")] != [n.get("id") for n in ingles.select("[id]")]:
+        raise ValueError(f"Han cambiado las anclas de {ruta}")
+    for selector in ("pre", "script", "textarea"):
+        if [n.get_text() for n in origen.select(selector)] != [n.get_text() for n in ingles.select(selector)]:
+            raise ValueError(f"El contenido de {selector} ha cambiado en {ruta}")
+    for selector, atributo in (("a[href*='base4']", "href"), ("iframe[src]", "src"), ("img[src]", "src")):
+        if [n[atributo] for n in origen.select(selector)] != [n[atributo] for n in ingles.select(selector)]:
+            raise ValueError(f"Han cambiado los recursos de {ruta}: {selector}")
 
 
 def probar_motor() -> None:
@@ -313,6 +416,12 @@ def probar_motor() -> None:
 
 
 def main() -> None:
+    if len(sys.argv) == 3 and sys.argv[1] == "--verificar":
+        verificar(Path(sys.argv[2]))
+        return
+    if sys.argv[1:] == ["--pendientes"]:
+        print(json.dumps([ruta.as_posix() for ruta in unidades() if pendiente(ruta)]))
+        return
     if sys.argv[1:] == ["--smoke-test"]:
         probar_motor()
         return
@@ -320,7 +429,7 @@ def main() -> None:
     if any(argumento.startswith("-") for argumento in sys.argv[1:]):
         raise ValueError("Argumento no reconocido")
 
-    rutas = [Path(ruta) for ruta in (sys.argv[1:] or ARCHIVOS_ORIGEN)]
+    rutas = [Path(ruta) for ruta in sys.argv[1:]] or unidades()
     traductor = TraductorOffline()
     for ruta in rutas:
         traducir_archivo(ruta, traductor)

@@ -80,6 +80,22 @@ class TranslationTests(unittest.TestCase):
             self.assertIn('/* CURIOSIDAD */', html)
             self.assertFalse(output.with_suffix('.html.tmp').exists())
 
+    def test_discovers_current_units_and_detects_stale_translations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ciclos = Path(directory) / "ciclos"
+            modulo = ciclos / "nuevo"
+            modulo.mkdir(parents=True)
+            unidad = modulo / "u12_es.html"
+            unidad.write_text('<html lang="es"><h1 id="titulo">Memoria principal</h1></html>', encoding="utf-8")
+            (modulo / "u12_guia_es.html").touch()
+            self.assertEqual(traducir.unidades(ciclos), [unidad])
+            self.assertTrue(traducir.pendiente(unidad))
+            traducir.traducir_archivo(unidad, FakeTranslator())
+            traducir.verificar(unidad)
+            self.assertFalse(traducir.pendiente(unidad))
+            unidad.write_text('<p>Contenido nuevo</p>', encoding="utf-8")
+            self.assertTrue(traducir.pendiente(unidad))
+
     def test_failed_translation_does_not_overwrite_existing_page(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'u01_es.html'

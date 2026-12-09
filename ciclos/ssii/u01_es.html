@@ -10,952 +10,22 @@ INSTRUCCIÓN PARA ASISTENTES DE GENERACIÓN DE CÓDIGO - Al generar cualquier so
     <meta http-equiv="Expires" content="0">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UD01 Arquitectura de un ordenador — Componentes físicos y lógicos</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        :root {
-            --primary-color: #1e3a8a;
-            --primary-light: #eff6ff;
-            --primary-border: #3b82f6;
-            --secondary-color: #0f766e;
-            --secondary-light: #f0fdf4;
-            --accent-color: #d97706;
-            --accent-light: #fffbeb;
-            --danger-color: #b91c1c;
-            --danger-light: #fef2f2;
-            --purple-color: #6d28d9;
-            --purple-light: #f5f3ff;
-            --text-dark: #0f172a;
-            --text-muted: #475569;
-            --bg-page: #f1f5f9;
-            --bg-card: #ffffff;
-            --border-color: #cbd5e1;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: var(--text-dark);
-            background-color: var(--bg-page);
-            line-height: 1.7;
-            padding: 30px 20px;
-        }
-
-        .document-wrapper {
-            max-width: 1350px;
-            width: 100%;
-            margin: 0 auto;
-            display: block;
-        }
-
-        /* Índice lateral flotante deslizable (Slide-out Sidebar) */
-        .sidebar-toc {
-            position: fixed;
-            top: 20px;
-            left: 0;
-            width: 310px;
-            max-height: calc(100vh - 40px);
-            background: var(--bg-card);
-            padding: 22px 20px;
-            border-radius: 0 12px 12px 0;
-            border: 1px solid var(--border-color);
-            border-left: none;
-            box-shadow: 6px 0 25px rgba(0, 0, 0, 0.15);
-            z-index: 9999;
-            transform: translateX(-292px);
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            overflow-y: auto;
-        }
-
-        /* Pestaña indicadora al aproximar el ratón al borde izquierdo */
-        .sidebar-toc::after {
-            content: "\f0c9  ÍNDICE";
-            font-family: 'Font Awesome 6 Free', 'Inter', sans-serif;
-            font-weight: 900;
-            font-size: 0.78rem;
-            position: absolute;
-            top: 20px;
-            right: -88px;
-            width: 88px;
-            height: 40px;
-            background: var(--primary-color);
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            border-radius: 0 8px 8px 0;
-            cursor: pointer;
-            box-shadow: 4px 2px 10px rgba(0,0,0,0.15);
-            letter-spacing: 0.5px;
-        }
-
-        .sidebar-toc:hover {
-            transform: translateX(0);
-        }
-
-        .sidebar-toc h4 {
-            font-size: 0.95rem;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--primary-color);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-bottom: 2px solid var(--primary-light);
-            padding-bottom: 8px;
-        }
-
-        .sidebar-toc ul {
-            list-style: none;
-            padding-left: 0;
-        }
-
-        .sidebar-toc li {
-            margin-bottom: 6px;
-        }
-
-        .sidebar-toc a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.86rem;
-            display: block;
-            padding: 5px 8px;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-        }
-
-        .sidebar-toc a:hover {
-            background-color: var(--primary-light);
-            color: var(--primary-color);
-            font-weight: 600;
-        }
-
-        /* Contenido Principal a Ancho Completo (100% Flexible) */
-        .document-container {
-            background: var(--bg-card);
-            padding: 50px 65px;
-            border-radius: 12px;
-            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.06);
-            border: 1px solid var(--border-color);
-            width: 100%;
-        }
-
-        /* Encabezados y Jerarquía */
-        .header-banner {
-            border-bottom: 4px solid var(--primary-color);
-            padding-bottom: 25px;
-            margin-bottom: 40px;
-        }
-
-        .module-tag {
-            display: inline-block;
-            background-color: var(--primary-color);
-            color: white;
-            font-size: 0.85rem;
-            font-weight: 600;
-            padding: 5px 14px;
-            border-radius: 4px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 14px;
-        }
-
-        h1 {
-            font-family: 'Merriweather', Georgia, serif;
-            font-size: 2.3rem;
-            color: var(--primary-color);
-            line-height: 1.25;
-            font-weight: 700;
-        }
-
-        h2 {
-            font-family: 'Merriweather', Georgia, serif;
-            font-size: 1.6rem;
-            color: var(--primary-color);
-            margin-top: 50px;
-            margin-bottom: 22px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid var(--primary-light);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            scroll-margin-top: 20px;
-        }
-
-        h3 {
-            font-size: 1.28rem;
-            color: var(--secondary-color);
-            margin-top: 32px;
-            margin-bottom: 16px;
-            font-weight: 600;
-            scroll-margin-top: 20px;
-        }
-
-        h4 {
-            font-size: 1.08rem;
-            color: var(--text-dark);
-            margin-top: 24px;
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
-
-        p {
-            margin-bottom: 18px;
-            text-align: justify;
-            font-size: 1rem;
-            color: var(--text-dark);
-        }
-
-        strong {
-            color: #000000;
-            font-weight: 600;
-        }
-
-        ul, ol {
-            margin-bottom: 22px;
-            padding-left: 28px;
-        }
-
-        li {
-            margin-bottom: 8px;
-        }
-
-        /* Cajas Didácticas Especiales */
-        .objectives-box {
-            background-color: var(--primary-light);
-            border-left: 5px solid var(--primary-border);
-            padding: 26px;
-            border-radius: 0 8px 8px 0;
-            margin: 30px 0;
-        }
-
-        .objectives-box h3 {
-            color: var(--primary-color);
-            margin-top: 0;
-            font-size: 1.2rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .didactic-note {
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-left: 5px solid #0284c7;
-            padding: 20px 24px;
-            border-radius: 0 8px 8px 0;
-            margin: 25px 0;
-        }
-
-        .didactic-note h5 {
-            color: #0369a1;
-            font-size: 1rem;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .didactic-note p {
-            margin-bottom: 0;
-            font-size: 0.95rem;
-        }
-
-        /* Cajas de Recursos e Hipervínculos */
-        .resource-card {
-            background-color: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-left: 5px solid var(--primary-color);
-            border-radius: 8px;
-            padding: 20px 24px;
-            margin: 25px 0;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .resource-card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .resource-title {
-            font-weight: 700;
-            font-size: 1.05rem;
-            color: var(--primary-color);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .resource-badge {
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 3px 10px;
-            border-radius: 12px;
-            text-transform: uppercase;
-        }
-
-        .badge-video { background-color: #fee2e2; color: #dc2626; }
-        .badge-tool { background-color: #e0e7ff; color: #4338ca; }
-        .badge-reading { background-color: #dcfce7; color: #15803d; }
-        .badge-course { background-color: #fef3c7; color: #b45309; }
-
-        .resource-description {
-            font-size: 0.94rem;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-        }
-
-        .resource-link-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background-color: var(--primary-light);
-            color: var(--primary-color);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            padding: 8px 16px;
-            border-radius: 6px;
-            border: 1px solid var(--primary-border);
-            width: fit-content;
-            transition: all 0.2s ease;
-        }
-
-        .resource-link-btn:hover {
-            background-color: var(--primary-color);
-            color: #ffffff;
-        }
-
-        /* Tarjetas Leyes UX y Conceptos Avanzados */
-        .ux-law-card {
-            background-color: #ffffff;
-            border: 1px solid var(--border-color);
-            border-left: 5px solid var(--purple-color);
-            padding: 20px 24px;
-            border-radius: 0 8px 8px 0;
-            margin-bottom: 18px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
-        }
-
-        .ux-law-card h5 {
-            font-size: 1.08rem;
-            color: var(--purple-color);
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .ux-law-card p {
-            margin-bottom: 0;
-            font-size: 0.96rem;
-        }
-
-        .advanced-concept-box {
-            background-color: #fcfcfc;
-            border: 1px solid #cbd5e1;
-            border-left: 5px solid var(--secondary-color);
-            padding: 22px 26px;
-            border-radius: 0 8px 8px 0;
-            margin: 25px 0;
-        }
-
-        .advanced-concept-box h4 {
-            color: var(--secondary-color);
-            margin-top: 0;
-            font-size: 1.12rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        /* Ejemplos y Errores */
-        .example-box {
-            background-color: var(--secondary-light);
-            border: 1px solid #bbf7d0;
-            border-left: 5px solid var(--secondary-color);
-            padding: 25px;
-            border-radius: 0 8px 8px 0;
-            margin: 30px 0;
-        }
-
-        .example-box h3 {
-            color: var(--secondary-color);
-            margin-top: 0;
-            font-size: 1.18rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .error-box {
-            background-color: var(--danger-light);
-            border: 1px solid #fecaca;
-            border-left: 5px solid var(--danger-color);
-            padding: 25px;
-            border-radius: 0 8px 8px 0;
-            margin: 30px 0;
-        }
-
-        .error-box h3,
-        .error-box h4 {
-            color: var(--danger-color);
-            margin-top: 0;
-            font-size: 1.18rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .case-study-box {
-            background-color: #ffffff;
-            border: 2px solid var(--primary-color);
-            padding: 35px;
-            border-radius: 12px;
-            margin: 35px 0;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
-        }
-
-        .case-study-box h3 {
-            color: var(--primary-color);
-            margin-top: 0;
-            border-bottom: 2px solid var(--primary-light);
-            padding-bottom: 12px;
-            font-size: 1.4rem;
-        }
-
-        .phase-block {
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-left: 5px solid var(--accent-color);
-            padding: 22px 26px;
-            border-radius: 0 8px 8px 0;
-            margin: 25px 0;
-        }
-
-        .phase-block h4 {
-            color: var(--accent-color);
-            margin-top: 0;
-            font-size: 1.18rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .key-ideas-box {
-            background-color: var(--accent-light);
-            border: 1px solid #fde68a;
-            border-left: 5px solid var(--accent-color);
-            padding: 28px;
-            border-radius: 0 8px 8px 0;
-            margin: 30px 0;
-        }
-
-        .key-ideas-box h3 {
-            color: var(--accent-color);
-            margin-top: 0;
-        }
-
-        .activities-section {
-            background-color: #fafafa;
-            border: 1px solid var(--border-color);
-            padding: 32px;
-            border-radius: 10px;
-            margin-top: 45px;
-        }
-
-        /* Portada visual de la unidad */
-        .unit-cover {
-            padding: 0;
-            overflow: hidden;
-            border: 1px solid #bfdbfe;
-            background: #0f172a;
-            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
-        }
-
-        .unit-cover svg {
-            display: block;
-            width: 100%;
-            height: auto;
-            border-radius: 9px 9px 0 0;
-        }
-
-        .unit-cover .image-caption {
-            margin: 0;
-            padding: 11px 18px 13px;
-            color: #334155;
-            background: #ffffff;
-        }
-
-        /* Esquema del cifrado César */
-        .caesar-scheme {
-            margin: 20px 0 14px;
-            overflow: hidden;
-            background: #ffffff;
-            border: 1px solid #99f6e4;
-            border-radius: 10px;
-        }
-
-        .caesar-scheme svg {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-
-        .caesar-scheme .image-caption {
-            margin: 0;
-            padding: 11px 16px 13px;
-            text-align: center;
-            background: #ffffff;
-        }
-
-        /* Identidad visual de bloques pedagógicos */
-        .curiosity-card,
-        .activity-callout,
-        .expansion-card,
-        .activities-section {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .curiosity-card::before,
-        .activity-callout::before,
-        .expansion-card::before {
-            display: inline-flex;
-            align-items: center;
-            margin-bottom: 10px;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.08em;
-            line-height: 1.5;
-        }
-
-        /* Curiosidades */
-        .didactic-note.curiosity-card {
-            background: linear-gradient(135deg, #faf5ff 0%, #f5f3ff 100%);
-            border-color: #ddd6fe;
-            border-left-color: var(--purple-color);
-            box-shadow: 0 3px 14px rgba(109, 40, 217, 0.08);
-        }
-
-        .curiosity-card::before {
-            content: "\f0eb  CURIOSIDAD";
-            font-family: "Font Awesome 6 Free", "Inter", sans-serif;
-            color: #5b21b6;
-            background: #ede9fe;
-            border: 1px solid #c4b5fd;
-        }
-
-        .curiosity-card p:first-of-type {
-            color: #5b21b6;
-            font-weight: 700;
-        }
-
-        /* Enlaces y materiales para ampliar */
-        .resource-card.expansion-card {
-            background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 75%);
-            border-color: #99f6e4;
-            border-left-color: var(--secondary-color);
-            box-shadow: 0 3px 14px rgba(15, 118, 110, 0.09);
-        }
-
-        .expansion-card::before {
-            align-self: flex-start;
-            width: fit-content;
-            content: "\f02d  PARA AMPLIAR";
-            font-family: "Font Awesome 6 Free", "Inter", sans-serif;
-            color: #115e59;
-            background: #ccfbf1;
-            border: 1px solid #5eead4;
-        }
-
-        .expansion-card .resource-title {
-            color: #115e59;
-        }
-
-        .expansion-card .resource-link-btn {
-            color: #115e59;
-            background: #f0fdfa;
-            border-color: #0d9488;
-        }
-
-        .expansion-card .resource-link-btn:hover,
-        .expansion-card .resource-link-btn:focus-visible {
-            color: #ffffff;
-            background: #0f766e;
-            outline: 3px solid rgba(13, 148, 136, 0.25);
-            outline-offset: 2px;
-        }
-
-        /* Actividades prácticas */
-        .activity-card.activity-callout {
-            background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%);
-            border-color: #fed7aa;
-            border-left-color: var(--accent-color);
-            box-shadow: 0 3px 14px rgba(217, 119, 6, 0.09);
-        }
-
-        .activity-callout::before {
-            content: "\f303  ACTIVIDAD";
-            font-family: "Font Awesome 6 Free", "Inter", sans-serif;
-            color: #92400e;
-            background: #fef3c7;
-            border: 1px solid #fbbf24;
-        }
-
-        .activity-callout strong {
-            color: #92400e;
-        }
-
-        /* Evaluaciones y bloques extensos de actividades */
-        .activities-section {
-            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 24%);
-            border: 2px solid #f59e0b;
-            border-top-width: 7px;
-            padding: 34px;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(146, 64, 14, 0.10);
-        }
-
-        .activities-section h3 {
-            color: #92400e;
-            margin-top: 0;
-            padding-left: 13px;
-            border-left: 4px solid #f59e0b;
-        }
-
-        .activities-section h4 {
-            color: #9a3412;
-        }
-
-        @media (max-width: 560px) {
-            .activities-section {
-                padding: 24px 18px;
-            }
-
-            .resource-card-header {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 8px;
-            }
-        }
-
-        /* Imágenes e Ilustraciones Vectoriales Embebidas */
-        .image-container {
-            text-align: center;
-            margin: 35px 0;
-            background: #ffffff;
-            padding: 18px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
-        }
-
-        .image-container svg {
-            max-width: 100%;
-            height: auto;
-            border-radius: 6px;
-        }
-
-        .image-caption {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            margin-top: 12px;
-            font-style: italic;
-            font-weight: 500;
-        }
-
-        /* Tablas */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 28px 0;
-            font-size: 0.96rem;
-        }
-
-        th, td {
-            padding: 14px 18px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        th {
-            background-color: var(--primary-light);
-            color: var(--primary-color);
-            font-weight: 600;
-        }
-
-        tr:nth-child(even) {
-            background-color: #f9fafb;
-        }
-
-        .table-scroll {
-            width: 100%;
-            overflow-x: auto;
-            margin: 28px 0;
-        }
-
-        .table-scroll table {
-            min-width: 720px;
-            margin: 0;
-        }
-
-        /* Código */
-        code {
-            font-family: 'Fira Code', Consolas, Monaco, monospace;
-            background-color: #f1f5f9;
-            color: #0f172a;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 0.9rem;
-        }
-
-        pre {
-            background-color: #0f172a;
-            color: #f8fafc;
-            padding: 18px;
-            border-radius: 8px;
-            overflow-x: auto;
-            font-family: 'Fira Code', Consolas, Monaco, monospace;
-            font-size: 0.9rem;
-            margin: 22px 0;
-        }
-
-        blockquote {
-            font-style: italic;
-            border-left: 4px solid var(--primary-color);
-            padding-left: 18px;
-            margin: 24px 0;
-            color: var(--text-muted);
-        }
-
-        @media print {
-            body {
-                background-color: #ffffff;
-                padding: 0;
-            }
-            .sidebar-toc {
-                display: none;
-            }
-            .document-container {
-                box-shadow: none;
-                border: none;
-                padding: 0;
-            }
-            .ux-law-card, .example-box, .error-box, .resource-card, .advanced-concept-box, .phase-block {
-                break-inside: avoid;
-            }
-        }
-
-        @media (max-width: 992px) {
-            .document-container {
-                padding: 30px 20px;
-            }
-            .sidebar-toc {
-                width: 280px;
-                transform: translateX(-265px);
-            }
-            .sidebar-toc::after {
-                right: -80px;
-                width: 80px;
-            }
-        }
-    </style>
-<style>
-        .header-subtitle {
-            margin-top: 10px;
-            margin-bottom: 0;
-            color: var(--text-muted);
-            font-size: 1.08rem;
-            text-align: left;
-        }
-
-        .image-container img {
-            display: block;
-            width: 100%;
-            max-width: 100%;
-            height: auto;
-            margin: 0 auto;
-            border-radius: 6px;
-        }
-
-        .activity-card {
-            background-color: var(--accent-light);
-            border: 1px solid #fde68a;
-            border-left: 5px solid var(--accent-color);
-            padding: 20px 24px;
-            border-radius: 0 8px 8px 0;
-            margin: 25px 0;
-        }
-
-        .activity-card h4,
-        .activities-section h3 {
-            margin-top: 0;
-        }
-
-        .activity-card p:last-child,
-        .didactic-note p:last-child {
-            margin-bottom: 0;
-        }
-
-        .activities-section .evaluation-step {
-            margin-bottom: 8px;
-            padding-left: 0;
-            text-align: left;
-        }
-
-        .activities-section .evaluation-question {
-            margin-bottom: 9px;
-            padding: 8px 12px;
-            background: #ffffff;
-            border-left: 3px solid var(--accent-color);
-            text-align: left;
-        }
-
-        .sidebar-toc a.subsection-link {
-            padding-left: 20px;
-            font-size: 0.82rem;
-        }
-
-        h4.numbered-subsection {
-            color: var(--text-dark);
-            scroll-margin-top: 20px;
-        }
-
-        .document-footer {
-            margin-top: 55px;
-            padding-top: 18px;
-            border-top: 1px solid var(--border-color);
-            color: var(--text-muted);
-            font-size: 0.88rem;
-            text-align: center;
-        }
-
-        main a {
-            color: var(--primary-color);
-            overflow-wrap: anywhere;
-        }
-
-        @media (max-width: 700px) {
-            h1 { font-size: 1.85rem; }
-            h2 { font-size: 1.38rem; }
-            h3 { font-size: 1.15rem; }
-            .image-container { padding: 8px; margin: 24px 0; }
-            .activities-section { padding: 22px 18px; }
-        }
-
-        @media print {
-            h2, h3, h4 { break-after: avoid-page; }
-            .image-container, .activity-card, .didactic-note { break-inside: avoid; }
-            .image-container img { max-height: 235mm; object-fit: contain; }
-        }
-
-        .header-top-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 14px;
-        }
-        .header-top-row .module-tag { margin-bottom: 0; }
-        .language-switch {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 7px 13px;
-            border: 1px solid var(--primary-border);
-            border-radius: 7px;
-            background: var(--primary-light);
-            color: var(--primary-color);
-            font-size: 0.88rem;
-            font-weight: 700;
-            text-decoration: none;
-            white-space: nowrap;
-            transition: background-color .2s ease, color .2s ease;
-        }
-        .language-switch:hover { background: var(--primary-color); color: #fff; }
-        @media (max-width: 560px) {
-            .header-top-row { align-items: flex-start; }
-            .language-switch { font-size: 0.8rem; padding: 6px 10px; }
-        }
-</style>
-<style>
-    /* Guided learning, sections 4–6. */
-    .learning-section { margin-top: 48px; }
-    .learning-section h2, .learning-section h3, .learning-section h4 { scroll-margin-top: 76px; }
-    .learning-section p { text-align: left; }
-    #cuatro-libertades { scroll-margin-top: 76px; }
-    #cuatro-libertades svg { display: block; width: 100%; }
-    .api-demo { padding: 18px; margin: 20px 0; border: 1px solid #cbd5e1; border-radius: 8px; background: white; }
-    #api-response { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .api-demo button:disabled { opacity: 0.65; cursor: wait; }
-    .api-demo label { display: block; font-weight: 600; margin-bottom: 6px; }
-    .api-demo select { display: block; width: 100%; padding: 9px; margin-bottom: 16px; font: inherit; border: 1px solid #64748b; border-radius: 6px; }
-    .api-demo button { padding: 12px 16px; font: inherit; font-weight: 600; color: white; background: #1e3a8a; border: 0; border-radius: 6px; cursor: pointer; }
-
-    .learning-section .section-lead { font-size: 1.18rem; color: var(--secondary-color); }
-    .learning-section .objectives-box { padding: 22px 26px; }
-    .learning-section .objectives-box ul { margin-bottom: 0; }
-    .learning-section h4 { margin-top: 0; }
-    .learning-section h4.numbered-subsection { margin-top: 28px; }
-    .learning-section .table-scroll { border: 1px solid var(--border-color); border-radius: 8px; }
-    .learning-section .table-scroll table { min-width: 560px; }
-    .learning-section caption { text-align: left; padding: 12px 16px; font-weight: 700; color: var(--primary-color); background: #f8fafc; }
-    .learning-section th[scope="row"] { background: transparent; color: var(--text-dark); }
-    .learning-section th, .learning-section td { padding: 12px 14px; vertical-align: top; }
-    .learning-section details { padding: 14px 18px; margin: 20px 0; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
-    .learning-section details.answer { border-left: 4px solid var(--secondary-color); }
-    .learning-section details.extension { border-left: 4px solid var(--purple-color); background: #faf5ff; }
-    .learning-section summary { cursor: pointer; color: var(--primary-color); font-weight: 600; }
-    .learning-section details[open] summary { margin-bottom: 14px; }
-    .learning-section details p:last-child, .learning-section details ul:last-child { margin-bottom: 0; }
-    .learning-section :focus-visible, .toc-toggle:focus-visible, .sidebar-toc a:focus-visible { outline: 3px solid #d97706; outline-offset: 3px; }
-    .toc-toggle { position: fixed; top: 20px; left: 12px; z-index: 10000; padding: 10px 16px; border: 1px solid #fff; border-radius: 7px; background: var(--primary-color); color: #fff; font: 600 0.9rem 'Inter', sans-serif; cursor: pointer; }
-    .sidebar-toc { top: 70px; max-height: calc(100vh - 90px); transform: translateX(-100%); visibility: hidden; }
-    .sidebar-toc::after { content: none; }
-    .sidebar-toc.is-open { transform: translateX(0); visibility: visible; }
-    .sidebar-toc h4 { margin-top: 0; }
-    @media (max-width: 700px) {
-        .toc-toggle { top: 0; left: 0; width: 100%; border-radius: 0; min-height: 48px; text-align: left; }
-        .sidebar-toc { top: 54px; max-height: calc(100vh - 66px); }
-        body { padding-top: 60px; }
-        .learning-section .case-study-box, .learning-section .example-box { padding: 20px 18px; }
-        .learning-section .objectives-box, .learning-section .activity-card { padding: 20px 16px; }
-        .learning-section details { padding: 12px; }
-        .learning-section .table-scroll::before { content: 'Desliza la tabla para ver todas las columnas →'; display: block; padding: 9px 12px; color: #475569; background: #f8fafc; font-size: 0.8rem; }
-    }
-    @media (prefers-reduced-motion: reduce) { .sidebar-toc { transition: none; } }
-    @media print {
-        .toc-toggle { display: none; }
-        .learning-section .table-scroll { overflow: visible; }
-        .learning-section .table-scroll table { min-width: 0; }
-        .learning-section .table-scroll::before { display: none; }
-        .learning-section th, .learning-section td { padding: 6px; }
-        .learning-section .activity-card { break-inside: auto; }
-        .learning-section details { break-inside: avoid; }
-    }
-</style>
-<noscript><style>.toc-toggle{display:none}.sidebar-toc{position:static;transform:none;visibility:visible;width:100%;max-height:none;margin-bottom:24px;border-radius:8px}</style></noscript>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/apuntes.css">
+<link rel="stylesheet" href="/assets/unidades/ssii-u01.css">
+<script>try { if (localStorage.getItem('apuntes-tema') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (error) {}</script>
+<noscript><style>.tb-toc,.tb-lupa,.tb-search{display:none!important}.sidebar-toc,.sidebar-toc:hover,.sidebar-toc:focus-within{position:static;transform:none;visibility:visible;width:100%;height:auto;max-height:none;margin-bottom:24px;border:1px solid var(--border-color);border-radius:8px;box-shadow:none}</style></noscript>
+<script src="/assets/prism.min.js" defer></script>
+<script src="/assets/apuntes.js" defer></script>
 </head>
 <body>
-<button type="button" class="toc-toggle" aria-controls="unit-toc" aria-expanded="false">Índice</button>
+
+<header class="topbar"><a class="tb-brand" href="#top" aria-label="SSII · UD01, ir al principio"><span class="tb-brand-mod">SSII · </span>UD01</a><span class="tb-current" aria-hidden="true"></span><form class="tb-search" role="search" aria-label="Buscar en la unidad"><label class="sr-only" for="unit-search-input">Buscar en la unidad</label><input id="unit-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar en la unidad" aria-controls="unit-search-panel" aria-describedby="unit-search-status"><kbd class="tb-kbd" aria-hidden="true">/</kbd><div class="tb-drop" id="unit-search-panel"><p id="unit-search-status" role="status" aria-live="polite"></p><ol id="unit-search-results"></ol></div></form><div class="tb-tools"><div class="tb-seg tb-languages" role="group" aria-label="Idioma"><a class="tb-language" href="u01_es.html" hreflang="es" lang="es" aria-label="Español" aria-current="page" translate="no">ES</a><a class="tb-language" href="u01_en.html" hreflang="en" lang="en" aria-label="English" translate="no">EN</a></div><div class="tb-seg" role="group" data-unit-theme aria-label="Tema"><button type="button" aria-pressed="true" aria-label="Tema claro" title="Tema claro"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button><button type="button" aria-pressed="false" aria-label="Tema oscuro" title="Tema oscuro"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg></button></div><div class="tb-seg" role="group" data-unit-level="shared" aria-label="Contenido"><button type="button" aria-pressed="false" aria-label="Contenido básico" title="Contenido básico"><svg class="seg-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 4.5h8M4 8h8M4 11.5h5"/></svg><span class="seg-txt">Básico</span></button><button type="button" aria-pressed="true" aria-label="Contenido ampliado" title="Contenido ampliado"><svg class="seg-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2.5 4.5h7M2.5 8h7M2.5 11.5h4.5M12.5 6.5v5M10 9h5"/></svg><span class="seg-txt">Ampliado</span></button></div></div><button class="tb-btn tb-lupa" type="button" aria-label="Buscar en la unidad" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg></button><button class="tb-btn tb-toc" type="button" aria-expanded="false" aria-controls="unit-toc"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12"/></svg><span>Contenidos</span></button></header>
 <nav id="unit-toc" class="sidebar-toc" aria-label="Índice de contenidos"><h4><i class="fa-solid fa-list-ol" aria-hidden="true"></i> Contenidos</h4><ul><li><a href="#evaluacion-inicial">Evaluación inicial</a></li><li><a href="#sec1">1. Introducción y definiciones previas</a></li><li><a href="#sec1_1" class="subsection-link">1.1. Hardware y Software</a></li><li><a href="#sec1_2" class="subsection-link">1.2. Informática y Ordenador</a></li><li><a href="#sec1_3" class="subsection-link">1.3. Digital</a></li><li><a href="#sec2">2. Comunicación de la información</a></li><li><a href="#sec2_1" class="subsection-link">2.1. Elementos de un sistema de comunicación</a></li><li><a href="#sec3">3. Representación interna de la información</a></li><li><a href="#sec3_1" class="subsection-link">3.1. Unidades y magnitudes informáticas</a></li><li><a href="#sec3_1_4" class="subsection-link">3.1.4. Conversión de unidades</a></li><li><a href="#sec3_2" class="subsection-link">3.2. Representación de la información</a></li><li><a href="#sec3_3" class="subsection-link">3.3. Sistemas de numeración</a></li><li><a href="#sec4">4. Características de un ordenador digital</a></li><li><a href="#sec4_1" class="subsection-link">4.1. Longitud de palabra</a></li><li><a href="#sec4_2" class="subsection-link">4.2. Memoria principal: RAM</a></li><li><a href="#sec4_3" class="subsection-link">4.3. Memoria secundaria: almacenamiento</a></li><li><a href="#sec4_4" class="subsection-link">4.4. Ancho de banda</a></li><li><a href="#sec4_5" class="subsection-link">4.5. Frecuencia de reloj</a></li><li><a href="#sec4_6" class="subsection-link">4.6. MIPS: una medida con límites</a></li><li><a href="#sec4_7" class="subsection-link">4.7. MFLOPS: cálculo en coma flotante</a></li><li><a href="#tecnologias-procesadores" class="subsection-link">4.8. Tecnologías de procesadores</a></li><li><a href="#sec4_9" class="subsection-link">4.9. Benchmarks: medir antes de concluir</a></li><li><a href="#sec5">5. Componentes físicos. Arquitectura de Von Neumann</a></li><li><a href="#sec5_1" class="subsection-link">5.1. El programa almacenado</a></li><li><a href="#sec5_2" class="subsection-link">5.2. Componentes y funcionamiento de la CPU</a></li><li><a href="#sec5_2_3" class="subsection-link">5.2.3. GPU y núcleos de IA</a></li><li><a href="#sec5_2_4" class="subsection-link">5.2.4. Arquitectura CISC vs RISC</a></li><li><a href="#sec5_3" class="subsection-link">5.3. Memoria: capacidad, rapidez y persistencia</a></li><li><a href="#sec5_4" class="subsection-link">5.4. Buses: dirección, datos y control</a></li><li><a href="#sec5_5" class="subsection-link">5.5. Periféricos: conectar y utilizar</a></li><li><a href="#sec6">6. Componentes lógicos: software</a></li><li><a href="#software-funcion" class="subsection-link">6.1. Qué es el software y cómo se clasifica</a></li><li><a href="#software-aplicacion" class="subsection-link">6.2. Software de aplicación: herramientas para el usuario</a></li><li><a href="#software-desarrollo" class="subsection-link">6.3. Crear programas: compilar no es comprobarlo todo</a></li><li><a href="#software-api" class="subsection-link">6.4. Bibliotecas y API: reutilizar y comunicar</a></li><li><a href="#software-empresa" class="subsection-link">6.5. Software de gestión empresarial</a></li><li><a href="#software-licencias" class="subsection-link">6.6. Licencias: libre no significa gratuito</a></li></ul></nav>
-<div class="document-wrapper"><main class="document-container"><div class="header-banner"><div class="header-top-row"><span class="module-tag">Arquitectura de Ordenadores • Unidad Didáctica 01</span><a class="language-switch" href="u01_en.html" hreflang="en" lang="en" aria-label="Read this page in English"><i class="fa-solid fa-language" aria-hidden="true"></i> English</a></div><h1>UD01 Arquitectura de un ordenador</h1><p class="header-subtitle">Componentes físicos y lógicos</p></div>
+<div class="document-wrapper" id="top"><main class="document-container"><div class="header-banner"><div class="header-top-row"><span class="module-tag">Arquitectura de Ordenadores • Unidad Didáctica 01</span></div><h1>UD01 Arquitectura de un ordenador</h1><p class="header-subtitle">Componentes físicos y lógicos</p></div>
 <figure class="image-container unit-cover" id="portada-unidad" role="group" aria-labelledby="portada-caption">
     <svg viewBox="0 0 1200 500" role="img" aria-labelledby="portada-title portada-desc" xmlns="http://www.w3.org/2000/svg">
         <title id="portada-title">Arquitectura de un ordenador</title>
@@ -1079,7 +149,7 @@ máquina que no haría nada.</p>
 </svg>
 <figcaption id="fig-hardware-software-caption" class="image-caption">El hardware ejecuta las instrucciones y procesa los datos que proporciona el software.</figcaption>
 </figure>
-<div class="didactic-note"><h5><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Recuerda:</h5><p>Si lo podemos tocar es hardware (componente físico), si es intangible es software (componente lógico).</p></div><h3 id="sec1_2">1.2. Informática y Ordenador</h3>
+<div class="card didactic-note" data-kind="key"><h5><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Recuerda:</h5><p>Si lo podemos tocar es hardware (componente físico), si es intangible es software (componente lógico).</p></div><h3 id="sec1_2">1.2. Informática y Ordenador</h3>
 <p>La <strong>informática</strong> es la ciencia que estudia la
 adquisición, representación, tratamiento y transmisión de la
 información, de manera automática mediante máquinas denominadas
@@ -1094,20 +164,20 @@ la información resultante a través de un medio de salida; todo ello sin
 intervención humana, utilizando para ello un conjunto de instrucciones,
 es decir, un programa previamente almacenado en la memoria del
 ordenador.</p>
-<div class="didactic-note curiosity-card"><p>¿Sabías que...?</p><p>El término informática proviene del francés informatique, implementado por el ingeniero Philippe Dreyfus a comienzos de la década del '60. La palabra es, a su vez, un acrónimo de information y automatique.</p></div><p>El concepto de información supera al de “dato” (“Antecedente
+<div class="card didactic-note curiosity-card" data-kind="curiosity" data-label="Curiosidad"><p>¿Sabías que...?</p><p>El término informática proviene del francés informatique, implementado por el ingeniero Philippe Dreyfus a comienzos de la década del '60. La palabra es, a su vez, un acrónimo de information y automatique.</p></div><p>El concepto de información supera al de “dato” (“Antecedente
 necesario para llegar al conocimiento exacto de algo o para deducir las
 consecuencias legítimas de un hecho”, o “Información dispuesta de manera
 adecuada para su tratamiento por un ordenador”).</p>
-<div class="didactic-note"><h5><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Recuerda:</h5><p>Un ordenador es un dispositivo electrónico y digital que procesa información siguiendo unas instrucciones (programa almacenado).</p></div><p><strong>Modelo de caja negra.</strong></p>
+<div class="card didactic-note" data-kind="key"><h5><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Recuerda:</h5><p>Un ordenador es un dispositivo electrónico y digital que procesa información siguiendo unas instrucciones (programa almacenado).</p></div><p><strong>Modelo de caja negra.</strong></p>
 <p>En la teoría de sistemas, un modelo de caja negra es un sistema que
 recibe una serie de datos de entrada, los procesa y emite una
 información de salida. Podemos considerar por tanto un ordenador como
 una caja negra -ya que por ahora no nos incumbe lo que ocurre dentro de
 él- que va a recibir una serie de datos de entrada y va a emitir
 información útil para el usuario como salida.</p>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Ampliación">
     <div class="resource-card-header">
-        <span class="resource-title"><i class="fa-brands fa-youtube"></i> Informática básica: conceptos fundamentales</span>
+        <span class="card-title resource-title"><i class="fa-brands fa-youtube"></i> Informática básica: conceptos fundamentales</span>
         <span class="resource-badge badge-video">Vídeo</span>
     </div>
     <div class="resource-description">Vídeo de ampliación para repasar los conceptos introductorios de informática y computación tratados en este apartado.</div>
@@ -1190,7 +260,7 @@ comprimidos</strong> y se le puede añadir <strong>información
 redundante</strong> para la detección y/o corrección de errores o para
 la sincronización.</p>
 
-<div class="didactic-note"><p>Con todo esto, podemos definir información como la representación de hechos, objetos, valores, ideas, etc, que permiten la comunicación entre emisor y receptor y la adquisición del conocimiento de las cosas.</p></div>
+<div class="card didactic-note" data-kind="key"><p>Con todo esto, podemos definir información como la representación de hechos, objetos, valores, ideas, etc, que permiten la comunicación entre emisor y receptor y la adquisición del conocimiento de las cosas.</p></div>
 <figure class="image-container" role="group" aria-labelledby="fig-comunicacion-caption">
 <svg viewBox="0 0 900 260" role="img" aria-label="Elementos de un sistema de comunicación" xmlns="http://www.w3.org/2000/svg"><rect width="900" height="260" rx="14" fill="#f8fafc"/>
 <text x="450" y="36" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#1e3a8a">Sistema de comunicación</text>
@@ -1200,17 +270,17 @@ la sincronización.</p>
 <text x="450" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="#475569">Los protocolos y estándares establecen las reglas compartidas.</text></svg>
 <figcaption id="fig-comunicacion-caption" class="image-caption">La comunicación requiere un emisor, un mensaje transmitido por un canal y un receptor que interpreta la información.</figcaption>
 </figure>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Ampliación">
     <div class="resource-card-header">
-        <span class="resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Teoría de la información: Shannon y Weaver</span>
+        <span class="card-title resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Teoría de la información: Shannon y Weaver</span>
         <span class="resource-badge badge-video">Vídeo</span>
     </div>
     <div class="resource-description">Amplía el modelo de comunicación y repasa el papel del emisor, el receptor, el mensaje, el canal y el ruido.</div>
     <a href="https://youtu.be/qAbegfjieVk?si=YvqCLTaso_XTnrPg" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Ver el vídeo</a>
 </div>
-<div class="resource-card expansion-card" id="ampliacion-compresion-cifrado">
+<div class="card resource-card expansion-card" id="ampliacion-compresion-cifrado" data-kind="expansion" data-label="Ampliación">
     <div class="resource-card-header">
-        <span class="resource-title"><i class="fa-solid fa-file-shield"></i> Compresión y cifrado: objetivos diferentes</span>
+        <span class="card-title resource-title"><i class="fa-solid fa-file-shield"></i> Compresión y cifrado: objetivos diferentes</span>
         <span class="resource-badge badge-reading">Ampliación</span>
     </div>
     <div class="resource-description">Ambos procesos transforman los datos, pero resuelven problemas distintos:</div>
@@ -1219,7 +289,7 @@ la sincronización.</p>
         <li><strong>Cifrado:</strong> oculta el contenido mediante una clave para aportar confidencialidad. No tiene como objetivo reducir el tamaño.</li>
     </ul>
     <div class="resource-card-header">
-        <span class="resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Introducción a la compresión de datos</span>
+        <span class="card-title resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Introducción a la compresión de datos</span>
         <span class="resource-badge badge-video">Vídeo</span>
     </div>
     <div class="resource-description">Introducción audiovisual a los conceptos básicos de la compresión de datos y a su utilidad para reducir el tamaño de la información.</div>
@@ -1280,7 +350,7 @@ la sincronización.</p>
         <figcaption id="cesar-caption" class="image-caption">Cada paso desplaza todas las letras una posición: tras tres pasos, <strong>HOLA</strong> queda cifrado como <strong>KROD</strong>.</figcaption>
     </figure>
     <div class="resource-card-header">
-        <span class="resource-title"><i class="fa-brands fa-youtube"></i> Vídeo de ampliación: cifrado César</span>
+        <span class="card-title resource-title"><i class="fa-brands fa-youtube"></i> Vídeo de ampliación: cifrado César</span>
         <span class="resource-badge badge-video">Vídeo</span>
     </div>
     <div class="resource-description">Recurso audiovisual complementario al esquema para profundizar en el funcionamiento del cifrado por desplazamiento.</div>
@@ -1290,9 +360,9 @@ la sincronización.</p>
 <h2 id="sec3"><i class="fa-solid fa-code" aria-hidden="true"></i> 3. Representación interna de la información</h2>
 <h3 id="sec3_1">3.1. Unidades y magnitudes informáticas</h3>
 <h4 id="sec3_1_1" class="numbered-subsection">3.1.1. Unidades de medida para el almacenamiento de información</h4>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Ampliación">
     <div class="resource-card-header">
-        <span class="resource-title"><i class="fa-solid fa-atom"></i>Lógica binaria: el transistor</span>
+        <span class="card-title resource-title"><i class="fa-solid fa-atom"></i>Lógica binaria: el transistor</span>
         <span class="resource-badge badge-video">Vídeo</span>
     </div>
     <div class="resource-description">Lógica binaria: el transistor</div>
@@ -1398,7 +468,7 @@ utilizan los mismos prefijos que para el bit.</p>
 <g stroke="#fff" stroke-width="3"><path d="M115 82h48v48h-48zM163 82h48v48h-48zM211 82h48v48h-48zM259 82h48v48h-48zM307 82h48v48h-48zM115 130h48v48h-48zM163 130h48v48h-48zM211 130h48v48h-48zM259 130h48v48h-48zM307 130h48v48h-48zM115 178h48v48h-48zM163 178h48v48h-48zM211 178h48v48h-48zM259 178h48v48h-48zM307 178h48v48h-48z" fill="#3b82f6"/><rect x="211" y="130" width="48" height="48" fill="#f59e0b"/><rect x="259" y="130" width="48" height="48" fill="#14b8a6"/></g><path d="M355 154H560" stroke="#64748b" stroke-width="3"/><path d="M560 154l-14-9v18z" fill="#64748b"/><rect x="600" y="86" width="176" height="132" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><rect x="630" y="112" width="82" height="82" fill="#f59e0b"/><text x="688" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#475569">Píxel ampliado</text><text x="450" y="250" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="#475569">Más píxeles permiten representar mayor detalle (resolución).</text></svg>
 <figcaption id="fig-pixel-caption" class="image-caption">Una imagen digital se forma mediante una cuadrícula de píxeles; cada píxel almacena un color.</figcaption>
 </figure>
-<div class="activity-card activity-callout" id="practica-unidades-digitales">
+<div class="card activity-card activity-callout" id="practica-unidades-digitales" data-kind="activity" data-label="Actividad">
     <p><strong>Actividad 2. Práctica P0102: laboratorio de unidades digitales.</strong></p>
     <p>Completa tablas de almacenamiento decimal y binario, transmisión en bits y bytes por segundo, y unidades de imagen desde el píxel hasta el zettapíxel. Al terminar obtendrás un informe con tu nombre, apellidos y resultados.</p>
     <a href="alumnado/p0102.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-table-list" aria-hidden="true"></i> Abrir la práctica interactiva</a>
@@ -1491,16 +561,16 @@ utilizan los mismos prefijos que para el bit.</p>
 <li><strong>De kbit/s a Mbit/s:</strong> 50 000 kbit/s ÷ 1000 = <strong>50 Mbit/s</strong>.</li>
 <li><strong>De MB/s a B/s:</strong> 4 MB/s × 1000² = <strong>4 000 000 B/s</strong>.</li>
 </ul>
-<div class="didactic-note"><h5>Atención: bits y bytes son unidades distintas</h5>
+<div class="card didactic-note" data-kind="key"><h5>Atención: bits y bytes son unidades distintas</h5>
 <p><strong>b significa bit y B significa byte; 1 B = 8 bits.</strong> Para pasar de bytes a bits multiplicamos por 8; para pasar de bits a bytes dividimos entre 8. Esto también se aplica a las tasas, siempre que mantengamos el mismo prefijo: <strong>100 Mbit/s ÷ 8 = 12,5 MB/s</strong>, y <strong>20 MB/s × 8 = 160 Mbit/s</strong>.</p>
 <p>Si cambian el prefijo y el tipo de unidad, hacemos ambos pasos: <strong>1 Gbit/s = 1000 Mbit/s = 125 MB/s</strong>. Esta equivalencia expresa una tasa teórica; la transferencia útil puede ser menor por la sobrecarga de los protocolos y las condiciones de la conexión.</p></div>
 <p><strong>Si se mezclan almacenamiento y transmisión:</strong> para estimar el tiempo, expresa el tamaño y la tasa en unidades compatibles y divide. Un archivo de <strong>500 MB</strong> a <strong>100 Mbit/s = 12,5 MB/s</strong> tarda idealmente <strong>500 ÷ 12,5 = 40 segundos</strong>.</p>
-<div class="activity-card activity-callout" id="practica-tamanos-soportes">
+<div class="card activity-card activity-callout" id="practica-tamanos-soportes" data-kind="activity" data-label="Actividad">
     <p><strong>Actividad 3. Práctica P0106: tamaños, soportes y tiempos de transmisión.</strong></p>
     <p>Resuelve diez retos progresivos: convierte tamaños a una unidad común, suma archivos, comprueba capacidades, calcula soportes necesarios y estima tiempos de transferencia.</p>
     <a href="alumnado/p0106.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-hard-drive" aria-hidden="true"></i> Abrir la práctica interactiva</a>
 </div>
-<div class="activity-card activity-callout" id="practica-velocidad-transmision">
+<div class="card activity-card activity-callout" id="practica-velocidad-transmision" data-kind="activity" data-label="Actividad">
     <p><strong>Actividad 4. Práctica P0103: velocidad efectiva de transmisión.</strong></p>
     <p>Trabaja por parejas: convierte a MB los tamaños de tres archivos, cronometra su subida y bajada, calcula una media y una única velocidad efectiva en cada sentido, y compara los resultados con un test de velocidad.</p>
     <a href="alumnado/p0103.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> Abrir la práctica interactiva</a>
@@ -1932,7 +1002,7 @@ determinada por lo que se denomina “fuente de letra”.</p>
 </svg>
 <figcaption id="fig-ascii-caption" class="image-caption">Tabla de 256 códigos de 8 bits. Los valores 0–127 pertenecen al estándar ASCII; los valores 128–255 muestran la extensión histórica CP437 y pueden variar en otras páginas de códigos.</figcaption>
 </figure>
-<div class="activity-card activity-callout" id="practica-ascii-cesar">
+<div class="card activity-card activity-callout" id="practica-ascii-cesar" data-kind="activity" data-label="Actividad">
     <p><strong>Actividad 5. Práctica P0101: mensaje secreto con ASCII y cifrado César.</strong></p>
     <p>Codifica una frase como números ASCII, cífrala con un desplazamiento entre 1 y 10, compártela con otra persona y analiza los elementos de la comunicación.</p>
     <a href="alumnado/p0101.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Abrir la práctica interactiva</a>
@@ -1981,14 +1051,14 @@ decir, manteniendo los elementos que no cambian y guardando información
 de los que sí.</p>
 
 <figure class="image-container" role="group" aria-labelledby="fig-imagen-video-caption"><svg viewBox="0 0 900 250" role="img" aria-label="Un píxel se codifica con componentes RGB; una imagen es una cuadrícula de esos valores." xmlns="http://www.w3.org/2000/svg"><rect width="900" height="250" rx="14" fill="#f8fafc"/><text x="450" y="35" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#1e3a8a">Color de un píxel en RGB</text><g font-family="Inter, sans-serif" text-anchor="middle"><rect x="130" y="90" width="150" height="72" rx="10" fill="#fee2e2"/><text x="205" y="122" font-size="18" font-weight="700" fill="#b91c1c">R = 255</text><text x="205" y="146" font-size="14" fill="#475569">rojo</text><rect x="375" y="90" width="150" height="72" rx="10" fill="#dcfce7"/><text x="450" y="122" font-size="18" font-weight="700" fill="#0f766e">G = 180</text><text x="450" y="146" font-size="14" fill="#475569">verde</text><rect x="620" y="90" width="150" height="72" rx="10" fill="#dbeafe"/><text x="695" y="122" font-size="18" font-weight="700" fill="#1e3a8a">B = 40</text><text x="695" y="146" font-size="14" fill="#475569">azul</text><path d="M280 126h78M525 126h78" stroke="#64748b" stroke-width="3"/><text x="450" y="213" font-size="18" font-weight="700" fill="#0f172a">RGB(255, 180, 40) → color del píxel</text></g></svg><figcaption id="fig-imagen-video-caption" class="image-caption">Un píxel se codifica con componentes RGB; una imagen es una cuadrícula de esos valores.</figcaption></figure>
-<div class="activity-card activity-callout" id="practica-representacion-imagenes">
+<div class="card activity-card activity-callout" id="practica-representacion-imagenes" data-kind="activity" data-label="Actividad">
     <p><strong>Actividad 6. Práctica: laboratorio de representación de imágenes.</strong></p>
     <p>Experimenta con la formación de colores RGB, compara imágenes BMP, PNG, JPG, GIF, WebP y SVG, observa su calidad al ampliar y genera un informe final con tus resultados.</p>
     <a href="alumnado/pimagenes.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-image" aria-hidden="true"></i> Abrir la práctica interactiva</a>
 </div>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Ampliación">
     <div class="resource-card-header">
-        <span class="resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Todos Los Formatos De Imagen Explicados En 19 Minutos</span>
+        <span class="card-title resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Todos Los Formatos De Imagen Explicados En 19 Minutos</span>
         <span class="resource-badge badge-video">Vídeo</span>
     </div>
     <div class="resource-description">Vídeo de TecnoCroquis sobre los formatos de imagen.</div>
@@ -2051,7 +1121,7 @@ de los que sí.</p>
 <figcaption id="fig-profundidad-color-caption" class="image-caption">Las franjas muestran todos los tonos disponibles en tres escalas de grises. En RGB, las combinaciones de los tres canales determinan el número de colores posibles.</figcaption>
 </figure>
 <p>Una mayor profundidad permite representar más matices y reduce los saltos visibles en los degradados (<em>banding</em>). <strong>No aumenta la resolución</strong>: la resolución indica cuántos píxeles tiene la imagen; la profundidad indica cuántos valores de color puede representar cada uno. A igual resolución y sin compresión, más bits por píxel requieren más espacio de almacenamiento.</p>
-<div class="didactic-note"><p><strong>¿Y las imágenes de 32 bits?</strong> En un formato habitual, RGBA de 32 bits, se emplean 24 bits para el color y otros 8 para el canal alfa (transparencia). Esos 8 bits adicionales no aumentan el número de colores RGB.</p></div>
+<div class="card didactic-note" data-kind="key"><p><strong>¿Y las imágenes de 32 bits?</strong> En un formato habitual, RGBA de 32 bits, se emplean 24 bits para el color y otros 8 para el canal alfa (transparencia). Esos 8 bits adicionales no aumentan el número de colores RGB.</p></div>
 <h4 id="sec3_2_5" class="numbered-subsection">3.2.5. Representación de sonido</h4>
 <p>Para representar sonido es necesario digitalizarlo. Este proceso sólo
 puede tomar un número discreto de valores del mundo real, por lo que se
@@ -2088,9 +1158,9 @@ consideremos a la misma.</p>
 </svg>
 <figcaption id="fig-sonido-caption" class="image-caption">El sistema mide la amplitud del sonido en instantes concretos, la redondea a niveles posibles y codifica cada nivel en bits.</figcaption>
 </figure>
-<div class="resource-card expansion-card">
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Ampliación">
     <div class="resource-card-header">
-        <span class="resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Entender el AUDIO DIGITAL - 2. CUANTIFICACIÓN o PROFUNDIDAD DE BITS (BIT DEPTH)</span>
+        <span class="card-title resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Entender el AUDIO DIGITAL - 2. CUANTIFICACIÓN o PROFUNDIDAD DE BITS (BIT DEPTH)</span>
         <span class="resource-badge badge-video">Vídeo</span>
     </div>
     <div class="resource-description">Vídeo de José Martí Faus - El LINE ARRAY sobre la cuantificación y la profundidad de bits en el audio digital.</div>
@@ -2121,7 +1191,7 @@ valor <strong>en base B</strong> es:</p>
 
 <figure class="image-container" role="group" aria-labelledby="fig-teorema-caption"><svg viewBox="0 0 900 250" role="img" aria-label="El teorema fundamental descompone un número posicional como la suma de cada cifra multiplicada por una potencia de la base." xmlns="http://www.w3.org/2000/svg"><rect width="900" height="250" rx="14" fill="#f8fafc"/><text x="450" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#1e3a8a">Teorema fundamental de la numeración</text><text x="450" y="93" text-anchor="middle" font-family="Inter, sans-serif" font-size="24" font-weight="700" fill="#0f172a">N = xₙ·Bⁿ + … + x₁·B¹ + x₀·B⁰</text><rect x="180" y="130" width="540" height="62" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/><text x="450" y="158" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#1e3a8a">Ejemplo decimal: 342 = 3·10² + 4·10¹ + 2·10⁰</text><text x="450" y="181" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="#475569">Cada posición tiene un peso determinado por la base B.</text></svg><figcaption id="fig-teorema-caption" class="image-caption">El teorema fundamental descompone un número posicional como la suma de cada cifra multiplicada por una potencia de la base.</figcaption></figure>
 <h4 id="sec3_3_3" class="numbered-subsection">3.3.3. El sistema decimal</h4>
-<div class="didactic-note curiosity-card"><p>El ser humano tiene 10 dedos. No es casualidad que el sistema de numeración más utilizado tenga diez símbolos, del 0 al 9.</p></div><p>Alguno de los <strong>sistemas de numeración</strong> más utilizados
+<div class="card didactic-note curiosity-card" data-kind="curiosity" data-label="Curiosidad"><p>El ser humano tiene 10 dedos. No es casualidad que el sistema de numeración más utilizado tenga diez símbolos, del 0 al 9.</p></div><p>Alguno de los <strong>sistemas de numeración</strong> más utilizados
 son:</p>
 <ul>
 <li>
@@ -2159,7 +1229,7 @@ requerida.</p>
 <figure class="image-container" role="group" aria-labelledby="fig-binario-caption"><svg viewBox="0 0 900 250" role="img" aria-label="Ejemplo de conversión: 13 en decimal equivale a 1101 en binario." xmlns="http://www.w3.org/2000/svg"><rect width="900" height="250" rx="14" fill="#f8fafc"/><text x="450" y="36" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#1e3a8a">Conversión de decimal a binario</text><g font-family="Inter, sans-serif" text-anchor="middle"><text x="150" y="94" font-size="20" font-weight="700" fill="#475569">División</text><text x="150" y="128" font-size="18" fill="#0f172a">13 ÷ 2 = 6 · resto 1</text><text x="150" y="155" font-size="18" fill="#0f172a">6 ÷ 2 = 3 · resto 0</text><text x="150" y="182" font-size="18" fill="#0f172a">3 ÷ 2 = 1 · resto 1</text><text x="150" y="209" font-size="18" fill="#0f172a">1 ÷ 2 = 0 · resto 1</text><path d="M345 148h135" stroke="#64748b" stroke-width="3"/><path d="M480 148l-14-9v18z" fill="#64748b"/><rect x="535" y="105" width="220" height="82" rx="12" fill="#dcfce7" stroke="#14b8a6" stroke-width="2"/><text x="645" y="140" font-size="28" font-weight="700" fill="#0f766e">1101₂</text><text x="645" y="165" font-size="14" fill="#475569">leer los restos de abajo arriba</text></g></svg><figcaption id="fig-binario-caption" class="image-caption">Ejemplo de conversión: 13 en decimal equivale a 1101 en binario.</figcaption></figure>
 
 <figure class="image-container" role="group" aria-labelledby="fig-binario-decimal-caption"><svg viewBox="0 0 900 245" role="img" aria-label="Conversión de 1101 en binario a 13 en decimal mediante las potencias de dos." xmlns="http://www.w3.org/2000/svg"><rect width="900" height="245" rx="14" fill="#f8fafc"/><text x="450" y="35" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#1e3a8a">Conversión de binario a decimal</text><g font-family="Inter, sans-serif" text-anchor="middle"><text x="450" y="90" font-size="28" font-weight="700" fill="#0f172a">1101₂</text><text x="450" y="132" font-size="21" fill="#475569">1·2³ + 1·2² + 0·2¹ + 1·2⁰</text><text x="450" y="168" font-size="21" fill="#475569">8 + 4 + 0 + 1</text><rect x="345" y="190" width="210" height="36" rx="8" fill="#dcfce7"/><text x="450" y="215" font-size="20" font-weight="700" fill="#0f766e">= 13₁₀</text></g></svg><figcaption id="fig-binario-decimal-caption" class="image-caption">Conversión de 1101 en binario a 13 en decimal mediante las potencias de dos.</figcaption></figure>
-<div class="activity-card activity-callout" id="practica-conversion-binaria">
+<div class="card activity-card activity-callout" id="practica-conversion-binaria" data-kind="activity" data-label="Actividad">
     <p><strong>Actividad 7. Práctica P0104: conversión entre decimal y binario.</strong></p>
     <p>Repasa dos ejemplos guiados en cada sentido y resuelve ejercicios autocorregibles de números enteros, con pistas y retos aleatorios.</p>
     <a href="alumnado/p0104.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> Abrir la práctica interactiva</a>
@@ -2178,18 +1248,18 @@ binario.</p>
 <figure class="image-container" role="group" aria-labelledby="fig-octal-caption"><svg viewBox="0 0 900 335" role="img" aria-label="Tabla de conversión de cada dígito octal a su grupo equivalente de tres bits." xmlns="http://www.w3.org/2000/svg"><rect width="900" height="335" rx="14" fill="#f8fafc"/><text x="450" y="33" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#1e3a8a">Conversión octal → binario</text><rect x="250" y="55" width="370" height="38" fill="#dbeafe"/><text x="330" y="80" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Octal</text><text x="540" y="80" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Binario (3 bits)</text><text x="330" y="91" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">0</text><text x="540" y="91" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">000</text><path d="M250 99h370" stroke="#cbd5e1"/><text x="330" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">1</text><text x="540" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">001</text><path d="M250 126h370" stroke="#cbd5e1"/><text x="330" y="145" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">2</text><text x="540" y="145" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">010</text><path d="M250 153h370" stroke="#cbd5e1"/><text x="330" y="172" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">3</text><text x="540" y="172" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">011</text><path d="M250 180h370" stroke="#cbd5e1"/><text x="330" y="199" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">4</text><text x="540" y="199" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">100</text><path d="M250 207h370" stroke="#cbd5e1"/><text x="330" y="226" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">5</text><text x="540" y="226" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">101</text><path d="M250 234h370" stroke="#cbd5e1"/><text x="330" y="253" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">6</text><text x="540" y="253" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">110</text><path d="M250 261h370" stroke="#cbd5e1"/><text x="330" y="280" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">7</text><text x="540" y="280" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">111</text><path d="M250 288h370" stroke="#cbd5e1"/><path d="M250 55v224M410 55v224M620 55v224" stroke="#94a3b8" stroke-width="1.5"/><text x="450" y="313" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="#475569">Cada dígito octal equivale exactamente a tres bits.</text></svg><figcaption id="fig-octal-caption" class="image-caption">Tabla de conversión de cada dígito octal a su grupo equivalente de tres bits.</figcaption></figure>
 
 <figure class="image-container" role="group" aria-labelledby="fig-hexadecimal-caption"><svg viewBox="0 0 900 335" role="img" aria-label="Tabla de conversión de cada dígito hexadecimal a su grupo equivalente de cuatro bits." xmlns="http://www.w3.org/2000/svg"><rect width="900" height="335" rx="14" fill="#f8fafc"/><text x="450" y="33" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#1e3a8a">Conversión hexadecimal → binario</text><g font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a" text-anchor="middle"><rect x="80" y="55" width="310" height="38" fill="#f5f3ff"/><rect x="395" y="55" width="310" height="38" fill="#f5f3ff"/><text x="155" y="80">Hex</text><text x="315" y="80">Binario (4 bits)</text><text x="470" y="80">Hex</text><text x="630" y="80">Binario (4 bits)</text></g><text x="155" y="93" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">0</text><text x="315" y="93" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">0000</text><path d="M80 101h310M395 101h310" stroke="#cbd5e1"/><text x="155" y="121" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">1</text><text x="315" y="121" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">0001</text><path d="M80 129h310M395 129h310" stroke="#cbd5e1"/><text x="155" y="149" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">2</text><text x="315" y="149" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">0010</text><path d="M80 157h310M395 157h310" stroke="#cbd5e1"/><text x="155" y="177" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">3</text><text x="315" y="177" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">0011</text><path d="M80 185h310M395 185h310" stroke="#cbd5e1"/><text x="155" y="205" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">4</text><text x="315" y="205" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">0100</text><path d="M80 213h310M395 213h310" stroke="#cbd5e1"/><text x="155" y="233" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">5</text><text x="315" y="233" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">0101</text><path d="M80 241h310M395 241h310" stroke="#cbd5e1"/><text x="155" y="261" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">6</text><text x="315" y="261" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">0110</text><path d="M80 269h310M395 269h310" stroke="#cbd5e1"/><text x="155" y="289" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">7</text><text x="315" y="289" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">0111</text><path d="M80 297h310M395 297h310" stroke="#cbd5e1"/><text x="470" y="93" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">8</text><text x="630" y="93" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">1000</text><path d="M80 101h310M395 101h310" stroke="#cbd5e1"/><text x="470" y="121" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">9</text><text x="630" y="121" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">1001</text><path d="M80 129h310M395 129h310" stroke="#cbd5e1"/><text x="470" y="149" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">A</text><text x="630" y="149" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">1010</text><path d="M80 157h310M395 157h310" stroke="#cbd5e1"/><text x="470" y="177" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">B</text><text x="630" y="177" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">1011</text><path d="M80 185h310M395 185h310" stroke="#cbd5e1"/><text x="470" y="205" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">C</text><text x="630" y="205" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">1100</text><path d="M80 213h310M395 213h310" stroke="#cbd5e1"/><text x="470" y="233" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">D</text><text x="630" y="233" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">1101</text><path d="M80 241h310M395 241h310" stroke="#cbd5e1"/><text x="470" y="261" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">E</text><text x="630" y="261" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">1110</text><path d="M80 269h310M395 269h310" stroke="#cbd5e1"/><text x="470" y="289" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">F</text><text x="630" y="289" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="#0f172a">1111</text><path d="M80 297h310M395 297h310" stroke="#cbd5e1"/><path d="M80 55v232M235 55v232M390 55v232M395 55v232M550 55v232M705 55v232" stroke="#94a3b8" stroke-width="1.5"/><text x="450" y="313" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="#475569">Cada dígito hexadecimal equivale exactamente a cuatro bits.</text></svg><figcaption id="fig-hexadecimal-caption" class="image-caption">Tabla de conversión de cada dígito hexadecimal a su grupo equivalente de cuatro bits.</figcaption></figure>
-<div class="activity-card activity-callout" id="practica-codigos-intermedios">
+<div class="card activity-card activity-callout" id="practica-codigos-intermedios" data-kind="activity" data-label="Actividad">
     <p><strong>Actividad 8. Práctica P0105: decimal, octal y hexadecimal mediante binario.</strong></p>
     <p>Comprende el binario como código intermedio, aprende a agrupar bits de tres en tres y de cuatro en cuatro, y practica los cuatro recorridos de conversión con ejemplos guiados.</p>
     <a href="alumnado/p0105.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-code-branch" aria-hidden="true"></i> Abrir la práctica interactiva</a>
 </div>
 <section class="learning-section" aria-labelledby="sec4">
 <h2 id="sec4"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> 4. Características de un ordenador digital</h2>
-<div class="case-study-box"><h3>Antes de empezar: dos equipos, una decisión</h3><p>Una tienda necesita un ordenador para facturación, ofimática y muchas pestañas del navegador. Dos equipos cuestan lo mismo: <strong>A tiene 8 GB de RAM y una CPU anunciada a 3,8 GHz; B tiene 16 GB de RAM y otra CPU a 3,2 GHz</strong>. Ambos tienen un SSD de 512 GB.</p><p>Escribe tu primera elección y qué datos te faltan. Al terminar el apartado, revisa tu respuesta: los GHz por sí solos no permiten decidir.</p></div>
+<div class="card case-study-box" data-kind="project"><h3>Antes de empezar: dos equipos, una decisión</h3><p>Una tienda necesita un ordenador para facturación, ofimática y muchas pestañas del navegador. Dos equipos cuestan lo mismo: <strong>A tiene 8 GB de RAM y una CPU anunciada a 3,8 GHz; B tiene 16 GB de RAM y otra CPU a 3,2 GHz</strong>. Ambos tienen un SSD de 512 GB.</p><p>Escribe tu primera elección y qué datos te faltan. Al terminar el apartado, revisa tu respuesta: los GHz por sí solos no permiten decidir.</p></div>
 <div class="table-scroll" role="region" aria-label="Guía de características del equipo" tabindex="0"><table><caption>Cuatro preguntas para leer una ficha técnica</caption><thead><tr><th scope="col">Pregunta</th><th scope="col">Qué mirar</th><th scope="col">Qué significa</th></tr></thead><tbody><tr><th scope="row">¿Cuánto puede guardar o mantener en uso?</th><td>RAM y almacenamiento</td><td>Capacidad, expresada en bytes y sus múltiplos.</td></tr><tr><th scope="row">¿A qué ritmo transfiere información?</th><td>Ancho de banda</td><td>Cantidad de información por segundo.</td></tr><tr><th scope="row">¿Cómo procesa las instrucciones?</th><td>Arquitectura, longitud de palabra y frecuencia</td><td>Características de la CPU; ninguna resume por sí sola el rendimiento.</td></tr><tr><th scope="row">¿Cómo resuelve una tarea?</th><td>Pruebas de rendimiento</td><td>Resultado medido para una carga de trabajo concreta.</td></tr></tbody></table></div>
 <h3 id="sec4_1">4.1. Longitud de palabra</h3>
 <p>La longitud de palabra es el número de bits que la CPU maneja como unidad natural en determinadas operaciones. En una arquitectura de 64 bits, los registros de propósito general suelen permitir operaciones con valores de ese tamaño. Esto no significa que todas las instrucciones, todos los buses o todas las direcciones tengan 64 bits.</p>
-<div class="didactic-note"><h4>Error frecuente: «64 bits significa el doble de velocidad»</h4><p>La longitud de palabra describe una característica de la arquitectura. El tiempo de ejecución también depende del programa, del diseño de la CPU, de la memoria y de otros factores. No podemos deducir que un equipo de 64 bits sea el doble de rápido que uno de 32 bits.</p></div>
+<div class="card didactic-note" data-kind="key"><h4>Error frecuente: «64 bits significa el doble de velocidad»</h4><p>La longitud de palabra describe una característica de la arquitectura. El tiempo de ejecución también depende del programa, del diseño de la CPU, de la memoria y de otros factores. No podemos deducir que un equipo de 64 bits sea el doble de rápido que uno de 32 bits.</p></div>
 <h3 id="sec4_2">4.2. Memoria principal: RAM</h3>
 <p>La RAM mantiene instrucciones y datos de los programas en ejecución. Su capacidad se expresa en bytes y sus múltiplos. Es una memoria <strong>volátil</strong>: pierde su contenido al apagarse el equipo.</p>
 <p><strong>Ejemplo:</strong> abrir varias aplicaciones y documentos aumenta la memoria necesaria. Si la RAM disponible resulta insuficiente, el sistema puede recurrir al almacenamiento, normalmente mucho más lento. Añadir RAM puede ayudar en esa situación, pero no acelera por igual todas las tareas.</p>
@@ -2267,27 +1337,27 @@ binario.</p>
 <figcaption class="image-caption" id="rejilla-ram-caption">La fila 1 está activada y se selecciona la columna 2. El bit destacado vale 1. En la memoria real se transfieren grupos de bits, no necesariamente una sola celda.</figcaption>
 </figure>
 <p>La RAM principal suele ser <strong>DRAM</strong>: cada celda contiene un transistor de acceso y un condensador. Como la carga se pierde con el tiempo, necesita <strong>refresco periódico</strong>, incluso mientras el equipo está encendido. El controlador coordina los accesos; dentro del chip, los circuitos seleccionan filas y columnas y detectan o escriben los datos.</p>
-<div class="resource-card expansion-card" id="ampliacion-dram-micron">
-<div class="resource-card-header"><span class="resource-title">Cómo funciona la memoria DRAM</span><span class="resource-badge">PDF · Ampliación</span></div>
+<div class="card resource-card expansion-card" id="ampliacion-dram-micron" data-kind="expansion" data-label="Ampliación">
+<div class="resource-card-header"><span class="card-title resource-title">Cómo funciona la memoria DRAM</span><span class="resource-badge">PDF · Ampliación</span></div>
 <div class="resource-description">Material educativo de Micron para repasar la organización y el funcionamiento de la DRAM y relacionarlos con el esquema de filas, columnas y celdas.</div>
 <a class="resource-link-btn" href="https://www.micron.com/content/dam/micron/educatorhub/memory/how-dram-memory-works/micron-how-dram-memory-works-quiz.pdf" target="_blank" rel="noopener noreferrer">Material educativo de Micron sobre DRAM</a>
 </div>
 <h3 id="sec4_3">4.3. Memoria secundaria: almacenamiento</h3>
 <p>Un SSD o un disco duro conserva programas y archivos al apagar el equipo. Su <strong>capacidad</strong> indica cuánto puede guardar; su <strong>velocidad</strong> indica a qué ritmo puede leer o escribir. Son características diferentes.</p>
-<div class="example-box"><h4>Ejemplo resuelto: guardar y trabajar</h4><p>Un equipo tiene 16 GB de RAM y un SSD de 512 GB. El documento guardado permanece en el SSD. Al abrirlo, el programa utiliza RAM para trabajar con él. Al guardar los cambios, se escriben en el almacenamiento. Ampliar la RAM a 32 GB no aumenta la capacidad del SSD.</p></div>
-<div class="activity-card activity-callout"><h4>Actividad 9. Ahora tú · 3 minutos</h4><p>Un equipo avisa de que no queda espacio para guardar fotografías. Otro se ralentiza al abrir muchas aplicaciones. ¿Qué dato comprobarías primero en cada caso?</p></div>
+<div class="card example-box" data-kind="key"><h4>Ejemplo resuelto: guardar y trabajar</h4><p>Un equipo tiene 16 GB de RAM y un SSD de 512 GB. El documento guardado permanece en el SSD. Al abrirlo, el programa utiliza RAM para trabajar con él. Al guardar los cambios, se escriben en el almacenamiento. Ampliar la RAM a 32 GB no aumenta la capacidad del SSD.</p></div>
+<div class="card activity-card activity-callout" data-kind="activity" data-label="Actividad"><h4>Actividad 9. Ahora tú · 3 minutos</h4><p>Un equipo avisa de que no queda espacio para guardar fotografías. Otro se ralentiza al abrir muchas aplicaciones. ¿Qué dato comprobarías primero en cada caso?</p></div>
 <h3 id="sec4_4">4.4. Ancho de banda</h3>
 <p>El ancho de banda indica la cantidad de información que puede transmitirse por unidad de tiempo. Se suele expresar en <strong>MB/s</strong> (megabytes por segundo) o <strong>Mb/s</strong> (megabits por segundo). Recuerda: un byte contiene ocho bits.</p>
-<div class="example-box"><h4>Ejemplo resuelto: ¿cuánto tarda una transferencia?</h4><p>Para transferir un archivo de 600 MB a una velocidad constante de 100 Mb/s, primero unificamos las unidades: <strong>100 ÷ 8 = 12,5 MB/s</strong>. Después calculamos el tiempo: <strong>600 ÷ 12,5 = 48 segundos</strong>.</p><p>Es un cálculo ideal con unidades decimales: no incluye sobrecargas de comunicación, esperas ni límites del dispositivo. La transferencia real puede tardar más.</p></div>
-<details class="extension"><summary>Para ampliar: GT/s y latencia</summary><p>GT/s expresa miles de millones de transferencias por segundo. Para convertirlo en una tasa de datos hay que conocer los bits útiles de cada transferencia, el número de líneas y la codificación del enlace. La latencia mide el tiempo de espera hasta obtener una respuesta; no es lo mismo que el ancho de banda.</p></details>
-<div class="activity-card activity-callout"><h4>Actividad 10. Ahora tú · 2 minutos</h4><p>¿Cuánto tardaría en transferirse un archivo de 300 MB a 50 MB/s? ¿Y a 50 Mb/s?</p></div>
+<div class="card example-box" data-kind="key"><h4>Ejemplo resuelto: ¿cuánto tarda una transferencia?</h4><p>Para transferir un archivo de 600 MB a una velocidad constante de 100 Mb/s, primero unificamos las unidades: <strong>100 ÷ 8 = 12,5 MB/s</strong>. Después calculamos el tiempo: <strong>600 ÷ 12,5 = 48 segundos</strong>.</p><p>Es un cálculo ideal con unidades decimales: no incluye sobrecargas de comunicación, esperas ni límites del dispositivo. La transferencia real puede tardar más.</p></div>
+<details class="card extension" data-kind="expansion"><summary>Para ampliar: GT/s y latencia</summary><p>GT/s expresa miles de millones de transferencias por segundo. Para convertirlo en una tasa de datos hay que conocer los bits útiles de cada transferencia, el número de líneas y la codificación del enlace. La latencia mide el tiempo de espera hasta obtener una respuesta; no es lo mismo que el ancho de banda.</p></details>
+<div class="card activity-card activity-callout" data-kind="activity" data-label="Actividad"><h4>Actividad 10. Ahora tú · 2 minutos</h4><p>¿Cuánto tardaría en transferirse un archivo de 300 MB a 50 MB/s? ¿Y a 50 Mb/s?</p></div>
 <h3 id="sec4_5">4.5. Frecuencia de reloj</h3>
 <p>El reloj proporciona una señal que coordina pasos del procesamiento. La frecuencia indica ciclos por segundo: <strong>1 MHz = un millón de ciclos/s; 1 GHz = mil millones de ciclos/s</strong>.</p>
 <p>Un procesador a 3 GHz realiza tres mil millones de ciclos por segundo. Esto <strong>no equivale a tres mil millones de instrucciones por segundo</strong>: una instrucción puede necesitar varios ciclos y una CPU puede solapar instrucciones o completar varias en un ciclo. También influyen la arquitectura, los núcleos, la memoria y la carga de trabajo.</p>
 <h3 id="sec4_6">4.6. MIPS: una medida con límites</h3>
-<details class="extension"><summary>Para ampliar: millones de instrucciones por segundo</summary><p>MIPS indica cuántos millones de instrucciones se ejecutan por segundo en una prueba. No todas las instrucciones hacen el mismo trabajo, y las arquitecturas pueden necesitar cantidades distintas de instrucciones para resolver una tarea. Por ello, no es una clasificación universal de procesadores.</p></details>
+<details class="card extension" data-kind="expansion"><summary>Para ampliar: millones de instrucciones por segundo</summary><p>MIPS indica cuántos millones de instrucciones se ejecutan por segundo en una prueba. No todas las instrucciones hacen el mismo trabajo, y las arquitecturas pueden necesitar cantidades distintas de instrucciones para resolver una tarea. Por ello, no es una clasificación universal de procesadores.</p></details>
 <h3 id="sec4_7">4.7. MFLOPS: cálculo en coma flotante</h3>
-<details class="extension"><summary>Para ampliar: millones de operaciones en coma flotante por segundo</summary><p>MFLOPS expresa millones de operaciones en coma flotante por segundo. Se utiliza en cargas de cálculo numérico. Debe indicarse la precisión empleada y si el valor es teórico o medido. No predice por sí solo la rapidez al abrir un navegador o un documento.</p></details>
+<details class="card extension" data-kind="expansion"><summary>Para ampliar: millones de operaciones en coma flotante por segundo</summary><p>MFLOPS expresa millones de operaciones en coma flotante por segundo. Se utiliza en cargas de cálculo numérico. Debe indicarse la precisión empleada y si el valor es teórico o medido. No predice por sí solo la rapidez al abrir un navegador o un documento.</p></details>
 <h3 id="tecnologias-procesadores">4.8. Tecnologías de procesadores</h3>
 <p>La frecuencia no describe por sí sola una CPU. Para interpretar una ficha técnica conviene distinguir <strong>cómo reparte el trabajo, cómo ajusta su velocidad y cómo se fabrica</strong>. Estas tecnologías pueden combinarse en un mismo procesador.</p>
 <h4>Varios núcleos y varios hilos</h4>
@@ -2299,14 +1369,14 @@ binario.</p>
 <h4>Fabricación e integración</h4>
 <p>El <strong>proceso o nodo de fabricación</strong> es la tecnología con la que se construyen los transistores del chip. Influye en la densidad, el consumo y las posibilidades de diseño. Su denominación comercial no basta para comparar la velocidad de dos procesadores: también importan su diseño, la refrigeración y el programa utilizado.</p>
 <p>Un <strong>SoC</strong> (sistema en un chip) integra la CPU y otros componentes, como controladores y, según el modelo, GPU o aceleradores. Integrar más funciones no significa añadir más núcleos de CPU. Las GPU y los aceleradores de IA se estudian en el <a href="#sec5_2_3">apartado 5.2.3</a>.</p>
-<div class="example-box"><h4>Ejemplo: interpretar «6 núcleos y 12 hilos»</h4><p>Supongamos que los seis núcleos de una CPU admiten dos hilos de hardware cada uno: el sistema ve <strong>12 procesadores lógicos</strong>, pero sigue habiendo seis núcleos físicos. Puede mejorar el aprovechamiento de sus recursos cuando hay trabajo suficiente, sin equivaler a doce núcleos físicos. Para saber cuánto mejora una tarea, necesitamos medirla.</p></div>
-<div class="resource-card expansion-card" id="ampliacion-tecnologias-cpu"><div class="resource-card-header"><span class="resource-title">Consulta las tecnologías de una CPU</span><span class="resource-badge">Ampliación</span></div><div class="resource-description">Documentación de fabricantes para ampliar estos conceptos y comprobar qué incorpora un modelo concreto.</div><a class="resource-link-btn" href="https://www.intel.com/content/www/us/en/gaming/resources/hyper-threading.html" target="_blank" rel="noopener noreferrer">Núcleos e hilos (Intel)</a><a class="resource-link-btn" href="https://www.intel.com/content/www/us/en/support/articles/000006513/processors.html" target="_blank" rel="noopener noreferrer">Tecnologías del procesador (Intel)</a><a class="resource-link-btn" href="https://www.intel.com/content/www/us/en/support/articles/000091896/processors.html" target="_blank" rel="noopener noreferrer">Arquitectura híbrida (Intel)</a><a class="resource-link-btn" href="https://www.tsmc.com/english/dedicatedFoundry/technology/platform_smartphone_tech_advancedTech" target="_blank" rel="noopener noreferrer">Tecnologías de fabricación (TSMC)</a></div>
+<div class="card example-box" data-kind="key"><h4>Ejemplo: interpretar «6 núcleos y 12 hilos»</h4><p>Supongamos que los seis núcleos de una CPU admiten dos hilos de hardware cada uno: el sistema ve <strong>12 procesadores lógicos</strong>, pero sigue habiendo seis núcleos físicos. Puede mejorar el aprovechamiento de sus recursos cuando hay trabajo suficiente, sin equivaler a doce núcleos físicos. Para saber cuánto mejora una tarea, necesitamos medirla.</p></div>
+<div class="card resource-card expansion-card" id="ampliacion-tecnologias-cpu" data-kind="expansion" data-label="Ampliación"><div class="resource-card-header"><span class="card-title resource-title">Consulta las tecnologías de una CPU</span><span class="resource-badge">Ampliación</span></div><div class="resource-description">Documentación de fabricantes para ampliar estos conceptos y comprobar qué incorpora un modelo concreto.</div><a class="resource-link-btn" href="https://www.intel.com/content/www/us/en/gaming/resources/hyper-threading.html" target="_blank" rel="noopener noreferrer">Núcleos e hilos (Intel)</a><a class="resource-link-btn" href="https://www.intel.com/content/www/us/en/support/articles/000006513/processors.html" target="_blank" rel="noopener noreferrer">Tecnologías del procesador (Intel)</a><a class="resource-link-btn" href="https://www.intel.com/content/www/us/en/support/articles/000091896/processors.html" target="_blank" rel="noopener noreferrer">Arquitectura híbrida (Intel)</a><a class="resource-link-btn" href="https://www.tsmc.com/english/dedicatedFoundry/technology/platform_smartphone_tech_advancedTech" target="_blank" rel="noopener noreferrer">Tecnologías de fabricación (TSMC)</a></div>
 <span id="sec4_8" aria-hidden="true"></span>
 <h3 id="sec4_9">4.9. Benchmarks: medir antes de concluir</h3>
 <p>Un <strong>benchmark</strong> es una prueba de rendimiento con una carga de trabajo definida. Puede medir una aplicación real o tareas sintéticas. Sus resultados son útiles cuando la prueba se parece al uso que nos interesa y las condiciones son comparables.</p>
 <ol><li><strong>Define la tarea:</strong> navegar, compilar, editar vídeo, etc.</li><li><strong>Controla las condiciones:</strong> versión del programa, alimentación y aplicaciones abiertas.</li><li><strong>Repite y registra:</strong> conserva todas las mediciones y explica su variación.</li><li><strong>Interpreta:</strong> compara solo puntuaciones de la misma prueba y versión; comprueba si un valor mayor o menor representa una mejora.</li></ol>
-<div class="resource-card" id="practica-comparacion-cpu"><h4>Actividad 11. Laboratorio: conoce y compara tu CPU</h4><p><strong>Antes:</strong> predice qué equipo del caso inicial elegirías y explica qué necesitas medir. <strong>Durante:</strong> identifica tu CPU en Ubuntu, realiza tres mediciones y consulta modelos comparables. <strong>Después:</strong> revisa tu predicción con las evidencias obtenidas.</p><p>Speedometer mide la respuesta de aplicaciones web: influyen el equipo y el navegador, no solo la CPU. CPU Mark es otra prueba, con otra escala; sus puntuaciones no se comparan numéricamente con las de Speedometer.</p><a href="../../labs/compara-tu-cpu.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Abrir el laboratorio interactivo</a><p><strong>Entrega:</strong> únicamente en texto. Una buena conclusión incluye datos, condiciones de medida, uso previsto y límites de la comparación.</p></div>
-<details class="answer"><summary>Volver al caso inicial: ¿A o B?</summary><p>Los 16 GB del equipo B pueden ser una ventaja si la carga necesita más de 8 GB. Pero desconocemos los modelos de CPU, el consumo real de memoria y su rendimiento en esas tareas. Una respuesta fundamentada explicita estas limitaciones y solicita datos; no elige únicamente por los GHz.</p></details>
+<div class="card resource-card" id="practica-comparacion-cpu" data-kind="key"><h4>Actividad 11. Laboratorio: conoce y compara tu CPU</h4><p><strong>Antes:</strong> predice qué equipo del caso inicial elegirías y explica qué necesitas medir. <strong>Durante:</strong> identifica tu CPU en Ubuntu, realiza tres mediciones y consulta modelos comparables. <strong>Después:</strong> revisa tu predicción con las evidencias obtenidas.</p><p>Speedometer mide la respuesta de aplicaciones web: influyen el equipo y el navegador, no solo la CPU. CPU Mark es otra prueba, con otra escala; sus puntuaciones no se comparan numéricamente con las de Speedometer.</p><a href="../../labs/compara-tu-cpu.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Abrir el laboratorio interactivo</a><p><strong>Entrega:</strong> únicamente en texto. Una buena conclusión incluye datos, condiciones de medida, uso previsto y límites de la comparación.</p></div>
+<details class="card answer" data-kind="check"><summary>Volver al caso inicial: ¿A o B?</summary><p>Los 16 GB del equipo B pueden ser una ventaja si la carga necesita más de 8 GB. Pero desconocemos los modelos de CPU, el consumo real de memoria y su rendimiento en esas tareas. Una respuesta fundamentada explicita estas limitaciones y solicita datos; no elige únicamente por los GHz.</p></details>
 </section>
 
 <section class="learning-section" aria-labelledby="sec5">
@@ -2314,7 +1384,7 @@ binario.</p>
 <h3 id="sec5_1">5.1. El programa almacenado</h3>
 <p>En el modelo de Von Neumann, <strong>las instrucciones y los datos se almacenan en una memoria principal común</strong>. La CPU obtiene instrucciones de esa memoria, las interpreta y coordina su ejecución. La entrada/salida permite intercambiar información con el exterior.</p>
 <p>Este modelo nos servirá para razonar sobre el funcionamiento básico. Los ordenadores actuales incorporan muchas mejoras y no reproducen literalmente todos los detalles del esquema.</p>
-<details class="extension"><summary>Para ampliar: Von Neumann y Harvard</summary><p>En el modelo Harvard se separan las memorias y los caminos de acceso para instrucciones y datos. La diferencia esencial es esa separación, no que uno de los modelos tenga necesariamente programación cableada. Algunas CPU combinan memoria principal común con cachés separadas para instrucciones y datos.</p></details>
+<details class="card extension" data-kind="expansion"><summary>Para ampliar: Von Neumann y Harvard</summary><p>En el modelo Harvard se separan las memorias y los caminos de acceso para instrucciones y datos. La diferencia esencial es esa separación, no que uno de los modelos tenga necesariamente programación cableada. Algunas CPU combinan memoria principal común con cachés separadas para instrucciones y datos.</p></details>
 <h3 id="sec5_2">5.2. Componentes y funcionamiento de la CPU</h3>
 <p>La <strong>unidad de control (UC)</strong> coordina; la <strong>unidad aritmético-lógica (ALU)</strong> opera con los datos; los <strong>registros</strong> conservan temporalmente valores dentro de la CPU. Observa primero el conjunto y después sigue el ejemplo.</p>
 <figure class="image-container" id="bloques-cpu" role="group" aria-labelledby="bloques-cpu-caption">
@@ -2351,7 +1421,7 @@ binario.</p>
 <h4 id="sec5_2_1" class="numbered-subsection">5.2.1. Unidad de control: buscar, decodificar y ejecutar</h4>
 <ol><li><strong>Buscar:</strong> el contador de programa (<strong>PC</strong>) señala dónde obtener la siguiente instrucción. Esta se copia en el registro de instrucción (<strong>IR</strong>). En una ejecución secuencial, el PC avanza a la dirección de la siguiente instrucción.</li><li><strong>Decodificar:</strong> la UC interpreta la operación y sus operandos. Por ejemplo, en una instrucción de suma identifica la operación y los datos con los que debe trabajar.</li><li><strong>Ejecutar:</strong> la UC emite señales para leer el dato, activar la ALU y escribir el resultado donde corresponda. Después se repite el ciclo.</li></ol>
 <p>Una instrucción incluye un código de operación y puede incluir operandos o referencias a ellos. Su número y formato dependen de la arquitectura. Los saltos pueden cambiar la siguiente dirección del PC.</p>
-<details class="extension"><summary>Para ampliar: otros registros y organización de la UC</summary><ul><li><strong>MAR:</strong> en el modelo didáctico, contiene la dirección de la posición de memoria a la que se accede.</li><li><strong>MDR o MBR:</strong> conserva temporalmente el dato que se lee o escribe. En algunos materiales aparece como MIR.</li><li><strong>Registro de estado:</strong> recoge indicadores como resultado cero, acarreo o desbordamiento, según la arquitectura.</li><li><strong>Decodificador y secuenciador:</strong> interpretan la instrucción y ordenan las señales necesarias, coordinadas por el reloj.</li><li><strong>Control cableado o microprogramado:</strong> las señales pueden generarse mediante lógica de circuitos o mediante microinstrucciones. Esto no determina por sí solo que el procesador sea de propósito general o específico. La posibilidad de actualizar el microcódigo depende del diseño.</li></ul></details>
+<details class="card extension" data-kind="expansion"><summary>Para ampliar: otros registros y organización de la UC</summary><ul><li><strong>MAR:</strong> en el modelo didáctico, contiene la dirección de la posición de memoria a la que se accede.</li><li><strong>MDR o MBR:</strong> conserva temporalmente el dato que se lee o escribe. En algunos materiales aparece como MIR.</li><li><strong>Registro de estado:</strong> recoge indicadores como resultado cero, acarreo o desbordamiento, según la arquitectura.</li><li><strong>Decodificador y secuenciador:</strong> interpretan la instrucción y ordenan las señales necesarias, coordinadas por el reloj.</li><li><strong>Control cableado o microprogramado:</strong> las señales pueden generarse mediante lógica de circuitos o mediante microinstrucciones. Esto no determina por sí solo que el procesador sea de propósito general o específico. La posibilidad de actualizar el microcódigo depende del diseño.</li></ul></details>
 <h4 id="sec5_2_2" class="numbered-subsection">5.2.2. ALU: operaciones con datos</h4>
 <p>La ALU realiza operaciones aritméticas y lógicas, como sumar, restar, comparar, aplicar AND, OR o XOR y desplazar bits. Por ejemplo, <code>0101 AND 0011 = 0001</code>: solo queda a 1 una posición si ambos bits de entrada son 1.</p><p>Las capacidades concretas dependen de la CPU. Las operaciones en coma flotante pueden realizarse en unidades especializadas; no debemos imaginar toda la CPU como una única calculadora científica.</p>
 <figure class="image-container" id="tablas-verdad" role="group" aria-labelledby="tablas-verdad-caption">
@@ -2406,22 +1476,22 @@ binario.</p>
 <g text-anchor="start" font-size="18"><text x="270" y="372">AND: 1 si ambas entradas son 1.</text><text x="270" y="403">OR: 1 si al menos una es 1.</text><text x="270" y="434">XOR: 1 si las entradas son distintas.</text><text x="270" y="465">NAND: invierte el resultado de AND.</text></g>
 <text x="360" y="530" font-size="19" font-weight="700">NOT usa una entrada; las otras funciones usan dos.</text>
 </g></svg><figcaption class="image-caption" id="tablas-verdad-caption">Cada fila muestra la salida para una combinación de entradas. En la ALU, estas operaciones pueden aplicarse bit a bit.</figcaption></figure>
-<div class="activity-card activity-callout" id="actividad-logica"><h4>Actividad 12. Practica las funciones lógicas · 5 minutos</h4><ol><li>Para A = 1 y B = 0, calcula AND, OR, XOR y NAND. Calcula también NOT A.</li><li>Aplica AND y XOR bit a bit a <code>1010</code> y <code>1100</code>. Escribe los dos resultados de cuatro bits.</li><li>Una alarma debe activarse cuando dos sensores tengan valores distintos. ¿Qué función elegirías? Justifica por qué OR no serviría en todos los casos.</li></ol></div>
-<div class="resource-card expansion-card" id="ampliacion-microprocesador">
+<div class="card activity-card activity-callout" id="actividad-logica" data-kind="activity" data-label="Actividad"><h4>Actividad 12. Practica las funciones lógicas · 5 minutos</h4><ol><li>Para A = 1 y B = 0, calcula AND, OR, XOR y NAND. Calcula también NOT A.</li><li>Aplica AND y XOR bit a bit a <code>1010</code> y <code>1100</code>. Escribe los dos resultados de cuatro bits.</li><li>Una alarma debe activarse cuando dos sensores tengan valores distintos. ¿Qué función elegirías? Justifica por qué OR no serviría en todos los casos.</li></ol></div>
+<div class="card resource-card expansion-card" id="ampliacion-microprocesador" data-kind="expansion" data-label="Ampliación">
     <div class="resource-card-header">
-        <span class="resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> El microprocesador</span>
+        <span class="card-title resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> El microprocesador</span>
         <span class="resource-badge badge-video">Vídeo</span>
     </div>
     <div class="resource-description">Vídeo de ampliación sobre el microprocesador, como complemento a la explicación de la CPU y sus unidades funcionales.</div>
     <a href="https://www.youtube.com/watch?v=q9-NRfK2Ius" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Ver el vídeo</a>
 </div>
-<div class="resource-card expansion-card" id="ampliacion-fabricacion-microprocesadores"><div class="resource-card-header"><span class="resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Fabricación de microprocesadores</span><span class="resource-badge badge-video">Vídeo</span></div><div class="resource-description">Vídeo de ampliación sobre la fabricación de microprocesadores, para conectar los bloques funcionales estudiados con su realización física en un chip.</div><a href="https://www.youtube.com/watch?v=zAYCfw_syFc" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Ver el vídeo</a></div>
-<div class="resource-card expansion-card"><h4>Actividad 13. Explora el simulador de Von Neumann</h4><p>Localiza la memoria, el PC y la instrucción actual. Ejecuta paso a paso un programa sencillo: <strong>antes de cada paso predice qué cambia y después anota lo observado</strong>. Utiliza las instrucciones disponibles en el simulador y registra qué cambia en cada paso. Si no puedes acceder, describe las fases de búsqueda, decodificación y ejecución a partir del esquema de la CPU.</p><a href="http://lab.xitrus.es/VonNeumann/" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Abrir el simulador</a></div>
+<div class="card resource-card expansion-card" id="ampliacion-fabricacion-microprocesadores" data-kind="expansion" data-label="Ampliación"><div class="resource-card-header"><span class="card-title resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Fabricación de microprocesadores</span><span class="resource-badge badge-video">Vídeo</span></div><div class="resource-description">Vídeo de ampliación sobre la fabricación de microprocesadores, para conectar los bloques funcionales estudiados con su realización física en un chip.</div><a href="https://www.youtube.com/watch?v=zAYCfw_syFc" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Ver el vídeo</a></div>
+<div class="card resource-card expansion-card" data-kind="expansion" data-label="Ampliación"><h4>Actividad 13. Explora el simulador de Von Neumann</h4><p>Localiza la memoria, el PC y la instrucción actual. Ejecuta paso a paso un programa sencillo: <strong>antes de cada paso predice qué cambia y después anota lo observado</strong>. Utiliza las instrucciones disponibles en el simulador y registra qué cambia en cada paso. Si no puedes acceder, describe las fases de búsqueda, decodificación y ejecución a partir del esquema de la CPU.</p><a href="http://lab.xitrus.es/VonNeumann/" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Abrir el simulador</a></div>
 <div id="ampliacion-gpu-ia"><h4 id="sec5_2_3" class="numbered-subsection">5.2.3. GPU y núcleos de IA: procesadores especializados</h4>
     <p><strong>GPU (Graphics Processing Unit, unidad de procesamiento gráfico):</strong> está diseñada para realizar muchas operaciones similares en paralelo. Por ejemplo, puede calcular el color de numerosos píxeles de una escena. Además de generar gráficos, se utiliza en cálculo científico y en inteligencia artificial. Puede estar integrada en el procesador o formar parte de una tarjeta gráfica dedicada; GPU y tarjeta gráfica no son exactamente lo mismo.</p>
     <p><strong>¿Qué es un «núcleo de IA»?</strong> Es una expresión general para circuitos especializados en cálculos frecuentes de las redes neuronales, como multiplicaciones y sumas de matrices. No equivale a un núcleo de CPU ni tiene una definición única entre fabricantes. Puede referirse a unidades de cálculo dentro de una GPU o de un acelerador específico.</p>
     <p><strong>NPU (Neural Processing Unit, unidad de procesamiento neuronal):</strong> es un acelerador especializado en redes neuronales. En un ordenador personal suele orientarse a ejecutar modelos ya entrenados —lo que se llama <strong>inferencia</strong>— con bajo consumo. Puede contener varias unidades de cálculo: una NPU no es necesariamente un único «núcleo de IA».</p>
-    <div class="example-box"><h4>Ejemplo: una videollamada</h4><p>La CPU ejecuta la aplicación y coordina el trabajo; la GPU puede dibujar la interfaz y procesar imágenes; una NPU compatible puede ejecutar el modelo que desenfoca el fondo o reduce el ruido. El reparto depende del equipo y del programa: no todas las aplicaciones utilizan la NPU.</p></div>
+    <div class="card example-box" data-kind="key"><h4>Ejemplo: una videollamada</h4><p>La CPU ejecuta la aplicación y coordina el trabajo; la GPU puede dibujar la interfaz y procesar imágenes; una NPU compatible puede ejecutar el modelo que desenfoca el fondo o reduce el ruido. El reparto depende del equipo y del programa: no todas las aplicaciones utilizan la NPU.</p></div>
     <p><strong>Recuerda:</strong> la IA también puede ejecutarse en CPU y GPU. Estos aceleradores no «piensan» por sí solos: realizan cálculos definidos por el software. Tener más núcleos anunciados no permite comparar directamente CPU, GPU y NPU; importa qué tarea aceleran y si el programa puede utilizarlos.</p>
     <a href="https://www.intel.com/content/www/us/en/products/docs/processors/cpu-vs-gpu.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Consultar las diferencias entre CPU, GPU y NPU (Intel)</a>
 </div>
@@ -2434,24 +1504,24 @@ binario.</p>
 <tr><th scope="row">Formato</th><td>Las instrucciones x86 tienen longitud variable.</td><td>Las instrucciones A64 tienen longitud fija. No es una regla universal de todas las ISA RISC.</td></tr>
 <tr><th scope="row">Una tarea</th><td>Puede expresarse con una instrucción que combine varios pasos.</td><td>Puede requerir una secuencia de operaciones más simples.</td></tr>
 </tbody></table></div>
-<div class="example-box"><h4>Ejemplo: sumar un dato de memoria</h4><p>Imagina que un registro contiene 7 y una posición de memoria contiene 5. Un enfoque CISC puede permitir una instrucción que lea ese dato y lo sume al registro. En un enfoque RISC de carga/almacenamiento, primero se carga el 5 en otro registro y después se suman ambos registros. El resultado es 12 en los dos casos. Es un ejemplo conceptual, no código de una CPU concreta.</p></div>
-<div class="didactic-note"><p><strong>Menos instrucciones no implica menos tiempo.</strong> Ni CISC ni RISC garantizan por sí solos mayor rendimiento o menor consumo. Influyen la implementación del procesador, las cachés, el compilador y la tarea. Tampoco RISC significa «una instrucción siempre tarda un ciclo». Para comparar equipos hay que medir cargas de trabajo comparables.</p></div>
-<div class="activity-card activity-callout" id="actividad-laboratorio-arquitectura"><h4>Actividad 14. Laboratorio: arquitectura funcional de un PC</h4><p>Analiza un equipo real a partir de su ficha técnica: identifica CPU, arquitectura y GPU, investiga la memoria y los periféricos y compara el rendimiento con fuentes. Completa el laboratorio y genera tu informe en texto.</p><a href="../../labs/arquitectura-funcional-pc.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Abrir el laboratorio de arquitectura funcional</a></div>
+<div class="card example-box" data-kind="key"><h4>Ejemplo: sumar un dato de memoria</h4><p>Imagina que un registro contiene 7 y una posición de memoria contiene 5. Un enfoque CISC puede permitir una instrucción que lea ese dato y lo sume al registro. En un enfoque RISC de carga/almacenamiento, primero se carga el 5 en otro registro y después se suman ambos registros. El resultado es 12 en los dos casos. Es un ejemplo conceptual, no código de una CPU concreta.</p></div>
+<div class="card didactic-note" data-kind="key"><p><strong>Menos instrucciones no implica menos tiempo.</strong> Ni CISC ni RISC garantizan por sí solos mayor rendimiento o menor consumo. Influyen la implementación del procesador, las cachés, el compilador y la tarea. Tampoco RISC significa «una instrucción siempre tarda un ciclo». Para comparar equipos hay que medir cargas de trabajo comparables.</p></div>
+<div class="card activity-card activity-callout" id="actividad-laboratorio-arquitectura" data-kind="activity" data-label="Actividad"><h4>Actividad 14. Laboratorio: arquitectura funcional de un PC</h4><p>Analiza un equipo real a partir de su ficha técnica: identifica CPU, arquitectura y GPU, investiga la memoria y los periféricos y compara el rendimiento con fuentes. Completa el laboratorio y genera tu informe en texto.</p><a href="../../labs/arquitectura-funcional-pc.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Abrir el laboratorio de arquitectura funcional</a></div>
 <h3 id="sec5_3">5.3. Memoria: capacidad, rapidez y persistencia</h3>
 <p><strong>Pregunta de partida:</strong> si los registros son tan rápidos, ¿por qué no guardamos en ellos todos nuestros archivos? Su capacidad es muy pequeña y su coste por bit es elevado. Por eso se combinan distintos niveles.</p>
 <h4 id="sec5_3_1" class="numbered-subsection">5.3.1. Jerarquía de memoria</h4>
 <figure class="image-container" id="jerarquia-memoria" role="group" aria-labelledby="jerarquia-memoria-caption"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 490" role="img" aria-labelledby="jerarquia-memoria-title jerarquia-memoria-desc"><title id="jerarquia-memoria-title">Pirámide de la jerarquía de memoria</title><desc id="jerarquia-memoria-desc">En general, hacia arriba aumenta la velocidad y el coste por bit; hacia abajo aumentan la capacidad y el tiempo de acceso. Los datos se transfieren entre niveles.</desc><rect width="900" height="490" rx="16" fill="#f8fafc"/><g font-family="Inter, Arial, sans-serif"><text x="450" y="38" text-anchor="middle" font-size="28" fill="#0f172a">Jerarquía de memoria</text><polygon points="450,65 340,140 560,140" fill="#1e3a8a"/><polygon points="340,140 560,140 608,202 292,202" fill="#1e3a8a"/><text x="450" y="179" text-anchor="middle" font-size="21" fill="white">Registros</text><polygon points="292,205 608,205 656,267 244,267" fill="#0369a1"/><text x="450" y="244" text-anchor="middle" font-size="21" fill="white">Caché: L1, L2, L3</text><polygon points="244,270 656,270 704,332 196,332" fill="#0f766e"/><text x="450" y="309" text-anchor="middle" font-size="21" fill="white">Memoria principal: RAM</text><polygon points="196,335 704,335 752,397 148,397" fill="#0e7490"/><text x="450" y="374" text-anchor="middle" font-size="21" fill="white">Memoria secundaria: SSD y HDD</text><polygon points="148,400 752,400 800,462 100,462" fill="#334155"/><text x="450" y="439" text-anchor="middle" font-size="21" fill="white">Memoria auxiliar: soportes de respaldo</text><path d="M85 370V165l-9 17m9-17 9 17M815 165v205l-9-17m9 17 9-17" fill="none" stroke="#0f766e" stroke-width="4"/><text x="105" y="100" text-anchor="middle" font-size="20" fill="#0f766e">Hacia arriba</text><text x="105" y="126" text-anchor="middle" font-size="17" fill="#0f172a">Más velocidad</text><text x="105" y="150" text-anchor="middle" font-size="17" fill="#0f172a">Mayor coste/bit</text><text x="785" y="100" text-anchor="middle" font-size="20" fill="#0f766e">Hacia abajo</text><text x="785" y="126" text-anchor="middle" font-size="17" fill="#0f172a">Más capacidad</text><text x="785" y="150" text-anchor="middle" font-size="17" fill="#0f172a">Más latencia</text></g></svg><figcaption class="image-caption" id="jerarquia-memoria-caption">En general, hacia arriba aumenta la velocidad y el coste por bit; hacia abajo aumentan la capacidad y el tiempo de acceso. Los datos se transfieren entre niveles.</figcaption></figure>
-<div class="resource-card expansion-card" id="ampliacion-jerarquia-memoria">
+<div class="card resource-card expansion-card" id="ampliacion-jerarquia-memoria" data-kind="expansion" data-label="Ampliación">
     <div class="resource-card-header">
-        <span class="resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Jerarquía de memoria</span>
+        <span class="card-title resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Jerarquía de memoria</span>
         <span class="resource-badge badge-video">Vídeo</span>
     </div>
     <div class="resource-description">Vídeo de ampliación sobre la jerarquía de memoria, como complemento al esquema de registros, caché, RAM y almacenamiento.</div>
     <a href="https://www.youtube.com/watch?v=sBYA36EkP5c" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Ver el vídeo</a>
 </div>
 <p>En general, cuanto más cerca está un nivel del procesamiento, menor es su capacidad y su tiempo de acceso y mayor su coste por bit. La caché aprovecha que los programas suelen reutilizar datos e instrucciones y acceder a posiciones cercanas. <strong>Todos los niveles tienen latencia</strong>, aunque sea muy pequeña.</p>
-<div class="resource-card expansion-card" id="ampliacion-latencias-memoria">
-    <div class="resource-card-header"><span class="resource-title">Latencias de la memoria: cuánto tarda en responder</span><span class="resource-badge">Ampliación</span></div>
+<div class="card resource-card expansion-card" id="ampliacion-latencias-memoria" data-kind="expansion" data-label="Ampliación">
+    <div class="resource-card-header"><span class="card-title resource-title">Latencias de la memoria: cuánto tarda en responder</span><span class="resource-badge">Ampliación</span></div>
     <div class="resource-description">
         <p>La <strong>latencia</strong> es el tiempo de espera desde que se solicita un dato hasta que está disponible. El <strong>ancho de banda</strong> indica cuántos datos pueden transferirse por segundo. Una memoria puede transferir muchos datos y, aun así, tener un tiempo de espera apreciable al iniciar el acceso.</p>
         <p>En la RAM, <strong>CL (latencia CAS)</strong> cuenta los ciclos entre una orden de lectura y la disponibilidad de los primeros datos. No expresa nanosegundos ni incluye todo el recorrido desde la CPU.</p>
@@ -2460,7 +1530,7 @@ binario.</p>
     </div>
     <a href="https://www.crucial.com/articles/about-memory/difference-between-speed-and-latency" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Velocidad y latencia de la RAM (Crucial)</a>
 </div>
-<div class="activity-card activity-callout" id="actividad-comparacion-memorias">
+<div class="card activity-card activity-callout" id="actividad-comparacion-memorias" data-kind="activity" data-label="Actividad">
 <h4>Actividad 15. Dos memorias parecidas, precios diferentes · 20 minutos</h4>
 <p><strong>¿Qué parámetros definen el rendimiento de una memoria RAM?</strong> Investiga dos ofertas reales y explica por qué tener la misma capacidad y generación DDR no implica ofrecer las mismas prestaciones ni costar lo mismo.</p>
 <ol>
@@ -2478,10 +1548,10 @@ binario.</p>
 <figure class="image-container" id="esquema-buses" role="group" aria-labelledby="esquema-buses-caption"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" role="img" aria-labelledby="esquema-buses-title esquema-buses-desc"><title id="esquema-buses-title">Los tres buses del sistema</title><desc id="esquema-buses-desc">Los buses de direcciones, datos y control conectan CPU, RAM y E/S. El ejemplo muestra cómo la CPU solicita una lectura y recibe el dato de la memoria.</desc><rect width="900" height="660" rx="16" fill="#f8fafc"/><g font-family="Inter, Arial, sans-serif"><text x="450" y="38" text-anchor="middle" font-size="28" fill="#0f172a">CPU, memoria y entrada/salida</text><rect x="25" y="105" width="150" height="260" rx="12" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="100.0" y="243.0" text-anchor="middle" font-size="22" fill="#0f172a">CPU</text><rect x="700" y="95" width="175" height="115" rx="12" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="787.5" y="160.5" text-anchor="middle" font-size="22" fill="#0f172a">RAM</text><rect x="700" y="275" width="175" height="115" rx="12" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="787.5" y="340.5" text-anchor="middle" font-size="22" fill="#0f172a">Unidad E/S</text><path d="M175 160H380M380 100V390M380 115H700M380 295H700" stroke="#1d4ed8" stroke-width="4" fill="none"/><text x="190" y="148" text-anchor="start" font-size="20" fill="#1d4ed8">Direcciones</text><path d="M175 225H475M475 100V390M475 149H700M475 329H700" stroke="#0f766e" stroke-width="4" fill="none"/><text x="190" y="213" text-anchor="start" font-size="20" fill="#0f766e">Datos</text><path d="M175 290H570M570 100V390M570 183H700M570 363H700" stroke="#b45309" stroke-width="4" fill="none"/><text x="190" y="278" text-anchor="start" font-size="20" fill="#b45309">Control</text><text x="450" y="436" text-anchor="middle" font-size="25" fill="#0f172a">Ejemplo: leer un dato de la RAM</text><text x="450" y="478" text-anchor="middle" font-size="23" fill="#1d4ed8">1. CPU → RAM: dirección 20</text><text x="450" y="514" text-anchor="middle" font-size="23" fill="#b45309">2. CPU → RAM: orden de lectura</text><text x="450" y="550" text-anchor="middle" font-size="23" fill="#0f766e">3. RAM → CPU: dato 7</text><text x="450" y="604" text-anchor="middle" font-size="18" fill="#0f172a">Datos: ambos sentidos · Direcciones: desde la CPU en este modelo</text><text x="450" y="631" text-anchor="middle" font-size="18" fill="#0f172a">Control: órdenes y respuestas según la señal (lectura, escritura, interrupción…).</text></g></svg><figcaption class="image-caption" id="esquema-buses-caption">Los buses de direcciones, datos y control conectan CPU, RAM y E/S. El ejemplo muestra cómo la CPU solicita una lectura y recibe el dato de la memoria.</figcaption></figure>
 <h4 id="sec5_4_1" class="numbered-subsection">5.4.1. Bus de datos: el contenido</h4><p>Transporta instrucciones y datos. En una lectura, la memoria entrega el contenido solicitado; en una escritura, recibe el valor que se quiere almacenar.</p>
 <h4 id="sec5_4_2" class="numbered-subsection">5.4.2. Bus de direcciones: la posición</h4><p>Selecciona la posición a la que se accede. Con <strong>n bits de dirección se pueden identificar 2<sup>n</sup> posiciones</strong>. Para calcular la capacidad necesitamos saber cuánto guarda cada posición.</p>
-<div class="example-box"><h4>Ejemplo resuelto: posiciones y bytes</h4><p>Con 8 bits de dirección hay 2<sup>8</sup> = <strong>256 posiciones</strong>, numeradas de 0 a 255. Si cada posición contiene un byte, la capacidad direccionable es <strong>256 bytes</strong>. Si cada posición contuviera dos bytes, sería de 512 bytes. El número de posiciones no cambia.</p></div>
+<div class="card example-box" data-kind="key"><h4>Ejemplo resuelto: posiciones y bytes</h4><p>Con 8 bits de dirección hay 2<sup>8</sup> = <strong>256 posiciones</strong>, numeradas de 0 a 255. Si cada posición contiene un byte, la capacidad direccionable es <strong>256 bytes</strong>. Si cada posición contuviera dos bytes, sería de 512 bytes. El número de posiciones no cambia.</p></div>
 
 <h4 id="sec5_4_3" class="numbered-subsection">5.4.3. Bus de control: la operación</h4><p>Transporta señales como lectura, escritura y sincronización para coordinar los intercambios. Una dirección y un dato no bastan: también hay que indicar qué operación se solicita y cuándo debe realizarse.</p>
-<h4 id="sec5_4_4" class="numbered-subsection">5.4.4. Buses multiplexados</h4><details class="extension"><summary>Para ampliar: compartir líneas en momentos diferentes</summary><p>Algunos diseños utilizan las mismas líneas físicas para direcciones y datos en distintos momentos. Las señales de control permiten interpretar qué se está transmitiendo. Los tres tipos de información del modelo no obligan a utilizar tres conjuntos de cables independientes en todos los equipos.</p></details>
+<h4 id="sec5_4_4" class="numbered-subsection">5.4.4. Buses multiplexados</h4><details class="card extension" data-kind="expansion"><summary>Para ampliar: compartir líneas en momentos diferentes</summary><p>Algunos diseños utilizan las mismas líneas físicas para direcciones y datos en distintos momentos. Las señales de control permiten interpretar qué se está transmitiendo. Los tres tipos de información del modelo no obligan a utilizar tres conjuntos de cables independientes en todos los equipos.</p></details>
 <h4 id="sec5_4_5" class="numbered-subsection">5.4.5. Clasificación según su función en la placa base</h4>
 <p>Según su función en la placa base, distinguimos cuatro grupos:</p>
 <ul>
@@ -2492,7 +1562,7 @@ binario.</p>
 </ul>
 <p>Esta clasificación describe <strong>para qué se utiliza la conexión</strong>; la distinción entre datos, direcciones y control describe <strong>qué información se transmite</strong>.</p>
 <p class="source-note">Referencia: <a href="https://www.intel.com/content/dam/www/public/us/en/documents/white-papers/ia-introduction-basics-paper.pdf" target="_blank" rel="noopener noreferrer">introducción de Intel a su arquitectura</a> y <a href="https://www.intel.com/content/www/us/en/support/articles/000094185/processors.html" target="_blank" rel="noopener noreferrer">función de DMI</a>.</p>
-<div class="activity-card activity-callout" id="actividad-buses-placa-base">
+<div class="card activity-card activity-callout" id="actividad-buses-placa-base" data-kind="activity" data-label="Actividad">
 <h4>Actividad 16. Localiza los buses de una placa base moderna · 20 minutos</h4>
 <p>Trabaja con la <strong>MSI MAG B850 TOMAHAWK MAX WIFI</strong>. Consulta su <a href="https://download-2.msi.com/archive/mnu_exe/mb/MAGB850TOMAHAWKMAXWIFI_English.pdf" target="_blank" rel="noopener noreferrer">manual oficial en PDF (inglés)</a>. No necesitas disponer de la placa.</p>
 <ol>
@@ -2506,7 +1576,7 @@ binario.</p>
 <p>Los periféricos intercambian información con el ordenador. Los de <strong>entrada</strong> aportan datos; los de <strong>salida</strong> presentan resultados; los de <strong>entrada/salida</strong> hacen ambas cosas, como una pantalla táctil, una unidad externa o un adaptador de red.</p>
 <figure class="image-container" id="esquema-perifericos" role="group" aria-labelledby="esquema-perifericos-caption"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 590" role="img" aria-labelledby="esquema-perifericos-title esquema-perifericos-desc"><title id="esquema-perifericos-title">Tipos de periféricos</title><desc id="esquema-perifericos-desc">La entrada lleva información al ordenador; la salida la presenta al exterior; los dispositivos de entrada/salida intercambian información en ambos sentidos.</desc><rect width="900" height="590" rx="16" fill="#f8fafc"/><g font-family="Inter, Arial, sans-serif"><text x="450" y="38" text-anchor="middle" font-size="28" fill="#0f172a">Periféricos y sentido de la información</text><rect x="300" y="200" width="300" height="90" rx="14" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="450.0" y="235" text-anchor="middle" font-size="23" fill="#1e3a8a">ORDENADOR</text><rect x="20" y="85" width="250" height="100" rx="14" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="145.0" y="120" text-anchor="middle" font-size="23" fill="#1e3a8a">ENTRADA</text><rect x="630" y="85" width="250" height="100" rx="14" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="755.0" y="120" text-anchor="middle" font-size="23" fill="#1e3a8a">SALIDA</text><rect x="280" y="390" width="340" height="100" rx="14" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="450.0" y="425" text-anchor="middle" font-size="23" fill="#1e3a8a">ENTRADA / SALIDA</text><text x="145" y="145" text-anchor="middle" font-size="18" fill="#0f172a">Teclado · ratón · micrófono</text><text x="755" y="145" text-anchor="middle" font-size="17" fill="#0f172a">Monitor · impresora · altavoces</text><text x="450" y="450" text-anchor="middle" font-size="19" fill="#0f172a">Almacenamiento: disco externo</text><text x="450" y="477" text-anchor="middle" font-size="19" fill="#0f172a">Comunicación: adaptador de red</text><text x="450" y="265" text-anchor="middle" font-size="19" fill="#0f172a">Sistema operativo + drivers</text><defs><marker id="perifericos-flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#0f766e"/></marker></defs><g fill="none" stroke="#0f766e" stroke-width="4" marker-end="url(#perifericos-flecha)"><path d="M145 185V245H292"/><path d="M608 245H755V193"/><path d="M450 300V380" marker-start="url(#perifericos-flecha)"/></g><text x="475" y="345" text-anchor="start" font-size="18" fill="#0f172a">Lee y escribe / envía y recibe</text><text x="450" y="535" text-anchor="middle" font-size="20" fill="#0f172a">La interfaz conecta; la controladora gestiona el dispositivo;</text><text x="450" y="565" text-anchor="middle" font-size="20" fill="#0f172a">el driver permite que el sistema operativo lo utilice.</text></g></svg><figcaption class="image-caption" id="esquema-perifericos-caption">La entrada lleva información al ordenador; la salida la presenta al exterior; los dispositivos de entrada/salida intercambian información en ambos sentidos.</figcaption></figure>
 <p>La <strong>interfaz</strong> define la conexión y la comunicación; la <strong>controladora</strong> es el circuito que gestiona el dispositivo; el <strong>driver</strong> es el software que permite al sistema operativo utilizarlo. El driver puede venir integrado en el sistema o proporcionarse por separado.</p>
-<div class="didactic-note curiosity-card" id="curiosidad-caracteristicas-perifericos">
+<div class="card didactic-note curiosity-card" id="curiosidad-caracteristicas-perifericos" data-kind="curiosity" data-label="Curiosidad">
 <p>¿Sabías que…? Tres características clave de cualquier periférico</p>
 <p>Para valorar un periférico, fíjate en su <strong>utilidad, calidad y compatibilidad</strong>:</p>
 <ul>
@@ -2515,7 +1585,7 @@ binario.</p>
 <li><strong>Compatibilidad:</strong> si puede conectarse y funcionar correctamente con el equipo y su sistema operativo.</li>
 </ul>
 </div>
-<div class="activity-card activity-callout" id="practica-eleccion-perifericos"><h4>Actividad 17. Equipa un puesto de trabajo con 250 € · 20 minutos</h4>
+<div class="card activity-card activity-callout" id="practica-eleccion-perifericos" data-kind="activity" data-label="Actividad"><h4>Actividad 17. Equipa un puesto de trabajo con 250 € · 20 minutos</h4>
 <p><strong>Ficha del puesto:</strong> miniordenador del mismo modelo que el de tu puesto de trabajo en clase. Deberás buscar su ficha técnica para comprobar la compatibilidad con los periféricos que selecciones. Identifica también el sistema operativo instalado.</p>
 <ol>
 <li>Busca productos reales en una tienda. Incluye <strong>al menos un periférico de cada tipo: entrada, salida, comunicaciones y almacenamiento</strong>. Selecciona productos nuevos y distribuye los <strong>250 €</strong> hasta agotar el presupuesto sin superarlo, justificando la utilidad de cada elección.</li>
@@ -2546,13 +1616,13 @@ binario.</p>
 <li><strong>Educación y ocio:</strong> aplicaciones de aprendizaje, simuladores y videojuegos.</li>
 <li><strong>Aplicaciones especializadas:</strong> herramientas destinadas a necesidades de un sector, como la gestión de una clínica o el cálculo de estructuras.</li>
 </ul>
-<div class="didactic-note"><p><strong>Una misma tarea, distintas formas de acceso:</strong> un procesador de texto puede instalarse en el equipo o utilizarse como aplicación web desde el navegador. En ambos casos es software de aplicación; lo que cambia es cómo se accede a él y dónde se ejecuta.</p></div>
+<div class="card didactic-note" data-kind="key"><p><strong>Una misma tarea, distintas formas de acceso:</strong> un procesador de texto puede instalarse en el equipo o utilizarse como aplicación web desde el navegador. En ambos casos es software de aplicación; lo que cambia es cómo se accede a él y dónde se ejecuta.</p></div>
 <h3 id="software-desarrollo">6.3. Crear programas: compilar no es comprobarlo todo</h3>
 <ul><li><strong>Editor:</strong> permite escribir y modificar código.</li><li><strong>Compilador:</strong> traduce código a otra representación y puede detectar ciertos errores, como los de sintaxis o tipos según el lenguaje.</li><li><strong>Intérprete:</strong> ejecuta instrucciones mediante un programa que las procesa. Los entornos pueden combinar interpretación y compilación.</li><li><strong>Depurador:</strong> permite detener la ejecución e inspeccionar valores para localizar errores.</li><li><strong>IDE:</strong> integra varias herramientas de desarrollo en un entorno.</li><li><strong>Framework (marco de trabajo):</strong> proporciona una estructura, herramientas y reglas para desarrollar aplicaciones, evitando construir desde cero las partes comunes del programa.</li><li><strong>Bibliotecas de componentes:</strong> reúnen elementos reutilizables que se pueden incorporar a una aplicación, como botones, formularios, tablas o gráficos, para ahorrar trabajo y mantener un diseño coherente.</li></ul>
 <h3 id="software-api">6.4. Bibliotecas y API: reutilizar y comunicar</h3>
 <p>Una <strong>biblioteca</strong> contiene código reutilizable, por ejemplo funciones para generar documentos. Una <strong>API</strong> (interfaz de programación de aplicaciones) define cómo un programa puede utilizar funciones o servicios de otro componente: operaciones disponibles, datos que debe proporcionar y respuestas que puede recibir.</p>
 <p>Una API no es un editor: el editor sirve para escribir código; la API es la interfaz que ese código utiliza. Puede pertenecer a una biblioteca, al sistema operativo o a un servicio remoto. <strong>No todas las API son servicios de Internet.</strong></p>
-<div class="activity-card activity-callout" id="actividad-api-publica">
+<div class="card activity-card activity-callout" id="actividad-api-publica" data-kind="activity" data-label="Actividad">
 <h4>Actividad 18. ¿Qué es una API? Dos programas que se comunican · 15 minutos</h4>
 <p><strong>Tu objetivo:</strong> explicar cómo una aplicación puede pedir algo a otro programa y utilizar su respuesta.</p>
 <h5>1. Entiende el recorrido · 3 minutos</h5>
@@ -2569,7 +1639,7 @@ binario.</p>
 <p>Solo se envían estos datos ficticios. El servicio los devuelve; no crea pedidos ni realiza compras.</p>
 <p id="api-status" role="status"></p>
 <div id="api-response" aria-label="Últimas dos pruebas" aria-live="polite" hidden></div>
-<details class="extension"><summary>Si el servicio no responde: ejemplo de respaldo</summary><p><strong>Ejemplo preparado, no respuesta en directo.</strong> Primera prueba: la página envía «cuaderno, 2» y el servicio devuelve «cuaderno, 2». Segunda prueba: envía «cuaderno, 4» y recibe «cuaderno, 4». Si utilizas este ejemplo para continuar, indícalo en tu entrega.</p></details>
+<details class="card extension" data-kind="expansion"><summary>Si el servicio no responde: ejemplo de respaldo</summary><p><strong>Ejemplo preparado, no respuesta en directo.</strong> Primera prueba: la página envía «cuaderno, 2» y el servicio devuelve «cuaderno, 2». Segunda prueba: envía «cuaderno, 4» y recibe «cuaderno, 4». Si utilizas este ejemplo para continuar, indícalo en tu entrega.</p></details>
 <h5>3. Explica lo que ha ocurrido · 4 minutos</h5>
 <ol>
 <li>¿Qué dos programas se han comunicado? Indica cuál envía la petición y cuál responde.</li>
@@ -2579,7 +1649,7 @@ binario.</p>
 <h5>4. Aplica la idea a otro caso · 3 minutos</h5>
 <p>Imagina una aplicación del tiempo. Indica qué dato podría enviar al servicio meteorológico y qué información necesitaría recibir para mostrar la previsión. Termina la frase: <strong>«Una API permite que…»</strong>, usando tus propias palabras.</p>
 <p><strong>Entrega:</strong> las tres respuestas del paso 3 y el ejemplo y la definición del paso 4. Indica si realizaste las pruebas reales o utilizaste el ejemplo de respaldo.</p>
-<details class="extension"><summary>Para ampliar: cómo se envía esta petición</summary><p>La página envía una petición HTTP de tipo <strong>POST</strong> a <code>https://httpbin.org/post</code>, con los campos <code>producto</code> y <code>cantidad</code>. El servicio responde con datos en formato JSON, que el código de la página transforma en el resumen que ves. Esta es una API web; también existen API de bibliotecas y sistemas operativos.</p><a href="https://httpbin.org/#/HTTP_Methods/post_post" target="_blank" rel="noopener noreferrer">Consultar la documentación de httpbin</a></details>
+<details class="card extension" data-kind="expansion"><summary>Para ampliar: cómo se envía esta petición</summary><p>La página envía una petición HTTP de tipo <strong>POST</strong> a <code>https://httpbin.org/post</code>, con los campos <code>producto</code> y <code>cantidad</code>. El servicio responde con datos en formato JSON, que el código de la página transforma en el resumen que ves. Esta es una API web; también existen API de bibliotecas y sistemas operativos.</p><a href="https://httpbin.org/#/HTTP_Methods/post_post" target="_blank" rel="noopener noreferrer">Consultar la documentación de httpbin</a></details>
 </div>
 <h3 id="software-empresa">6.5. Software de gestión empresarial</h3>
 <p>Existen distintos tipos de <strong>software de gestión empresarial</strong>, destinados a coordinar operaciones, relaciones con clientes, almacenes, documentos, procesos y análisis de datos. Pueden ser aplicaciones independientes conectadas entre sí o formar parte de una solución integrada que se comercializa como <strong>ERP</strong>, organizada en módulos que comparten información, como compras, ventas, contabilidad o producción. Algunos ERP incorporan también funciones de CRM, SGA, DMS, BPM y BI; por eso el nombre comercial puede abarcar varias categorías, aunque estas no sean sinónimos ni todos los ERP incluyan las mismas funciones.</p>
@@ -2588,7 +1658,7 @@ binario.</p>
 <p><strong>DSS (Decision Support System, sistema de apoyo a la toma de decisiones):</strong> combina datos y herramientas de análisis para comparar alternativas y estudiar escenarios. Ayuda a decidir, por ejemplo, cuánto stock comprar, pero la decisión final corresponde a las personas y depende de la calidad de los datos y de los supuestos.</p>
 <div class="table-scroll" role="region" aria-label="Necesidades de la tienda y sistemas empresariales" tabindex="0"><table><caption>¿Qué problema queremos resolver?</caption><thead><tr><th scope="col">Situación</th><th scope="col">Sistema</th><th scope="col">Uso concreto</th></tr></thead><tbody><tr><th scope="row">Se olvidan consultas y seguimientos de clientes.</th><td><strong>CRM</strong>: gestión de las relaciones con clientes.</td><td>Registrar una consulta, asignar seguimiento y recuperar el historial.</td></tr><tr><th scope="row">La venta, la factura y las existencias no coinciden.</th><td><strong>ERP</strong>: planificación de recursos empresariales.</td><td>Integrar ventas, compras, almacén y facturación para compartir datos.</td></tr><tr><th scope="row">Hay que decidir cuánto comprar para la próxima campaña.</th><td><strong>DSS</strong>: sistema de apoyo a la toma de decisiones.</td><td>Analizar datos y comparar escenarios de demanda, coste y stock.</td></tr></tbody></table></div>
 <p>Un DSS ayuda a valorar alternativas; no elimina la necesidad de criterio humano ni garantiza una predicción correcta. Puede utilizar datos de un ERP, un CRM y otras fuentes. Un ERP puede incluir funciones de CRM: <strong>no es obligatorio adquirir tres productos separados</strong>.</p>
-<div class="activity-card activity-callout" id="actividad-software-edisa">
+<div class="card activity-card activity-callout" id="actividad-software-edisa" data-kind="activity" data-label="Actividad">
 <h4>Actividad 19. Investiga el software de gestión empresarial de Edisa · 20 minutos</h4>
 <p>Visita el <a href="https://www.edisa.com/edisablog/2020/08/24/sistema-de-gestion-empresarial-erp-crm-sga-dms-bpm-bi/" target="_blank" rel="noopener noreferrer">artículo de Edisa sobre sistemas de gestión empresarial</a> y su <a href="https://www.edisa.com/libra-erp/modulos/" target="_blank" rel="noopener noreferrer">catálogo de módulos de LIBRA ERP</a>. Elabora un informe sobre los tipos de software que ofrece esta empresa y los principales módulos de su solución.</p>
 <ol>
@@ -2598,9 +1668,9 @@ binario.</p>
 </ol>
 <p><strong>Entrega:</strong> informe breve en texto con las fuentes y la fecha de consulta. Analiza la oferta publicada por Edisa; no presupongas qué programas utiliza internamente.</p>
 </div>
-<div class="resource-card expansion-card" id="ampliacion-palantir">
+<div class="card resource-card expansion-card" id="ampliacion-palantir" data-kind="expansion" data-label="Ampliación">
     <div class="resource-card-header">
-        <span class="resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Palantir</span>
+        <span class="card-title resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Palantir</span>
         <span class="resource-badge badge-video">Vídeo</span>
     </div>
     <div class="resource-description">Vídeo de ampliación sobre Palantir. Relaciónalo con lo estudiado en este apartado: el uso de datos y software para apoyar la toma de decisiones en una organización.</div>
@@ -2634,8 +1704,8 @@ binario.</p>
 <text x="320" y="445" text-anchor="middle" font-size="17">Libre describe permisos, no el precio.</text>
 </g></svg>
 <figcaption class="image-caption">Las libertades se numeran del 0 al 3. <a href="https://www.gnu.org/philosophy/free-sw.es.html" target="_blank" rel="noopener noreferrer">Definición del proyecto GNU</a>.</figcaption></figure>
-<div class="resource-card expansion-card" id="ampliacion-video-software-libre">
-<div class="resource-card-header"><span class="resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Richard Stallman y el software libre</span><span class="resource-badge badge-video">Vídeo</span></div>
+<div class="card resource-card expansion-card" id="ampliacion-video-software-libre" data-kind="expansion" data-label="Ampliación">
+<div class="resource-card-header"><span class="card-title resource-title"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Richard Stallman y el software libre</span><span class="resource-badge badge-video">Vídeo</span></div>
 <div class="resource-description">Amplía el tema del software libre con el vídeo «Richard Stallman, el mesías del software libre» y relaciónalo con las cuatro libertades del esquema.</div>
 <a href="https://youtu.be/8SdPLG-_wtA" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Ver el vídeo</a>
 </div>
@@ -2643,8 +1713,8 @@ binario.</p>
 <p>Ver el código fuente por sí solo no basta: la licencia debe permitir estas cuatro libertades.</p>
 
 <p>El software libre puede utilizarse comercialmente. También puede generar gastos de alojamiento, instalación, formación o soporte. Software propietario no significa necesariamente software de pago.</p>
-<div class="resource-card expansion-card" id="ampliacion-copyleft">
-<div class="resource-card-header"><span class="resource-title">Copyleft: conservar las libertades al compartir</span><span class="resource-badge">Ampliación</span></div>
+<div class="card resource-card expansion-card" id="ampliacion-copyleft" data-kind="expansion" data-label="Ampliación">
+<div class="resource-card-header"><span class="card-title resource-title">Copyleft: conservar las libertades al compartir</span><span class="resource-badge">Ampliación</span></div>
 <div class="resource-description">
 <p>El <strong>copyleft</strong> utiliza el derecho de autor para exigir que, al redistribuir el programa o versiones derivadas cubiertas por la licencia, se mantengan las libertades de quienes lo reciben. No elimina el copyright ni significa «sin condiciones».</p>
 <p><strong>Ejemplo:</strong> si modificas un programa bajo la GNU GPL y distribuyes esa versión, debes respetar sus condiciones, incluida la licencia GPL y la puesta a disposición del código fuente correspondiente para los destinatarios. Modificarlo solo para uso privado no obliga, por sí mismo, a publicar esos cambios.</p>
@@ -2653,7 +1723,7 @@ binario.</p>
 <a href="https://www.gnu.org/licenses/copyleft.es.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn">Qué es el copyleft (proyecto GNU)</a>
 </div>
 
-<div class="activity-card activity-callout" id="actividad-licencia-cuaderno">
+<div class="card activity-card activity-callout" id="actividad-licencia-cuaderno" data-kind="activity" data-label="Actividad">
 <h4>Actividad 20. Licencia tu cuaderno con Creative Commons · 10 minutos</h4>
 <p>Decide cómo quieres que otras personas puedan reutilizar los contenidos propios de tu cuaderno de trabajo.</p>
 <ol>
@@ -2664,11 +1734,11 @@ binario.</p>
 <p>Aplica la licencia solo a los contenidos cuyos derechos te correspondan. Identifica aparte las imágenes, textos y otros materiales de terceros y conserva sus atribuciones y licencias.</p>
 <p><strong>Entrega:</strong> tipo de licencia seleccionado (nombre, siglas y versión), motivo de la selección y enlace oficial a esa licencia. Incluye también el aviso que has añadido al cuaderno.</p>
 </div>
-<div class="activity-card activity-callout"><h4>Actividad 21. Ahora tú: verifica antes de etiquetar · 6 minutos</h4><ol><li>Investiga el navegador <strong>Chromium</strong>. Localiza su licencia en el <a href="https://chromium.googlesource.com/chromium/src/+/main/LICENSE" target="_blank" rel="noopener noreferrer">archivo LICENSE de su repositorio oficial</a>. Consulta también los avisos de componentes de terceros de la versión analizada.</li><li>Anota el nombre exacto del producto, versión o edición, licencia, enlace y fecha.</li><li>Explica qué permisos justifican llamarlo libre o propietario. Si la evidencia es insuficiente, indícalo.</li><li>Separa el precio del programa de posibles servicios de pago.</li></ol></div>
-<details class="extension"><summary>Ampliación opcional: seguridad y computación cuántica</summary><p>Estos vídeos amplían la unidad; no son necesarios para resolver los ejercicios anteriores.</p><ul><li><a href="https://youtu.be/zewkqnInHVY" target="_blank" rel="noopener noreferrer">Hackeame si puedes</a>: anota una amenaza y qué componente o programa se ve afectado.</li><li><a href="https://youtu.be/O9TA2faf6nw" target="_blank" rel="noopener noreferrer">El ordenador cuántico</a>: identifica una diferencia con el modelo estudiado y una duda para debatir.</li></ul></details>
+<div class="card activity-card activity-callout" data-kind="activity" data-label="Actividad"><h4>Actividad 21. Ahora tú: verifica antes de etiquetar · 6 minutos</h4><ol><li>Investiga el navegador <strong>Chromium</strong>. Localiza su licencia en el <a href="https://chromium.googlesource.com/chromium/src/+/main/LICENSE" target="_blank" rel="noopener noreferrer">archivo LICENSE de su repositorio oficial</a>. Consulta también los avisos de componentes de terceros de la versión analizada.</li><li>Anota el nombre exacto del producto, versión o edición, licencia, enlace y fecha.</li><li>Explica qué permisos justifican llamarlo libre o propietario. Si la evidencia es insuficiente, indícalo.</li><li>Separa el precio del programa de posibles servicios de pago.</li></ol></div>
+<details class="card extension" data-kind="expansion"><summary>Ampliación opcional: seguridad y computación cuántica</summary><p>Estos vídeos amplían la unidad; no son necesarios para resolver los ejercicios anteriores.</p><ul><li><a href="https://youtu.be/zewkqnInHVY" target="_blank" rel="noopener noreferrer">Hackeame si puedes</a>: anota una amenaza y qué componente o programa se ve afectado.</li><li><a href="https://youtu.be/O9TA2faf6nw" target="_blank" rel="noopener noreferrer">El ordenador cuántico</a>: identifica una diferencia con el modelo estudiado y una duda para debatir.</li></ul></details>
 </section>
 
-<div class="activity-card activity-callout" id="laboratorio-repaso-final">
+<div class="card activity-card activity-callout" id="laboratorio-repaso-final" data-kind="lab" data-label="Laboratorio">
 <h4>Actividad 22. Laboratorio de repaso: cada paso cuenta · 60 minutos</h4>
 <p>Repasa el tema con siete bloques: velocidad y tiempo de transmisión, capacidad de almacenamiento y cambios de unidades, conversiones entre binario y decimal, hexadecimal y octal mediante agrupaciones de bits, procesadores, buses y memoria, ciclo de instrucción y tipos de software.</p>
 <p>Completa los cálculos <strong>paso a paso</strong>: escribe las operaciones, los cocientes y restos y las agrupaciones solicitadas. El laboratorio incluye pistas, comprobación de resultados y guardado del progreso en el navegador.</p>
@@ -2676,7 +1746,7 @@ binario.</p>
 <a href="../../labs/repaso-ssii-u01.html" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-flask" aria-hidden="true"></i> Abrir el laboratorio de repaso</a>
 </div>
 
-<div class="activity-card activity-callout" id="repaso-tres-niveles">
+<div class="card activity-card activity-callout" id="repaso-tres-niveles" data-kind="activity" data-label="Actividad">
 <h4>Actividad 23. Ejercicios de repaso: tres niveles</h4>
 <p>Pon a prueba lo aprendido en la unidad con los <strong>ejercicios de repaso en tres niveles</strong>. Justifica tus respuestas y desarrolla los cálculos paso a paso para identificar qué dominas y qué necesitas reforzar.</p>
 <a href="../../labs/repaso-ssii-tres-niveles/" target="_blank" rel="noopener noreferrer" class="resource-link-btn"><i class="fa-solid fa-flask" aria-hidden="true"></i> Abrir los ejercicios de repaso: tres niveles</a>
@@ -2685,30 +1755,6 @@ binario.</p>
 <footer class="document-footer">© Ignacio García 2020</footer></main></div>
 <script>
 (() => {
-    const toggle = document.querySelector('.toc-toggle');
-    const toc = document.getElementById('unit-toc');
-    function setOpen(open) {
-        toc.classList.toggle('is-open', open);
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.textContent = open ? 'Cerrar índice' : 'Índice';
-    }
-    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-    toc.addEventListener('click', event => {
-        const link = event.target.closest('a');
-        if (!link) return;
-        setOpen(false);
-        const heading = document.getElementById(link.hash.slice(1));
-        if (heading) {
-            heading.setAttribute('tabindex', '-1');
-            heading.focus({ preventScroll: true });
-        }
-    });
-    document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-            setOpen(false);
-            toggle.focus();
-        }
-    });
     const apiForm = document.querySelector('.api-demo');
     let apiAttempts = 0;
     if (apiForm) apiForm.addEventListener('submit', async event => {

@@ -1,8 +1,9 @@
 (() => {
   'use strict';
 
+  const english = document.documentElement.lang === 'en';
   const main = document.getElementById('contenido');
-  const routeButtons = [...document.querySelectorAll('.tb-seg[aria-label="Contenido"] button')];
+  const routeButtons = [...document.querySelectorAll('[data-unit-level] button')];
   const routeKey = 'diw-u' + document.body.dataset.diwUnit + '-solo-esencial';
 
   function setRoute(basic) {
@@ -76,10 +77,10 @@
       if (animation) animation.cancel();
       animation = null;
       motionButton.setAttribute('aria-pressed', 'false');
-      motionButton.textContent = 'Reproducir';
+      motionButton.textContent = (english ? 'Play' : 'Reproducir');
       motionStatus.textContent = reducedMotion.matches
-        ? 'Movimiento reducido: se muestra el estado estático.'
-        : 'La demostración está detenida.';
+        ? (english ? 'Reduced motion: showing the static state.' : 'Movimiento reducido: se muestra el estado estático.')
+        : (english ? 'The demo is stopped.' : 'La demostración está detenida.');
     }
 
     motionButton.addEventListener('click', () => {
@@ -94,16 +95,16 @@
         ], { duration: 2000, iterations: 3, direction: 'alternate', easing: 'ease-in-out' });
         animation.onfinish = stopMotion;
         motionButton.setAttribute('aria-pressed', 'true');
-        motionButton.textContent = 'Pausar';
-        motionStatus.textContent = 'Animación en curso: tres repeticiones.';
+        motionButton.textContent = (english ? 'Pause' : 'Pausar');
+        motionStatus.textContent = (english ? 'Animation running: three repetitions.' : 'Animación en curso: tres repeticiones.');
       } else if (animation.playState === 'paused') {
         animation.play();
-        motionButton.textContent = 'Pausar';
-        motionStatus.textContent = 'Animación en curso.';
+        motionButton.textContent = (english ? 'Pause' : 'Pausar');
+        motionStatus.textContent = (english ? 'Animation running.' : 'Animación en curso.');
       } else {
         animation.pause();
-        motionButton.textContent = 'Continuar';
-        motionStatus.textContent = 'Animación pausada.';
+        motionButton.textContent = (english ? 'Resume' : 'Continuar');
+        motionStatus.textContent = (english ? 'Animation paused.' : 'Animación pausada.');
       }
     });
     reducedMotion.addEventListener('change', stopMotion);
