@@ -80,6 +80,13 @@ class TranslationTests(unittest.TestCase):
             self.assertIn('/* CURIOSIDAD */', html)
             self.assertFalse(output.with_suffix('.html.tmp').exists())
 
+    def test_review_uses_the_source_to_correct_technical_terms(self):
+        revisar = traducir.revisar_terminologia
+        self.assertEqual(revisar("Migas-Amigas", "Migas-Friends"), "Migas Amigas")
+        self.assertEqual(revisar("valores truthy y falsy", "trusty and falsey values"), "truthy and falsy values")
+        self.assertEqual(revisar("una herramienta fiable", "a trusty tool"), "a trusty tool")
+        self.assertEqual(revisar("Interacción Persona-Ordenador", "Person-Computer Interaction"), "human–computer interaction")
+
     def test_discovers_current_units_and_detects_stale_translations(self):
         with tempfile.TemporaryDirectory() as directory:
             ciclos = Path(directory) / "ciclos"

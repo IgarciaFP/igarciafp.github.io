@@ -64,12 +64,30 @@ GLOSARIO = {
     "4.6. Cadenas e interpolación": "4.6. Strings and interpolation",
     "6.1. Condiciones y valores truthy y falsy": "6.1. Conditions and truthy and falsy values",
     "6.4. Operador ternario": "6.4. Ternary operator",
+    "4.2. Cabeceras de respuesta y del contenido": "4.2. Response and content headers",
+    "4.5. CORS: acceso desde otros orígenes": "4.5. Cross-origin resource sharing (CORS)",
+    "4.7. Vectores y arreglos (arrays)": "4.7. Arrays",
+    "5.1. El programa almacenado": "5.1. The stored program",
+    "6.2. Práctica: Elaboración de la guía didáctica de Migas-Amigas": "6.2. Practice: creating the Migas Amigas teaching guide",
+    "truthy": "truthy", "falsy": "falsy",
     "Créditos de las actividades": "Activity credits",
     "1.2. Informática y Ordenador": "1.2. Computing and computers",
     "4.9. Benchmarks: medir antes de concluir": "4.9. Benchmarks: measure before drawing conclusions",
     "6.6. Licencias: libre no significa gratuito": "6.6. Software licences: freedom and price",
 }
 
+
+
+def revisar_terminologia(original: str, ingles: str) -> str:
+    if re.search(r"Migas[- ]Amigas", original, re.I):
+        ingles = re.sub(r"\bMigas[- ](?:Friends|Amigas)\b", "Migas Amigas", ingles, flags=re.I)
+    if re.search(r"persona[-– ]ordenador", original, re.I):
+        ingles = re.sub(r"person[-– ]computer interaction", "human–computer interaction", ingles, flags=re.I)
+    if "truthy" in original.lower():
+        ingles = re.sub(r"\btrusty\b", "truthy", ingles, flags=re.I)
+    if "falsy" in original.lower():
+        ingles = re.sub(r"\bfalsey\b", "falsy", ingles, flags=re.I)
+    return re.sub(r"\bECMASScript\b", "ECMAScript", ingles, flags=re.I)
 
 
 class TraductorOffline:
@@ -211,10 +229,7 @@ class TraductorOffline:
             traducidos = self._traducir_fragmentos(fragmentos)
             for original, (inicio, fin) in rangos.items():
                 ingles = " ".join(traducidos[inicio:fin])
-                ingles = re.sub(r"\bECMASScript\b", "ECMAScript", ingles, flags=re.I)
-                if "Migas Amigas" in original:
-                    ingles = re.sub(r"\bMigas[- ]Friends\b", "Migas Amigas", ingles, flags=re.I)
-                self._cache[original] = ingles
+                self._cache[original] = revisar_terminologia(original, ingles)
 
         return [self._cache[texto] for texto in textos]
 
