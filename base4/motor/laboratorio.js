@@ -650,7 +650,8 @@ function sanitize(data){
   if(v!==undefined&&typeof v!=='string')throw new Error('Campo inválido: '+id);
   out.values[id]=(v||'').slice(0,$(id).maxLength);
  }
- out.durationMs=Number.isFinite(data.durationMs)&&data.durationMs>0?Math.min(data.durationMs,config.durationMs):config.durationMs;
+ // La duración vigente del profesor prevalece sobre la guardada en el borrador.
+ out.durationMs=config.durationMs;
  out.elapsed=Number.isFinite(data.elapsed)&&data.elapsed>=0?Math.min(data.elapsed,31536000000):0;
  out.started=Number.isFinite(data.started)&&data.started>0&&data.started<=Date.now()?data.started:null;
  const report=typeof data.report==='string'?data.report:'';
@@ -675,7 +676,7 @@ function restore(data){
  for(const id of ids)$(id).value=data.values[id]||'';
  if(sectionView)sectionView.restore(data.sections);
  fillCachedIdentity();
- durationMs=data.durationMs??config.durationMs;
+ durationMs=config.durationMs;
  elapsed=data.elapsed;started=data.started??null;
  $('report').value=data.report||'';$('download').disabled=true;$('reportStatus').textContent='';
  reportRevision++;clock();countChars();resetPreview();
