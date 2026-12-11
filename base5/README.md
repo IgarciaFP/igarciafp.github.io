@@ -152,6 +152,8 @@ Cada carpeta `actividades/MODULO/ACTIVIDAD/` incluye un único **config.json** c
 
 `title` y `version` son obligatorios. Los demás campos omitidos toman su valor predeterminado. Si falta config.json (404), la actividad no se abre. Un archivo inválido o un fallo de conexión produce un error; no se interpreta como ausencia. Los antiguos parámetros `guardar` y `duracion` de la URL ya no modifican la configuración.
 
+En base5, `duracion` se toma siempre del `config.json` público de la actividad, incluso si está cifrada. Para cambiar el tiempo basta con editar ese campo y volver a abrir la actividad; no es necesario volver a cifrar el contenido. Si se omite, se aplican 15 minutos. Al recuperar un borrador o un archivo de pausa se conserva el tiempo ya consumido y se aplica la duración actual del profesor.
+
 Cada actividad puede ajustar estos valores. Por ejemplo, `diw/02-01-prueba-css-adaptable` tiene pausa desactivada, reinicio activado, 10 minutos y 1 intento. Consulta siempre su `config.json`. `contenido/config.json` contiene los ajustes comunes de correo, entrega, servidor y margen de regreso.
 
 ### Duración y entrega

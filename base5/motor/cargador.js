@@ -78,6 +78,8 @@
     if(settingsResponse.status===404){notFound();return;}
     if(!settingsResponse.ok)throw Error('No se pudo cargar config.json de la actividad.');
     let supplied=await settingsResponse.json();
+    // El tiempo se configura solo en el JSON público, también si hay contenido cifrado.
+    const configuredMinutes=supplied?.duracion===undefined?15:supplied.duracion;
     // Omitir cifrado o usar false mantiene el acceso y la carga habituales.
     if(supplied?.cifrado!==undefined&&supplied.cifrado!==false&&
       (!supplied.cifrado||typeof supplied.cifrado!=='object'||Array.isArray(supplied.cifrado)))
@@ -91,7 +93,7 @@
     if(!supplied||typeof supplied!=='object'||Array.isArray(supplied))throw Error('config.json de la actividad no es válido.');
     // Política común de base4: las actividades actuales y nuevas la heredan.
     const inheritedGuard={returnSeconds:3,...common.guard};
-    const settings={guardar:false,duracion:15,entregas:1,reiniciar:false,restringirHorario:false,...supplied};
+    const settings={guardar:false,entregas:1,reiniciar:false,restringirHorario:false,...supplied,duracion:configuredMinutes};
     if(typeof settings.guardar!=='boolean'||typeof settings.reiniciar!=='boolean'||
       !Number.isFinite(settings.duracion)||settings.duracion<=0||settings.duracion>1440||
       !Number.isSafeInteger(settings.entregas)||settings.entregas<0||
@@ -157,6 +159,5 @@
     console.error(error);
   }
 })();
-
 
 

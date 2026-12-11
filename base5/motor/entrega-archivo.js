@@ -29,7 +29,9 @@ root.LabFileDelivery={init({config,decode,validEmail,recover,hasDraft=()=>false,
    if(current&&current!==email.toLowerCase())throw Error(text('El correo del archivo no coincide con el correo introducido.','The email in the file does not match the email entered.'));
    if(!/^[a-f0-9]{32}$/.test(data.attempt?.id||'')||!/^[a-f0-9]{64}$/.test(data.attempt?.token||''))throw Error(text('El archivo no contiene la identificación completa del intento.','The file does not contain the full attempt identity.'));
    if(!Number.isFinite(data.elapsed)||data.elapsed<0||!Number.isFinite(data.durationMs)||data.durationMs<=0)throw Error(text('El archivo no contiene un tiempo válido.','The file does not contain valid timing data.'));
-   const remaining=Math.max(0,Math.min(data.durationMs,config.durationMs)-data.elapsed);
+   // La duración actual del profesor prevalece sobre la guardada en el archivo.
+   data.durationMs=config.durationMs;
+   const remaining=Math.max(0,data.durationMs-data.elapsed);
    if(!remaining)throw Error(text('Esta práctica ya ha agotado su tiempo de actividad.','This practice has no working time remaining.'));
    // El tiempo fuera de la práctica no se descuenta al recuperar el archivo.
    data.started=null;
@@ -56,4 +58,3 @@ root.LabFileDelivery={init({config,decode,validEmail,recover,hasDraft=()=>false,
  return {refresh};
 }};
 })(window);
-
