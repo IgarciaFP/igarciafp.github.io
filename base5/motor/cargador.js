@@ -80,6 +80,7 @@
     let supplied=await settingsResponse.json();
     // El tiempo se configura solo en el JSON público, también si hay contenido cifrado.
     const configuredMinutes=supplied?.duracion===undefined?15:supplied.duracion;
+    const configuredPauseMinutes=supplied?.pausaMaxima===undefined?5:supplied.pausaMaxima;
     // Omitir cifrado o usar false mantiene el acceso y la carga habituales.
     if(supplied?.cifrado!==undefined&&supplied.cifrado!==false&&
       (!supplied.cifrado||typeof supplied.cifrado!=='object'||Array.isArray(supplied.cifrado)))
@@ -93,12 +94,13 @@
     if(!supplied||typeof supplied!=='object'||Array.isArray(supplied))throw Error('config.json de la actividad no es válido.');
     // Política común de base4: las actividades actuales y nuevas la heredan.
     const inheritedGuard={returnSeconds:3,...common.guard};
-    const settings={guardar:false,entregas:1,reiniciar:false,restringirHorario:false,...supplied,duracion:configuredMinutes};
+    const settings={guardar:false,entregas:1,reiniciar:false,restringirHorario:false,...supplied,duracion:configuredMinutes,pausaMaxima:configuredPauseMinutes};
     if(typeof settings.guardar!=='boolean'||typeof settings.reiniciar!=='boolean'||
       !Number.isFinite(settings.duracion)||settings.duracion<=0||settings.duracion>1440||
+      !Number.isFinite(settings.pausaMaxima)||settings.pausaMaxima<=0||settings.pausaMaxima>1440||
       !Number.isSafeInteger(settings.entregas)||settings.entregas<0||
       typeof settings.restringirHorario!=='boolean')
-      throw Error('Revisa guardar, duracion, entregas, reiniciar y restringirHorario en el config.json de la actividad.');
+      throw Error('Revisa guardar, duracion, pausaMaxima, entregas, reiniciar y restringirHorario en el config.json de la actividad.');
     await script('motor/apartados.js');
     await script('motor/examen-modelo.js');
     await script('motor/examen-idiomas.js');
@@ -124,7 +126,7 @@
     // Nombre de la actividad: «NN-MM-Nombre» (tema y número de actividad). Se muestra con el
     // módulo delante: «DIW02-01-Nombre». Si el título ya lo lleva escrito, no se repite.
     const name=activity.title.trim().replace(new RegExp('^'+mod+'\\s*','i'),'').trim()||activity.title.trim();
-    const config={...common,tools,localDrafts:true,allowSaveRecovery,allowRestart:settings.reiniciar,maxSubmissions:settings.entregas,durationMs:Math.round(minutes*60000),module:MOD,activity:slug,id,title:MOD+' · '+name,
+    const config={...common,tools,localDrafts:true,allowSaveRecovery,maxPauseMs:allowSaveRecovery?Math.round(settings.pausaMaxima*60000):0,allowRestart:settings.reiniciar,maxSubmissions:settings.entregas,durationMs:Math.round(minutes*60000),module:MOD,activity:slug,id,title:MOD+' · '+name,
       delivery:{...common.delivery,requireAttemptLimit:true,requireEncryptedStorage:true},
       filePrefix:mod+'-'+slug,version:String(activity.version).trim(),
       storage:{key:store+'-v1',legacyKey:store+'-anterior-v1',recovery:store+'-ultima-entrega-v1'},
@@ -144,8 +146,8 @@
     document.getElementById('student').placeholder='nombre@'+config.emailDomain;
     window.Lab={config,code,sections,sectionMode,ready:false};
     window.Lab.initialEmail=initialEmail;
-    // Seguridad, entrega y estilos generales son los de la plantilla común /base/.
-    await script('/base/motor/seguridad.js');
+    // El control de seguridad es propio de base5; la entrega usa la plantilla común /base/.
+    await script('motor/seguridad.js');
     await script('/base/motor/entregas.js');
     if(sectionMode)await script('motor/examen-vista.js');
     await script('motor/portapapeles.js');

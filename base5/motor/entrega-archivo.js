@@ -50,7 +50,8 @@ root.LabFileDelivery={init({config,decode,validEmail,recover,hasDraft=()=>false,
   busy=true;resume.disabled=true;dialog.close();
   try{
    // Invocar desde el clic mantiene la activación necesaria para pantalla completa.
-   if(!await recover(documentText))throw Error(text('No se pudo continuar en pantalla completa. Pulsa Recuperar y continuar para reintentarlo.','Could not continue in full screen. Click Recover and continue to try again.'));
+   const result=await recover(documentText);
+   if(result!==true&&result!=='password-required')throw Error(text('No se pudo continuar en pantalla completa. Pulsa Recuperar y continuar para reintentarlo.','Could not continue in full screen. Click Recover and continue to try again.'));
    documentText=null;
   }catch(error){dialog.dataset.state='error';status.textContent=error.message;if(!dialog.open)dialog.showModal();}
   finally{busy=false;resume.disabled=!documentText;refresh();}

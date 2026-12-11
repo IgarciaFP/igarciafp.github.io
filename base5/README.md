@@ -134,6 +134,7 @@ Cada carpeta `actividades/MODULO/ACTIVIDAD/` incluye un único **config.json** c
   "version": "1",
   "guardar": false,
   "duracion": 15,
+  "pausaMaxima": 5,
   "entregas": 1,
   "reiniciar": false,
   "restringirHorario": false
@@ -146,6 +147,7 @@ Cada carpeta `actividades/MODULO/ACTIVIDAD/` incluye un único **config.json** c
 | version | Versión del contenido | Obligatorio |
 | guardar | Mostrar Pausar para guardar localmente, descargar entrega.txt y volver al login; el autoguardado y la recuperación local están siempre activos | false |
 | duracion | Minutos disponibles; número positivo, hasta 1440 | 15 |
+| pausaMaxima | Máximo de minutos de pausa sin pedir contraseña; número positivo, hasta 1440. Solo se aplica con `guardar: true` | 5 |
 | entregas | Máximo de intentos por correo y actividad; entero no negativo; 0 impide comenzar hasta autorización del profesor | 1 |
 | reiniciar | Mostrar y habilitar el botón Reiniciar | false |
 | penalizacionSalidaPorcentaje | Descuento al aceptar el aviso por pérdida de foco; se hereda del ajuste común si se omite | 25 |
@@ -153,6 +155,8 @@ Cada carpeta `actividades/MODULO/ACTIVIDAD/` incluye un único **config.json** c
 `title` y `version` son obligatorios. Los demás campos omitidos toman su valor predeterminado. Si falta config.json (404), la actividad no se abre. Un archivo inválido o un fallo de conexión produce un error; no se interpreta como ausencia. Los antiguos parámetros `guardar` y `duracion` de la URL ya no modifican la configuración.
 
 En base5, `duracion` se toma siempre del `config.json` público de la actividad, incluso si está cifrada. Para cambiar el tiempo basta con editar ese campo y volver a abrir la actividad; no es necesario volver a cifrar el contenido. Si se omite, se aplican 15 minutos. Al recuperar un borrador o un archivo de pausa se conserva el tiempo ya consumido y se aplica la duración actual del profesor.
+
+`pausaMaxima` se lee del `config.json` público, también en actividades cifradas. Con `guardar: true`, al volver de una pausa que alcanza ese límite se solicita la contraseña habitual de desbloqueo del profesor. La pausa se mide desde que se pulsa Pausar, aunque se cierre la página o se recupere el archivo en otro navegador. Las respuestas y el tiempo de trabajo restante se conservan; el reloj se reanuda después del desbloqueo. El modal muestra un cronómetro con el tiempo transcurrido desde que se alcanzó el límite; también aparece en los bloqueos por salida de pantalla completa y conserva su valor al recargar.
 
 Cada actividad puede ajustar estos valores. Por ejemplo, `diw/02-01-prueba-css-adaptable` tiene pausa desactivada, reinicio activado, 10 minutos y 1 intento. Consulta siempre su `config.json`. `contenido/config.json` contiene los ajustes comunes de correo, entrega, servidor y margen de regreso.
 

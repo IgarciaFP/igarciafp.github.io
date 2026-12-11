@@ -2,7 +2,7 @@
 'use strict';
 // Motor del taller de código: editor HTML/CSS/JS a la izquierda y resultado a la derecha.
 // Sin selección de idioma ni nombre: la identificación es solo el correo del centro.
-// Seguridad y entrega son los módulos comunes de /base/motor/.
+// Seguridad propia de base5 y entrega común de /base/motor/.
 const {config,code,sections,sectionMode}=window.Lab;
 let sectionView=null,toolbox=null,clipboard=null,fileRecoveryControl=null;
 // Herramienta activada por defecto; solo el profesor la configura.
@@ -43,7 +43,7 @@ const deliveryReady=()=>fileMode||window.LabDelivery.configured(config.delivery)
 const RECOVERY=config.storage.recovery;
 const IDENTITY_KEY=config.storage.key+'-identity';
 const browserDrafts=config.localDrafts?window.LabDrafts.create(config):null;
-let durationMs=config.durationMs;
+let durationMs=config.durationMs,lockStartedAt=null;
 let emailTouched=false,guard=null,elapsed=0,started=null,phase='ready',delivering=false,lastDelivery=null,recoveryMode=false;
 
 const texts={
@@ -289,6 +289,7 @@ function displayName(){return $('student').value.trim().toLowerCase().split('@')
 // ---------------------------------------------------------------- Reloj
 function timeSpent(at=Date.now()){return elapsed+(started===null?0:Math.max(0,at-started));}
 function clock(){
+ updateLockClock();
  const remaining=Math.max(0,durationMs-timeSpent()),sec=Math.ceil(remaining/1000);
  $('clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
  const urgent=phase==='active'&&remaining<=60000;
@@ -296,6 +297,14 @@ function clock(){
  $('duration-warning').hidden=!urgent;
  const notice=uiLanguage==='en'?(remaining>0?'Less than one minute remains. Your exam will be submitted automatically when time runs out.':'Time is up. Preparing automatic submission…'):(remaining>0?'Queda menos de un minuto. La práctica se entregará automáticamente al terminar.':'Tiempo agotado. Generando la entrega automática…');
  if($('duration-warning').textContent!==notice)$('duration-warning').textContent=notice;
+}
+function updateLockClock(){
+ const output=$('guard-lock-time');
+ output.hidden=lockStartedAt===null;
+ if(output.hidden){output.textContent='';return;}
+ const seconds=Math.floor(Math.max(0,Date.now()-lockStartedAt)/1000);
+ const time=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+ output.textContent=(uiLanguage==='en'?'Time locked: ':'Tiempo sin desbloquear: ')+time;
 }
 function startClock(){if(started===null)started=Date.now();clock();}
 function stopClock(at=Date.now()){elapsed=timeSpent(at);started=null;clock();}
@@ -751,7 +760,9 @@ function afterRender(state,ctx){
   $('guard-continue').textContent=tr(ctx.restoring?'resumeAction':active?'continue':'understood');
  }
  const passwordBox=$('guard-password-box'), passwordInput=$('guard-password');
- const needsPassword=state.phase==='active' && state.pending==='password';
+ const needsPassword=['active','paused'].includes(state.phase) && state.pending==='password';
+ lockStartedAt=needsPassword?state.passwordLockedAt:null;
+ updateLockClock();
  const english=uiLanguage==='en';
  if(passwordBox.hidden===needsPassword){
   passwordBox.hidden=!needsPassword;
@@ -759,9 +770,10 @@ function afterRender(state,ctx){
   $('guard-warning-error').textContent='';
   if(needsPassword && $('guard-warning').open)passwordInput.focus();
  }
- if(ctx.returnSeconds && (state.pending==='resume'||needsPassword)){
+ if(needsPassword||(ctx.returnSeconds && state.pending==='resume')){
   $('guard-warning-title').textContent=needsPassword?(english?'Unlock activity':'Desbloquear práctica'):(english?'Return to full screen':'Vuelve a pantalla completa');
   $('guard-warning-text').textContent=needsPassword?(english?'Ask your teacher to enter the unlock password.':'Pide al profesor que introduzca la contraseña de desbloqueo.'):(english?'Return to full screen before the countdown ends.':'Vuelve a pantalla completa antes de que termine la cuenta atrás.');
+  if(needsPassword&&paused)$('guard-warning-text').textContent=english?'The maximum pause time has elapsed. Ask your teacher to enter the unlock password.':'Se ha superado el tiempo máximo de pausa. Pide al profesor que introduzca la contraseña de desbloqueo.';
   $('guard-warning-count').textContent=needsPassword?'':(english?'Password required in ':'Se pedirá contraseña en ')+ctx.remainingSeconds+' s';
   $('guard-password-label').textContent=english?'Unlock password':'Contraseña de desbloqueo';
   $('guard-continue').textContent=needsPassword?(english?'Unlock':'Desbloquear'):(english?'Continue in full screen':'Continuar en pantalla completa');
@@ -790,7 +802,7 @@ function confirmText(kind){
  $('revision-fields').hidden=!revisionNeeded;
  $('guard-confirm-ok').disabled=false;
  if(kind==='finish')refreshReason();
- if(kind==='save'){$('guard-confirm-title').textContent=tr('savePractice');$('guard-confirm-text').textContent=tr('saveWarning');}
+ if(kind==='save'){$('guard-confirm-title').textContent=tr('savePractice');$('guard-confirm-text').textContent=tr('saveWarning')+(uiLanguage==='en'?' After '+config.maxPauseMs/60000+' minutes, the teacher’s password will be required to resume.':' Tras '+config.maxPauseMs/60000+' minutos, se pedirá la contraseña del profesor para continuar.');}
  if(kind==='erase'){$('guard-confirm-title').textContent=tr('toolbarReset');$('guard-confirm-text').textContent=tr('restartWarning');}
  if(kind==='finish'){$('guard-confirm-title').textContent=tr('confirmTitle');$('guard-confirm-text').textContent=tr('confirmBody');}
 }
