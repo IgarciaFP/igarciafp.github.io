@@ -1,5 +1,5 @@
 /* Sirve esta carpeta por HTTP(S). La actividad se elige en la dirección:
-   …/base4/?a=MODULO/ACTIVIDAD   (módulos: diw, dwec, ssii)
+   …/base5/?a=MODULO/ACTIVIDAD   (módulos: diw, dwec, ssii)
    y se lee de actividades/MODULO/ACTIVIDAD/. */
 (async () => {
   'use strict';
@@ -78,6 +78,12 @@
     if(settingsResponse.status===404){notFound();return;}
     if(!settingsResponse.ok)throw Error('No se pudo cargar config.json de la actividad.');
     let supplied=await settingsResponse.json();
+    // El receptor existente identifica base4 y consulta allí la política de entrega.
+    // Duración, pausa, contenido y herramientas siguen perteneciendo a base5.
+    const receiverSettings=common.delivery?.type==='apps-script'
+      ? await read('/base4/actividades/'+mod+'/'+slug+'/config.json').then(r=>r.json()) : null;
+    if(receiverSettings&&(!Number.isSafeInteger(receiverSettings.entregas??1)||(receiverSettings.entregas??1)<0||
+      typeof (receiverSettings.restringirHorario??false)!=='boolean'))throw Error('Revisa entregas y restringirHorario en el config.json de base4.');
     // El tiempo se configura solo en el JSON público, también si hay contenido cifrado.
     const configuredMinutes=supplied?.duracion===undefined?15:supplied.duracion;
     const configuredPauseMinutes=supplied?.pausaMaxima===undefined?5:supplied.pausaMaxima;
@@ -94,7 +100,7 @@
     if(!supplied||typeof supplied!=='object'||Array.isArray(supplied))throw Error('config.json de la actividad no es válido.');
     // Política común de base4: las actividades actuales y nuevas la heredan.
     const inheritedGuard={returnSeconds:3,...common.guard};
-    const settings={guardar:false,entregas:1,reiniciar:false,restringirHorario:false,...supplied,duracion:configuredMinutes,pausaMaxima:configuredPauseMinutes};
+    const settings={guardar:false,entregas:1,reiniciar:false,restringirHorario:false,...supplied,...(receiverSettings?{entregas:receiverSettings.entregas??1,restringirHorario:receiverSettings.restringirHorario??false}:{}),duracion:configuredMinutes,pausaMaxima:configuredPauseMinutes};
     if(typeof settings.guardar!=='boolean'||typeof settings.reiniciar!=='boolean'||
       !Number.isFinite(settings.duracion)||settings.duracion<=0||settings.duracion>1440||
       !Number.isFinite(settings.pausaMaxima)||settings.pausaMaxima<=0||settings.pausaMaxima>1440||
@@ -127,7 +133,7 @@
     // módulo delante: «DIW02-01-Nombre». Si el título ya lo lleva escrito, no se repite.
     const name=activity.title.trim().replace(new RegExp('^'+mod+'\\s*','i'),'').trim()||activity.title.trim();
     const config={...common,tools,localDrafts:true,allowSaveRecovery,maxPauseMs:allowSaveRecovery?Math.round(settings.pausaMaxima*60000):0,allowRestart:settings.reiniciar,maxSubmissions:settings.entregas,durationMs:Math.round(minutes*60000),module:MOD,activity:slug,id,title:MOD+' · '+name,
-      delivery:{...common.delivery,requireAttemptLimit:true,requireEncryptedStorage:true},
+      delivery:{...common.delivery,laboratoryUrl:new URL('/base4/',root).href,requireAttemptLimit:true,requireEncryptedStorage:true},
       filePrefix:mod+'-'+slug,version:String(activity.version).trim(),
       storage:{key:store+'-v1',legacyKey:store+'-anterior-v1',recovery:store+'-ultima-entrega-v1'},
       activityTitle:name,control:{servidor:server,clave:key},

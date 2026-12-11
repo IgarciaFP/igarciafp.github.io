@@ -39,6 +39,9 @@ const ids=[...LANGS,'student'];
 const start={...code,txt:''};
 // Entrega por defecto: un único archivo TXT descargado. Con "apps-script" se envía además al receptor.
 const fileMode=config.delivery.type==='archivo';
+// URL de compatibilidad para el receptor; la procedencia real queda en sourceUrl.
+const sourceUrl=location.origin+location.pathname+'?a='+config.module.toLowerCase()+'/'+config.activity;
+const receiverUrl=fileMode?sourceUrl:new URL('?a='+config.module.toLowerCase()+'/'+config.activity,config.delivery.laboratoryUrl).href;
 const deliveryReady=()=>fileMode||window.LabDelivery.configured(config.delivery);
 const RECOVERY=config.storage.recovery;
 const IDENTITY_KEY=config.storage.key+'-identity';
@@ -206,7 +209,7 @@ async function checkOpportunities(){
  if(!validIdentity()||!deliveryReady())return null;
  try{
   const raw=browserDrafts?.peek(email),saved=raw?JSON.parse(raw):null,owner=saved?.data?.attempt;
-  const result=fileMode?cachedOpportunity():await window.LabDelivery.status(config.delivery,{practiceId:config.id,email,activityTitle:config.activityTitle,url:location.origin+location.pathname,
+  const result=fileMode?cachedOpportunity():await window.LabDelivery.status(config.delivery,{practiceId:config.id,email,activityTitle:config.activityTitle,url:receiverUrl,
    ...(owner?{attemptId:owner.id,attemptToken:owner.token}:{})});
   if(serial!==opportunitySerial)return null;
   saveOpportunity(email,result.used);
@@ -834,7 +837,7 @@ async function makeReport(metadata,final,finishedAt=Date.now(),context={}){
   }catch{sello={error:'sin-sello'};}
   if(!sello||sello.error||!/^[a-f0-9]{64}$/.test(sello.firma||''))throw Error('NETWORK_UNVERIFIED');
  }
- const data={...(sectionView?{sectionsVersion:1,sectionDefinitions:sections.map(s=>({id:s.id,type:s.type,title:s.title,questions:s.questions}))}:{}),attemptId:reportAttempt?.id,attemptNumber:reportAttempt?.number,exam:config.id,module:config.module,activity:config.activity,activityTitle:config.activityTitle,activityVersion:config.version,version:3,language,name:reportEmail.split('@')[0],email:reportEmail,finishedAt:new Date(finishedAt).toISOString(),seconds:Math.floor(timeSpent(finishedAt)/1000),presentationOrder:changed.length?changed:['sin-cambios'],answers,modified:changed,parameters:{},parameterLocks:{},group:'',checked:{},hints:{},notes:'',revisionReason:revisionReason.trim(),...context,sello,audit:metadata,url:location.origin+location.pathname+'?a='+config.module.toLowerCase()+'/'+config.activity};
+ const data={...(sectionView?{sectionsVersion:1,sectionDefinitions:sections.map(s=>({id:s.id,type:s.type,title:s.title,questions:s.questions}))}:{}),attemptId:reportAttempt?.id,attemptNumber:reportAttempt?.number,exam:config.id,module:config.module,activity:config.activity,activityTitle:config.activityTitle,activityVersion:config.version,version:3,language,name:reportEmail.split('@')[0],email:reportEmail,finishedAt:new Date(finishedAt).toISOString(),seconds:Math.floor(timeSpent(finishedAt)/1000),presentationOrder:changed.length?changed:['sin-cambios'],answers,modified:changed,parameters:{},parameterLocks:{},group:'',checked:{},hints:{},notes:'',revisionReason:revisionReason.trim(),...context,sello,audit:metadata,url:receiverUrl,sourceUrl};
  const body=JSON.stringify(data);
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body))),b=>b.toString(16).padStart(2,'0')).join('');
  return encodeReport(body+'\nCódigo de comprobación: '+config.format.checksum+hash);

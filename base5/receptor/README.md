@@ -135,7 +135,3 @@ La actividad con un único alumno que realmente ha entregado queda guardada solo
 **Activación obligatoria:** copia el Code.gs actualizado de esta carpeta en el proyecto de Apps Script vinculado al libro. Guarda y abre Implementar → Gestionar implementaciones → Editar (lápiz) → Nueva versión → Implementar. Conserva la URL existente. No se añaden archivos ni propiedades de script; se utiliza el servicio avanzado Sheets ya empleado por el receptor. Bridge.html y Contenido.gs no cambian.
 
 Tras publicar, el botón confirma que Entregas, el módulo y su cuadrante se han actualizado. Mientras siga activo el receptor anterior, la interfaz avisa de que el guardado solo ha afectado a Entregas. El revisor público lee los nuevos valores del módulo cuando Google actualice la publicación.
-
-### Compatibilidad con base5
-
-El receptor distingue `base3`, `base4` y `base5` por la URL del laboratorio. Base5 consulta el `config.json` de su propia carpeta y utiliza los mismos controles de intentos, firmas y cifrado que base4. Para activar esta compatibilidad hay que actualizar `Code.gs` en el proyecto de Apps Script que sirve el endpoint y publicar una nueva versión de esa implementación; subir el archivo a GitHub no actualiza Apps Script. No cambies la URL del endpoint si actualizas la implementación existente.

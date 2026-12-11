@@ -211,3 +211,7 @@ Las confirmaciones de entrega manual, limpieza de caché y abandono se muestran 
 Enunciado, código, resultado, consola y cada pregunta tienen un pin en la cabecera. Al soltarlo, el panel se puede arrastrar por la cabecera y redimensionar desde la esquina inferior derecha. Al fijarlo vuelve a su lugar. Los controles Mover y Cambiar tamaño también admiten las flechas del teclado (10 píxeles, o 1 con Mayús).
 
 El tema (Apuntes de la unidad) se abre siempre flotante, permite seguir trabajando en el editor y puede permanecer abierto junto a otra herramienta. Todos los paneles respetan el espacio visible de la pantalla, incluso al cambiar su tamaño; el contenido que no cabe dispone de desplazamiento automático. La organización se conserva mientras la página siga abierta, también al cambiar de apartado, sin mover ni recargar el iframe de resultados al soltar o fijar el pin.
+
+### Receptor compartido con base4
+
+Base5 utiliza la implementación existente de Apps Script sin modificarla. Consulta, inicio y entrega usan la URL de compatibilidad de base4; el informe conserva la URL real de base5 en `sourceUrl`. Los intentos se comparten por correo y actividad entre ambas interfaces. La actividad debe existir también en base4: su `config.json` es la autoridad para `entregas` y `restringirHorario`. La duración, pausa máxima, contenido y herramientas se siguen leyendo de base5. Las firmas y el cifrado se mantienen. El modo de entrega `archivo` conserva la URL real y su configuración local.
