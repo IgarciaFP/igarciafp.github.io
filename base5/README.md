@@ -215,3 +215,5 @@ El tema (Apuntes de la unidad) se abre siempre flotante, permite seguir trabajan
 ### Receptor compartido con base4
 
 Base5 utiliza la implementación existente de Apps Script sin modificarla. Consulta, inicio y entrega usan la URL de compatibilidad de base4; el informe conserva la URL real de base5 en `sourceUrl`. Los intentos se comparten por correo y actividad entre ambas interfaces. La actividad debe existir también en base4: su `config.json` es la autoridad para `entregas` y `restringirHorario`. La duración, pausa máxima, contenido y herramientas se siguen leyendo de base5. Las firmas y el cifrado se mantienen. El modo de entrega `archivo` conserva la URL real y su configuración local.
+
+Los controles para soltar el pin, arrastrar y redimensionar solo están disponibles en actividades o apartados de desarrollo web (`tipo: "webcode"`). En preguntas y tests los paneles y las herramientas, incluido el tema, permanecen fijos. Al pasar de un apartado web a uno de preguntas o test se fijan los paneles que estuvieran flotando. Se mantienen los límites de tamaño y las barras de desplazamiento.

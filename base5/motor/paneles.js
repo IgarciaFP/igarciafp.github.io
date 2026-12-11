@@ -8,6 +8,7 @@
  const pinIcon=icon('M16 3 21 8l-4 2-3 6-2 1-5-5 1-2 6-3z M9 15l-6 6');
  const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
  let topLayer=100,gesture=null,frameRequest=0;
+ let enabled=window.Lab?.sections?.[0]?.type==='webcode';
  function bounds(){
   const view=window.visualViewport,left=(view?.offsetLeft||0)+8,edge=(view?.offsetTop||0)+8;
   const width=Math.max(1,(view?.width||innerWidth)-16),height=Math.max(1,(view?.height||innerHeight)-16);
@@ -39,14 +40,15 @@
   const name=panel.label();
   const label=panel.floating?text('Fijar ','Pin ')+name:text('Soltar pin: mover y redimensionar ','Unpin: move and resize ')+name;
   panel.pin.title=label;panel.pin.setAttribute('aria-label',label);panel.pin.setAttribute('aria-pressed',String(!panel.floating));
-  panel.pin.hidden=panel.alwaysFloating;
+  panel.pin.hidden=!enabled||panel.alwaysFloating;
   panel.resize.title=text('Cambiar tamaño: arrastra o usa las flechas','Resize: drag or use the arrow keys');
   panel.resize.setAttribute('aria-label',panel.resize.title+' · '+name);
   panel.move.title=text('Mover: arrastra la cabecera o usa las flechas','Move: drag the header or use the arrow keys');
   panel.move.setAttribute('aria-label',panel.move.title+' · '+name);
  }
  function setFloating(panel,value){
-  if(!value&&panel.alwaysFloating)return;
+  if(value&&!enabled)return;
+  if(!value&&panel.alwaysFloating&&enabled)return;
   finishGesture();
   const rect=panel.element.getBoundingClientRect();
   if(panel.floating&&!value)panel.savedRect={...panel.rect};
@@ -132,7 +134,7 @@
   element.addEventListener('toggle',()=>{if(panel.floating&&element.tagName==='DETAILS'&&!element.open)element.open=true;});
   panel.api={open({alwaysFloating=false}={}){
    panel.alwaysFloating=alwaysFloating;
-   if(alwaysFloating&&!panel.floating){
+   if(alwaysFloating&&enabled&&!panel.floating){
     if(panel.window&&!panel.savedRect){const b=bounds(),width=Math.min(880,b.width),height=Math.min(650,b.height);panel.savedRect={left:b.left+(b.width-width)/2,top:b.top+(b.height-height)/2,width,height};}
     setFloating(panel,true);
    }
@@ -145,7 +147,15 @@
   if(previous){panel.savedRect=previous.rect;if(previous.floating)setFloating(panel,true);}
   return panel.api;
  }
- window.LabPanels={register};
+ function setEnabled(value){
+  enabled=value===true;
+  for(const panel of panels.values()){
+   if(!enabled&&panel.floating)setFloating(panel,false);
+   else if(enabled&&panel.alwaysFloating&&panel.window&&panel.element.open)setFloating(panel,true);
+   translate(panel);
+  }
+ }
+ window.LabPanels={register,setEnabled};
  register(document.getElementById('statement'),{pinId:'statement-pin'});
  register(document.getElementById('editor-title').closest('.panel'),{pinId:'editor-pin'});
  register(document.getElementById('preview-title').closest('.panel'),{pinId:'preview-pin'});
