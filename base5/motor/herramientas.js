@@ -71,10 +71,13 @@ function init(config,{language=()=> 'es',copyText=null}={}){
    view.setAttribute('aria-labelledby','unit-notes-title');
    view.innerHTML='<header><h2 id="unit-notes-title"></h2><button type="button" class="secondary" aria-label="Cerrar / Close">×</button></header><div class="notes-content"></div>';
    doc.body.append(view);
-   const close=()=>view.close();view.querySelector('button').addEventListener('click',close);
+   const closeButton=view.querySelector('button'),close=()=>view.close();closeButton.addEventListener('click',close);
    view.addEventListener('cancel',e=>{e.preventDefault();close();});
    view.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}});
    const controls=root.LabPanels.register(view,{header:view.querySelector('header'),label:()=>title('apuntes')});
+   closeButton.className='workspace-close';
+   closeButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+   view.querySelector('.workspace-controls').append(closeButton);
    view.querySelector('.notes-content').append(build('apuntes',view));
    notesWindow={view,controls,fullscreen:null};
    doc.addEventListener('fullscreenchange',()=>{if(view.open&&notesWindow.fullscreen&&doc.fullscreenElement!==notesWindow.fullscreen)view.close();});

@@ -70,6 +70,7 @@ await page.locator('#console-box>.workspace-header .workspace-minimize').click()
 await page.locator('button[data-tool=apuntes]').click();await page.locator('#unit-notes-dialog .unit-notes-frame').waitFor();
 await page.locator('button[data-tool=calculadora]').click();assert.equal(await page.locator('#unit-notes-dialog').isVisible(),true);assert.equal(await page.locator('#tool-dialog').isVisible(),true);await page.locator('#tool-dialog>header>button').click();
 const notes=page.locator('#unit-notes-dialog');
+assert.deepEqual(await notes.locator('.workspace-controls>button').evaluateAll(buttons=>buttons.map(b=>b.className)),['workspace-minimize','workspace-maximize','workspace-close']);
 await notes.locator('.workspace-maximize').click();await maximized(notes);
 await page.setViewportSize({width:390,height:600});await page.waitForTimeout(300);await maximized(notes);
 if(process.env.PANEL_SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.PANEL_SCREENSHOT_DIR,'ventana-maximizada.png')});
@@ -77,7 +78,7 @@ await notes.locator('.workspace-maximize').click();await bounded(notes);
 await notes.locator('.workspace-minimize').click();assert.equal(await notes.isVisible(),false);
 await page.locator('button[data-tool=apuntes]').click();assert.equal(await notes.isVisible(),true);
 await page.setViewportSize({width:1280,height:900});await page.waitForTimeout(300);
-await notes.locator('.workspace-minimize').click();
+await notes.locator('.workspace-close').click();assert.equal(await notes.isVisible(),false);
 assert.equal(await page.locator('#html').inputValue(),'<p>Respuesta conservada</p>');
 assert.equal(await page.evaluate(()=>JSON.parse(localStorage[Object.keys(localStorage).find(k=>k.includes('-draft-'))]).count),0);assert.equal(errors.length,0,errors.join('\n'));
 if(process.env.PANEL_SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.PANEL_SCREENSHOT_DIR,'paneles-desktop.png')});
@@ -89,7 +90,7 @@ assert.equal(await page.locator('.workspace-minimize:visible,.workspace-maximize
 await page.locator('button[data-tool=apuntes]').click();await page.locator('#unit-notes-dialog').waitFor();
 assert.equal(await page.locator('#unit-notes-dialog').evaluate(e=>e.classList.contains('is-floating')),false);
 assert.equal(await page.locator('#unit-notes-dialog .workspace-resize').isVisible(),false);
-await page.locator('#unit-notes-dialog>header>button').click();
+await page.locator('#unit-notes-dialog .workspace-close').click();
 await page.locator('#section-nav button').filter({hasText:'Segundo'}).click();await page.locator('[data-panel-key="dos:q1"]').waitFor();
 await page.locator('#section-nav button').filter({hasText:'Primero'}).click();await q.waitFor();
 assert.equal(await q.evaluate(e=>e.classList.contains('is-floating')),false);assert.equal(await q.locator('textarea').inputValue(),'Mi respuesta');
@@ -102,7 +103,7 @@ await page.locator('#student').fill('prueba@g.educaand.es');await page.locator('
 await page.locator('#statement-maximize').click();await page.locator('button[data-tool=apuntes]').click();await page.locator('#unit-notes-dialog').waitFor();
 await page.locator('#section-nav button').filter({hasText:'Segundo'}).press('Enter');
 assert.equal(await page.locator('.workspace-minimize:visible,.workspace-maximize:visible,.workspace-resize:visible,.is-floating:visible').count(),0);
-await page.locator('#unit-notes-dialog>header>button').click();
+await page.locator('#unit-notes-dialog .workspace-close').click();
 await page.locator('#section-nav button').filter({hasText:'Primero'}).press('Enter');
 assert.equal(await page.locator('#statement-maximize').isVisible(),true);await page.locator('#statement-maximize').click();
 assert.equal(await page.locator('#statement').evaluate(e=>e.classList.contains('is-floating')),true);
