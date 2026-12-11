@@ -51,10 +51,11 @@ function init(config,{language=()=> 'es',copyText=null}={}){
  const doc=root.document,bar=doc.getElementById('toolbar-tools');if(!bar)return null;
  const names={colorPicker:['Color','Color'],calculadora:['Calculadora','Calculator'],binarioDecimal:['Binario ↔ decimal','Binary ↔ decimal'],hexadecimalDecimal:['Hexadecimal ↔ decimal','Hexadecimal ↔ decimal'],traductor:['Traductor','Translator'],apuntes:['Apuntes de la unidad','Unit notes'],rubrica:['Rúbrica de la actividad','Activity rubric']};
  const icons={colorPicker:'◉',calculadora:'±',binarioDecimal:'01',hexadecimalDecimal:'0F',traductor:'A↔文',apuntes:'▤',rubrica:'☷'};
- const dialog=doc.createElement('dialog');dialog.id='tool-dialog';dialog.setAttribute('aria-labelledby','tool-title');
+ const dialog=doc.createElement('dialog');dialog.id='tool-dialog';dialog.className='tool-window';dialog.setAttribute('aria-labelledby','tool-title');
  dialog.innerHTML='<header><h2 id="tool-title"></h2><button type="button" class="secondary" aria-label="Cerrar / Close">×</button></header><div id="tool-content"></div>';
  doc.body.append(dialog);
  const close=dialog.querySelector('button'),content=dialog.querySelector('#tool-content'),panels=new Map();let selected=null,openedFullscreen=null;
+ const panelControl=root.LabPanels?.register(dialog,{header:dialog.querySelector('header'),label:()=>dialog.querySelector('h2').textContent});
  const closeDialog=()=>{if(dialog.open)dialog.close();};
  close.addEventListener('click',closeDialog);
  dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog();});
@@ -63,7 +64,27 @@ function init(config,{language=()=> 'es',copyText=null}={}){
  doc.addEventListener('fullscreenchange',()=>{if(dialog.open&&openedFullscreen&&doc.fullscreenElement!==openedFullscreen)closeDialog();});
  dialog.addEventListener('close',()=>{openedFullscreen=null;});
  const title=k=>names[k][language()==='en'?1:0];
- function build(key){
+ let notesWindow=null;
+ function openNotes(){
+  if(!notesWindow){
+   const view=doc.createElement('dialog');view.id='unit-notes-dialog';view.className='tool-window';view.dataset.tool='apuntes';
+   view.setAttribute('aria-labelledby','unit-notes-title');
+   view.innerHTML='<header><h2 id="unit-notes-title"></h2><button type="button" class="secondary" aria-label="Cerrar / Close">×</button></header><div class="notes-content"></div>';
+   doc.body.append(view);
+   const close=()=>view.close();view.querySelector('button').addEventListener('click',close);
+   view.addEventListener('cancel',e=>{e.preventDefault();close();});
+   view.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}});
+   const controls=root.LabPanels.register(view,{header:view.querySelector('header'),label:()=>title('apuntes')});
+   view.querySelector('.notes-content').append(build('apuntes',view));
+   notesWindow={view,controls,fullscreen:null};
+   doc.addEventListener('fullscreenchange',()=>{if(view.open&&notesWindow.fullscreen&&doc.fullscreenElement!==notesWindow.fullscreen)view.close();});
+  }
+  notesWindow.view.querySelector('h2').textContent=title('apuntes');
+  notesWindow.fullscreen=doc.fullscreenElement;
+  if(!notesWindow.view.open)notesWindow.view.show();
+  notesWindow.controls.open({alwaysFloating:true});
+ }
+ function build(key,host=dialog){
   const panel=doc.createElement('section');panel.className='tool-panel';
   const status=doc.createElement('p');status.setAttribute('role','status');
   const addInput=(label,type='text')=>{const wrap=doc.createElement('label'),input=doc.createElement('input');wrap.textContent=label;input.type=type;wrap.append(input);panel.append(wrap);return input;};
@@ -131,7 +152,7 @@ function init(config,{language=()=> 'es',copyText=null}={}){
    frame.title='Apuntes de la unidad / Unit notes';frame.setAttribute('sandbox','allow-scripts');
    frame.referrerPolicy='no-referrer';frame.hidden=true;panel.append(frame);
    const escapeToken=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-   window.addEventListener('message',event=>{if(event.source===frame.contentWindow&&event.data?.base4CloseNotes===escapeToken&&dialog.open&&selected==='apuntes')closeDialog();});
+   window.addEventListener('message',event=>{if(event.source===frame.contentWindow&&event.data?.base4CloseNotes===escapeToken&&host.open)host.close();});
    if(!config.notes)status.textContent='Indica unidad en el config.json de esta actividad. / Configure the unit number.';
    else{
     const failed=()=>{status.textContent='No se pudieron cargar los apuntes de esta unidad. / Could not load unit notes.';retry.hidden=false;};
@@ -156,10 +177,10 @@ function init(config,{language=()=> 'es',copyText=null}={}){
  }
  for(const key of KEYS)if(key!=='atajosTeclado'&&config.enabled[key]&&(key!=='rubrica'||config.rubric)){
   const button=doc.createElement('button');button.type='button';button.className='tool-launch';button.dataset.tool=key;button.textContent=icons[key];button.title=title(key);button.setAttribute('aria-label',title(key));
-  button.addEventListener('click',()=>{selected=key;dialog.querySelector('h2').textContent=title(key);if(!panels.has(key))panels.set(key,build(key));content.replaceChildren(panels.get(key));openedFullscreen=doc.fullscreenElement;dialog.showModal();});bar.append(button);
+  button.addEventListener('click',()=>{if(key==='apuntes'&&root.LabPanels){openNotes();return;}selected=key;dialog.querySelector('h2').textContent=title(key);if(!panels.has(key))panels.set(key,build(key));content.replaceChildren(panels.get(key));openedFullscreen=doc.fullscreenElement;dialog.dataset.tool=key;if(panelControl){if(!dialog.open)dialog.show();panelControl.open({alwaysFloating:key==='apuntes'});}else if(!dialog.open)dialog.showModal();});bar.append(button);
  }
  bar.hidden=!bar.children.length;
- return {close:closeDialog,language(){panels.delete('rubrica');for(const button of bar.children){button.title=title(button.dataset.tool);button.setAttribute('aria-label',button.title);}if(selected)dialog.querySelector('h2').textContent=title(selected);}};
+ return {close(){closeDialog();if(notesWindow?.view.open)notesWindow.view.close();},language(){if(notesWindow)notesWindow.view.querySelector('h2').textContent=title('apuntes');panels.delete('rubrica');for(const button of bar.children){button.title=title(button.dataset.tool);button.setAttribute('aria-label',button.title);}if(selected)dialog.querySelector('h2').textContent=title(selected);}};
 }
 const api={KEYS,settings,rubric,convert,calculate,init};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.LabTools=api;

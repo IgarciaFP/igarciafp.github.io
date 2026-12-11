@@ -1,0 +1,169 @@
+/* Paneles de trabajo: se cambia su geometría, nunca se trasladan los iframes al soltar el pin. */
+(() => {
+ 'use strict';
+ const panels=new Map(),layouts=new Map(),notebook=document.getElementById('cuaderno');
+ const english=()=>document.documentElement.lang==='en';
+ const text=(es,en)=>english()?en:es;
+ const icon=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+ const pinIcon=icon('M16 3 21 8l-4 2-3 6-2 1-5-5 1-2 6-3z M9 15l-6 6');
+ const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
+ let topLayer=100,gesture=null,frameRequest=0;
+ function bounds(){
+  const view=window.visualViewport,left=(view?.offsetLeft||0)+8,edge=(view?.offsetTop||0)+8;
+  const width=Math.max(1,(view?.width||innerWidth)-16),height=Math.max(1,(view?.height||innerHeight)-16);
+  const bar=document.getElementById('practice-toolbar');
+  const barBottom=bar&&!bar.hidden?bar.getBoundingClientRect().bottom+8:edge;
+  const top=Math.max(edge,Math.min(barBottom,edge+Math.max(0,height-80)));
+  return {left,top,width,height:Math.max(1,height-(top-edge))};
+ }
+ function geometry(panel,rect){
+  const b=bounds();
+  const width=clamp(rect.width,Math.min(260,b.width),b.width),height=clamp(rect.height,Math.min(170,b.height),b.height);
+  const left=clamp(rect.left,b.left,b.left+b.width-width),top=clamp(rect.top,b.top,b.top+b.height-height);
+  Object.assign(panel.element.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+  panel.rect={left,top,width,height};
+ }
+ function front(panel){
+  // También se eleva el resultado cuando su consola flotante recibe el foco.
+  for(const other of panels.values())if(other!==panel&&other.floating&&other.element.contains(panel.element))other.element.style.zIndex=String(++topLayer);
+  panel.element.style.zIndex=String(++topLayer);
+ }
+ function fitAll(){
+  frameRequest=0;const b=bounds();
+  document.documentElement.style.setProperty('--workspace-width',b.width+'px');
+  document.documentElement.style.setProperty('--workspace-height',b.height+'px');
+  for(const panel of panels.values())if(panel.element.isConnected&&(panel.floating||panel.window)&&(!panel.window||panel.element.open))geometry(panel,panel.rect||panel.element.getBoundingClientRect());
+ }
+ function scheduleFit(){if(!frameRequest)frameRequest=requestAnimationFrame(fitAll);}
+ function translate(panel){
+  const name=panel.label();
+  const label=panel.floating?text('Fijar ','Pin ')+name:text('Soltar pin: mover y redimensionar ','Unpin: move and resize ')+name;
+  panel.pin.title=label;panel.pin.setAttribute('aria-label',label);panel.pin.setAttribute('aria-pressed',String(!panel.floating));
+  panel.pin.hidden=panel.alwaysFloating;
+  panel.resize.title=text('Cambiar tamaño: arrastra o usa las flechas','Resize: drag or use the arrow keys');
+  panel.resize.setAttribute('aria-label',panel.resize.title+' · '+name);
+  panel.move.title=text('Mover: arrastra la cabecera o usa las flechas','Move: drag the header or use the arrow keys');
+  panel.move.setAttribute('aria-label',panel.move.title+' · '+name);
+ }
+ function setFloating(panel,value){
+  if(!value&&panel.alwaysFloating)return;
+  finishGesture();
+  const rect=panel.element.getBoundingClientRect();
+  if(panel.floating&&!value)panel.savedRect={...panel.rect};
+  panel.floating=value;
+  panel.element.classList.toggle('is-floating',value);
+  panel.move.hidden=panel.resize.hidden=!value;
+  if(value){
+   if(panel.element.tagName==='DETAILS')panel.element.open=true;
+   geometry(panel,panel.savedRect||{left:rect.left,top:rect.top,width:Math.min(rect.width||720,960),height:Math.min(rect.height||450,650)});front(panel);
+  }else{
+   for(const name of ['left','top','width','height','z-index'])panel.element.style.removeProperty(name);
+   if(panel.window)center(panel);
+  }
+  translate(panel);
+ }
+ function center(panel){
+  const b=bounds(),box=panel.element.getBoundingClientRect();
+  const width=Math.min(box.width||800,b.width),height=Math.min(box.height||520,b.height);
+  geometry(panel,{left:b.left+(b.width-width)/2,top:b.top+(b.height-height)/2,width,height});front(panel);
+ }
+ function finishGesture(){
+  if(!gesture)return;
+  const {target,id,panel}=gesture;gesture=null;
+  panel.element.classList.remove('is-moving','is-resizing');
+  document.documentElement.classList.remove('workspace-dragging');
+  if(target.hasPointerCapture?.(id))target.releasePointerCapture(id);
+  panel.savedRect={...panel.rect};
+ }
+ function beginGesture(panel,event,kind){
+  if(!panel.floating||event.button!==0||gesture)return;
+  if(kind==='move'&&event.target!==panel.move&& !panel.move.contains(event.target)&&event.target.closest('button,input,textarea,select,a'))return;
+  event.preventDefault();event.stopPropagation();
+  const target=kind==='resize'?panel.resize:panel.header;
+  gesture={panel,target,id:event.pointerId,kind,x:event.clientX,y:event.clientY,rect:panel.element.getBoundingClientRect()};
+  panel.element.classList.add(kind==='move'?'is-moving':'is-resizing');
+  document.documentElement.classList.add('workspace-dragging');front(panel);
+  target.setPointerCapture(event.pointerId);
+ }
+ function pointerMove(event){
+  if(!gesture||gesture.id!==event.pointerId)return;
+  event.preventDefault();const {panel,kind,x,y,rect}=gesture,b=bounds(),dx=event.clientX-x,dy=event.clientY-y;
+  if(kind==='move')geometry(panel,{left:rect.left+dx,top:rect.top+dy,width:rect.width,height:rect.height});
+  else geometry(panel,{left:rect.left,top:rect.top,width:Math.min(rect.width+dx,b.left+b.width-rect.left),height:Math.min(rect.height+dy,b.top+b.height-rect.top)});
+ }
+ function keyboard(panel,event,kind){
+  if(!panel.floating||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+  event.preventDefault();event.stopPropagation();
+  const amount=event.shiftKey?1:10,dx=event.key==='ArrowRight'?amount:event.key==='ArrowLeft'?-amount:0,dy=event.key==='ArrowDown'?amount:event.key==='ArrowUp'?-amount:0;
+  const rect=panel.element.getBoundingClientRect(),b=bounds();
+  geometry(panel,kind==='move'?{...panel.rect,left:rect.left+dx,top:rect.top+dy}:{...panel.rect,width:Math.min(rect.width+dx,b.left+b.width-rect.left),height:Math.min(rect.height+dy,b.top+b.height-rect.top)});
+  panel.savedRect={...panel.rect};front(panel);
+ }
+ function register(element,{header,label,pinId}={}){
+  if(panels.has(element))return panels.get(element).api;
+  header||=element.querySelector(':scope > header, :scope > summary, :scope > legend');
+  if(!header)return null;
+  const panel={element,header,label:label||(()=>header.querySelector('h2,.question-label,.eyebrow,[data-text]')?.textContent.trim()||text('Panel','Panel')),window:element.tagName==='DIALOG',floating:false,alwaysFloating:false,rect:null,savedRect:null};
+  element.classList.add('workspace-panel');header.classList.add('workspace-header');
+  if(panel.window)element.classList.add('workspace-window');
+  const body=document.createElement('div');body.className='workspace-body';
+  for(const child of [...element.childNodes])if(child!==header)body.append(child);
+  element.append(body);
+  const controls=document.createElement('span');controls.className='workspace-controls';
+  const button=(className,svg)=>{const el=document.createElement('button');el.type='button';el.className=className;el.innerHTML=svg;return el;};
+  panel.move=button('workspace-move',icon('M12 3v18M3 12h18m-6-6-3-3-3 3m6 12-3 3-3-3M6 9l-3 3 3 3m12-6 3 3-3 3'));
+  panel.pin=button('workspace-pin',pinIcon);if(pinId)panel.pin.id=pinId;
+  panel.resize=button('workspace-resize',icon('m8 20 12-12M14 20l6-6M20 20h.01'));
+  panel.move.hidden=panel.resize.hidden=true;
+  controls.append(panel.move,panel.pin);header.append(controls);element.append(panel.resize);
+  panel.pin.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();setFloating(panel,!panel.floating);});
+  // Pin/mover no pliegan los details. Su cabecera sigue sirviendo como tirador.
+  panel.move.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();});
+  header.addEventListener('pointerdown',event=>beginGesture(panel,event,'move'));
+  panel.resize.addEventListener('pointerdown',event=>beginGesture(panel,event,'resize'));
+  panel.move.addEventListener('keydown',event=>keyboard(panel,event,'move'));
+  panel.resize.addEventListener('keydown',event=>keyboard(panel,event,'resize'));
+  element.addEventListener('pointerdown',()=>{if(panel.floating||panel.window)front(panel);});
+  element.addEventListener('focusin',()=>{if(panel.floating||panel.window)front(panel);});
+  for(const target of [header,panel.resize]){
+   target.addEventListener('pointermove',pointerMove);
+   for(const type of ['pointerup','pointercancel','lostpointercapture'])target.addEventListener(type,finishGesture);
+  }
+  element.addEventListener('toggle',()=>{if(panel.floating&&element.tagName==='DETAILS'&&!element.open)element.open=true;});
+  panel.api={open({alwaysFloating=false}={}){
+   panel.alwaysFloating=alwaysFloating;
+   if(alwaysFloating&&!panel.floating){
+    if(panel.window&&!panel.savedRect){const b=bounds(),width=Math.min(880,b.width),height=Math.min(650,b.height);panel.savedRect={left:b.left+(b.width-width)/2,top:b.top+(b.height-height)/2,width,height};}
+    setFloating(panel,true);
+   }
+   else if(panel.floating)geometry(panel,panel.savedRect||panel.rect);
+   else center(panel);
+   translate(panel);front(panel);
+  },fit:()=>{geometry(panel,panel.rect||element.getBoundingClientRect());},dock:()=>setFloating(panel,false)};
+  panels.set(element,panel);translate(panel);
+  const previous=layouts.get(element.dataset.panelKey);
+  if(previous){panel.savedRect=previous.rect;if(previous.floating)setFloating(panel,true);}
+  return panel.api;
+ }
+ window.LabPanels={register};
+ register(document.getElementById('statement'),{pinId:'statement-pin'});
+ register(document.getElementById('editor-title').closest('.panel'),{pinId:'editor-pin'});
+ register(document.getElementById('preview-title').closest('.panel'),{pinId:'preview-pin'});
+ register(document.getElementById('console-box'),{pinId:'console-pin'});
+ const questions=document.getElementById('question-fields');
+ function scan(){
+  for(const [el,panel]of panels)if(!el.isConnected){if(gesture?.panel===panel)finishGesture();if(el.dataset.panelKey)layouts.set(el.dataset.panelKey,{floating:panel.floating,rect:panel.rect||panel.savedRect});panels.delete(el);}
+  for(const el of questions.querySelectorAll(':scope > .exam-question'))register(el);
+ }
+ new MutationObserver(scan).observe(questions,{childList:true});scan();
+ new MutationObserver(()=>{for(const panel of panels.values())translate(panel);}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ new MutationObserver(()=>{
+  if(notebook.hidden||notebook.inert){finishGesture();for(const panel of panels.values())if(panel.window&&panel.element.open)panel.element.close();}
+  scheduleFit();
+ }).observe(notebook,{attributes:true,attributeFilter:['hidden','inert']});
+ window.addEventListener('resize',scheduleFit);window.visualViewport?.addEventListener('resize',scheduleFit);window.visualViewport?.addEventListener('scroll',scheduleFit);
+ document.addEventListener('fullscreenchange',()=>{finishGesture();scheduleFit();});
+ window.addEventListener('blur',finishGesture);
+ new ResizeObserver(scheduleFit).observe(document.getElementById('practice-toolbar'));
+ fitAll();
+})();

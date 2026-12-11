@@ -7,15 +7,16 @@
 const ORIGEN_ = 'https://igarciafp.github.io';     // sitio del laboratorio
 const DOMINIO_ = 'g.educaand.es';                  // dominio de correo admitido
 const PAGINA_PROFESOR_ = 'https://igarciafp.github.io/base3/profesor.html';
-// El receptor es compartido: solo se elige entre nuestros dos revisores.
+// El receptor comparte controles, pero lee la configuración de cada laboratorio.
 function laboratorio_(datos) {
-  return /^https:\/\/igarciafp\.github\.io\/base4(?:[/?#]|$)/.test(datos.url||'')?'base4':'base3';
+  const match=/^https:\/\/igarciafp\.github\.io\/(base[45])(?:[/?#]|$)/.exec(datos.url||'');
+  return match?match[1]:'base3';
+}
+function laboratorioSeguro_(datos) {
+  return ['base4','base5'].includes(laboratorio_(datos));
 }
 function paginaProfesor_(datos) {
-  const url=typeof datos.url==='string'?datos.url:'';
-  const base4=ORIGEN_+'/base4';
-  return url===base4||url.startsWith(base4+'/')||url.startsWith(base4+'?')||url.startsWith(base4+'#')
-    ? ORIGEN_+'/base4/profesor.html' : PAGINA_PROFESOR_;
+  return laboratorioSeguro_(datos)?ORIGEN_+'/'+laboratorio_(datos)+'/profesor.html':PAGINA_PROFESOR_;
 }
 const SERVIDOR_ = 'https://igarciafp-github-io.igarciafp.workers.dev';   // dirección del servidor de control (Cloudflare Worker), sin barra final. Vacío: no se verifica el sello.
 const HOJA_ID_ = '14dLBTlpFRY7mJ33Ckj-60T6MULZxp1tz2FTvUM7PKT4';    // solo si el script NO se creó desde la hoja: el ID de la hoja (lo que va entre /d/ y /edit en su dirección)
@@ -110,7 +111,7 @@ function validarEntrega_(sobre) {
 }
 /** Comprueba el sello una sola vez y separa la IP de los avisos. */
 function controlEntrega_(datos,politica) {
-  const base4=laboratorio_(datos)==='base4';
+  const base4=laboratorioSeguro_(datos);
   const sello=datos.sello,avisos=[],exigir=politica.restringirHorario||(!base4&&politica.restringirIPs);
   if(sello?.accesoSinComprobar===true)avisos.push('acceso sin comprobar');
   if(!sello||sello.error||typeof sello.ip!=='string'||!/^[0-9a-fA-F.:]{3,45}$/.test(sello.ip)){
@@ -125,7 +126,7 @@ function controlEntrega_(datos,politica) {
   let verificado=false,invalido=false;
   if(SERVIDOR_){
     try{
-      const response=UrlFetchApp.fetch(SERVIDOR_+(laboratorio_(datos)==='base4'?'/base4':'')+'/verificar',{method:'post',contentType:'application/json',payload:JSON.stringify({sello}),muteHttpExceptions:true});
+      const response=UrlFetchApp.fetch(SERVIDOR_+(laboratorioSeguro_(datos)?'/base4':'')+'/verificar',{method:'post',contentType:'application/json',payload:JSON.stringify({sello}),muteHttpExceptions:true});
       if(response.getResponseCode()===200){
         verificado=JSON.parse(response.getContentText()).valido===true;
         invalido=!verificado;
@@ -157,7 +158,7 @@ function incidencias_(datos, control) {
 /** Cifra en el servidor antes de almacenar; no hay alternativa en claro si el cifrado falla. */
 function documento_(sobre) {
   const contenido = sobre.payload + '\nCódigo de comprobación: ' + FORMATO_.comprobacion + sobre.submissionId;
-  if(laboratorio_(JSON.parse(sobre.payload))==='base4'){
+  if(laboratorioSeguro_(JSON.parse(sobre.payload))){
     try{
       const response=UrlFetchApp.fetch(SERVIDOR_+'/base4/cifrar',{method:'post',contentType:'application/json',payload:JSON.stringify({payload:sobre.payload,submissionId:sobre.submissionId}),muteHttpExceptions:true});
       const result=JSON.parse(response.getContentText());
@@ -202,16 +203,16 @@ function configuracionActividad_(datos) {
       if(![408,429,500,502,503,504].includes(estado)||intento===2)break;
       Utilities.sleep(300*(intento+1));
     }
-    if(respuesta.getResponseCode()===404&&carpeta==='base4')throw errorConfiguracion_('No existe la actividad de base4: '+url);
+    if(respuesta.getResponseCode()===404&&['base4','base5'].includes(carpeta))throw errorConfiguracion_('No existe la actividad de '+carpeta+': '+url);
     if(respuesta.getResponseCode()===404)return {entregas:0,redes:['185.197.0.0/16','88.16.0.0/16'],restringirHorario:false,restringirIPs:false};
     if(respuesta.getResponseCode()!==200)throw errorConfiguracion_('HTTP '+respuesta.getResponseCode()+' al descargar '+url);
     let config;
     try{config=JSON.parse(respuesta.getContentText());}catch{throw errorConfiguracion_('La respuesta de '+url+' no es JSON válido.');}
     if(!config||typeof config!=='object'||Array.isArray(config))throw errorConfiguracion_('config.json debe contener un objeto.');
-    const limite=config.entregas===undefined?(carpeta==='base4'?1:0):config.entregas;
+    const limite=config.entregas===undefined?(['base4','base5'].includes(carpeta)?1:0):config.entregas;
     if(!Number.isSafeInteger(limite)||limite<0)throw errorConfiguracion_('entregas debe ser un entero mayor o igual a 0.');
-    const redes=carpeta==='base4'?[]:config.redes===undefined?['185.197.0.0/16','88.16.0.0/16']:config.redes;
-    const restringirHorario=config.restringirHorario??false,restringirIPs=carpeta==='base4'?false:config.restringirIPs??false;
+    const redes=['base4','base5'].includes(carpeta)?[]:config.redes===undefined?['185.197.0.0/16','88.16.0.0/16']:config.redes;
+    const restringirHorario=config.restringirHorario??false,restringirIPs=['base4','base5'].includes(carpeta)?false:config.restringirIPs??false;
     if(!Array.isArray(redes)||!redes.every(cidrValido))throw errorConfiguracion_('redes debe ser una lista de redes CIDR válidas.');
     if(typeof restringirHorario!=='boolean'||typeof restringirIPs!=='boolean')throw errorConfiguracion_('restringirHorario y restringirIPs deben ser true o false.');
     return {entregas:limite,redes,restringirHorario,restringirIPs};
@@ -347,7 +348,7 @@ function iniciarEntrega(sobre) {
     const libro=libro_(),hoja=libro.getSheetByName(PESTANA_);comprobarCabeceras_(hoja);
     const columnas=columnasIntento_(hoja),existing=buscarIntento_(hoja,sobre,datos,columnas);
     const politica=configuracionActividad_(datos);
-    const limitEnforced=laboratorio_(datos)==='base4';
+    const limitEnforced=laboratorioSeguro_(datos);
     if(existing)return {ok:true,attemptId:datos.attemptId,number:existing.meta.number,limit:politica.entregas,status:existing.meta.status,limitEnforced,encryptedStorage:limitEnforced};
     const number=entregasAnteriores_(hoja,datos,'').count+1,ahora=new Date();
     // La hoja es la autoridad: borrar una fila libera una oportunidad para ese alumno y actividad.
@@ -389,24 +390,24 @@ function recibirEntrega(sobre) {
     if(datos.attemptId&&!intento)throw Error('NOT_STARTED');
     if(intento?.meta.status==='submitted'){
       if(intento.meta.id!==sobre.submissionId)throw Error('ALREADY_SUBMITTED');
-      if(sobre.fromFile===true&&laboratorio_(datos)==='base4')marcarEntregaArchivo_(hoja,intento.row);
+      if(sobre.fromFile===true&&laboratorioSeguro_(datos))marcarEntregaArchivo_(hoja,intento.row);
       return {ok:true,submissionId:sobre.submissionId,receivedAt:intento.meta.receivedAt,duplicate:true};
     }
     const anteriores=entregasAnteriores_(hoja,datos,sobre.submissionId);
     if(anteriores.duplicate){
-      if(sobre.fromFile===true&&laboratorio_(datos)==='base4')marcarEntregaArchivo_(hoja,anteriores.duplicateRow);
+      if(sobre.fromFile===true&&laboratorioSeguro_(datos))marcarEntregaArchivo_(hoja,anteriores.duplicateRow);
       return {ok:true,submissionId:sobre.submissionId,receivedAt:new Date().toISOString(),duplicate:true};
     }
     const politica=configuracionActividad_(datos),limite=politica.entregas,adicional=intento?intento.meta.number>limite:anteriores.count>=limite;
-    if(laboratorio_(datos)==='base4'&&!intento&&adicional)throw Error('ATTEMPTS_EXHAUSTED');
+    if(laboratorioSeguro_(datos)&&!intento&&adicional)throw Error('ATTEMPTS_EXHAUSTED');
     const motivo=typeof datos.revisionReason==='string'?datos.revisionReason.trim():'';
     if(motivo.length>2000)throw Error('INVALID');
-    if(laboratorio_(datos)!=='base4'&&adicional&&(datos.attemptId||datos.finishReason==='voluntary')&&(motivo.match(/\p{L}/gu)||[]).length<20)throw Error('REVISION_REASON');
+    if(!laboratorioSeguro_(datos)&&adicional&&(datos.attemptId||datos.finishReason==='voluntary')&&(motivo.match(/\p{L}/gu)||[]).length<20)throw Error('REVISION_REASON');
     const ahora = new Date(), segundos = Math.floor(datos.seconds);
     const control = controlEntrega_(datos,politica);
     const codigo = documento_(sobre), cabe = codigo.length <= 45000 && /^[A-Za-z0-9._-]+$/.test(codigo);
-    if(laboratorio_(datos)==='base4'&&!cabe)throw Error('ENCRYPTED_DOCUMENT_TOO_LARGE');
-    if(sobre.fromFile===true&&laboratorio_(datos)==='base4')control.avisos.push('Entrega desde archivo');
+    if(laboratorioSeguro_(datos)&&!cabe)throw Error('ENCRYPTED_DOCUMENT_TOO_LARGE');
+    if(sobre.fromFile===true&&laboratorioSeguro_(datos))control.avisos.push('Entrega desde archivo');
     if(adicional)control.avisos.push('entrega adicional: no sustituye ni actualiza la nota anterior');
     if(intento&&control.ip!==intento.meta.initialIP)control.avisos.push('IP de entrega: '+(control.ip||'sin comprobar'));
     if(motivo)control.avisos.push('Motivo de revisión: '+motivo);
@@ -590,7 +591,7 @@ function consultarOportunidades(pedido) {
       intento=buscarIntento_(hoja,pedido,datos,columnasIntento_(hoja));
     }
     return {ok:true,practiceId:pedido.practiceId,email,used:anteriores.count,limit:limite,
-      limitEnforced:laboratorio_(datos)==='base4',encryptedStorage:laboratorio_(datos)==='base4',canResume:intento?.meta.status==='started',attemptStatus:intento?.meta.status||null};
+      limitEnforced:laboratorioSeguro_(datos),encryptedStorage:laboratorioSeguro_(datos),canResume:intento?.meta.status==='started',attemptStatus:intento?.meta.status||null};
   }catch(error){
     const conocidos=['INVALID','EMAIL','SCHEMA','ROUTE','ACTIVITY_CONFIG'];
     return {ok:false,code:conocidos.includes(error.message)?error.message:'STORAGE'};

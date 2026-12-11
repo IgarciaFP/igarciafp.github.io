@@ -109,7 +109,7 @@ Abrir `http://localhost:8000/base4/?a=diw/01-01-tarjeta-de-presentacion`.
 
 ## Plazo para regresar y tamaño del resultado
 
-El icono de pin de «Resultado» abre la vista previa en un modal redimensionable. Arrastra su esquina inferior derecha o utiliza las flechas con el control de tamaño enfocado. Esc o el botón de cierre devuelven el resultado a su posición sin recargarlo; el indicador muestra el ancho y el alto reales de la vista previa. El CSS responde al ancho del propio resultado.
+El pin de «Resultado» permite soltar la vista previa para moverla y redimensionarla sin bloquear el resto de la práctica. Vuelve a pulsarlo para fijarla en su lugar sin recargar el resultado. El CSS responde al ancho del propio resultado. Consulta «Organizar los paneles en base5» para el resto de paneles y herramientas.
 
 Cada pérdida de foco, visibilidad o pantalla completa abre un margen de 3 segundos para regresar. Al agotarse, el mismo aviso muestra un campo de contraseña. El profesor introduce la clave diaria y pulsa Desbloquear para reanudar el intento en pantalla completa. El reloj de la actividad sigue en marcha durante el bloqueo y al finalizar su duración se entrega el trabajo.
 
@@ -204,3 +204,10 @@ Los archivos declarados deben existir. Los errores temporales de carga se reinte
 Si aparece RECEIVER_VERSION, comprueba la implementación existente de Apps Script: debe publicar Code.gs con iniciarEntrega y Bridge.html con LAB_START y capabilities. Guardar archivos en el editor o ejecutar configurar no actualiza la versión servida por /exec. Si creas una implementación distinta con otra URL, hay que cambiar delivery.endpoint en contenido/config.json.
 
 Las confirmaciones de entrega manual, limpieza de caché y abandono se muestran mediante modales HTML con Aceptar/Cancelar (Escape cancela). El reloj continúa durante el aviso previo; si vence, se cierra ese aviso y sigue la entrega automática. Solo el aviso de cerrar o recargar la pestaña usa el diálogo obligatorio del navegador.
+
+
+### Organizar los paneles en base5
+
+Enunciado, código, resultado, consola y cada pregunta tienen un pin en la cabecera. Al soltarlo, el panel se puede arrastrar por la cabecera y redimensionar desde la esquina inferior derecha. Al fijarlo vuelve a su lugar. Los controles Mover y Cambiar tamaño también admiten las flechas del teclado (10 píxeles, o 1 con Mayús).
+
+El tema (Apuntes de la unidad) se abre siempre flotante, permite seguir trabajando en el editor y puede permanecer abierto junto a otra herramienta. Todos los paneles respetan el espacio visible de la pantalla, incluso al cambiar su tamaño; el contenido que no cabe dispone de desplazamiento automático. La organización se conserva mientras la página siga abierta, también al cambiar de apartado, sin mover ni recargar el iframe de resultados al soltar o fijar el pin.

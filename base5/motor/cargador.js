@@ -151,7 +151,7 @@
     await script('/base/motor/entregas.js');
     if(sectionMode)await script('motor/examen-vista.js');
     await script('motor/portapapeles.js');
-    await script('motor/vista-modal.js');
+    await script('motor/paneles.js');
     await script('motor/borradores.js');
     await script('motor/comprobar-js.js');
     await script('motor/laboratorio.js');

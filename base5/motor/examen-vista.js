@@ -53,7 +53,7 @@ window.createSectionView=function(sections,hooks){
   else{
    hooks.stopPreview();
    for(const id of state.presentation.questions[s.id]){
-    const q=s.questions.find(q=>q.id===id),box=document.createElement('fieldset'),legend=document.createElement('legend');box.className='exam-question';
+    const q=s.questions.find(q=>q.id===id),box=document.createElement('fieldset'),legend=document.createElement('legend');box.className='exam-question';box.dataset.panelKey=s.id+':'+q.id;
     const heading=document.createElement('span');heading.className='question-label';heading.textContent=q.text;legend.append(heading);
     if(Number.isFinite(q.points)){const score=document.createElement('span');score.className='question-points';score.textContent=pointsText(q.points);legend.append(score);}
     box.append(legend);
