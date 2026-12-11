@@ -109,7 +109,7 @@ Abrir `http://localhost:8000/base4/?a=diw/01-01-tarjeta-de-presentacion`.
 
 ## Plazo para regresar y tamaño del resultado
 
-El pin de «Resultado» permite soltar la vista previa para moverla y redimensionarla sin bloquear el resto de la práctica. Vuelve a pulsarlo para fijarla en su lugar sin recargar el resultado. El CSS responde al ancho del propio resultado. Consulta «Organizar los paneles en base5» para el resto de paneles y herramientas.
+Los controles de ventana de «Resultado» permiten maximizar la vista previa, restaurar su tamaño o devolverla a su posición original con minimizar, sin recargar el resultado. El CSS responde al ancho del propio resultado. Consulta «Organizar los paneles en base5» para el resto de paneles y herramientas.
 
 Cada pérdida de foco, visibilidad o pantalla completa abre un margen de 3 segundos para regresar. Al agotarse, el mismo aviso muestra un campo de contraseña. El profesor introduce la clave diaria y pulsa Desbloquear para reanudar el intento en pantalla completa. El reloj de la actividad sigue en marcha durante el bloqueo y al finalizar su duración se entrega el trabajo.
 
@@ -208,12 +208,12 @@ Las confirmaciones de entrega manual, limpieza de caché y abandono se muestran 
 
 ### Organizar los paneles en base5
 
-Enunciado, código, resultado, consola y cada pregunta tienen un pin en la cabecera. Al soltarlo, el panel se puede arrastrar por la cabecera y redimensionar desde la esquina inferior derecha. Al fijarlo vuelve a su lugar. Los controles Mover y Cambiar tamaño también admiten las flechas del teclado (10 píxeles, o 1 con Mayús).
+En los apartados webdev, enunciado, código, resultado y consola tienen botones de ventana: minimizar (—) devuelve el panel a su sitio; maximizar (□) ocupa la ventana bajo la barra superior; restaurar recupera el tamaño anterior. Arrastra la cabecera para separar y mover un panel, y usa la esquina inferior derecha para redimensionarlo. La cabecera se vuelve gris claro al pasar el cursor y durante todo el arrastre. La cabecera y el control de tamaño admiten las flechas del teclado (10 píxeles, o 1 con Mayús) cuando el panel está flotante y no maximizado.
 
-El tema (Apuntes de la unidad) se abre siempre flotante, permite seguir trabajando en el editor y puede permanecer abierto junto a otra herramienta. Todos los paneles respetan el espacio visible de la pantalla, incluso al cambiar su tamaño; el contenido que no cabe dispone de desplazamiento automático. La organización se conserva mientras la página siga abierta, también al cambiar de apartado, sin mover ni recargar el iframe de resultados al soltar o fijar el pin.
+El tema (Apuntes de la unidad) se abre siempre flotante, permite seguir trabajando en el editor y puede permanecer abierto junto a otra herramienta. Todos los paneles respetan el espacio visible de la pantalla, incluso al cambiar su tamaño; el contenido que no cabe dispone de desplazamiento automático. La organización se conserva mientras la página siga abierta, también al cambiar de apartado, sin mover ni recargar el iframe de resultados al cambiar su disposición. Minimizar una herramienta la cierra y permite abrirla de nuevo desde su icono de la barra superior.
 
 ### Receptor compartido con base4
 
 Base5 utiliza la implementación existente de Apps Script sin modificarla. Consulta, inicio y entrega usan la URL de compatibilidad de base4; el informe conserva la URL real de base5 en `sourceUrl`. Los intentos se comparten por correo y actividad entre ambas interfaces. La actividad debe existir también en base4: su `config.json` es la autoridad para `entregas` y `restringirHorario`. La duración, pausa máxima, contenido y herramientas se siguen leyendo de base5. Las firmas y el cifrado se mantienen. El modo de entrega `archivo` conserva la URL real y su configuración local.
 
-Los controles para soltar el pin, arrastrar y redimensionar solo están disponibles en actividades o apartados de desarrollo web (`tipo: "webcode"`). En preguntas y tests los paneles y las herramientas, incluido el tema, permanecen fijos. Al pasar de un apartado web a uno de preguntas o test se fijan los paneles que estuvieran flotando. Se mantienen los límites de tamaño y las barras de desplazamiento.
+Los controles para maximizar, minimizar, arrastrar y redimensionar solo están disponibles en actividades o apartados de desarrollo web (`tipo: "webcode"`). En preguntas y tests los paneles y las herramientas, incluido el tema, permanecen fijos. Al pasar de un apartado web a uno de preguntas o test se fijan los paneles que estuvieran flotando. Se mantienen los límites de tamaño y las barras de desplazamiento.
