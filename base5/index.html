@@ -1,0 +1,228 @@
+<!doctype html>
+<!--
+Laboratorio base4. La actividad se selecciona con ?a=MODULO/ACTIVIDAD.
+Cada carpeta de actividad configura sus apartados y herramientas en config.json.
+Formatos y ejemplos: README-apartados.md. Antes de publicar: scripts/revision.mjs.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio</title>
+<link rel="stylesheet" href="/base/motor/estilos.css?v=20261201122004-base4">
+<link rel="stylesheet" href="motor/taller.css?v=20261201122004-base4">
+<link rel="stylesheet" href="motor/examen.css?v=20261201122004-base4">
+</head>
+<body>
+<div id="utility-actions">
+  <button id="file-delivery-open" type="button" class="secondary" hidden>Recuperar</button>
+  <input id="file-delivery-input" type="file" accept=".txt,.json,text/plain,application/json" hidden>
+  <select id="ui-language" aria-label="Idioma" title="Idioma">
+    <option value="es" lang="es">🇪🇸 Español</option>
+    <option value="en" lang="en">🇬🇧 English</option>
+  </select>
+</div>
+
+<header id="practice-toolbar" hidden>
+  <div class="toolbar-actions">
+    <span id="toolbar-attempts"></span>
+    <div id="toolbar-tools" role="group" aria-label="Herramientas / Tools"></div>
+    <button id="practice-reset" type="button" hidden disabled data-text="toolbarReset">Reiniciar</button>
+    <div class="toolbar-clock"><span data-text="elapsed"></span> <output id="clock" class="clock">00:00</output></div>
+    <details id="event-details"><summary id="toolbar-count">Incidencias</summary><ul id="guard-log"></ul></details>
+    <div class="toolbar-primary-actions">
+      <button id="practice-save" type="button" hidden disabled data-text="savePractice">Pausar</button>
+      <button id="practice-finish" type="button" disabled data-text="toolbarFinish">Entregar</button>
+    </div>
+  </div>
+  <p id="duration-warning" role="alert" hidden></p>
+  <p id="reportStatus" role="status"></p>
+  <p id="practice-file-status" role="status" hidden></p>
+</header>
+
+<noscript><p class="wrap note">Activa JavaScript para continuar.</p></noscript>
+
+<section id="guard-boot" class="wrap card" hidden>
+  <h2 id="guard-boot-title">Error</h2>
+  <p id="guard-boot-detail"></p>
+</section>
+
+<!-- Identificación: solo el correo del centro. Sin selección de idioma ni nombre. -->
+<section id="environment-loading" class="environment-loading" hidden aria-busy="true" aria-labelledby="environment-loading-message">
+  <p id="environment-loading-message" role="status">Cargando el entorno...</p>
+  <progress aria-label="Cargando el entorno..."></progress>
+</section>
+
+<section id="setup-stage" class="stages" hidden>
+  <h1 id="lab-title" class="lab-title">Laboratorio</h1>
+  <section id="guard-panel" class="card guard-panel" hidden inert>
+    <div class="setup-only">
+      <h2 data-text="identification"></h2>
+      <div id="guard-start-box">
+        <div class="identity">
+          <div>
+            <label for="student" class="visually-hidden"><span data-text="email"></span></label>
+            <input id="student" type="email" maxlength="254" required autocomplete="email" placeholder="nombre@g.educaand.es">
+          </div>
+          <div class="actions start-actions"><button id="guard-start" disabled type="button" aria-label="Empezar" title="Empezar"></button></div>
+        </div>
+        <p style="color: #b91c1c; font-weight: 700;"><span lang="es">Selecciona el idioma antes de empezar</span> / <span lang="en">Select the language before starting</span></p>
+        <p id="identity-error" class="error" role="status"></p>
+        <p id="attempt-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div id="active-status">
+      <div class="guard-state"><span id="guard-state"></span><span id="guard-count"></span></div>
+      <p id="guard-conditions"></p>
+    </div>
+    <p id="guard-action-status" role="status"></p>
+    <div id="guard-problem" hidden>
+      <p id="guard-problem-text"></p>
+      <button id="guard-retry" type="button"><span data-text="retrySave"></span></button>
+    </div>
+  </section>
+</section>
+
+<main id="cuaderno" class="taller" hidden inert>
+<form id="lab" novalidate autocomplete="off">
+  <nav id="section-nav" aria-label="Apartados / Sections" hidden></nav>
+  <h2 id="section-heading"></h2>
+  <p id="section-status" role="status"></p>
+
+  <!-- 1. Enunciado de la actividad (contenido/enunciado.html): tarjeta desplegable, abierta al inicio. -->
+  <details id="statement" class="enunciado" open>
+    <summary><span class="eyebrow" data-text="activity">Actividad</span></summary>
+    <div id="activity-text" class="enunciado-texto"></div>
+  </details>
+
+  <fieldset id="question-fields" disabled hidden aria-label="Respuestas / Answers"></fieldset>
+
+  <!-- 2. Dos paneles: editor a la izquierda y resultado a la derecha. -->
+  <div class="paneles">
+    <section class="panel" aria-labelledby="editor-title">
+      <header class="panel-cabecera">
+        <h2 id="editor-title" data-text="yourCode">Tu código</h2>
+        <div class="pestanas" role="tablist" aria-label="Lenguaje del editor">
+          <button type="button" role="tab" data-editor="html" aria-controls="html">HTML</button>
+          <button type="button" role="tab" data-editor="css" aria-controls="css">CSS</button>
+          <button type="button" role="tab" data-editor="js" aria-controls="js">JavaScript</button>
+          <button type="button" role="tab" data-editor="txt" aria-controls="txt" title="Notas: no afectan al resultado y se entregan como comentario">TXT</button>
+        </div>
+      </header>
+      <!-- Cerrado hasta identificarse y activar la pantalla completa. -->
+      <fieldset id="answer-fields" class="editores" disabled>
+        <div class="editor-actions">
+        <button id="editor-undo" type="button" class="editor-undo editor-icon" title="Deshacer (Ctrl+Z)" aria-label="Deshacer (Ctrl+Z)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12" transform="translate(0 -2)"/></svg></button>
+        <button id="editor-restore" type="button" class="restaurar editor-icon" title="Restaurar" aria-label="Restaurar" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+        </div>
+        <textarea id="html" class="editor" role="tabpanel" aria-label="Código HTML" maxlength="10000" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        <textarea id="css" class="editor" role="tabpanel" aria-label="Código CSS" maxlength="10000" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" hidden></textarea>
+        <textarea id="js" class="editor" role="tabpanel" aria-label="Código JavaScript" maxlength="10000" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" hidden></textarea>
+        <textarea id="txt" class="editor notas" role="tabpanel" aria-label="Notas en texto" maxlength="9900" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Notas para el profesor (opcional). No afectan al resultado." hidden></textarea>
+      </fieldset>
+      <p class="panel-pie"><span id="editor-count"></span><span id="saveStatus" class="guardado" role="status"></span></p>
+    </section>
+
+    <section class="panel" aria-labelledby="preview-title">
+      <header class="panel-cabecera">
+        <h2 id="preview-title" data-text="result">Resultado</h2>
+        <span id="preview-status" class="panel-estado" role="status"></span>
+        <button id="preview-refresh" type="button" data-text="refresh" class="secondary" title="Vuelve a cargar solo el resultado, sin tocar el código, el reloj ni el resto de la página">↻ Actualizar</button>
+        <button id="preview-run" type="button" data-text="run">▶ Ejecutar</button>
+      </header>
+      <div class="preview-resizer">
+      <iframe id="preview" tabindex="-1" class="vista" title="Resultado de tu código" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
+      </div>
+      <details id="console-box" class="consola" open>
+        <summary><span data-text="console">Consola</span> <span id="console-count"></span></summary>
+        <ol id="preview-console" aria-live="polite"></ol>
+      </details>
+    </section>
+  </div>
+
+  <div hidden><button id="guard-finish" type="button" disabled></button></div>
+</form>
+</main>
+
+<section id="delivery-stage" class="card" data-state="idle" aria-busy="false" hidden>
+  <h2 data-text="deliveryTitle"></h2>
+  <progress id="delivery-progress" max="1" value="0" aria-label="Progreso de entrega" hidden></progress>
+  <p id="delivery-status" role="status"></p>
+  <div id="revision-delivery" hidden>
+    <p>Has agotado los intentos disponibles. Indica el motivo para solicitar al profesor la revisión de la nota anterior.</p>
+    <label for="revision-delivery-reason">Motivo de la revisión</label>
+    <textarea id="revision-delivery-reason" maxlength="2000" rows="1"></textarea>
+    <p id="revision-delivery-error" class="error" role="status">Debes indicar el motivo de la entrega</p>
+  </div>
+  <div id="delivery-actions" class="delivery-actions">
+  <button id="revision-delivery-send" type="button" hidden disabled>Entregar</button>
+  <button id="delivery-retry" type="button"><span data-text="copyOpen"></span></button>
+  <button id="delivery-abandon" class="secondary" type="button" hidden>Cerrar sin entregar</button>
+  <button id="delivery-back" class="secondary" type="button" hidden><span data-text="backStart"></span></button>
+  </div>
+  <p id="delivery-note" class="note" role="status" hidden></p>
+</section>
+
+<div id="recovery" class="wrap" hidden>
+  <p id="recovery-message"></p>
+  <div class="delivery-actions">
+  <button id="recover-delivery" type="button"><span data-text="recover"></span></button>
+  </div>
+</div>
+
+<textarea id="report" hidden disabled></textarea>
+<button id="download" hidden disabled></button>
+<button id="reset" hidden disabled></button>
+
+<dialog id="guard-warning" class="guard-dialog" aria-labelledby="guard-warning-title" aria-describedby="guard-warning-text">
+  <h2 id="guard-warning-title"></h2>
+  <p id="guard-warning-text"></p>
+  <p id="guard-warning-count"></p>
+  <label id="guard-password-box" hidden><span id="guard-password-label">Contraseña de desbloqueo</span>
+    <input id="guard-password" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  </label>
+  <p id="guard-warning-error" role="status"></p>
+  <button id="guard-continue" type="button"></button>
+</dialog>
+
+<dialog id="guard-confirm" class="guard-dialog" aria-labelledby="guard-confirm-title" aria-describedby="guard-confirm-text">
+  <h2 id="guard-confirm-title"></h2>
+  <p id="guard-confirm-text"></p>
+  <div id="revision-fields" hidden>
+    <p>Has agotado los intentos disponibles. Esta entrega no actualizará la nota anterior. Debes explicar al profesor por qué solicitas su revisión.</p>
+    <label for="revision-reason">Motivo de la revisión</label>
+    <textarea id="revision-reason" maxlength="2000" rows="3" aria-describedby="revision-error"></textarea>
+    <p id="revision-error" class="error" role="status"></p>
+  </div>
+  <div class="actions">
+    <button id="guard-confirm-cancel" class="secondary" type="button" autofocus><span data-text="cancel"></span></button>
+    <button id="guard-confirm-ok" type="button"><span data-text="confirm"></span></button>
+  </div>
+</dialog>
+
+<dialog id="action-confirm" class="guard-dialog" aria-labelledby="action-confirm-title" aria-describedby="action-confirm-message">
+  <h2 id="action-confirm-title">Confirmar acción</h2>
+  <p id="action-confirm-message"></p>
+  <p id="action-confirm-warning" class="delivery-incomplete" role="alert" hidden></p>
+  <div class="actions">
+    <button id="action-confirm-cancel" class="secondary" type="button" autofocus>Cancelar</button>
+    <button id="action-confirm-accept" type="button">Aceptar</button>
+  </div>
+</dialog>
+
+<footer class="lab-version">Última revisión del HTML: <time datetime="2026-12-01T12:20:04.662Z">1/12/26, 13:20</time> · Europe/Madrid</footer>
+
+<script src="motor/enlaces.js?v=20261201122004-base4" defer></script>
+<script src="motor/entrega-archivo.js?v=20261201122004-base4"></script>
+<script src="motor/rutas-actividades.js?v=20261201122004-base4" defer></script>
+<script src="motor/cargador.js?v=20261210-duracion-vigente" defer></script>
+<dialog id="file-delivery-dialog" class="guard-dialog" aria-labelledby="file-delivery-title">
+ <h2 id="file-delivery-title">Recuperar práctica desde archivo</h2>
+ <p id="file-delivery-status" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
+ <div class="actions"><button id="file-delivery-close" type="button" class="secondary">Cerrar</button><button id="file-delivery-send" type="button" disabled>Recuperar y continuar</button></div>
+</dialog>
+</body>
+</html>
+
+
+

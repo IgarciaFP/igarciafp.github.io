@@ -1,0 +1,22 @@
+{
+  "format": "base4-solution-v1",
+  "activity": {
+    "module": "diw",
+    "id": "02-04-checkpoint-espacio-margenes-visibilidad",
+    "version": "1"
+  },
+  "revision": "modelo-2026-12-02-v1",
+  "createdAt": "2026-12-02T17:58:25.898625+00:00",
+  "sections": [
+    {
+      "id": "principal",
+      "type": "webcode",
+      "explanation": "Con content-box, width:240px más 20px de padding y 4px de borde da 264px; con border-box da 240px y el contenido 216px. El contenedor tiene 400px interiores. Display none no reserva espacio ni admite foco/clic; visibility hidden conserva espacio pero no foco/clic; opacity 0 conserva espacio y admite foco/clic. Los tres siguen en el DOM. Probar cada declaración de #b por separado.",
+      "code": {
+        "html": "<!doctype html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n  <title>Espacio, márgenes y visibilidad</title>\n</head>\n<body>\n<h2>1. Espacio libre y márgenes automáticos</h2>\n<div class=\"contenedor\">\n  <p class=\"tarjeta\">Pan del día · Hogaza de centeno</p>\n</div>\n<h2>2. Visibilidad e interacción</h2>\n<div class=\"prueba\">\n  <button type=\"button\" id=\"a\">A</button>\n  <button type=\"button\" id=\"b\">B</button>\n  <button type=\"button\" id=\"c\">C</button>\n</div>\n<p id=\"foco\">Foco: ninguno</p>\n<p id=\"resultado\" role=\"status\">Sin activaciones</p>\n</body>\n</html>\n",
+        "css": ".contenedor { background: #cceeff; }\n.tarjeta { background: #fff; color: #172b42; }\n\n.prueba button { width: 80px; height: 44px; margin: 8px; }\n  #b { display: none; } /* Cambia solo esta declaración. */\n\n\n.contenedor{width:400px;box-sizing:content-box}.tarjeta{width:240px;padding:10px;border:2px solid;box-sizing:border-box;margin-inline:auto}#b{opacity:0}\n/* Las referencias y pruebas se explican en el apartado del modelo. */\n",
+        "js": "let total = 0;\n  document.querySelectorAll('.prueba button').forEach(boton => {\n    boton.addEventListener('focus', () => {\n      document.querySelector('#foco').textContent = 'Foco: ' + boton.id;\n    });\n    boton.addEventListener('click', () => {\n      total++;\n      document.querySelector('#resultado').textContent =\n        'Activaciones: ' + total + '. Último botón: ' + boton.id;\n    });\n  });\n\n"
+      }
+    }
+  ]
+}

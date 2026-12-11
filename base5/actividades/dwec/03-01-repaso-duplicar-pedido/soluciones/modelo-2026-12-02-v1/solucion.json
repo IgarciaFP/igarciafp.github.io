@@ -1,0 +1,22 @@
+{
+  "format": "base4-solution-v1",
+  "activity": {
+    "module": "dwec",
+    "id": "03-01-repaso-duplicar-pedido",
+    "version": "1"
+  },
+  "revision": "modelo-2026-12-02-v1",
+  "createdAt": "2026-12-02T17:58:25.898625+00:00",
+  "sections": [
+    {
+      "id": "principal",
+      "type": "webcode",
+      "explanation": "Se devuelve un objeto nuevo sin modificar el original. structuredClone copia también cliente, array y líneas.",
+      "code": {
+        "html": "<!doctype html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Duplicar un pedido</title>\n</head>\n<body>\n  <h1>Duplicar un pedido</h1>\n  <p id=\"resumen\" role=\"status\">Pulsa «Ejecutar» para comprobar tu función.</p>\n  <ul id=\"resultados\"></ul>\n</body>\n</html>\n",
+        "css": "body {\n  max-width: 36rem;\n  margin: 2rem auto;\n  padding: 0 1rem;\n  font-family: system-ui, sans-serif;\n  line-height: 1.5;\n}\n\n#resultados {\n  padding-left: 0;\n  list-style: none;\n}\n\n#resultados li {\n  margin: 6px 0;\n  padding: 6px 10px;\n  border-radius: 6px;\n}\n\n.ok {\n  background: #dcfce7;\n  color: #14532d;\n}\n\n.fallo {\n  background: #fee2e2;\n  color: #7f1d1d;\n}\n\n\n/* Las referencias y pruebas se explican en el apartado del modelo. */\n",
+        "js": "\"use strict\";\n\n// Puedes utilizar este pedido para hacer tus propias pruebas.\nconst pedido = {\n  id: 7,\n  cliente: { nombre: \"Lucía\" },\n  lineas: [{ producto: \"Ratón\", unidades: 1 }]\n};\n\nfunction duplicarPedido(pedido, nuevoId) {\n  const copia=structuredClone(pedido); copia.id=nuevoId; return copia;\n}\n\n// ------------------------------------------------------------------\n// Pruebas automáticas: no modifiques el código a partir de aquí.\n// ------------------------------------------------------------------\nconst resultados = document.querySelector(\"#resultados\");\nconst resumen = document.querySelector(\"#resumen\");\nlet superadas = 0;\nlet total = 0;\n\nfunction comprobar(descripcion, prueba) {\n  let correcta = false;\n  let detalle = \"\";\n\n  try {\n    correcta = prueba() === true;\n  } catch (error) {\n    detalle = ` (error: ${error.message})`;\n  }\n\n  total++;\n  if (correcta) {\n    superadas++;\n  }\n\n  const elemento = document.createElement(\"li\");\n  elemento.className = correcta ? \"ok\" : \"fallo\";\n  elemento.textContent = `${correcta ? \"✔\" : \"✘\"} ${descripcion}${detalle}`;\n  resultados.append(elemento);\n  resumen.textContent = `${superadas} de ${total} pruebas superadas.`;\n}\n\nconst crearPedido = () => ({\n  id: 7,\n  cliente: { nombre: \"Lucía\" },\n  lineas: [{ producto: \"Ratón\", unidades: 1 }]\n});\n\ncomprobar(\"Devuelve un objeto distinto del original\", () => {\n  const original = crearPedido();\n  const copia = duplicarPedido(original, 8);\n  return typeof copia === \"object\" && copia !== null && copia !== original;\n});\n\ncomprobar(\"La copia tiene el nuevo identificador\", () => {\n  return duplicarPedido(crearPedido(), 8).id === 8;\n});\n\ncomprobar(\"La copia conserva el cliente y las líneas\", () => {\n  const copia = duplicarPedido(crearPedido(), 8);\n  return copia.cliente.nombre === \"Lucía\" &&\n    copia.lineas.length === 1 &&\n    copia.lineas[0].producto === \"Ratón\" &&\n    copia.lineas[0].unidades === 1;\n});\n\ncomprobar(\"El original conserva su identificador\", () => {\n  const original = crearPedido();\n  const copia = duplicarPedido(original, 8);\n  return copia?.id === 8 && original.id === 7;\n});\n\ncomprobar(\"Cambiar el cliente de la copia no afecta al original\", () => {\n  const original = crearPedido();\n  const copia = duplicarPedido(original, 8);\n  copia.cliente.nombre = \"Eva\";\n  return original.cliente.nombre === \"Lucía\";\n});\n\ncomprobar(\"Cambiar las unidades de la copia no afecta al original\", () => {\n  const original = crearPedido();\n  const copia = duplicarPedido(original, 8);\n  copia.lineas[0].unidades = 5;\n  return original.lineas[0].unidades === 1;\n});\n\ncomprobar(\"Añadir una línea a la copia no afecta al original\", () => {\n  const original = crearPedido();\n  const copia = duplicarPedido(original, 8);\n  copia.lineas.push({ producto: \"Teclado\", unidades: 1 });\n  return original.lineas.length === 1;\n});\n"
+      }
+    }
+  ]
+}

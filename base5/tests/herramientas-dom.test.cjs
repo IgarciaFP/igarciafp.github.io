@@ -1,0 +1,51 @@
+const {JSDOM}=require('jsdom'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+async function main(){
+ const dom=new JSDOM('<div id="toolbar-tools"></div>',{runScripts:'outside-only',url:'https://example.com/base4/'}),w=dom.window,d=w.document;
+ w.TextEncoder=TextEncoder;w.AbortSignal=AbortSignal;w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
+ const requests=[];w.fetch=async url=>{requests.push(String(url));return String(url).includes('mymemory')?{ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:'Hello'}})}:{ok:true,text:async()=>'<main><h1>Unidad 1</h1><p onclick="bad()">Apuntes</p><script>bad()</script><img src="img/diagrama.svg"><a href="javascript:bad()">Enlace</a></main>'};};
+ w.eval(fs.readFileSync(path.join(__dirname,'../motor/herramientas.js'),'utf8'));
+ const config=w.LabTools.settings({},'diw','01-01-ejemplo'),tools=w.LabTools.init(config);
+ assert.equal(d.querySelector('[data-tool=rubrica]'),null);
+ const open=key=>{tools.close();d.querySelector('[data-tool='+key+']').click();return d.getElementById('tool-content');};
+ let panel=open('colorPicker'),hex=panel.querySelector('.color-value');hex.value='#FF0000';hex.dispatchEvent(new w.Event('input'));assert.equal(panel.querySelector('.color-swatch').style.backgroundColor,'rgb(255, 0, 0)');
+ const format=panel.querySelector('.color-format');format.value='rgb';format.dispatchEvent(new w.Event('change'));assert.equal(hex.value,'rgb(255, 0, 0)');
+ format.value='hsl';format.dispatchEvent(new w.Event('change'));assert.equal(hex.value,'hsl(0, 100%, 50%)');
+ hex.value='hsl(120, 100%, 50%)';hex.dispatchEvent(new w.Event('input'));assert.equal(panel.querySelector('.color-swatch').style.backgroundColor,'rgb(0, 255, 0)');
+ format.value='hex';format.dispatchEvent(new w.Event('change'));assert.equal(hex.value,'#00FF00');
+ hex.value='#invalid';hex.dispatchEvent(new w.Event('input'));assert.equal(hex.getAttribute('aria-invalid'),'true');
+
+ panel=open('binarioDecimal');let fields=panel.querySelectorAll('input');fields[0].value='1010';fields[0].dispatchEvent(new w.Event('input'));assert.equal(fields[1].value,'10');fields[1].value='15';fields[1].dispatchEvent(new w.Event('input'));assert.equal(fields[0].value,'1111');
+ panel=open('traductor');panel.querySelector('textarea').value='Hola';panel.querySelector('button').click();await new Promise(r=>setTimeout(r,10));assert.equal(panel.querySelector('[role=status]').textContent,'Hello');assert.equal(new URL(requests[0]).searchParams.get('q'),'Hola');assert.equal(new URL(requests[0]).searchParams.size,2);
+ panel=open('apuntes');await new Promise(r=>setTimeout(r,10));const frame=panel.querySelector('iframe');
+ assert.ok(frame.srcdoc.includes('<base href="https://example.com/ciclos/diw/u01_es.html">')); assert.equal(frame.hidden,false);
+ assert.equal(frame.getAttribute('sandbox'),'allow-scripts');assert.ok(frame.srcdoc.includes('base4CloseNotes')); 
+ frame.dispatchEvent(new w.Event('load'));assert.equal(panel.querySelector('[role=status]').textContent,'');
+
+ const toolDialog=d.getElementById('tool-dialog');
+ const token=/base4CloseNotes:"([a-f0-9]+)"/.exec(frame.srcdoc)[1];
+ w.dispatchEvent(new w.MessageEvent('message',{source:w,data:{base4CloseNotes:token}}));assert.equal(toolDialog.open,true,'Solo se acepta el iframe de apuntes');
+ w.dispatchEvent(new w.MessageEvent('message',{source:frame.contentWindow,data:{base4CloseNotes:token}}));assert.equal(toolDialog.open,false);
+ open('apuntes');
+ const cancel=new w.Event('cancel',{cancelable:true});toolDialog.dispatchEvent(cancel);
+ assert.equal(cancel.defaultPrevented,true);assert.equal(toolDialog.open,false);
+ open('calculadora');toolDialog.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert.equal(toolDialog.open,false);
+ Object.defineProperty(d,'fullscreenElement',{configurable:true,value:d.documentElement});
+ open('apuntes');assert.equal(toolDialog.open,true);
+ Object.defineProperty(d,'fullscreenElement',{configurable:true,value:null});
+ d.dispatchEvent(new w.Event('fullscreenchange'));assert.equal(toolDialog.open,false,'No queda detrás del aviso al salir de pantalla completa');
+ open('calculadora');assert.equal(toolDialog.open,true,'Se puede volver a abrir');
+ tools.close();d.getElementById('tool-dialog').remove();d.getElementById('toolbar-tools').replaceChildren();
+ const rubric=JSON.parse(fs.readFileSync(path.join(__dirname,'../actividades/dwec/02-02-mover-cuadrado-con-teclado/rubrica.json'),'utf8'));
+ rubric.criterios[0].niveles[0].descripcion='<img src=x onerror=bad()> Texto seguro';
+ const rubricTools=w.LabTools.init(w.LabTools.settings({},'dwec','02-02',rubric));
+ d.querySelector('[data-tool=rubrica]').click();assert.equal(d.getElementById('tool-dialog').open,true);
+ assert.ok(d.getElementById('tool-content').textContent.includes('Total: 10'));
+ assert.equal(d.querySelectorAll('#tool-content h4').length,5);
+ assert.equal(d.querySelector('#tool-content img'),null);
+ assert.ok(d.getElementById('tool-content').textContent.includes('<img'));
+ rubricTools.close();d.getElementById('tool-dialog').remove();d.getElementById('toolbar-tools').replaceChildren();
+ w.LabTools.init(w.LabTools.settings({herramientas:{rubrica:false}},'dwec','02-02',rubric));
+ assert.equal(d.querySelector('[data-tool=rubrica]'),null);
+ dom.window.close();console.log('OK: tools, safe notes, optional rubric, scores and safe text rendering.');
+}
+main().catch(e=>{console.error(e);process.exit(1);});

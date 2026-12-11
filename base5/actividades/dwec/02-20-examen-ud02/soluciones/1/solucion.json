@@ -1,0 +1,104 @@
+{
+  "format": "base4-solution-v1",
+  "activity": {
+    "module": "dwec",
+    "id": "02-20-examen-ud02",
+    "version": "1"
+  },
+  "revision": "modelo-datos-exactos-20261210-v1",
+  "createdAt": "2026-12-10T17:52:39.620Z",
+  "sections": [
+    {
+      "id": "a-programacion",
+      "type": "webcode",
+      "explanation": "Intercepta el envío del formulario con preventDefault(), limpia y convierte los valores con trim() y Number(), valida vacíos, finitud, precio > 0 y descuento entre 0 y 100, alterna las clases correcto/error en #resultado, muestra precio final y ahorro con toFixed(2) y limpia campos, texto y clases al pulsar #limpiar.",
+      "code": {
+        "html": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Calculadora de descuento</title>\n</head>\n<body>\n  <main class=\"tarjeta\">\n    <h1>Calculadora de descuento</h1>\n    <form id=\"formulario\" novalidate>\n      <div class=\"campo\">\n        <label for=\"precio\">Precio original (€)</label>\n        <input type=\"text\" inputmode=\"decimal\" id=\"precio\" name=\"precio\" autocomplete=\"off\">\n      </div>\n      <div class=\"campo\">\n        <label for=\"descuento\">Descuento (%)</label>\n        <input type=\"text\" inputmode=\"decimal\" id=\"descuento\" name=\"descuento\" autocomplete=\"off\">\n      </div>\n      <div class=\"acciones\">\n        <button type=\"submit\">Calcular</button>\n        <button type=\"button\" id=\"limpiar\">Limpiar</button>\n      </div>\n    </form>\n    <p id=\"resultado\" aria-live=\"polite\"></p>\n  </main>\n</body>\n</html>\n",
+        "css": "body {\n  font-family: system-ui, sans-serif;\n  margin: 0;\n  padding: 1.5rem;\n  background: #f6f8fa;\n  color: #1f2328;\n}\n\n.tarjeta {\n  max-width: 26rem;\n  margin: 0 auto;\n  padding: 1.25rem;\n  background: #ffffff;\n  border: 1px solid #d0d7de;\n  border-radius: 0.5rem;\n}\n\nh1 {\n  margin-top: 0;\n  font-size: 1.25rem;\n}\n\n.campo {\n  margin-bottom: 0.9rem;\n}\n\nlabel {\n  display: block;\n  margin-bottom: 0.25rem;\n  font-weight: 600;\n}\n\ninput {\n  width: 100%;\n  box-sizing: border-box;\n  padding: 0.45rem 0.6rem;\n  border: 1px solid #8c959f;\n  border-radius: 0.35rem;\n  font-size: 1rem;\n}\n\n.acciones {\n  display: flex;\n  gap: 0.5rem;\n}\n\nbutton {\n  padding: 0.5rem 0.9rem;\n  border: 1px solid #1f2328;\n  border-radius: 0.35rem;\n  background: #1f2328;\n  color: #ffffff;\n  cursor: pointer;\n}\n\nbutton[type=\"button\"] {\n  background: #ffffff;\n  color: #1f2328;\n}\n\n#resultado {\n  min-height: 1.5rem;\n  margin-top: 1rem;\n  padding: 0.5rem 0.75rem;\n  border-radius: 0.35rem;\n  font-weight: 600;\n}\n\n#resultado.correcto {\n  background: #dafbe1;\n  color: #116329;\n  border: 1px solid #4ac26b;\n}\n\n#resultado.error {\n  background: #ffebe9;\n  color: #cf222e;\n  border: 1px solid #ff8182;\n}\n",
+        "js": "\"use strict\";\n\nconst formulario = document.querySelector(\"#formulario\");\nconst campoPrecio = document.querySelector(\"#precio\");\nconst campoDescuento = document.querySelector(\"#descuento\");\nconst botonLimpiar = document.querySelector(\"#limpiar\");\nconst resultado = document.querySelector(\"#resultado\");\n\nfunction mostrarEstado(mensaje, clase) {\n  resultado.classList.remove(\"correcto\", \"error\");\n  if (clase) {\n    resultado.classList.add(clase);\n  }\n  resultado.textContent = mensaje;\n}\n\nformulario.addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n\n  const textoPrecio = campoPrecio.value.trim();\n  const textoDescuento = campoDescuento.value.trim();\n  const precio = Number(textoPrecio);\n  const descuento = Number(textoDescuento);\n\n  const precioValido = textoPrecio !== \"\" && Number.isFinite(precio) && precio > 0;\n  const descuentoValido = textoDescuento !== \"\" && Number.isFinite(descuento) && descuento >= 0 && descuento <= 100;\n\n  if (!precioValido || !descuentoValido) {\n    mostrarEstado(\"Revisa el precio y el descuento.\", \"error\");\n    return;\n  }\n\n  const ahorro = (precio * descuento) / 100;\n  const precioFinal = precio - ahorro;\n  mostrarEstado(\n    `Precio final: ${precioFinal.toFixed(2)} € (ahorro: ${ahorro.toFixed(2)} €)`,\n    \"correcto\"\n  );\n});\n\nbotonLimpiar.addEventListener(\"click\", () => {\n  campoPrecio.value = \"\";\n  campoDescuento.value = \"\";\n  mostrarEstado(\"\", \"\");\n});\n"
+      }
+    },
+    {
+      "id": "b-test",
+      "type": "test",
+      "questions": [
+        {
+          "id": "t1",
+          "correctOption": 1,
+          "answer": "\"object\"",
+          "explanation": "Por una particularidad histórica del lenguaje, typeof null devuelve \"object\"."
+        },
+        {
+          "id": "t2",
+          "correctOption": 0,
+          "answer": "=== compara valor y tipo sin conversión automática; == intenta convertir tipos.",
+          "explanation": "La igualdad estricta (===) compara valor y tipo sin coerción; == intenta convertir los tipos antes de comparar."
+        },
+        {
+          "id": "t3",
+          "correctOption": 2,
+          "answer": "0",
+          "explanation": "El operador ?? solo usa el operando derecho cuando el izquierdo es null o undefined; 0 no es nulo, por lo que devuelve 0."
+        },
+        {
+          "id": "t4",
+          "correctOption": 3,
+          "answer": "Añade \"Eva\" al array sin error porque const impide reasignar la variable, no mutar el array.",
+          "explanation": "const impide reasignar el identificador lista a otro valor, pero permite mutar el contenido del array con push."
+        },
+        {
+          "id": "t5",
+          "correctOption": 1,
+          "answer": "Se produce un ReferenceError porque let tiene ámbito de bloque.",
+          "explanation": "Las variables declaradas con let tienen ámbito de bloque; acceder a ellas fuera lanza un ReferenceError."
+        },
+        {
+          "id": "t6",
+          "correctOption": 2,
+          "answer": "Lanza un ReferenceError en lugar de crear una variable global implícita.",
+          "explanation": "En modo estricto (\"use strict\"), asignar a una variable no declarada lanza ReferenceError en vez de crear una global implícita."
+        },
+        {
+          "id": "t7",
+          "correctOption": 0,
+          "answer": "0 y NaN",
+          "explanation": "Number(\"\") se convierte en 0 y Number(\"12px\") falla la conversión devolviendo NaN."
+        },
+        {
+          "id": "t8",
+          "correctOption": 3,
+          "answer": "Un array con todos los argumentos recibidos al invocar la función.",
+          "explanation": "El parámetro rest (...numeros) agrupa todos los argumentos recibidos en un array."
+        },
+        {
+          "id": "t9",
+          "correctOption": 0,
+          "answer": "Para recorrer directamente cada elemento encontrado en la colección.",
+          "explanation": "for...of recorre directamente cada elemento de la NodeList devuelta por document.querySelectorAll(...)."
+        },
+        {
+          "id": "t10",
+          "correctOption": 3,
+          "answer": "do...while ejecuta el cuerpo al menos una vez antes de evaluar la condición.",
+          "explanation": "do...while ejecuta primero el cuerpo del bucle y evalúa la condición al final, garantizando al menos una ejecución."
+        }
+      ]
+    },
+    {
+      "id": "c-analisis",
+      "type": "qa",
+      "questions": [
+        {
+          "id": "a1",
+          "answer": "9\n0-alto",
+          "explanation": "El bucle suma los impares del 1 al 5 (1 + 3 + 5 = 9) porque continue salta los pares. 0 ?? 10 devuelve 0 (0 no es null ni undefined) y 9 > 8 evalúa a \"alto\", mostrando 0-alto. Dos datos independientes: 9 (0,5) y 0-alto (0,5)."
+        },
+        {
+          "id": "a2",
+          "answer": "Errores:\n1) const suma = 0; no se puede reasignar con suma += numero (lanza TypeError); debe declararse con let suma = 0;.\n2) numero !== NaN siempre es true porque NaN no es igual ni a sí mismo; debe comprobarse con Number.isFinite(numero) (o !Number.isNaN(numero)).\n\nCódigo corregido:\nfunction sumarValidos(valores) {\n  let suma = 0;\n  for (const item of valores) {\n    const numero = Number(item);\n    if (Number.isFinite(numero)) {\n      suma += numero;\n    }\n  }\n  return suma;\n}",
+          "explanation": "Dos errores independientes (0,5 puntos cada uno: 0,25 explicación + 0,25 corrección): declarar suma con let en lugar de const, y sustituir numero !== NaN por Number.isFinite(numero) (o !Number.isNaN(numero))."
+        }
+      ]
+    }
+  ]
+}

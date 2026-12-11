@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),T=require('../motor/herramientas.js');
+const defaults=T.settings({},'diw','02-01-prueba');assert.ok(Object.values(defaults.enabled).every(Boolean));assert.equal(defaults.notes,'/ciclos/diw/u02_es.html');
+assert.equal(defaults.rubric,null);
+const rubric=require('../actividades/dwec/02-02-mover-cuadrado-con-teclado/rubrica.json');
+const withRubric=T.settings({},'dwec','02-02-mover-cuadrado-con-teclado',rubric);
+assert.equal(withRubric.rubric.total,10);assert.deepEqual(withRubric.rubric.criterios.map(c=>c.puntos),[1,3,3,2,1]);
+assert.equal(T.settings({herramientas:{rubrica:false}},'dwec','02-02',rubric).enabled.rubrica,false);
+assert.throws(()=>T.rubric({titulo:'Mal',criterios:[{titulo:'Error',puntos:1,niveles:[{puntos:2,descripcion:'Fuera de rango'}]}]}));
+const custom=T.settings({herramientas:{traductor:false,apuntes:false},unidad:3},'ssii','01-01-prueba');assert.equal(custom.enabled.traductor,false);assert.equal(custom.enabled.calculadora,true);assert.equal(custom.notes,'/ciclos/ssii/u03_es.html');
+assert.throws(()=>T.settings({herramientas:{traductor:'no'}},'diw','x'));
+assert.throws(()=>T.settings({herramientas:{desconocida:true}},'diw','x'));
+assert.equal(T.convert('1010',2,10),'10');assert.equal(T.convert('255',10,16),'FF');assert.equal(T.convert('ff',16,10),'255');assert.equal(T.convert('0',10,2),'0');
+const huge='123456789012345678901234567890';assert.equal(T.convert(T.convert(huge,10,2),2,10),huge);
+assert.throws(()=>T.convert('102',2,10));assert.throws(()=>T.convert('-1',10,16));assert.throws(()=>T.convert('1.2',10,2));
+assert.equal(T.calculate('(12 + 8) / 4'),'5');assert.equal(T.calculate('-2 * (3 + 4)'),'-14');assert.equal(T.calculate('0.1+0.2'),'0.3');assert.equal(T.calculate('7%4'),'3');
+assert.throws(()=>T.calculate('1/0'));assert.throws(()=>T.calculate('alert(1)'));assert.throws(()=>T.calculate('2+'));assert.throws(()=>T.calculate('(2+3'));
+for(const [expression,result] of [['2^8-2','254'],['2**8','256'],['2^3^2','512'],['-2^2','-4'],['(-2)^2','4'],['2^-3','0.125'],['4^0.5','2'],['3*2^4','48'],['2^0','1']])assert.equal(T.calculate(expression),result,expression);
+for(const expression of ['2^','2***3','0^-1','(-2)^0.5','10^1000'])assert.throws(()=>T.calculate(expression),undefined,expression);
+console.log('OK: tools, conversions and calculator precedence, powers and invalid results.');
+
+assert.equal(defaults.enabled.atajosTeclado,true);
+assert.equal(T.settings({herramientas:{atajosTeclado:false}},'dwec','02-02').enabled.atajosTeclado,false);
