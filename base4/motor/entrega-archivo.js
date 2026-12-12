@@ -29,7 +29,9 @@ root.LabFileDelivery={init({config,decode,validEmail,recover,hasDraft=()=>false,
    if(current&&current!==email.toLowerCase())throw Error(text('El correo del archivo no coincide con el correo introducido.','The email in the file does not match the email entered.'));
    if(!/^[a-f0-9]{32}$/.test(data.attempt?.id||'')||!/^[a-f0-9]{64}$/.test(data.attempt?.token||''))throw Error(text('El archivo no contiene la identificación completa del intento.','The file does not contain the full attempt identity.'));
    if(!Number.isFinite(data.elapsed)||data.elapsed<0||!Number.isFinite(data.durationMs)||data.durationMs<=0)throw Error(text('El archivo no contiene un tiempo válido.','The file does not contain valid timing data.'));
-   const remaining=Math.max(0,Math.min(data.durationMs,config.durationMs)-data.elapsed);
+   // La duración actual del profesor prevalece sobre la guardada en el archivo.
+   data.durationMs=config.durationMs;
+   const remaining=Math.max(0,data.durationMs-data.elapsed);
    if(!remaining)throw Error(text('Esta práctica ya ha agotado su tiempo de actividad.','This practice has no working time remaining.'));
    // El tiempo fuera de la práctica no se descuenta al recuperar el archivo.
    data.started=null;
@@ -48,7 +50,8 @@ root.LabFileDelivery={init({config,decode,validEmail,recover,hasDraft=()=>false,
   busy=true;resume.disabled=true;dialog.close();
   try{
    // Invocar desde el clic mantiene la activación necesaria para pantalla completa.
-   if(!await recover(documentText))throw Error(text('No se pudo continuar en pantalla completa. Pulsa Recuperar y continuar para reintentarlo.','Could not continue in full screen. Click Recover and continue to try again.'));
+   const result=await recover(documentText);
+   if(result!==true&&result!=='password-required')throw Error(text('No se pudo continuar en pantalla completa. Pulsa Recuperar y continuar para reintentarlo.','Could not continue in full screen. Click Recover and continue to try again.'));
    documentText=null;
   }catch(error){dialog.dataset.state='error';status.textContent=error.message;if(!dialog.open)dialog.showModal();}
   finally{busy=false;resume.disabled=!documentText;refresh();}
@@ -56,4 +59,3 @@ root.LabFileDelivery={init({config,decode,validEmail,recover,hasDraft=()=>false,
  return {refresh};
 }};
 })(window);
-

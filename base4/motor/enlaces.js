@@ -33,7 +33,11 @@
     if (!['https:', 'http:'].includes(url.protocol)) return;
     dialog.querySelector('h2').textContent = link.textContent.trim() || url.hostname;
     frame.src = url.href;
-    if (!dialog.open) {openedFullscreen=document.fullscreenElement;dialog.showModal();}
+    if (!dialog.open) {
+      openedFullscreen=document.fullscreenElement;
+      const panel=window.LabPanels?.register(dialog,{header:dialog.querySelector('header'),label:()=>dialog.querySelector('h2').textContent});
+      if(panel){dialog.show();panel.open();}else dialog.showModal();
+    }
   }
   notebook.addEventListener('click', openLink, true);
   notebook.addEventListener('auxclick', openLink, true);

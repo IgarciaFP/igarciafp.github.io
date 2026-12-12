@@ -46,6 +46,7 @@ window.createSectionView=function(sections,hooks){
  }
  function render(){
   const s=active();state=model.sanitize(sections,state);
+  window.LabPanels?.setEnabled(s.type==='webcode');
   $('activity-text').innerHTML=s.statement;$('section-heading').textContent=s.title+(Number.isFinite(s.points)?' · '+pointsText(s.points):'');$('section-heading').tabIndex=-1;nav.hidden=sections.length===1;
   nav.replaceChildren(...sections.map(section=>{const button=document.createElement('button');button.type='button';button.textContent=section.title;button.setAttribute('aria-current',String(section.id===s.id));button.disabled=!enabled;button.addEventListener('click',()=>navigate(section.id));return button;}));
   web.hidden=s.type!=='webcode';fields.hidden=s.type==='webcode';fields.disabled=!enabled;fields.replaceChildren();
@@ -53,7 +54,7 @@ window.createSectionView=function(sections,hooks){
   else{
    hooks.stopPreview();
    for(const id of state.presentation.questions[s.id]){
-    const q=s.questions.find(q=>q.id===id),box=document.createElement('fieldset'),legend=document.createElement('legend');box.className='exam-question';
+    const q=s.questions.find(q=>q.id===id),box=document.createElement('fieldset'),legend=document.createElement('legend');box.className='exam-question';box.dataset.panelKey=s.id+':'+q.id;
     const heading=document.createElement('span');heading.className='question-label';heading.textContent=q.text;legend.append(heading);
     if(Number.isFinite(q.points)){const score=document.createElement('span');score.className='question-points';score.textContent=pointsText(q.points);legend.append(score);}
     box.append(legend);

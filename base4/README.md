@@ -109,7 +109,7 @@ Abrir `http://localhost:8000/base4/?a=diw/01-01-tarjeta-de-presentacion`.
 
 ## Plazo para regresar y tamaño del resultado
 
-El icono de pin de «Resultado» abre la vista previa en un modal redimensionable. Arrastra su esquina inferior derecha o utiliza las flechas con el control de tamaño enfocado. Esc o el botón de cierre devuelven el resultado a su posición sin recargarlo; el indicador muestra el ancho y el alto reales de la vista previa. El CSS responde al ancho del propio resultado.
+Los controles de ventana de «Resultado» permiten maximizar la vista previa, restaurar su tamaño o devolverla a su posición original con minimizar, sin recargar el resultado. El CSS responde al ancho del propio resultado. Consulta «Organizar los paneles en base4» para el resto de paneles y herramientas.
 
 Cada pérdida de foco, visibilidad o pantalla completa abre un margen de 3 segundos para regresar. Al agotarse, el mismo aviso muestra un campo de contraseña. El profesor introduce la clave diaria y pulsa Desbloquear para reanudar el intento en pantalla completa. El reloj de la actividad sigue en marcha durante el bloqueo y al finalizar su duración se entrega el trabajo.
 
@@ -134,6 +134,7 @@ Cada carpeta `actividades/MODULO/ACTIVIDAD/` incluye un único **config.json** c
   "version": "1",
   "guardar": false,
   "duracion": 15,
+  "pausaMaxima": 5,
   "entregas": 1,
   "reiniciar": false,
   "restringirHorario": false
@@ -146,11 +147,16 @@ Cada carpeta `actividades/MODULO/ACTIVIDAD/` incluye un único **config.json** c
 | version | Versión del contenido | Obligatorio |
 | guardar | Mostrar Pausar para guardar localmente, descargar entrega.txt y volver al login; el autoguardado y la recuperación local están siempre activos | false |
 | duracion | Minutos disponibles; número positivo, hasta 1440 | 15 |
+| pausaMaxima | Máximo de minutos de pausa sin pedir contraseña; número positivo, hasta 1440. Solo se aplica con `guardar: true` | 5 |
 | entregas | Máximo de intentos por correo y actividad; entero no negativo; 0 impide comenzar hasta autorización del profesor | 1 |
 | reiniciar | Mostrar y habilitar el botón Reiniciar | false |
 | penalizacionSalidaPorcentaje | Descuento al aceptar el aviso por pérdida de foco; se hereda del ajuste común si se omite | 25 |
 
 `title` y `version` son obligatorios. Los demás campos omitidos toman su valor predeterminado. Si falta config.json (404), la actividad no se abre. Un archivo inválido o un fallo de conexión produce un error; no se interpreta como ausencia. Los antiguos parámetros `guardar` y `duracion` de la URL ya no modifican la configuración.
+
+En base4, `duracion` se toma siempre del `config.json` público de la actividad, incluso si está cifrada. Para cambiar el tiempo basta con editar ese campo y volver a abrir la actividad; no es necesario volver a cifrar el contenido. Si se omite, se aplican 15 minutos. Al recuperar un borrador o un archivo de pausa se conserva el tiempo ya consumido y se aplica la duración actual del profesor.
+
+`pausaMaxima` se lee del `config.json` público, también en actividades cifradas. Con `guardar: true`, al volver de una pausa que alcanza ese límite se solicita la contraseña habitual de desbloqueo del profesor. La pausa se mide desde que se pulsa Pausar, aunque se cierre la página o se recupere el archivo en otro navegador. Las respuestas y el tiempo de trabajo restante se conservan; el reloj se reanuda después del desbloqueo. El modal muestra un cronómetro con el tiempo transcurrido desde que se alcanzó el límite; también aparece en los bloqueos por salida de pantalla completa y conserva su valor al recargar.
 
 Cada actividad puede ajustar estos valores. Por ejemplo, `diw/02-01-prueba-css-adaptable` tiene pausa desactivada, reinicio activado, 10 minutos y 1 intento. Consulta siempre su `config.json`. `contenido/config.json` contiene los ajustes comunes de correo, entrega, servidor y margen de regreso.
 
@@ -198,3 +204,16 @@ Los archivos declarados deben existir. Los errores temporales de carga se reinte
 Si aparece RECEIVER_VERSION, comprueba la implementación existente de Apps Script: debe publicar Code.gs con iniciarEntrega y Bridge.html con LAB_START y capabilities. Guardar archivos en el editor o ejecutar configurar no actualiza la versión servida por /exec. Si creas una implementación distinta con otra URL, hay que cambiar delivery.endpoint en contenido/config.json.
 
 Las confirmaciones de entrega manual, limpieza de caché y abandono se muestran mediante modales HTML con Aceptar/Cancelar (Escape cancela). El reloj continúa durante el aviso previo; si vence, se cierra ese aviso y sigue la entrega automática. Solo el aviso de cerrar o recargar la pestaña usa el diálogo obligatorio del navegador.
+
+
+### Organizar los paneles en base4
+
+En los apartados webdev, enunciado, código, resultado y consola tienen botones de ventana: minimizar (—) devuelve el panel a su sitio; maximizar (□) ocupa la ventana bajo la barra superior; restaurar recupera el tamaño anterior. Arrastra la cabecera para separar y mover un panel, y usa la esquina inferior derecha para redimensionarlo. La cabecera se vuelve gris claro al pasar el cursor y durante todo el arrastre. La cabecera y el control de tamaño admiten las flechas del teclado (10 píxeles, o 1 con Mayús) cuando el panel está flotante y no maximizado.
+
+El tema (Apuntes de la unidad) se abre siempre flotante, permite seguir trabajando en el editor y puede permanecer abierto junto a otra herramienta. Todos los paneles respetan el espacio visible de la pantalla, incluso al cambiar su tamaño; el contenido que no cabe dispone de desplazamiento automático. La organización se conserva mientras la página siga abierta, también al cambiar de apartado, sin mover ni recargar el iframe de resultados al cambiar su disposición. Minimizar una herramienta la cierra y permite abrirla de nuevo desde su icono de la barra superior.
+
+### Receptor compartido con base4
+
+Base4 mantiene el receptor de Apps Script y comparte los intentos con Base5 por correo y actividad. El archivo público `config.json` de Base4 determina las entregas y la restricción horaria del receptor. El informe identifica la página de origen en `sourceUrl`.
+
+Los controles para maximizar, minimizar, arrastrar y redimensionar solo están disponibles en actividades o apartados de desarrollo web (`tipo: "webcode"`). En preguntas y tests los paneles y las herramientas, incluido el tema, permanecen fijos. Al pasar de un apartado web a uno de preguntas o test se fijan los paneles que estuvieran flotando. Se mantienen los límites de tamaño y las barras de desplazamiento.

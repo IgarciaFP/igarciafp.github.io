@@ -2,7 +2,7 @@
 'use strict';
 // Motor del taller de código: editor HTML/CSS/JS a la izquierda y resultado a la derecha.
 // Sin selección de idioma ni nombre: la identificación es solo el correo del centro.
-// Seguridad y entrega son los módulos comunes de /base/motor/.
+// Seguridad propia de base4 y entrega común de /base/motor/.
 const {config,code,sections,sectionMode}=window.Lab;
 let sectionView=null,toolbox=null,clipboard=null,fileRecoveryControl=null;
 // Herramienta activada por defecto; solo el profesor la configura.
@@ -39,16 +39,19 @@ const ids=[...LANGS,'student'];
 const start={...code,txt:''};
 // Entrega por defecto: un único archivo TXT descargado. Con "apps-script" se envía además al receptor.
 const fileMode=config.delivery.type==='archivo';
+// URL de compatibilidad para el receptor; la procedencia real queda en sourceUrl.
+const sourceUrl=location.origin+location.pathname+'?a='+config.module.toLowerCase()+'/'+config.activity;
+const receiverUrl=fileMode?sourceUrl:new URL('?a='+config.module.toLowerCase()+'/'+config.activity,config.delivery.laboratoryUrl).href;
 const deliveryReady=()=>fileMode||window.LabDelivery.configured(config.delivery);
 const RECOVERY=config.storage.recovery;
 const IDENTITY_KEY=config.storage.key+'-identity';
 const browserDrafts=config.localDrafts?window.LabDrafts.create(config):null;
-let durationMs=config.durationMs;
+let durationMs=config.durationMs,lockStartedAt=null;
 let emailTouched=false,guard=null,elapsed=0,started=null,phase='ready',delivering=false,lastDelivery=null,recoveryMode=false;
 
 const texts={
  identification:'ID',email:'Correo del centro',retrySave:'Reintentar guardado',
- elapsed:'Tiempo restante',cancel:'Cancelar',confirm:'Confirmar',start:'Empezar',backStart:'Volver al inicio',
+ currentTime:'Hora actual',elapsed:'Tiempo restante',cancel:'Cancelar',confirm:'Confirmar',start:'Empezar',backStart:'Volver al inicio',
  ready:'Pendiente de comenzar',active:'En curso',blocked:'Código bloqueado · reloj en marcha',
  paused:'Práctica guardada y pausada',closing:'Cierre automático: código conservado',
  submitted:'Intento finalizado',reset:'Intento invalidado',review:'Copia recuperada: solo lectura',
@@ -107,6 +110,7 @@ if(fileMode)Object.assign(texts,{
 });
 Object.assign(texts,{activity:'Instrucciones',yourCode:'Tu código',result:'Resultado',refresh:'↻ Actualizar',run:'▶ Ejecutar',console:'Consola',attempts:'Intentos restantes: ',languageLabel:'Idioma',clearCache:'Borrar caché'});
 const english={"identification":"ID","email":"School email","retrySave":"Retry saving","elapsed":"Time remaining","cancel":"Cancel","confirm":"Confirm","start":"Start","backStart":"Back to start","ready":"Ready to start","active":"In progress","blocked":"Code locked · timer running","paused":"Practice saved and paused","closing":"Automatic submission: code preserved","submitted":"Attempt finished","reset":"Attempt invalidated","review":"Recovered copy: read only","saved":"Code saved: ","saveReady":"Local saving ready.","saveError":"Saving blocked. Check the notice above.","first":"First warning","last":"Last warning","resetTitle":"Attempt reset","resume":"Recover saved practice","firstText":"Your code is preserved. Return to full screen before time runs out.","lastText":"Return to full screen before time runs out.","resetText":"Attempt finished. Identify yourself again.","resumeText":"Return to full screen to continue.","resumeAction":"Recover (+1 incident)","continue":"Continue in full screen","understood":"Back to start","confirmTitle":"Generate the submission and finish?","confirmBody":"Your code will be locked. A backup TXT will be downloaded and your work submitted. Wait for the receipt.","changed":"Your code has changed: the previous submission is no longer valid.","genericError":"The report could not be generated. Your attempt is still open. Check your details and try again.","receipt":"Download TXT receipt","receiptRequested":"Download requested. If it does not appear, click Download TXT receipt.","receiptError":"The download could not start. Your submission is saved; try downloading it again.","compressionError":"This browser cannot compress your submission. Update it or contact your teacher. Your attempt is still open.","forcedPending":"Time is up. Preparing your submission with your saved code.","forcedError":"Automatic submission failed. Your code is still saved and locked. Click Retry submission.","forcedRetry":"Retry submission","savePractice":"Pause","recoverPractice":"Recover practice","toolbarFinish":"Submit","toolbarReset":"Restart","saveWarning":"A file will be downloaded and the practice paused. Recovery will be recorded. Pause?","restartWarning":"A backup will be downloaded before deleting this attempt. Restart?","recoveryFullscreenError":"Full screen was not allowed. Check browser permissions and click Recover practice again.","fileSaved":"File downloaded. Keep it to recover your practice later.","fileError":"The file could not be downloaded. Your work remains saved here. Try again.","recoveryEmailRequired":"Enter your email before recovering a practice.","recoveryEmailMismatch":"Your email does not match the saved practice. Nothing was recovered and no incident was added.","fileInvalid":"Select a valid saved practice or receipt file.","deliveryTitle":"Laboratory submission","copyOpen":"Send / retry submission","deliveryNote":"Keep the TXT. Submission is confirmed only when its identifier and date appear. If the connection fails, retry without changing your code.","sending":"Sending your code… Wait for confirmation.","received":"Submission received. Identifier:","receivedShort":"Submission received","deliveryFailed":"Receipt could not be confirmed. Your code is still saved. Click Send / retry submission.","notConfigured":"Submission has not been configured yet. Your teacher must set it up before you can start.","pendingDelivery":"A submission is awaiting confirmation. You can resend it or download its TXT.","previousReceived":"You have already completed this laboratory","viewReceipt":"View confirmation","recover":"View last submission","pendingRun":"There are changes to run: click Run.","navigation":"The preview cannot open other pages. Click Run to return to your result.","consoleEmpty":"console.log messages and code errors appear here.","chars":" characters","restore":"↺ Restore","restoreConfirm":"Are you sure? Click again","activity":"Instructions","yourCode":"Your code","result":"Result","refresh":"↻ Refresh","run":"▶ Run","console":"Console","attempts":"Attempts remaining: ","languageLabel":"Language","clearCache":"Clear cache"};
+english.currentTime='Current time';
 english.domain=`Only @${config.emailDomain} email addresses are allowed.`;
 english.identityError=`Enter a valid email ending exactly in @${config.emailDomain}.`;
 english.saveWarning='Your practice will be saved in this browser and you will return to sign-in. The timer will be paused. Pause?';
@@ -206,7 +210,7 @@ async function checkOpportunities(){
  if(!validIdentity()||!deliveryReady())return null;
  try{
   const raw=browserDrafts?.peek(email),saved=raw?JSON.parse(raw):null,owner=saved?.data?.attempt;
-  const result=fileMode?cachedOpportunity():await window.LabDelivery.status(config.delivery,{practiceId:config.id,email,activityTitle:config.activityTitle,url:location.origin+location.pathname,
+  const result=fileMode?cachedOpportunity():await window.LabDelivery.status(config.delivery,{practiceId:config.id,email,activityTitle:config.activityTitle,url:receiverUrl,
    ...(owner?{attemptId:owner.id,attemptToken:owner.token}:{})});
   if(serial!==opportunitySerial)return null;
   saveOpportunity(email,result.used);
@@ -289,6 +293,10 @@ function displayName(){return $('student').value.trim().toLowerCase().split('@')
 // ---------------------------------------------------------------- Reloj
 function timeSpent(at=Date.now()){return elapsed+(started===null?0:Math.max(0,at-started));}
 function clock(){
+ const now=new Date();
+ $('wall-clock').textContent=[now.getHours(),now.getMinutes(),now.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+ $('wall-clock').dateTime=now.toISOString();
+ updateLockClock();
  const remaining=Math.max(0,durationMs-timeSpent()),sec=Math.ceil(remaining/1000);
  $('clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
  const urgent=phase==='active'&&remaining<=60000;
@@ -296,6 +304,14 @@ function clock(){
  $('duration-warning').hidden=!urgent;
  const notice=uiLanguage==='en'?(remaining>0?'Less than one minute remains. Your exam will be submitted automatically when time runs out.':'Time is up. Preparing automatic submission…'):(remaining>0?'Queda menos de un minuto. La práctica se entregará automáticamente al terminar.':'Tiempo agotado. Generando la entrega automática…');
  if($('duration-warning').textContent!==notice)$('duration-warning').textContent=notice;
+}
+function updateLockClock(){
+ const output=$('guard-lock-time');
+ output.hidden=lockStartedAt===null;
+ if(output.hidden){output.textContent='';return;}
+ const seconds=Math.floor(Math.max(0,Date.now()-lockStartedAt)/1000);
+ const time=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+ output.textContent=(uiLanguage==='en'?'Time locked: ':'Tiempo sin desbloquear: ')+time;
 }
 function startClock(){if(started===null)started=Date.now();clock();}
 function stopClock(at=Date.now()){elapsed=timeSpent(at);started=null;clock();}
@@ -751,7 +767,9 @@ function afterRender(state,ctx){
   $('guard-continue').textContent=tr(ctx.restoring?'resumeAction':active?'continue':'understood');
  }
  const passwordBox=$('guard-password-box'), passwordInput=$('guard-password');
- const needsPassword=state.phase==='active' && state.pending==='password';
+ const needsPassword=['active','paused'].includes(state.phase) && state.pending==='password';
+ lockStartedAt=needsPassword?state.passwordLockedAt:null;
+ updateLockClock();
  const english=uiLanguage==='en';
  if(passwordBox.hidden===needsPassword){
   passwordBox.hidden=!needsPassword;
@@ -759,9 +777,10 @@ function afterRender(state,ctx){
   $('guard-warning-error').textContent='';
   if(needsPassword && $('guard-warning').open)passwordInput.focus();
  }
- if(ctx.returnSeconds && (state.pending==='resume'||needsPassword)){
+ if(needsPassword||(ctx.returnSeconds && state.pending==='resume')){
   $('guard-warning-title').textContent=needsPassword?(english?'Unlock activity':'Desbloquear práctica'):(english?'Return to full screen':'Vuelve a pantalla completa');
   $('guard-warning-text').textContent=needsPassword?(english?'Ask your teacher to enter the unlock password.':'Pide al profesor que introduzca la contraseña de desbloqueo.'):(english?'Return to full screen before the countdown ends.':'Vuelve a pantalla completa antes de que termine la cuenta atrás.');
+  if(needsPassword&&paused)$('guard-warning-text').textContent=english?'The maximum pause time has elapsed. Ask your teacher to enter the unlock password.':'Se ha superado el tiempo máximo de pausa. Pide al profesor que introduzca la contraseña de desbloqueo.';
   $('guard-warning-count').textContent=needsPassword?'':(english?'Password required in ':'Se pedirá contraseña en ')+ctx.remainingSeconds+' s';
   $('guard-password-label').textContent=english?'Unlock password':'Contraseña de desbloqueo';
   $('guard-continue').textContent=needsPassword?(english?'Unlock':'Desbloquear'):(english?'Continue in full screen':'Continuar en pantalla completa');
@@ -790,7 +809,7 @@ function confirmText(kind){
  $('revision-fields').hidden=!revisionNeeded;
  $('guard-confirm-ok').disabled=false;
  if(kind==='finish')refreshReason();
- if(kind==='save'){$('guard-confirm-title').textContent=tr('savePractice');$('guard-confirm-text').textContent=tr('saveWarning');}
+ if(kind==='save'){$('guard-confirm-title').textContent=tr('savePractice');$('guard-confirm-text').textContent=tr('saveWarning')+(uiLanguage==='en'?' After '+config.maxPauseMs/60000+' minutes, the teacher’s password will be required to resume.':' Tras '+config.maxPauseMs/60000+' minutos, se pedirá la contraseña del profesor para continuar.');}
  if(kind==='erase'){$('guard-confirm-title').textContent=tr('toolbarReset');$('guard-confirm-text').textContent=tr('restartWarning');}
  if(kind==='finish'){$('guard-confirm-title').textContent=tr('confirmTitle');$('guard-confirm-text').textContent=tr('confirmBody');}
 }
@@ -822,7 +841,7 @@ async function makeReport(metadata,final,finishedAt=Date.now(),context={}){
   }catch{sello={error:'sin-sello'};}
   if(!sello||sello.error||!/^[a-f0-9]{64}$/.test(sello.firma||''))throw Error('NETWORK_UNVERIFIED');
  }
- const data={...(sectionView?{sectionsVersion:1,sectionDefinitions:sections.map(s=>({id:s.id,type:s.type,title:s.title,questions:s.questions}))}:{}),attemptId:reportAttempt?.id,attemptNumber:reportAttempt?.number,exam:config.id,module:config.module,activity:config.activity,activityTitle:config.activityTitle,activityVersion:config.version,version:3,language,name:reportEmail.split('@')[0],email:reportEmail,finishedAt:new Date(finishedAt).toISOString(),seconds:Math.floor(timeSpent(finishedAt)/1000),presentationOrder:changed.length?changed:['sin-cambios'],answers,modified:changed,parameters:{},parameterLocks:{},group:'',checked:{},hints:{},notes:'',revisionReason:revisionReason.trim(),...context,sello,audit:metadata,url:location.origin+location.pathname+'?a='+config.module.toLowerCase()+'/'+config.activity};
+ const data={...(sectionView?{sectionsVersion:1,sectionDefinitions:sections.map(s=>({id:s.id,type:s.type,title:s.title,questions:s.questions}))}:{}),attemptId:reportAttempt?.id,attemptNumber:reportAttempt?.number,exam:config.id,module:config.module,activity:config.activity,activityTitle:config.activityTitle,activityVersion:config.version,version:3,language,name:reportEmail.split('@')[0],email:reportEmail,finishedAt:new Date(finishedAt).toISOString(),seconds:Math.floor(timeSpent(finishedAt)/1000),presentationOrder:changed.length?changed:['sin-cambios'],answers,modified:changed,parameters:{},parameterLocks:{},group:'',checked:{},hints:{},notes:'',revisionReason:revisionReason.trim(),...context,sello,audit:metadata,url:receiverUrl,sourceUrl};
  const body=JSON.stringify(data);
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body))),b=>b.toString(16).padStart(2,'0')).join('');
  return encodeReport(body+'\nCódigo de comprobación: '+config.format.checksum+hash);
