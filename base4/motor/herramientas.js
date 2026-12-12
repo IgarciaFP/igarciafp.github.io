@@ -56,6 +56,12 @@ function init(config,{language=()=> 'es',copyText=null}={}){
  doc.body.append(dialog);
  const close=dialog.querySelector('button'),content=dialog.querySelector('#tool-content'),panels=new Map();let selected=null,openedFullscreen=null;
  const panelControl=root.LabPanels?.register(dialog,{header:dialog.querySelector('header'),label:()=>dialog.querySelector('h2').textContent});
+ function alignControls(view,closeButton){
+   closeButton.className='workspace-close';
+   closeButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+   view.querySelector('.workspace-controls').append(closeButton);
+ }
+ if(panelControl)alignControls(dialog,close);
  const closeDialog=()=>{if(dialog.open)dialog.close();};
  close.addEventListener('click',closeDialog);
  dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog();});
@@ -75,9 +81,7 @@ function init(config,{language=()=> 'es',copyText=null}={}){
    view.addEventListener('cancel',e=>{e.preventDefault();close();});
    view.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}});
    const controls=root.LabPanels.register(view,{header:view.querySelector('header'),label:()=>title('apuntes')});
-   closeButton.className='workspace-close';
-   closeButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
-   view.querySelector('.workspace-controls').append(closeButton);
+   alignControls(view,closeButton);
    view.querySelector('.notes-content').append(build('apuntes',view));
    notesWindow={view,controls,fullscreen:null};
    doc.addEventListener('fullscreenchange',()=>{if(view.open&&notesWindow.fullscreen&&doc.fullscreenElement!==notesWindow.fullscreen)view.close();});
@@ -180,7 +184,7 @@ function init(config,{language=()=> 'es',copyText=null}={}){
  }
  for(const key of KEYS)if(key!=='atajosTeclado'&&config.enabled[key]&&(key!=='rubrica'||config.rubric)){
   const button=doc.createElement('button');button.type='button';button.className='tool-launch';button.dataset.tool=key;button.textContent=icons[key];button.title=title(key);button.setAttribute('aria-label',title(key));
-  button.addEventListener('click',()=>{if(key==='apuntes'&&root.LabPanels){openNotes();return;}selected=key;dialog.querySelector('h2').textContent=title(key);if(!panels.has(key))panels.set(key,build(key));content.replaceChildren(panels.get(key));openedFullscreen=doc.fullscreenElement;dialog.dataset.tool=key;if(panelControl){if(!dialog.open)dialog.show();panelControl.open({alwaysFloating:key==='apuntes'});}else if(!dialog.open)dialog.showModal();});bar.append(button);
+  button.addEventListener('click',()=>{if(key==='apuntes'&&root.LabPanels){openNotes();return;}selected=key;dialog.querySelector('h2').textContent=title(key);if(!panels.has(key))panels.set(key,build(key));content.replaceChildren(panels.get(key));openedFullscreen=doc.fullscreenElement;dialog.dataset.tool=key;if(panelControl){if(!dialog.open)dialog.show();panelControl.open({alwaysFloating:true});}else if(!dialog.open)dialog.showModal();});bar.append(button);
  }
  bar.hidden=!bar.children.length;
  return {close(){closeDialog();if(notesWindow?.view.open)notesWindow.view.close();},language(){if(notesWindow)notesWindow.view.querySelector('h2').textContent=title('apuntes');panels.delete('rubrica');for(const button of bar.children){button.title=title(button.dataset.tool);button.setAttribute('aria-label',button.title);}if(selected)dialog.querySelector('h2').textContent=title(selected);}};

@@ -103,7 +103,14 @@ await result.locator(':scope>.workspace-header .workspace-close').click();assert
 await page.locator('#console-maximize').click();await page.locator('#console-maximize').click();await maximized(page.locator('#console-box'));
 await page.locator('#console-box>.workspace-header .workspace-minimize').click();
 await page.locator('button[data-tool=apuntes]').click();await page.locator('#unit-notes-dialog .unit-notes-frame').waitFor();
-await page.locator('button[data-tool=calculadora]').click();assert.equal(await page.locator('#unit-notes-dialog').isVisible(),true);assert.equal(await page.locator('#tool-dialog').isVisible(),true);await page.locator('#tool-dialog>header>button').click();
+await page.locator('button[data-tool=calculadora]').click();assert.equal(await page.locator('#unit-notes-dialog').isVisible(),true);assert.equal(await page.locator('#tool-dialog').isVisible(),true);
+const toolWindow=page.locator('#tool-dialog');
+assert.deepEqual(await toolWindow.locator('.workspace-controls>button').evaluateAll(buttons=>buttons.map(b=>b.className)),['workspace-minimize','workspace-maximize','workspace-close']);
+assert.equal(await toolWindow.locator('.workspace-resize:visible').count(),2);
+await toolWindow.locator('.workspace-maximize').click();await maximized(toolWindow);
+await toolWindow.locator('.workspace-maximize').click();await bounded(toolWindow);
+await toolWindow.locator('.workspace-close').click();
+assert.equal(await toolWindow.isVisible(),false);
 const notes=page.locator('#unit-notes-dialog');
 assert.deepEqual(await notes.locator('.workspace-controls>button').evaluateAll(buttons=>buttons.map(b=>b.className)),['workspace-minimize','workspace-maximize','workspace-close']);
 await notes.locator('.workspace-maximize').click();await maximized(notes);
