@@ -48,7 +48,23 @@ await restoreStatement.click();await maximized(statement);
 await page.locator('#statement-maximize').click();assert.equal(await statement.evaluate(e=>e.classList.contains('is-maximized')),false);
 await drag(statement.locator(':scope>.workspace-header > [data-text]'),-1500,-1200);await bounded(statement);
 await drag(statement.locator(':scope>.workspace-resize-right'),1600,1300);await bounded(statement);
-assert.equal(await statement.evaluate(e=>[e,...e.querySelectorAll('.workspace-body,#activity-text')].some(n=>n.scrollHeight>n.clientHeight&&getComputedStyle(n).overflowY==='auto')),true);
+// Un enunciado largo solo desplaza su cuerpo, incluso dentro de <details>.
+const scrollState=await statement.evaluate(panel=>{
+ const body=panel.querySelector(':scope > .workspace-body');
+ const controls=[...panel.querySelectorAll(':scope > .workspace-header,:scope > .workspace-resize')];
+ const positions=()=>controls.map(el=>{const r=el.getBoundingClientRect();return [r.x,r.y]});
+ const before=positions();
+ body.scrollTop=body.scrollHeight;
+ panel.scrollTop=panel.scrollHeight;
+ const state={before,after:positions(),outer:panel.scrollTop,inner:body.scrollTop,
+  bottom:body.getBoundingClientRect().bottom,grips:controls.slice(1).map(el=>el.getBoundingClientRect().top)};
+ body.scrollTop=0;return state;
+});
+assert.equal(scrollState.outer,0);
+assert.ok(scrollState.inner>0);
+assert.equal(scrollState.grips.length,2);
+assert.deepEqual(scrollState.before,scrollState.after);
+assert.ok(scrollState.grips.every(top=>top>=scrollState.bottom-1));
 const savedBox=await statement.boundingBox();
 await statement.locator(':scope>.workspace-header .workspace-minimize').click();
 assert.equal(await statement.evaluate(e=>e.open),true);
