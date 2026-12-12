@@ -40,19 +40,30 @@ async function maximized(locator){
 }
 assert.equal(await page.locator('.workspace-pin,.workspace-move').count(),0);
 const statement=page.locator('#statement');
-await page.locator('#statement-maximize').click();await maximized(statement);
+const restoreStatement=page.locator('#statement-maximize');
+assert.match(await restoreStatement.getAttribute('aria-label'),/^(Restaurar|Restore)/);
+await restoreStatement.click();
+assert.equal(await statement.evaluate(e=>e.classList.contains('is-floating')&&!e.classList.contains('is-maximized')),true);
+await restoreStatement.click();await maximized(statement);
 await page.locator('#statement-maximize').click();assert.equal(await statement.evaluate(e=>e.classList.contains('is-maximized')),false);
 await drag(statement.locator(':scope>.workspace-header > [data-text]'),-1500,-1200);await bounded(statement);
 await drag(statement.locator(':scope>.workspace-resize-right'),1600,1300);await bounded(statement);
 assert.equal(await statement.evaluate(e=>[e,...e.querySelectorAll('.workspace-body,#activity-text')].some(n=>n.scrollHeight>n.clientHeight&&getComputedStyle(n).overflowY==='auto')),true);
+const savedBox=await statement.boundingBox();
+await statement.locator(':scope>.workspace-header .workspace-minimize').click();
+assert.equal(await statement.evaluate(e=>e.open),true);
+await restoreStatement.click();assert.deepEqual(await statement.boundingBox(),savedBox);
+await statement.locator(':scope>.workspace-header .workspace-close').click();
+assert.equal(await statement.evaluate(e=>e.open),false);
+await restoreStatement.click();assert.deepEqual(await statement.boundingBox(),savedBox);
 await statement.locator(':scope>.workspace-header .workspace-minimize').click();assert.equal(await statement.evaluate(e=>e.classList.contains('is-floating')),false);
 // Arrastrar directamente una cabecera también separa el panel de su sitio.
 await page.locator('#editor-title').hover();
-assert.equal(await editor.locator(':scope>.workspace-header').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(229, 231, 235)');
+assert.equal(await editor.locator(':scope>.workspace-header').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(219, 239, 252)');
 const handle=await page.locator('#editor-title').boundingBox();await page.mouse.move(handle.x+10,handle.y+10);await page.mouse.down();
 await page.mouse.move(handle.x+110,handle.y-90,{steps:10});
 assert.equal(await editor.evaluate(e=>e.classList.contains('is-moving')),true);
-assert.equal(await editor.locator(':scope>.workspace-header').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(229, 231, 235)');
+assert.equal(await editor.locator(':scope>.workspace-header').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(219, 239, 252)');
 await page.mouse.up();assert.equal(await editor.evaluate(e=>e.classList.contains('is-moving')),false);await bounded(editor);
 const ew=(await editor.boundingBox()).width;await editor.locator(':scope>.workspace-resize-right').press('ArrowLeft');assert.equal((await editor.boundingBox()).width,ew-10);
 const leftGrip=editor.locator(':scope>.workspace-resize-left');
@@ -67,11 +78,11 @@ assert.equal(await editor.evaluate(e=>e.classList.contains('is-floating')),false
 await page.locator('#js').evaluate(e=>{e.value='window.testCounter=1;';e.dispatchEvent(new Event('input',{bubbles:true}))});
 await page.locator('#preview-run').click();await page.waitForTimeout(300);
 const preview=page.frameLocator('#preview');await preview.locator('body').waitFor();await preview.locator('body').evaluate(()=>window.testCounter=99);
-await page.locator('#preview-maximize').click();await maximized(result);
+await page.locator('#preview-maximize').click();await page.locator('#preview-maximize').click();await maximized(result);
 assert.equal(await preview.locator('body').evaluate(()=>window.testCounter),99);
 await page.locator('#preview-maximize').click();await drag(page.locator('#preview-title'),300,-300);await bounded(result);
 await result.locator(':scope>.workspace-header .workspace-close').click();assert.equal(await result.evaluate(e=>e.classList.contains('is-floating')),false);assert.equal(await preview.locator('body').evaluate(()=>window.testCounter),99);
-await page.locator('#console-maximize').click();await maximized(page.locator('#console-box'));
+await page.locator('#console-maximize').click();await page.locator('#console-maximize').click();await maximized(page.locator('#console-box'));
 await page.locator('#console-box>.workspace-header .workspace-minimize').click();
 await page.locator('button[data-tool=apuntes]').click();await page.locator('#unit-notes-dialog .unit-notes-frame').waitFor();
 await page.locator('button[data-tool=calculadora]').click();assert.equal(await page.locator('#unit-notes-dialog').isVisible(),true);assert.equal(await page.locator('#tool-dialog').isVisible(),true);await page.locator('#tool-dialog>header>button').click();
