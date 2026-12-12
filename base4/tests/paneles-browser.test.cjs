@@ -40,14 +40,25 @@ async function maximized(locator){
 }
 assert.equal(await page.locator('.workspace-pin,.workspace-move').count(),0);
 const statement=page.locator('#statement');
+const original=await statement.boundingBox();
+await statement.locator(':scope>.workspace-resize-right').press('ArrowLeft');
+assert.equal(await statement.evaluate(e=>e.classList.contains('is-floating')),true);
+const moved=await statement.boundingBox();
+assert.equal(moved.width,original.width-10);
+assert.equal(moved.height,original.height);
+await statement.locator('.workspace-minimize').click();
 const restoreStatement=page.locator('#statement-maximize');
 assert.match(await restoreStatement.getAttribute('aria-label'),/^(Restaurar|Restore)/);
 await restoreStatement.click();
 assert.equal(await statement.evaluate(e=>e.classList.contains('is-floating')&&!e.classList.contains('is-maximized')),true);
 await restoreStatement.click();await maximized(statement);
-await page.locator('#statement-maximize').click();assert.equal(await statement.evaluate(e=>e.classList.contains('is-maximized')),false);
+const fullBox=await statement.boundingBox();
+await statement.locator(':scope>.workspace-resize-bottom').press('ArrowUp');
+const reduced=await statement.boundingBox();
+assert.equal(reduced.height,fullBox.height-10);assert.equal(reduced.width,fullBox.width);
+assert.equal(await statement.evaluate(e=>e.classList.contains('is-maximized')),false);
 await drag(statement.locator(':scope>.workspace-header > [data-text]'),-1500,-1200);await bounded(statement);
-await drag(statement.locator(':scope>.workspace-resize-right'),1600,1300);await bounded(statement);
+await drag(statement.locator(':scope>.workspace-resize-bottom-right'),1600,1300);await bounded(statement);
 // Un enunciado largo solo desplaza su cuerpo, incluso dentro de <details>.
 const scrollState=await statement.evaluate(panel=>{
  const body=panel.querySelector(':scope > .workspace-body');
@@ -62,9 +73,8 @@ const scrollState=await statement.evaluate(panel=>{
 });
 assert.equal(scrollState.outer,0);
 assert.ok(scrollState.inner>0);
-assert.equal(scrollState.grips.length,2);
+assert.equal(scrollState.grips.length,7);
 assert.deepEqual(scrollState.before,scrollState.after);
-assert.ok(scrollState.grips.every(top=>top>=scrollState.bottom-1));
 const savedBox=await statement.boundingBox();
 await statement.locator(':scope>.workspace-header .workspace-minimize').click();
 assert.equal(await statement.evaluate(e=>e.open),true);
@@ -106,7 +116,7 @@ await page.locator('button[data-tool=apuntes]').click();await page.locator('#uni
 await page.locator('button[data-tool=calculadora]').click();assert.equal(await page.locator('#unit-notes-dialog').isVisible(),true);assert.equal(await page.locator('#tool-dialog').isVisible(),true);
 const toolWindow=page.locator('#tool-dialog');
 assert.deepEqual(await toolWindow.locator('.workspace-controls>button').evaluateAll(buttons=>buttons.map(b=>b.className)),['workspace-minimize','workspace-maximize','workspace-close']);
-assert.equal(await toolWindow.locator('.workspace-resize:visible').count(),2);
+assert.equal(await toolWindow.locator('.workspace-resize:visible').count(),7);
 await toolWindow.locator('.workspace-maximize').click();await maximized(toolWindow);
 await toolWindow.locator('.workspace-maximize').click();await bounded(toolWindow);
 await toolWindow.locator('.workspace-close').click();
@@ -128,10 +138,10 @@ await page.close();mode='qa';page=await browser.newPage({viewport:{width:1280,he
 await page.goto('http://127.0.0.1:8123/base4/?a=diw/01-01-prueba');await page.waitForFunction(()=>window.Lab?.ready);
 await page.locator('#student').fill('prueba@g.educaand.es');await page.locator('#guard-start').click();await page.waitForFunction(()=>!document.getElementById('question-fields').disabled);
 const q=page.locator('[data-panel-key="uno:q1"]');await q.waitFor();await q.locator('textarea').fill('Mi respuesta');
-assert.equal(await page.locator('.workspace-minimize:visible,.workspace-maximize:visible,.workspace-resize:visible').count(),0);
+assert.equal(await page.locator('.workspace-minimize:visible,.workspace-maximize:visible').count(),0);
 await page.locator('button[data-tool=apuntes]').click();await page.locator('#unit-notes-dialog').waitFor();
 assert.equal(await page.locator('#unit-notes-dialog').evaluate(e=>e.classList.contains('is-floating')),false);
-assert.equal(await page.locator('#unit-notes-dialog .workspace-resize:visible').count(),0);
+assert.equal(await page.locator('#unit-notes-dialog .workspace-resize:visible').count(),7);
 await page.locator('#unit-notes-dialog .workspace-close').click();
 await page.locator('#section-nav button').filter({hasText:'Segundo'}).click();await page.locator('[data-panel-key="dos:q1"]').waitFor();
 await page.locator('#section-nav button').filter({hasText:'Primero'}).click();await q.waitFor();
@@ -144,7 +154,7 @@ await page.goto('http://127.0.0.1:8123/base4/?a=diw/01-01-prueba');await page.wa
 await page.locator('#student').fill('prueba@g.educaand.es');await page.locator('#guard-start').click();await page.waitForFunction(()=>!document.getElementById('answer-fields').disabled);
 await page.locator('#statement-maximize').click();await page.locator('button[data-tool=apuntes]').click();await page.locator('#unit-notes-dialog').waitFor();
 await page.locator('#section-nav button').filter({hasText:'Segundo'}).press('Enter');
-assert.equal(await page.locator('.workspace-minimize:visible,.workspace-maximize:visible,.workspace-resize:visible,.is-floating:visible').count(),0);
+assert.equal(await page.locator('.workspace-minimize:visible,.workspace-maximize:visible,.is-floating:visible').count(),0);
 await page.locator('#unit-notes-dialog .workspace-close').click();
 await page.locator('#section-nav button').filter({hasText:'Primero'}).press('Enter');
 assert.equal(await page.locator('#statement-maximize').isVisible(),true);await page.locator('#statement-maximize').click();
