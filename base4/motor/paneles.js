@@ -90,7 +90,13 @@
  function maximize(panel){
   if(!enabled)return;
   finishGesture();
-  if(!panel.floating&&!panel.window){setFloating(panel,true);return;}
+  if(!panel.floating&&!panel.window){
+   if(panel.element.tagName==='DETAILS'&&!panel.element.open){
+    panel.element.open=true;
+    return;
+   }
+   setFloating(panel,true);return;
+  }
   if(panel.maximized){
    panel.maximized=false;panel.element.classList.remove('is-maximized');
    geometry(panel,panel.restoreRect);panel.savedRect={...panel.rect};

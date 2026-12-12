@@ -71,6 +71,8 @@ assert.equal(await statement.evaluate(e=>e.open),true);
 await restoreStatement.click();assert.deepEqual(await statement.boundingBox(),savedBox);
 await statement.locator(':scope>.workspace-header .workspace-close').click();
 assert.equal(await statement.evaluate(e=>e.open),false);
+await restoreStatement.click();
+assert.equal(await statement.evaluate(e=>e.open&&!e.classList.contains('is-floating')),true);
 await restoreStatement.click();assert.deepEqual(await statement.boundingBox(),savedBox);
 await statement.locator(':scope>.workspace-header .workspace-minimize').click();assert.equal(await statement.evaluate(e=>e.classList.contains('is-floating')),false);
 // Arrastrar directamente una cabecera también separa el panel de su sitio.
