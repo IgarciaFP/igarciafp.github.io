@@ -65,11 +65,29 @@
   panel.header.title=active&&!panel.maximized?text('Arrastra esta barra para mover el panel','Drag this bar to move the panel'):'';
 
  }
+ // Reserva el espacio en el flujo sin mover el panel ni recargar sus iframes.
+ function reserveSlot(panel,rect){
+  if(panel.window||panel.slot)return;
+  const el=panel.element,style=getComputedStyle(el);
+  const slot=document.createElement('div');
+  slot.className='workspace-slot';
+  slot.setAttribute('aria-hidden','true');
+  slot.style.margin=style.margin;
+  if(!el.parentElement.classList.contains('paneles'))slot.style.height=rect.height+'px';
+  el.before(slot);
+  panel.slot=slot;
+ }
+ function releaseSlot(panel){
+  panel.slot?.remove();
+  panel.slot=null;
+ }
  function setFloating(panel,value,preserveGesture=false,startRect=null){
   if(value&&!enabled&&!preserveGesture)return;
   if(!preserveGesture)finishGesture();
   const rect=panel.element.getBoundingClientRect();
-  if(!value){
+  if(value)reserveSlot(panel,rect);
+  else{
+   releaseSlot(panel);
    if(panel.floating)panel.savedRect=panel.maximized?panel.restoreRect:panel.rect;
    panel.restoreRect=panel.rect=null;
   }
@@ -257,7 +275,7 @@
  register(document.getElementById('console-box'),{pinId:'console-pin'});
  const questions=document.getElementById('question-fields');
  function scan(){
-  for(const [el,panel]of panels)if(!el.isConnected){if(gesture?.panel===panel)finishGesture();if(el.dataset.panelKey)layouts.set(el.dataset.panelKey,{floating:panel.floating,rect:panel.restoreRect||panel.rect||panel.savedRect});panels.delete(el);}
+  for(const [el,panel]of panels)if(!el.isConnected){if(gesture?.panel===panel)finishGesture();if(el.dataset.panelKey)layouts.set(el.dataset.panelKey,{floating:panel.floating,rect:panel.restoreRect||panel.rect||panel.savedRect});releaseSlot(panel);panels.delete(el);}
   for(const el of questions.querySelectorAll(':scope > .exam-question'))register(el);
  }
  new MutationObserver(scan).observe(questions,{childList:true});scan();

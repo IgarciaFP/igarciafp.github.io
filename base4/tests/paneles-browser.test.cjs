@@ -40,9 +40,11 @@ async function maximized(locator){
 }
 assert.equal(await page.locator('.workspace-pin,.workspace-move').count(),0);
 const statement=page.locator('#statement');
+const editorBeforeStatement=await editor.boundingBox();
 const original=await statement.boundingBox();
 await statement.locator(':scope>.workspace-resize-right').press('ArrowLeft');
 assert.equal(await statement.evaluate(e=>e.classList.contains('is-floating')),true);
+assert.deepEqual(await editor.boundingBox(),editorBeforeStatement);
 const moved=await statement.boundingBox();
 assert.equal(moved.width,original.width-10);
 assert.equal(moved.height,original.height);
@@ -89,6 +91,7 @@ assert.equal(await statement.evaluate(e=>e.open&&!e.classList.contains('is-float
 await restoreStatement.click();assert.deepEqual(await statement.boundingBox(),savedBox);
 await statement.locator(':scope>.workspace-header .workspace-minimize').click();assert.equal(await statement.evaluate(e=>e.classList.contains('is-floating')),false);
 // Arrastrar directamente una cabecera también separa el panel de su sitio.
+const resultBeforeDrag=await result.boundingBox();
 await page.locator('#editor-title').hover();
 assert.equal(await editor.locator(':scope>.workspace-header').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(219, 239, 252)');
 const handle=await page.locator('#editor-title').boundingBox();await page.mouse.move(handle.x+10,handle.y+10);await page.mouse.down();
@@ -96,6 +99,8 @@ await page.mouse.move(handle.x+110,handle.y-90,{steps:10});
 assert.equal(await editor.evaluate(e=>e.classList.contains('is-moving')),true);
 assert.equal(await editor.locator(':scope>.workspace-header').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(219, 239, 252)');
 await page.mouse.up();assert.equal(await editor.evaluate(e=>e.classList.contains('is-moving')),false);await bounded(editor);
+assert.deepEqual(await result.boundingBox(),resultBeforeDrag);
+assert.equal(await page.locator('.paneles>.workspace-slot').count(),1);
 const ew=(await editor.boundingBox()).width;await editor.locator(':scope>.workspace-resize-right').press('ArrowLeft');assert.equal((await editor.boundingBox()).width,ew-10);
 const leftGrip=editor.locator(':scope>.workspace-resize-left');
 const beforeResize=await editor.boundingBox();
@@ -105,6 +110,8 @@ assert.equal(afterResize.x+afterResize.width,beforeResize.x+beforeResize.width);
 assert.equal(afterResize.width,beforeResize.width-10);
 await page.locator('#editor-maximize').click();await maximized(editor);
 await editor.locator(':scope>.workspace-header .workspace-minimize').click();
+assert.equal(await page.locator('.paneles>.workspace-slot').count(),0);
+assert.deepEqual(await result.boundingBox(),resultBeforeDrag);
 assert.equal(await editor.evaluate(e=>e.classList.contains('is-floating')),false);
 await page.locator('#js').evaluate(e=>{e.value='window.testCounter=1;';e.dispatchEvent(new Event('input',{bubbles:true}))});
 await page.locator('#preview-run').click();await page.waitForTimeout(300);
