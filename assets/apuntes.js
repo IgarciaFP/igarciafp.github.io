@@ -42,6 +42,7 @@
             let node = heading;
             while (node) {
                 if (node !== heading && /^H[1-6]$/.test(node.tagName) && Number(node.tagName.slice(1)) <= level) break;
+                if (level >= 4 && node !== heading && node.matches?.('.card[data-kind="activity"], .card[data-kind="lab"], .card[data-kind="practice"]') && !node.hasAttribute('data-extra') && !node.hasAttribute('data-optional')) break;
                 const next = node.nextElementSibling;
                 group.append(node);
                 node = next;
