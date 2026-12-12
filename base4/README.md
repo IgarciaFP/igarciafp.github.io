@@ -216,4 +216,4 @@ El tema (Apuntes de la unidad) se abre siempre flotante, permite seguir trabajan
 
 Base4 mantiene el receptor de Apps Script y comparte los intentos con Base5 por correo y actividad. El archivo público `config.json` de Base4 determina las entregas y la restricción horaria del receptor. El informe identifica la página de origen en `sourceUrl`.
 
-En todos los modos, incluidas las preguntas y los tests, arrastra un lateral para ajustar el ancho, el borde inferior para ajustar la altura o cualquiera de las cuatro esquinas para cambiar ambos. Al redimensionar, el panel pasa a flotante desde su posición y tamaño visibles, incluso si estaba maximizado. Se respetan los límites de la pantalla y la barra superior.
+En todos los modos, incluidas las preguntas y los tests, arrastra un lateral para ajustar el ancho, el borde superior o inferior para ajustar la altura o cualquiera de las cuatro esquinas para cambiar ambos. Al redimensionar, el panel pasa a flotante desde su posición y tamaño visibles, incluso si estaba maximizado. Se respetan los límites de la pantalla y la barra superior.

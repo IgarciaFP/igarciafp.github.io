@@ -56,7 +56,7 @@
   }
   for(const handle of panel.handles){
    const side=handle.dataset.edge;
-   const names={left:'izquierda',right:'derecha',bottom:'inferior','top-left':'superior izquierda','top-right':'superior derecha','bottom-left':'inferior izquierda','bottom-right':'inferior derecha'};
+   const names={left:'izquierda',right:'derecha',top:'superior',bottom:'inferior','top-left':'superior izquierda','top-right':'superior derecha','bottom-left':'inferior izquierda','bottom-right':'inferior derecha'};
    handle.title=text('Cambiar tamaño · '+names[side],'Resize · '+side.replace('-',' '));
    handle.setAttribute('aria-label',handle.title+' · '+name);
   }
@@ -149,7 +149,7 @@
   const right=rect.left+rect.width,bottom=rect.top+rect.height;
   const maxW=left?right-b.left:b.left+b.width-rect.left;
   const maxH=top?bottom-b.top:b.top+b.height-rect.top;
-  const width=kind==='bottom'?rect.width:clamp(rect.width+(left?-dx:dx),Math.min(260,rect.width,maxW),maxW);
+  const width=(kind==='top'||kind==='bottom')?rect.width:clamp(rect.width+(left?-dx:dx),Math.min(260,rect.width,maxW),maxW);
   const height=kind==='left'||kind==='right'?rect.height:clamp(rect.height+(top?-dy:dy),Math.min(170,rect.height,maxH),maxH);
   geometry(panel,{left:left?right-width:rect.left,top:top?bottom-height:rect.top,width,height});
  }
@@ -162,7 +162,7 @@
   if(!gesture||gesture.id!==event.pointerId)return;
   const {panel,kind,x,y}=gesture,dx=event.clientX-x,dy=event.clientY-y;
   if(gesture.pending){
-   if((kind==='bottom'&&!dy)||((kind==='left'||kind==='right')&&!dx))return;
+   if(((kind==='top'||kind==='bottom')&&!dy)||((kind==='left'||kind==='right')&&!dx))return;
    if(Math.hypot(dx,dy)<4)return;
    if(kind==='move'){setFloating(panel,true,true);gesture.rect=panel.element.getBoundingClientRect();}
    else detachForResize(panel,gesture.rect);
@@ -174,7 +174,7 @@
   if((kind==='move'&&(!panel.floating||panel.maximized))||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
   event.preventDefault();event.stopPropagation();
   const amount=event.shiftKey?1:10,dx=event.key==='ArrowRight'?amount:event.key==='ArrowLeft'?-amount:0,dy=event.key==='ArrowDown'?amount:event.key==='ArrowUp'?-amount:0;
-  if((kind==='bottom'&&!dy)||((kind==='left'||kind==='right')&&!dx))return;
+  if(((kind==='top'||kind==='bottom')&&!dy)||((kind==='left'||kind==='right')&&!dx))return;
   const rect=panel.element.getBoundingClientRect();
   if(!panel.floating||panel.maximized)detachForResize(panel,rect);
   adjust(panel,rect,kind,dx,dy);
@@ -200,7 +200,7 @@
    controls.append(panel.close);
    panel.close.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();minimize(panel,true);});
   }else element.addEventListener('close',()=>{if(!element.open)setFloating(panel,false);});
-  panel.handles=['left','right','bottom','top-left','top-right','bottom-left','bottom-right'].map(side=>{
+  panel.handles=['left','right','top','bottom','top-left','top-right','bottom-left','bottom-right'].map(side=>{
    const handle=button('workspace-resize workspace-resize-'+side,'');
    handle.dataset.edge=side;
    handle.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();});

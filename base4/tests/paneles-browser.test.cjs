@@ -56,6 +56,9 @@ const fullBox=await statement.boundingBox();
 await statement.locator(':scope>.workspace-resize-bottom').press('ArrowUp');
 const reduced=await statement.boundingBox();
 assert.equal(reduced.height,fullBox.height-10);assert.equal(reduced.width,fullBox.width);
+await statement.locator(':scope>.workspace-resize-top').press('ArrowDown');
+const fromTop=await statement.boundingBox();
+assert.deepEqual(fromTop,{...reduced,y:reduced.y+10,height:reduced.height-10});
 assert.equal(await statement.evaluate(e=>e.classList.contains('is-maximized')),false);
 await drag(statement.locator(':scope>.workspace-header > [data-text]'),-1500,-1200);await bounded(statement);
 await drag(statement.locator(':scope>.workspace-resize-bottom-right'),1600,1300);await bounded(statement);
@@ -73,7 +76,7 @@ const scrollState=await statement.evaluate(panel=>{
 });
 assert.equal(scrollState.outer,0);
 assert.ok(scrollState.inner>0);
-assert.equal(scrollState.grips.length,7);
+assert.equal(scrollState.grips.length,8);
 assert.deepEqual(scrollState.before,scrollState.after);
 const savedBox=await statement.boundingBox();
 await statement.locator(':scope>.workspace-header .workspace-minimize').click();
@@ -116,7 +119,7 @@ await page.locator('button[data-tool=apuntes]').click();await page.locator('#uni
 await page.locator('button[data-tool=calculadora]').click();assert.equal(await page.locator('#unit-notes-dialog').isVisible(),true);assert.equal(await page.locator('#tool-dialog').isVisible(),true);
 const toolWindow=page.locator('#tool-dialog');
 assert.deepEqual(await toolWindow.locator('.workspace-controls>button').evaluateAll(buttons=>buttons.map(b=>b.className)),['workspace-minimize','workspace-maximize','workspace-close']);
-assert.equal(await toolWindow.locator('.workspace-resize:visible').count(),7);
+assert.equal(await toolWindow.locator('.workspace-resize:visible').count(),8);
 await toolWindow.locator('.workspace-maximize').click();await maximized(toolWindow);
 await toolWindow.locator('.workspace-maximize').click();await bounded(toolWindow);
 await toolWindow.locator('.workspace-close').click();
@@ -141,7 +144,7 @@ const q=page.locator('[data-panel-key="uno:q1"]');await q.waitFor();await q.loca
 assert.equal(await page.locator('.workspace-minimize:visible,.workspace-maximize:visible').count(),0);
 await page.locator('button[data-tool=apuntes]').click();await page.locator('#unit-notes-dialog').waitFor();
 assert.equal(await page.locator('#unit-notes-dialog').evaluate(e=>e.classList.contains('is-floating')),false);
-assert.equal(await page.locator('#unit-notes-dialog .workspace-resize:visible').count(),7);
+assert.equal(await page.locator('#unit-notes-dialog .workspace-resize:visible').count(),8);
 await page.locator('#unit-notes-dialog .workspace-close').click();
 await page.locator('#section-nav button').filter({hasText:'Segundo'}).click();await page.locator('[data-panel-key="dos:q1"]').waitFor();
 await page.locator('#section-nav button').filter({hasText:'Primero'}).click();await q.waitFor();
