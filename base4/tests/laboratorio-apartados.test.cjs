@@ -54,8 +54,12 @@ async function main(){
  const review=new JSDOM(fs.readFileSync(path.join(root,'profesor.html'),'utf8'),{runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.com/base4/profesor.html'});
  const rw=review.window;Object.defineProperty(rw,'crypto',{value:webcrypto});Object.assign(rw,{CompressionStream,DecompressionStream,Response,Blob,TextEncoder,TextDecoder});
  rw.fetch=async url=>{const relative=new URL(url,'https://example.com/base4/profesor.html').pathname.replace('/base4/','');const file=path.join(root,relative);const exists=fs.existsSync(file);return {ok:exists,status:exists?200:404,text:async()=>exists?fs.readFileSync(file,'utf8'):'',json:async()=>JSON.parse(fs.readFileSync(file,'utf8'))};};
- rw.eval(fs.readFileSync(path.join(root,'motor/apartados.js'),'utf8'));
- rw.eval(fs.readFileSync(path.join(root,'motor/herramientas.js'),'utf8'));
+ // Ejecutar las dependencias del visor en el orden declarado por profesor.html.
+ for(const tag of rw.document.querySelectorAll('script[src]:not([defer])')){
+  const file=tag.getAttribute('src').split('?')[0];
+  assert.match(file,/^motor\/[\w-]+\.js$/);
+  rw.eval(fs.readFileSync(path.join(root,file),'utf8'));
+ }
  const script=[...rw.document.querySelectorAll('script')].find(el=>!el.src).textContent;
  new Function(script);
  await rw.eval(script.replace('window.reviewReady=true;','window.reviewReady=true;window.reviewTest={parse,items,select,instructionContent,activityOf,renderRubric};'));
@@ -63,11 +67,20 @@ async function main(){
  assert.equal(rw.document.querySelectorAll('#review-sections button').length,3);
  assert.ok(rw.document.getElementById('codigo').textContent.includes('Mi tarjeta final'));
  rw.document.querySelectorAll('#review-sections button')[1].click();assert.ok(rw.document.getElementById('review-questions').textContent.includes('contraste'));
- rw.document.querySelectorAll('#review-sections button')[2].click();assert.ok(rw.document.getElementById('review-questions').textContent.includes('Sin responder'));assert.ok(rw.document.getElementById('review-questions').textContent.includes('Elegida'));
- assert.equal(rw.document.querySelectorAll('#review-questions ol li').length,8);
- assert.equal(rw.document.querySelectorAll('.selected-answer').length,1);
+ rw.document.querySelectorAll('#review-sections button')[2].click();
+ const questions=rw.document.querySelectorAll('#review-questions>section');
+ assert.equal(questions.length,2);
+ const choices=questions[0].querySelectorAll('ol li');
+ assert.equal(choices.length,4);
+ assert.equal(questions[0].querySelector('.selected-answer'),choices[1]);
+ assert.equal(choices[1].firstChild.textContent,'<p>');
+ assert.match(choices[1].querySelector('.review-chosen-tag').textContent,/elegida por el alumno/i);
+ assert.equal(choices[1].querySelector('.review-chosen-tag').hidden,false);
+ assert.equal(questions[1].querySelectorAll('ol li').length,4);
+ assert.equal(questions[1].querySelector('.unanswered').textContent,'Sin responder');
+ assert.equal(rw.document.querySelectorAll('#review-questions .selected-answer').length,1);
+ assert.equal(rw.document.querySelector('#review-questions .option-correct, #review-questions .option-wrong'),null);
  assert.ok(rw.document.getElementById('review-status').textContent.includes('1/2 respondidas'));
- assert.ok(rw.document.getElementById('review-status').textContent.includes('no implica que sea correcta'));
  assert.equal(rw.document.querySelector('.detalle .paneles').hidden,true);
  assert.equal(rw.document.getElementById('review-statement').hidden,false);
  assert.ok(rw.document.getElementById('review-statement-content').textContent.trim());
