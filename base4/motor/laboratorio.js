@@ -341,11 +341,18 @@ const lineList=document.createElement('div');
 lineGutter.append(lineList);
 $('answer-fields').insertBefore(lineGutter,$('html'));
 let lastLineCount=0;
+const codeEditor=window.createBaseEditor?.(()=>!!guard?.canEdit());
+function focusEditor(el){if(codeEditor)codeEditor.focus(el);else el.focus();}
 function syncLineScroll(){
+ window.LabSyntax?.sync();
  const editor=$(currentEditor);
  lineList.style.transform='translateY('+(-editor.scrollTop)+'px)';
 }
 function syncLineNumbers(){
+ if(codeEditor){
+  codeEditor.display($(currentEditor));lineGutter.hidden=true;return;
+ }
+ window.LabSyntax?.update($(currentEditor));
  lineGutter.hidden=currentEditor==='txt';
  if(lineGutter.hidden)return;
  const count=$(currentEditor).value.split('\n').length;
@@ -378,7 +385,7 @@ function showEditor(lang,focus=false){
  for(const tab of editorTabs)tab.setAttribute('aria-selected',String(tab.dataset.editor===lang));
  for(const id of LANGS)$(id).hidden=id!==lang;
  countChars();
- if(focus&&!$('answer-fields').disabled)$(lang).focus();
+ if(focus&&!$('answer-fields').disabled)focusEditor($(lang));
 }
 for(const tab of editorTabs)tab.addEventListener('click',()=>showEditor(tab.dataset.editor,true));
 let reportRevision=0;
@@ -410,7 +417,7 @@ $('editor-restore').addEventListener('click',async()=>{
  // El JavaScript de partida es del profesor: se ejecuta sin esperar a «Ejecutar».
  if(id==='js')ranJs=start.js;
  if(id!=='txt')autoPreview();
- $(id).focus();
+ focusEditor($(id));
 });
 for(const id of LANGS){
  $(id).addEventListener('input',()=>edited(id));
@@ -690,6 +697,7 @@ function restore(data){
  attempt=data.attempt||null;initialEnvelopePromise=null;registrationPromise=null;
  emailTouched=false;
  for(const id of ids)$(id).value=data.values[id]||'';
+ codeEditor?.reset();
  if(sectionView)sectionView.restore(data.sections);
  fillCachedIdentity();
  durationMs=config.durationMs;
@@ -697,7 +705,7 @@ function restore(data){
  $('report').value=data.report||'';$('download').disabled=true;$('reportStatus').textContent='';
  reportRevision++;clock();countChars();resetPreview();
 }
-function setEnabled(enabled){$('answer-fields').disabled=!enabled;sectionView?.enabled(enabled);}
+function setEnabled(enabled){$('answer-fields').disabled=!enabled;codeEditor?.enabled();sectionView?.enabled(enabled);}
 function setReport(report){$('report').value=report;}
 
 // ---------------------------------------------------------------- Vista según el estado
@@ -1026,7 +1034,7 @@ function onReset(){
  $('statement').open=true;
  emailTouched=false;recoveryMode=false;$('practice-file-status').hidden=true;
  $('delivery-retry').textContent=tr('copyOpen');$('delivery-status').textContent='';$('receipt-status').textContent='';
- showEditor('html');window.scrollTo(0,0);
+ codeEditor?.reset();showEditor('html');window.scrollTo(0,0);
 }
 
 // ---------------------------------------------------------------- Guardar y recuperar en archivo
@@ -1178,7 +1186,7 @@ window.addEventListener('unhandledrejection',e=>{
  const where=/([\w.-]+\.js)[^\n]*?:(\d+):\d+/.exec(String(reason?.stack||''));
  lastError=String(reason?.message||reason)+(where?' ('+where[1]+':'+where[2]+')':'');
 },true);
-clipboard=window.createLabClipboard?.({canEdit:()=>phase==='ready'||!!guard?.canEdit(),language:()=>uiLanguage});
+clipboard=window.createLabClipboard?.({editorTarget:el=>codeEditor?.selection(el)??el,canEdit:()=>phase==='ready'||!!guard?.canEdit(),language:()=>uiLanguage});
 window.addEventListener('message',event=>clipboard?.preview(event,frame,previewToken));
 toolbox=window.LabTools?.init(config.tools,{language:()=>uiLanguage,copyText:text=>clipboard.copyText(text)});
 if(sectionMode){
@@ -1188,7 +1196,7 @@ if(sectionMode){
   changed:syncFinishAction,
   canEdit:()=>!!guard?.canEdit(),
   readCode:()=>Object.fromEntries(LANGS.map(id=>[id,$(id).value])),
-  writeCode:(initial,values)=>{Object.assign(start,initial);for(const id of LANGS)$(id).value=values[id];countChars();resetPreview();},
+  writeCode:(initial,values)=>{Object.assign(start,initial);for(const id of LANGS)$(id).value=values[id];codeEditor?.reset();countChars();resetPreview();},
   stopPreview:()=>{clearTimeout(previewTimer);previewDeferred=false;frame.srcdoc='';},
   save:()=>{invalidate();guard.saveEdit();}
  });
@@ -1210,7 +1218,7 @@ guard=window.createPracticeGuard({config,browserDrafts,beforeStart,checkUnlockPa
   $('delivery-status').textContent=detail+' Código: '+code+'.';
  },
  isAnswer(el){return el instanceof HTMLElement&&(ids.includes(el.id)||!!sectionView?.isAnswer(el));},
- restoreValue(el,data){if(sectionView?.isAnswer(el))sectionView.restore(data.sections);else el.value=data.values[el.id]||'';}
+ restoreValue(el,data){if(sectionView?.isAnswer(el))sectionView.restore(data.sections);else {el.value=data.values[el.id]||'';if(el.id===currentEditor)syncLineNumbers();}}
 });
 if(['ready','reset','review'].includes(phase))fillCachedIdentity(false);
 if(window.Lab.initialEmail&&phase==='ready'){

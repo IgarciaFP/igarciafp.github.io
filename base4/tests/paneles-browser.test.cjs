@@ -24,22 +24,28 @@ await page.goto('http://127.0.0.1:8123/base4/?a=diw/01-01-prueba');
 await page.waitForFunction(()=>window.Lab?.ready,{timeout:15000});
 await page.locator('#student').fill('prueba@g.educaand.es');await page.locator('#guard-start').click();
 await page.waitForFunction(()=>!document.getElementById('answer-fields').disabled);
-await page.locator('#html').fill('<p>Respuesta conservada</p>');
+await page.locator('.cm-content:visible').click();await page.keyboard.press('Control+a');await page.keyboard.insertText('<p>Respuesta conservada</p>');
+await page.waitForFunction(()=>document.querySelector('#html').value==='<p>Respuesta conservada</p>');
 
 const panel=key=>page.locator(key);
 const editor=page.locator('#editor-title').locator('..').locator('..');
 const result=page.locator('#preview-title').locator('..').locator('..');
-async function bounded(locator){const r=await locator.boundingBox(),v=page.viewportSize();assert.ok(r.width<=v.width+1&&r.height<=v.height+1,JSON.stringify(r));assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=v.width+1&&r.y+r.height<=v.height+1,JSON.stringify(r));}
+async function viewport(size){
+ const session=await page.context().newCDPSession(page);
+ await session.send('Emulation.setDeviceMetricsOverride',{...size,deviceScaleFactor:1,mobile:false});
+}
+async function bounded(locator){const r=await locator.boundingBox(),v=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));assert.ok(r.width<=v.width+1&&r.height<=v.height+1,JSON.stringify(r));assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=v.width+1&&r.y+r.height<=v.height+1,JSON.stringify(r));}
 async function drag(locator,dx,dy){const r=await locator.boundingBox();await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width/2+dx,r.y+r.height/2+dy,{steps:10});await page.mouse.up();}
 async function maximized(locator){
  await page.waitForTimeout(100);
- const r=await locator.boundingBox(),bar=await page.locator('#practice-toolbar').boundingBox(),v=page.viewportSize();
+ const r=await locator.boundingBox(),bar=await page.locator('#practice-toolbar').boundingBox(),v=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
  assert.ok(Math.abs(r.x)<1&&Math.abs(r.width-v.width)<1,JSON.stringify(r));
  assert.ok(Math.abs(r.y-(bar.y+bar.height))<1&&Math.abs(r.y+r.height-v.height)<1,JSON.stringify({r,bar}));
  assert.equal(await page.locator('#practice-toolbar').evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+10,r.y+10))}),true);
 }
 assert.equal(await page.locator('.workspace-pin,.workspace-move').count(),0);
 const statement=page.locator('#statement');
+await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
 const editorBeforeStatement=await editor.boundingBox();
 const original=await statement.boundingBox();
 await statement.locator(':scope>.workspace-resize-right').press('ArrowLeft');
@@ -134,12 +140,12 @@ assert.equal(await toolWindow.isVisible(),false);
 const notes=page.locator('#unit-notes-dialog');
 assert.deepEqual(await notes.locator('.workspace-controls>button').evaluateAll(buttons=>buttons.map(b=>b.className)),['workspace-minimize','workspace-maximize','workspace-close']);
 await notes.locator('.workspace-maximize').click();await maximized(notes);
-await page.setViewportSize({width:390,height:600});await page.waitForTimeout(300);await maximized(notes);
+await viewport({width:390,height:600});await page.waitForTimeout(300);await maximized(notes);
 if(process.env.PANEL_SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.PANEL_SCREENSHOT_DIR,'ventana-maximizada.png')});
 await notes.locator('.workspace-maximize').click();await bounded(notes);
 await notes.locator('.workspace-minimize').click();assert.equal(await notes.isVisible(),false);
 await page.locator('button[data-tool=apuntes]').click();assert.equal(await notes.isVisible(),true);
-await page.setViewportSize({width:1280,height:900});await page.waitForTimeout(300);
+await viewport({width:1280,height:900});await page.waitForTimeout(300);
 await notes.locator('.workspace-close').click();assert.equal(await notes.isVisible(),false);
 assert.equal(await page.locator('#html').inputValue(),'<p>Respuesta conservada</p>');
 assert.equal(await page.evaluate(()=>JSON.parse(localStorage[Object.keys(localStorage).find(k=>k.includes('-draft-'))]).count),0);assert.equal(errors.length,0,errors.join('\n'));
@@ -156,7 +162,7 @@ await page.locator('#unit-notes-dialog .workspace-close').click();
 await page.locator('#section-nav button').filter({hasText:'Segundo'}).click();await page.locator('[data-panel-key="dos:q1"]').waitFor();
 await page.locator('#section-nav button').filter({hasText:'Primero'}).click();await q.waitFor();
 assert.equal(await q.evaluate(e=>e.classList.contains('is-floating')),false);assert.equal(await q.locator('textarea').inputValue(),'Mi respuesta');
-await page.setViewportSize({width:320,height:480});await page.waitForTimeout(300);
+await viewport({width:320,height:480});await page.waitForTimeout(300);
 for(const el of await page.locator('.workspace-panel:visible').all()){const r=await el.boundingBox();assert.ok(r.width<=320&&r.height<=480,JSON.stringify(r));}
 assert.equal(errors.length,0,errors.join('\n'));
 await page.close();mode='mixed';page=await browser.newPage({viewport:{width:1280,height:900}});page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',routeHandler);

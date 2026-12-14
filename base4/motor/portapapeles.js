@@ -12,12 +12,14 @@ window.createLabClipboard=function(options){
  const notify=text=>{status.textContent=text;status.hidden=!text;};
  const editable=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['text','search','url','tel','password','email'].includes(el.type)))&&!el.disabled&&!el.readOnly&&!el.closest('[inert],fieldset:disabled');
  // El menú usa el mismo historial nativo que Ctrl+Z.
- function canUndo(el){if(!editable(el))return false;el.focus({preventScroll:true});return document.queryCommandEnabled?.('undo')===true;}
- function undoEdit(el){if(!canEdit()||!editable(el))return;el.focus({preventScroll:true});document.execCommand('undo');}
+ function canUndo(el){if(!editable(el))return false;if(el.baseEditor)return el.baseEditor.canUndo();el.focus({preventScroll:true});return document.queryCommandEnabled?.('undo')===true;}
+ function undoEdit(el){if(!canEdit()||!editable(el))return;if(el.baseEditor)return el.baseEditor.undo();el.focus({preventScroll:true});document.execCommand('undo');}
  function insert(el,text,start=el.selectionStart,end=el.selectionEnd){
   if(!canEdit()||!editable(el))return;
-  el.focus({preventScroll:true});if(typeof start==='number')el.setSelectionRange(start,end);
+
   const room=el.maxLength>=0?Math.max(0,el.maxLength-(el.value.length-(end-start))):text.length;
+  if(el.baseEditor)return el.baseEditor.insert(text.slice(0,room),start,end);
+  el.focus({preventScroll:true});if(typeof start==='number')el.setSelectionRange(start,end);
   document.execCommand('insertText',false,text.slice(0,room));
  }
  function selected(el){
@@ -34,7 +36,7 @@ window.createLabClipboard=function(options){
  }
  document.addEventListener('contextmenu',event=>{
   event.preventDefault();event.stopImmediatePropagation();
-  const el=event.target;
+  const el=options.editorTarget?.(event.target)??event.target;
   show({target:el,text:selected(el),editable:editable(el),start:el?.selectionStart,end:el?.selectionEnd},event.clientX,event.clientY);
  },true);
  menu.addEventListener('mousedown',event=>event.preventDefault());
