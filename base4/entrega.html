@@ -70,6 +70,7 @@
 <button id="download" hidden>Descargar justificante TXT</button>
 <button id="another" class="secondary" hidden>Volver al inicio</button>
 <button id="retry" hidden>Reintentar entrega</button>
+<button id="draft" class="secondary" hidden>Guardar copia sin entregar</button>
 <button id="back" class="secondary" hidden>Volver a los documentos</button>
 </div></section></dialog>
 <script src="motor/rutas-actividades.js"></script><script src="/base/motor/entregas.js"></script>
@@ -117,6 +118,7 @@ function stage(state,message){
  if(sending)$('delivery-progress').removeAttribute('value');
  else $('delivery-progress').value=1;
  $('download').hidden=$('another').hidden=$('receipt-details').hidden=state!=='success';
+ $('draft').hidden=state!=='error'||!documents?.length;
  $('retry').hidden=state!=='error'||!pending;
  $('back').hidden=state!=='error'||!!pending;
  tell(message);
@@ -124,6 +126,14 @@ function stage(state,message){
  else if(!sending)$(state==='success'?'download':pending?'retry':'back').focus();
 }
 receipt.oncancel=e=>{if(busy||pending)e.preventDefault();};
+$('draft').onclick=()=>{
+ const link=document.createElement('a');
+ const content=['BORRADOR SIN CONFIRMAR',base.activityTitle,mail,...documents.map(d=>d.question+'\n'+d.answer)].join('\n\n');
+ link.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
+ link.download=base.exam+'-borrador.txt';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
 $('back').onclick=()=>receipt.close();
 $('guard-confirm-cancel').onclick=()=>confirmDialog.close();
 $('download').onclick=()=>download.click();
@@ -214,6 +224,7 @@ form.onsubmit=event=>{
  event.preventDefault();
  if(!ready||busy||pending)return;
  try{
+  documents=null;
   documents=collect();
   $('summary').textContent=[mail,...documents.map(d=>d.question)].join('\n');
   confirmDialog.showModal();
@@ -251,8 +262,14 @@ async function send(){
   ready=false;
   stage('success','Entrega registrada correctamente.');
  }catch(error){
-  if(!pending)lock(false);
-  stage('error','Entrega sin confirmar. '+error.message);
+  if(error.message==='ATTEMPTS_EXHAUSTED'){
+   pending=null;
+   lock(false);
+   stage('error','Has alcanzado el límite de entregas de esta actividad. Esta entrega no se ha registrado. Puedes volver a tus documentos o guardar una copia antes de cerrar. Consulta con tu profesor para ampliar el límite.');
+  }else{
+   if(!pending)lock(false);
+   stage('error','Entrega sin confirmar. '+error.message);
+  }
  }finally{busy=false;button.disabled=!ready;}
 }
 init().catch(e=>{$('hint').hidden=true;$('identity-error').textContent=e.message;});
