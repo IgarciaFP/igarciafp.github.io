@@ -21,7 +21,7 @@ window.createSectionView=function(sections,hooks){
  function navigate(id){
   if(!hooks.canEdit()||id===state.active)return;
   void hooks.clearClipboard?.();
-  try{capture();state.active=id;render();hooks.save();$('section-heading').focus({preventScroll:true});}
+  try{capture();state.active=id;render();hooks.save();(picker&&!picker.hidden?toggle:$('section-heading')).focus({preventScroll:true});}
   catch(error){$('section-status').textContent=error.message;}
  }
  function codeNode(source){
@@ -178,6 +178,41 @@ window.createSectionView=function(sections,hooks){
   const board=node('div','pair-board');
   board.append(bank,grid,bar,ghost);fields.append(board);update();
  }
+ const picker=$('section-picker'),toggle=$('section-toggle'),attempts=$('toolbar-attempts');
+ const navHome=nav.parentNode,navNext=nav.nextSibling;
+ let closeTimer;
+ function showSections(open){
+  clearTimeout(closeTimer);
+  if(!picker||picker.hidden)return;
+  nav.hidden=!open||sections.length<2;
+  toggle.setAttribute('aria-expanded',String(!nav.hidden));
+ }
+ if(picker&&sections.some(s=>s.type==='emparejar')){
+  picker.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showSections(true);});
+  picker.addEventListener('pointerleave',e=>{
+   if(e.pointerType==='mouse'&&!nav.contains(document.activeElement))closeTimer=setTimeout(()=>showSections(false),220);
+  });
+  toggle.addEventListener('click',e=>showSections(e.detail&&e.pointerType==='mouse'?true:nav.hidden));
+  picker.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){showSections(false);toggle.focus();}
+   if(e.key==='ArrowDown'&&e.target===toggle){
+    e.preventDefault();showSections(true);nav.querySelector('[aria-current=true]')?.focus();
+   }
+  });
+  picker.addEventListener('focusout',e=>{if(!picker.contains(e.relatedTarget))showSections(false);});
+  document.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))showSections(false);});
+ }
+ function positionSections(s){
+  if(!picker||!attempts)return;
+  const compact=s.type==='emparejar';
+  picker.hidden=!compact;attempts.hidden=compact;
+  if(compact){
+   if(nav.parentNode!==picker)picker.append(nav);
+   toggle.title=$('section-label').textContent=$('section-heading').textContent;
+   toggle.disabled=sections.length<2;
+   showSections(false);
+  }else if(nav.parentNode===picker)navHome.insertBefore(nav,navNext);
+ }
  function render(){
   const s=active();state=model.sanitize(sections,state);
   if(notebook&&lab){
@@ -187,7 +222,8 @@ window.createSectionView=function(sections,hooks){
   }
   window.LabPanels?.setEnabled(s.type==='webcode');
   $('activity-text').innerHTML=s.statement;$('section-heading').textContent=s.title+(Number.isFinite(s.points)?' · '+pointsText(s.points):'');$('section-heading').tabIndex=-1;nav.hidden=sections.length===1;
-  nav.replaceChildren(...sections.map(section=>{const button=document.createElement('button');button.type='button';button.textContent=section.title;button.setAttribute('aria-current',String(section.id===s.id));button.disabled=!enabled;button.addEventListener('click',()=>navigate(section.id));return button;}));
+  nav.replaceChildren(...sections.map(section=>{const button=document.createElement('button');button.type='button';button.textContent=section.title;button.setAttribute('aria-current',String(section.id===s.id));button.disabled=!enabled;button.addEventListener('click',()=>{showSections(false);navigate(section.id);});return button;}));
+  positionSections(s);
   web.hidden=s.type!=='webcode';fields.hidden=s.type==='webcode';fields.disabled=!enabled;fields.replaceChildren();
   if(s.type==='webcode')hooks.writeCode(s.code,state.values[s.id]);
   else{
@@ -228,7 +264,7 @@ window.createSectionView=function(sections,hooks){
    state.presentationSeed=attemptId;
    render();
   },restore(data){state=model.sanitize(sections,data);render();},
-  enabled(value){enabled=value;fields.disabled=!value;for(const button of nav.querySelectorAll('button'))button.disabled=!value;},
+  enabled(value){enabled=value;if(!value)showSections(false);fields.disabled=!value;for(const button of nav.querySelectorAll('button'))button.disabled=!value;},
   isAnswer:el=>fields.contains(el)&&el.matches('[data-question]'),isWeb:()=>active().type==='webcode',
   acceptCode(){try{capture();$('section-status').textContent='';return true;}catch(error){render();$('section-status').textContent=error.message;return false;}},answers:()=>model.pack(sections,capture()),render};
 };
