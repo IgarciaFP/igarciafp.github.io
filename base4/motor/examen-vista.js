@@ -61,15 +61,17 @@ window.createSectionView=function(sections,hooks){
     if(correct)score++;
     slot.textContent=value||empty;
     slot.dataset.full=String(!!value);
+    slot.title=value?text('Pulsa para devolver o arrastra para intercambiar','Click to return or drag to swap'):empty;
     slot.setAttribute('aria-label',q.text+' · '+(value||empty));
     card.dataset.mark=check&&value?(correct?'ok':'retry'):'';
     result.textContent=!check?'':!value?text('Pendiente','Pending'):correct?text('✓ Correcta','✓ Correct'):text('Revisa esta pareja','Try again');
    }
    for(const [name,tile] of tiles){
-    tile.hidden=used.has(name);
+    tile.disabled=used.has(name);
+    tile.textContent=tile.disabled?'✓ '+name:name;
     tile.setAttribute('aria-pressed',String(chosen===name));
    }
-   bank.hidden=used.size===rows.length;
+
    status.textContent=check?score+' / '+rows.length+text(' correctas',' correct'):used.size+' / '+rows.length+text(' emparejadas',' matched');
   }
   function place(row,name){
@@ -92,11 +94,11 @@ window.createSectionView=function(sections,hooks){
    let suppress=false;
    button.addEventListener('click',e=>{
     if(e.detail&&suppress)return;
-    if(hooks.canEdit())activate();
+    if(!button.disabled&&hooks.canEdit())activate();
    });
    button.addEventListener('pointerdown',e=>{
     suppress=false;
-    if(drag||!e.isPrimary||e.button!==0||!value()||!hooks.canEdit())return;
+    if(button.disabled||drag||!e.isPrimary||e.button!==0||!value()||!hooks.canEdit())return;
     button.setPointerCapture(e.pointerId);
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,name:value()};
    });
@@ -138,7 +140,8 @@ window.createSectionView=function(sections,hooks){
    const button=node('button','pair-check');button.textContent=text('Comprobar','Check answers');
    button.addEventListener('click',()=>{if(hooks.canEdit())update(true);});bar.append(button);
   }
-  fields.append(bank,grid,bar,ghost);update();
+  const board=node('div','pair-board');
+  board.append(bank,grid,bar,ghost);fields.append(board);update();
  }
  function render(){
   const s=active();state=model.sanitize(sections,state);
