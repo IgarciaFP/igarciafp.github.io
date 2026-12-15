@@ -60,13 +60,15 @@ Ejemplos incluidos: `?a=diw/01-01-tarjeta-de-presentacion` (con los tres archivo
 
 ## Entrega
 
-Desde la revisión del 26/11/2026, el comprobante descargado es texto plano (JSON del informe y código SHA-256). La hoja Entregas conserva el informe comprimido y cifrado con la contraseña del profesor. Los archivos históricos comprimidos siguen admitidos. Los enlaces publicados en DIW, DWEC, SSII y revisor.html se generan sin cifrado después de corregir; el original de Entregas permanece cifrado.
+El justificante de entrega descargado por el alumno contiene el estado y el informe comprimidos (GZIP y Base64URL). La hoja Entregas conserva el informe comprimido y cifrado con la contraseña del profesor. Los archivos históricos comprimidos siguen admitidos. Los enlaces publicados en DIW, DWEC, SSII y revisor.html se generan sin cifrado después de corregir; el original de Entregas permanece cifrado.
 
 ## Pausa, recuperación e intentos
 
 El borrador editable se guarda en localStorage por correo, actividad y versión. Se conserva el guardado de cambios y se añade una copia silenciosa cada cinco minutos mientras la práctica está activa. Si falla el almacenamiento, se muestra el error para no dar por guardado un trabajo que solo está en memoria.
 
-Pausar, cuando la actividad habilita `guardar`, conserva las respuestas, tiempo consumido, identificación del intento e incidencias, descarga `entrega.txt` y vuelve al login. No entrega la práctica. Al pulsar Empezar después de identificarse, se recupera automáticamente la copia local correspondiente. Si no hay borrador del alumno o se ha borrado la caché, aparece Recuperar para abrir el archivo de pausa. El tiempo con la página cerrada no se descuenta. La recuperación conserva la reserva del intento y queda registrada. Los archivos de otra actividad, versión o correo se rechazan.
+Pausar, cuando la actividad habilita `guardar`, conserva las respuestas, tiempo consumido, identificación del intento e incidencias, descarga `pausa-<actividad>.txt` cifrado y vuelve al login. No entrega la práctica. Al pulsar Empezar después de identificarse, se recupera automáticamente la copia local correspondiente. Si no hay borrador del alumno o se ha borrado la caché, aparece Recuperar para abrir el archivo de pausa. El tiempo con la página cerrada no se descuenta. La recuperación conserva la reserva del intento y queda registrada. Los archivos de otra actividad, versión o correo se rechazan.
+
+Cada descarga de pausa usa el formato SSII4E1 (GZIP y AES-256-GCM) y un código aleatorio de un solo archivo. Guarda el código por separado. Sin caché, abre la misma actividad, pulsa **Recuperar**, elige el TXT e introduce el código. Los TXT anteriores siguen siendo compatibles. Si pierdes el código y el borrador local, no podrás abrir esa copia cifrada. Si aún tienes el borrador, puedes volver a entrar y pausar para generar otra copia. La clave del profesor por exceso del tiempo de pausa se pide de manera independiente.
 
 Al generar una entrega manual o automática se elimina el borrador editable. El justificante y un posible envío pendiente se guardan por separado para poder consultar o reintentar la recepción sin reabrir el editor. Para modificar una entrega, selecciona **Recuperar** en el login y abre el justificante TXT de esa actividad. El profesor debe introducir su clave de desbloqueo y elegir los minutos extra (10 por defecto). Al confirmar se reserva un intento nuevo con un identificador y una fila propios. Las respuestas y el tiempo restante se conservan y se añaden los minutos autorizados. La entrega y la calificación anteriores permanecen intactas.
 
@@ -165,7 +167,7 @@ Cada carpeta `actividades/MODULO/ACTIVIDAD/` incluye un único **config.json** c
 | --- | --- | --- |
 | title | Nombre de la actividad | Obligatorio |
 | version | Versión del contenido | Obligatorio |
-| guardar | Mostrar Pausar para guardar localmente, descargar entrega.txt y volver al login; el autoguardado y la recuperación local están siempre activos | false |
+| guardar | Mostrar Pausar para guardar localmente, descargar la pausa cifrada y volver al login; el autoguardado y la recuperación local están siempre activos | false |
 | duracion | Minutos disponibles; número positivo, hasta 1440 | 15 |
 | pausaMaxima | Máximo de minutos de pausa sin pedir contraseña; número positivo, hasta 1440. Solo se aplica con `guardar: true` | 5 |
 | entregas | Máximo de intentos por correo y actividad; entero no negativo; 0 impide comenzar hasta autorización del profesor | 1 |

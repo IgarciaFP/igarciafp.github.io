@@ -14,9 +14,9 @@ const delivery={configured:()=>true,
 async function boot(saved={},receiver=delivery){
  const errors=[],downloads=[],intervals=[];
  const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Not implemented: window.scrollTo/.test(e.message))errors.push(e.message);});
- class Resources extends ResourceLoader{fetch(url){const p=path.join(repo,new URL(url).pathname);if(!fs.existsSync(p))return null;let text=fs.readFileSync(p,'utf8');if(p.endsWith(path.join('base','motor','entregas.js')))text+='\nwindow.LabDelivery=window.__delivery;';return Promise.resolve(Buffer.from(text));}}
+ class Resources extends ResourceLoader{fetch(url){const p=path.join(repo,new URL(url).pathname);if(!fs.existsSync(p))return null;let text=fs.readFileSync(p,'utf8').replaceAll("import('./criptografia.mjs')","window.__cryptoModule");if(p.endsWith(path.join('base','motor','entregas.js')))text+='\nwindow.LabDelivery=window.__delivery;';return Promise.resolve(Buffer.from(text));}}
  const dom=new JSDOM(fs.readFileSync(path.join(repo,'base4/index.html'),'utf8'),{url:'https://igarciafp.github.io/base4/?a='+activity,resources:new Resources(),runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
-  Object.defineProperty(w,'crypto',{value:webcrypto});Object.assign(w,{CompressionStream,DecompressionStream,Response,Blob,TextEncoder,TextDecoder,AbortSignal,structuredClone,__delivery:receiver});
+  Object.defineProperty(w,'crypto',{value:webcrypto});Object.assign(w,{CompressionStream,DecompressionStream,Response,Blob,TextEncoder,TextDecoder,AbortSignal,structuredClone,__cryptoModule:import('../motor/criptografia.mjs'),__delivery:receiver});
   w.Date=class extends Date{static now(){return now;}};
   w.ResizeObserver=class{observe(){}disconnect(){}};
   w.setInterval=(fn,ms)=>{intervals.push({fn,ms});return intervals.length;};w.clearInterval=()=>{};w.scrollTo=()=>{};

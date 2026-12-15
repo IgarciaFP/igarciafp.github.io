@@ -1146,10 +1146,21 @@ function fileStatus(key){$('practice-file-status').hidden=false;$('practice-file
 async function savePracticeDocument(){
  let url;
  try{
-  const documentCode=await encodeReport(guard.exportPractice());
+  const {encryptDocument}=await import('./criptografia.mjs');
+  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const password=Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>alphabet[b%32]).join('');
+  const documentCode=await encryptDocument(guard.exportPractice(),password);
+  if(documentCode.length>1000000)throw Error('DOCUMENT_TOO_LARGE');
   url=URL.createObjectURL(new Blob([documentCode],{type:'text/plain;charset=utf-8'}));
-  const link=document.createElement('a');link.href=url;link.download='entrega.txt';
+  const link=document.createElement('a');link.href=url;link.download='pausa-'+config.filePrefix+'.txt';
   document.body.append(link);link.click();link.remove();
+  const en=uiLanguage==='en',dialog=$('pause-receipt');
+  $('pause-receipt-title').textContent=en?'Practice paused':'Práctica pausada';
+  $('pause-receipt-info').textContent=en?'Save this code separately from the downloaded TXT. If you clear this browser or change computers, you will need both to recover your work.':'Guarda este código por separado del TXT descargado. Si borras los datos del navegador o cambias de equipo, necesitarás ambos para recuperar la práctica.';
+  $('pause-receipt-code').textContent=password.match(/.{4}/g).join('-');
+  $('pause-receipt-close').textContent=en?'I saved the code':'He guardado el código';
+  dialog.addEventListener('close',()=>{$('pause-receipt-code').textContent='';},{once:true});
+  dialog.showModal();
   fileStatus('fileSaved');return true;
  }catch{fileStatus('fileError');return false;}
  finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),60000);}
