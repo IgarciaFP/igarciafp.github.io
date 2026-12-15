@@ -55,7 +55,7 @@ window.createSectionView=function(sections,hooks){
   function update(check=false){
    const used=new Set();
    let score=0;
-   for(const {q,input,slot,result,card} of rows){
+   for(const {q,input,slot,card} of rows){
     const value=input.value,correct=value===q.pair;
     if(value)used.add(value);
     if(correct)score++;
@@ -64,7 +64,7 @@ window.createSectionView=function(sections,hooks){
     slot.title=value?text('Pulsa para devolver o arrastra para intercambiar','Click to return or drag to swap'):empty;
     slot.setAttribute('aria-label',q.text+' · '+(value||empty));
     card.dataset.mark=check&&value?(correct?'ok':'retry'):'';
-    result.textContent=!check?'':!value?text('Pendiente','Pending'):correct?text('✓ Correcta','✓ Correct'):text('Revisa esta pareja','Try again');
+    slot.setAttribute('aria-description',!check?'':!value?text('Pendiente','Pending'):correct?text('✓ Correcta','✓ Correct'):text('Revisa esta pareja','Try again'));
    }
    for(const [name,tile] of tiles){
     tile.disabled=used.has(name);
@@ -124,16 +124,16 @@ window.createSectionView=function(sections,hooks){
    tiles.set(name,tile);bank.append(tile);
   }
   for(const q of s.questions){
-   const card=node('div','pair-card'),input=node('input','pair-value'),slot=node('button','pair-slot'),result=node('strong','pair-result');
+   const card=node('div','pair-card'),input=node('input','pair-value'),slot=node('button','pair-slot');
    input.type='hidden';input.dataset.question=q.id;input.value=state.values[s.id][q.id];
    if(q.image){
     const image=node('img','pair-image');image.src=s.imageFolder+q.image;image.alt='';image.draggable=false;card.append(image);
    }
    const caption=node('span','pair-caption');caption.textContent=q.text;
-   const row={q,card,input,slot,result};rows.push(row);
+   const row={q,card,input,slot};rows.push(row);
    draggable(slot,()=>input.value,()=>place(row,chosen));
    card.addEventListener('click',e=>{if(chosen&&e.target!==slot)place(row,chosen);});
-   card.append(caption,input,slot,result);grid.append(card);
+   card.append(caption,input,slot);grid.append(card);
   }
   bar.append(status);
   if(s.questions.every(q=>q.check)){
