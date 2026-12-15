@@ -6,7 +6,7 @@ root.LabFileDelivery={init({config,readRecoveryFile,checkRecoveryLimit,reopen,va
  const dialog=$('file-delivery-dialog'),input=$('file-delivery-input'),resume=$('file-delivery-send'),status=$('file-delivery-status');
  const text=(es,en)=>document.documentElement.lang==='en'?en:es;
  const extension=$('file-extension'),minutes=$('file-minutes'),key=$('file-key'),errorBox=$('file-error');
- let documentText=null,busy=false,reopening=null;
+ let documentText=null,busy=false,reopening=null,newAttempt=false;
  dialog.addEventListener('close',()=>{key.value='';});
  key.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();resume.click();}});
  function refresh(){if(button){button.hidden=!canRecover()||hasDraft();button.textContent=text('Recuperar','Recover');button.disabled=busy;}
@@ -47,16 +47,18 @@ root.LabFileDelivery={init({config,readRecoveryFile,checkRecoveryLimit,reopen,va
    $('student').value=email;$('student').dispatchEvent(new Event('input',{bubbles:true}));
    if(hasDraft())throw Error(text('Ya hay un borrador de este correo. Continúa desde el inicio para no sobrescribirlo.','Continue your existing draft from sign-in.'));
    const info=text('Actividad: ','Activity: ')+config.title+'\n'+email+'\n'+text('Tiempo restante: ','Time remaining: ')+Math.floor(remaining/60000)+' min '+Math.floor(remaining/1000)%60+' s.';
+   status.textContent=text('Comprobando el intento…','Checking attempt…');
+   newAttempt=await checkRecoveryLimit(data,submitted);
    if(submitted||!remaining){
-    status.textContent=text('Comprobando intentos disponibles…','Checking available attempts…');
-    await checkRecoveryLimit(data,submitted);
+    if(!newAttempt)saved.state.phase='paused';
     const reason={
      'duration-limit':text('Tiempo agotado.','Time expired.'),
      'incident-limit':text('Límite de incidencias alcanzado.','Incident limit reached.'),
      'return-timeout':text('Se agotó el plazo para volver.','Return time expired.')
     }[saved.state.closingReason]||(!remaining?text('Tiempo agotado.','Time expired.'):'');
-    status.textContent=info+'\n'+(submitted?text('Práctica ya entregada. ','Already submitted. '):'')+reason+
-     text('\nContinuar consume un nuevo intento. Se conservarán las respuestas y se sumarán los minutos que autorice el profesor.','\nContinuing uses a new attempt. Your answers will be kept and the authorized minutes added.');
+    status.textContent=info+'\n'+(newAttempt?text('Práctica ya entregada. ','Already submitted. '):'')+reason+
+     (newAttempt?text('\nContinuar consume un nuevo intento. Se conservarán las respuestas y se sumarán los minutos que autorice el profesor.','\nContinuing uses a new attempt. Your answers will be kept and the authorized minutes added.'):
+      text('\nEntrega pendiente. Se sumarán los minutos autorizados al mismo intento, sin consumir otro.','\nSubmission pending. Authorized minutes will be added to the existing attempt.'));
     reopening=data;extension.hidden=false;minutes.focus();
    }else{
     status.textContent=info+text('\nSe conservarán tus respuestas y se registrará la recuperación como incidencia.','\nYour answers will be kept and the recovery recorded as an incident.');
@@ -80,7 +82,7 @@ root.LabFileDelivery={init({config,readRecoveryFile,checkRecoveryLimit,reopen,va
    // Invocar desde el clic mantiene la activación necesaria para pantalla completa.
    if(hasDraft()&&reopening)throw Error(text('Ya hay un borrador de esta actividad.','A draft already exists.'));
    if(!reopening)dialog.close();
-   const pending=reopening?reopen(reopening,minutes.valueAsNumber):recover(documentText);
+   const pending=newAttempt?reopen(reopening,minutes.valueAsNumber):recover(documentText,reopening?minutes.valueAsNumber:undefined);
    if(pending===false&&errorBox.textContent)return;
    if(dialog.open)dialog.close();key.value='';
    const result=await pending;

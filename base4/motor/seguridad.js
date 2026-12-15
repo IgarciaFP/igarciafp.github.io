@@ -611,12 +611,28 @@
       if(problem||fatal||!['paused','submitted'].includes(state.phase))throw Error('Attempt cannot be exported');
       return JSON.stringify({format:adapter.config.format.save,version:1,activityVersion:adapter.config.version,practiceId:adapter.config.id,language:state.data.language,state},null,2);
     }
-    function importPractice(text){
+    function importPractice(text,minutes){
       if(problem||fatal||busy||!(['ready','paused','submitted','reset'].includes(state.phase)||(state.phase==='active'&&(restoring||fileRecovery))))throw Error('Cannot import now');
       const doc=JSON.parse(text);
       if(adapter.deliveryPanel&&((doc.state?.phase==='submitted'&&!adapter.allowSubmittedRecovery)||['closing','submitted'].includes(state.phase)))throw Error('La práctica ya está finalizada');
       if(doc.format!==adapter.config.format.save||doc.version!==1||!['paused','submitted'].includes(doc.state?.phase))throw Error('Invalid save file');
+      const extending=minutes!==undefined;
+      if(extending){
+        if(doc.state.phase!=='paused'||!Number.isSafeInteger(minutes)||minutes<1)throw Error('Prórroga inválida.');
+        if(!adapter.checkUnlockPassword?.('reopen'))return false;
+        if(doc.state.count===CONFIG.limit){
+          doc.state.priorIncidents=(doc.state.priorIncidents||0)+doc.state.count;
+          doc.state.count=0;
+        }
+      }
       const next=validate(doc.state);
+      if(extending){
+        if(!Number.isSafeInteger(next.data.durationMs+minutes*60000))throw Error('Tiempo adicional inválido.');
+        next.data.elapsed=Math.min(next.data.elapsed,next.data.durationMs);
+        next.data.extraMs+=minutes*60000;next.data.durationMs+=minutes*60000;
+        next.pausedAt=Date.now();next.passwordLockedAt=null;next.closingReason=null;
+        if(timed&&next.returnRemainingMs<=0)next.returnRemainingMs=CONFIG.returnSeconds*1000;
+      }
       if(doc.activityVersion!==undefined&&String(doc.activityVersion)!==String(adapter.config.version))throw Error('El archivo corresponde a otra versión de la actividad.');
       if(doc.language!==undefined){
         if(!['es','en'].includes(doc.language)||next.data.language&&next.data.language!==doc.language)throw Error('Invalid document language');
@@ -648,6 +664,7 @@
       state=next;restoring=false;rerollPending=false;
       if(drafts){drafts.select(currentEmail);lastRaw=readStored();}
       adapter.restore(state.data);
+      if(extending)log('Prórroga autorizada sobre la reserva original. Minutos extra: '+minutes+'.');
       log('Documento de práctica recuperado; pendiente de continuar.');
       if(!persist())throw Error('Could not save imported data');
       render();

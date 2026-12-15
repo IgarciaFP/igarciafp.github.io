@@ -1,11 +1,12 @@
 const assert=require('node:assert/strict');
 const {boot,until,tick,advance}=require('./borradores.test.cjs');
 const rows=new Map(),email='prueba@g.educaand.es';
-let limit=2,deny=false;
+let limit=2,deny=false,reservations=0;
 const receiver={
  configured:()=>true,
  status:async(_,q)=>({used:rows.size,limit,attemptStatus:rows.get(q.attemptId)?.status}),
  start:async(_,e)=>{
+  reservations++;
   const {attemptId}=JSON.parse(e.payload);
   if(deny||rows.size>=limit)throw Error('ATTEMPTS_EXHAUSTED');
   assert.ok(!rows.has(attemptId));rows.set(attemptId,{status:'started',token:e.attemptToken});
@@ -36,7 +37,43 @@ function authorize(app){
  app.$('file-key').value=['year','day','month'].map(k=>Number(parts.find(p=>p.type===k).value).toString(16)).join('');
  app.$('file-delivery-send').click();
 }
+async function checkPending(){
+ limit=1;
+ let app=await boot({},receiver);await app.login(email);await app.start();app.edit('// pausa');
+ const id=[...rows.keys()][0],token=rows.get(id).token;
+ const sameAttempt=()=>{
+  const saved=JSON.parse(app.w.localStorage.getItem(app.key(email)));
+  assert.equal(saved.data.attempt.id,id);assert.equal(saved.data.attempt.token,token);
+  assert.equal(rows.size,1);assert.equal(reservations,1,'Solo se reserva al iniciar');
+  assert.equal(app.$('js').value,'// pausa');
+ };
+ await app.pause();await until(()=>app.downloads.length===1);
+ const pause=await app.downloads[0].text();
+ await app.start();sameAttempt();app.close();
+ app=await load(pause);assert.ok(app.$('file-extension').hidden);
+ app.$('file-delivery-send').click();await until(()=>!app.$('cuaderno').hidden);sameAttempt();app.close();
+ const z=require('node:zlib'),prefix=pause.slice(0,pause.indexOf('.')+1);
+ const doc=JSON.parse(z.gunzipSync(Buffer.from(pause.slice(prefix.length),'base64url')));
+ doc.state.data.elapsed=doc.state.data.durationMs;
+ app=await load(JSON.stringify(doc));
+ assert.match(app.$('file-delivery-status').textContent,/mismo intento/);
+ app.$('file-key').value='incorrecta';app.$('file-delivery-send').click();await tick();
+ assert.match(app.$('file-error').textContent,/incorrecta/);
+ authorize(app);await until(()=>!app.$('cuaderno').hidden);sameAttempt();
+ assert.equal(app.$('clock').textContent,'10:00');
+ const receipt=await submit(app);app.close();
+ assert.equal(rows.size,1);assert.equal(rows.get(id).status,'submitted');
+ // Un justificante generado localmente no acredita que el envío se haya completado.
+ rows.get(id).status='started';
+ app=await load(receipt);assert.match(app.$('file-delivery-status').textContent,/mismo intento/);
+ authorize(app);await until(()=>!app.$('cuaderno').hidden);sameAttempt();app.close();
+ rows.clear();app=await load(pause);
+ assert.ok(app.$('file-delivery-send').disabled);assert.equal(rows.size,0);assert.equal(reservations,1);app.close();
+ limit=2;
+ console.log('OK: pausa local, TXT, prórroga, envío pendiente y reserva ausente.');
+}
 (async()=>{
+ await checkPending();
  let app=await boot({},receiver);await app.login(email);await app.start();app.edit('// original');
  const file=await submit(app);app.close();
  const original=structuredClone([...rows.values()][0]);

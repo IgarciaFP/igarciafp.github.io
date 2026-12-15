@@ -5,7 +5,7 @@ const {test}=require('node:test');
 const dir=require('node:path').join(__dirname,'../');
 const loader=fs.readFileSync(dir+'motor/cargador.js','utf8');
 const recovery=fs.readFileSync(dir+'motor/entrega-archivo.js','utf8');
-function elements(){const nodes=new Map();return id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',dataset:{},listeners:{},addEventListener(e,f){this.listeners[e]=f},dispatchEvent(){},showModal(){this.open=true},close(){this.open=false}});return nodes.get(id)}}
+function elements(){const nodes=new Map();return id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',dataset:{},listeners:{},addEventListener(e,f){this.listeners[e]=f},dispatchEvent(){},focus(){},showModal(){this.open=true},close(){this.open=false}});return nodes.get(id)}}
 async function load(publicDuration,internalDuration,encrypted=true,extra={},deliveryType='archivo'){
  const el=elements(),publicConfig={title:'Prueba',version:'1',...(publicDuration===undefined?{}:{duracion:publicDuration}),...(encrypted?{cifrado:{archivo:'contenido.cifrado.json'}}:{}),...extra};
  const common={emailDomain:'example.com',requireFullName:false,format:{report:'TEST.',checksum:'TEST-'},control:{servidor:'https://example.com/base4'},delivery:{type:deliveryType,endpoint:'https://script.google.com/macros/s/test/exec'}};
@@ -20,10 +20,10 @@ async function recover(minutes,oldMinutes,spent){
  vm.runInNewContext(recovery,{window,document:{getElementById:el,documentElement:{lang:'es'}},Event});
  const saved={format:'SAVE',version:1,activityVersion:'1',state:{phase:'paused',data:{values:{student:'a@example.com',txt:'Respuesta conservada'},attempt:{id:'a'.repeat(32),token:'b'.repeat(64)},durationMs:oldMinutes*60000,elapsed:spent*60000,started:123}}};
  let restored;
- window.LabFileDelivery.init({config:{allowSaveRecovery:true,format:{save:'SAVE'},version:'1',durationMs:minutes*60000,title:'Prueba'},readRecoveryFile:async x=>JSON.parse(x),checkRecoveryLimit:async()=>{throw Error('Intentos agotados')},validEmail:()=>true,recover:async text=>{restored=JSON.parse(text);return true}});
+ window.LabFileDelivery.init({config:{allowSaveRecovery:true,format:{save:'SAVE'},version:'1',durationMs:minutes*60000,title:'Prueba'},readRecoveryFile:async x=>JSON.parse(x),checkRecoveryLimit:async()=>false,validEmail:()=>true,recover:async text=>{restored=JSON.parse(text);return true}});
  el('file-delivery-input').files=[{size:100,name:'pausa.txt',text:async()=>JSON.stringify(saved)}];
  await el('file-delivery-input').listeners.change();
- if(!el('file-delivery-send').disabled)await el('file-delivery-send').listeners.click();
+ if(el('file-extension').hidden&&!el('file-delivery-send').disabled)await el('file-delivery-send').listeners.click();
  return {restored,status:el('file-delivery-status').textContent};
 }
 test('Configuración pública y recuperación: duración vigente y pausa máxima',async()=>{
@@ -44,7 +44,7 @@ test('Configuración pública y recuperación: duración vigente y pausa máxima
  assert.equal(r.restored.state.data.values.txt,'Respuesta conservada');
  assert.match(r.status,/35 min 0 s/);
  r=await recover(30,90,20);assert.match(r.status,/10 min 0 s/);
- r=await recover(30,90,35);assert.equal(r.restored,undefined);assert.match(r.status,/agotado/);
+ r=await recover(30,90,35);assert.equal(r.restored,undefined);assert.match(r.status,/mismo intento/);
 
 });
 

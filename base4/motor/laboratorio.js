@@ -1305,7 +1305,7 @@ if(sectionMode){
   save:()=>{invalidate();guard.saveEdit();}
  });
 }
-guard=window.createPracticeGuard({config,browserDrafts,beforeStart,checkUnlockPassword,grantExtraTime(minutes){durationMs+=minutes*60000;panelEntered=false;},pauseFileResult:ok=>{$('guard-action-status').textContent=tr(ok?'fileSaved':'fileError');},beforeResume:()=>ensureRegistration(),startError(error){
+guard=window.createPracticeGuard({config,browserDrafts,beforeStart,checkUnlockPassword,grantExtraTime(minutes){durationMs+=minutes*60000;panelEntered=false;},pauseFileResult:ok=>{$('guard-action-status').textContent=tr(ok?'fileSaved':'fileError');},beforeResume:verifyReservation,startError(error){
  $('guard-action-status').textContent=error.message==='ATTEMPTS_EXHAUSTED'?exhaustedMessage:error.message==='ALREADY_SUBMITTED'?'Este intento ya fue entregado.':'No se pudo registrar el intento. Comprueba la conexión y vuelve a iniciar.';
 },preservePendingEdits:true,renderStartButton:renderStartIcon,deliveryPanel:true,allowSubmittedRecovery:!browserDrafts,onAttemptStart,confirmDelivery:()=>confirmActionModal('Vas a finalizar la práctica. Al aceptar no podrás volver al editor. ¿Entregar la práctica?',incompleteWarning(),true),timeSpent,timeLimitMs:()=>durationMs,validEmail,savePracticeDocument,refreshPendingParameters:()=>0,empty,sanitize,snapshot,restore,setEnabled,startClock,stopClock,downloadReport,makeReport,setReport,canStart,afterRender,confirmText,onReset,validateFinish,
  async saveBeforeReset(current){
@@ -1380,17 +1380,36 @@ async function readRecoveryFile(raw){
  }
  return doc;
 }
+// Consultar no crea filas. Una pausa nunca debe invocar la reserva de un intento nuevo.
+async function reservationStatus(owner,email){
+ const result=await window.LabDelivery.status(config.delivery,{
+  practiceId:config.id,email,activityTitle:config.activityTitle,url:receiverUrl,
+  attemptId:owner.id,attemptToken:owner.token
+ });
+ if(!Number.isSafeInteger(result.used)||result.used<0||!Number.isSafeInteger(result.limit)||result.limit<0)throw Error('No se pudieron comprobar los intentos.');
+ if(!['started','submitted'].includes(result.attemptStatus))throw Error('No se encontró la reserva original. Consulta con tu profesor.');
+ return result;
+}
+async function verifyReservation(){
+ if(fileMode||attempt?.registered)return;
+ if(!attempt)throw Error('NOT_STARTED');
+ const owner=attempt;
+ const result=await reservationStatus(owner,$('student').value.trim().toLowerCase());
+ if(result.attemptStatus!=='started')throw Error('ALREADY_SUBMITTED');
+ owner.registered=true;
+}
 async function checkRecoveryLimit(data,submitted){
  const email=data.values.student.trim().toLowerCase();
  clearTimeout(opportunityTimer);
- const result=fileMode?cachedOpportunity():await window.LabDelivery.status(config.delivery,{
-  practiceId:config.id,email,activityTitle:config.activityTitle,url:receiverUrl,
-  attemptId:data.attempt.id,attemptToken:data.attempt.token
- });
- if(!Number.isSafeInteger(result.used)||result.used<0||!Number.isSafeInteger(result.limit)||result.limit<0)throw Error('No se pudieron comprobar los intentos.');
+ const result=fileMode?cachedOpportunity():await reservationStatus(data.attempt,email);
+ if(!fileMode&&result.attemptStatus==='started')return false;
+ if(!submitted){
+  if(fileMode)return false;
+  throw Error('Este intento ya se entregó. Selecciona el justificante de entrega.');
+ }
  if(fileMode&&data.previousNumber>result.used){result.used=data.previousNumber;saveOpportunity(email,result.used);}
  if(result.used>=result.limit)throw Error(exhaustedMessage);
- if(!fileMode&&result.attemptStatus!==(submitted?'submitted':'started'))throw Error('El estado del archivo no coincide con el intento registrado.');
+ return true;
 }
 let recoveredLoginText=null;
 fileRecoveryControl=window.LabFileDelivery?.init({config,readRecoveryFile,checkRecoveryLimit,validEmail,
@@ -1398,11 +1417,9 @@ fileRecoveryControl=window.LabFileDelivery?.init({config,readRecoveryFile,checkR
   return guard.reopenPractice(data,minutes);
  },
  hasDraft:()=>{try{return !!browserDrafts?.peek($('student').value.trim().toLowerCase());}catch{return false;}},canRecover:()=>phase==='ready'&&!recoveryMode,
- recover(text){
-  // Las pausas siguen usando la reserva original. Los justificantes pasan por reopenPractice.
-  if(JSON.parse(text).state?.phase!=='paused')throw Error('Una entrega finalizada no se puede reabrir. Selecciona un archivo de pausa.');
-  if(recoveredLoginText!==text){
-   guard.importPractice(text);
+ recover(text,minutes){
+  if(recoveredLoginText!==text||phase==='ready'){
+   if(guard.importPractice(text,minutes)===false)return false;
    recoveredLoginText=text;
   }
   panelEntered=false;deliveryComplete=false;lastDelivery=null;recoveryMode=false;
