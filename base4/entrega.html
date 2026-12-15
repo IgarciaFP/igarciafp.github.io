@@ -23,6 +23,7 @@
 #delivery-progress{width:100%}
 #guard-confirm .actions,.delivery-actions{display:flex;flex-wrap:wrap;gap:10px}
 #guard-confirm .actions{justify-content:flex-end}
+#replacement{background:#fff7df;color:#714500;border-left:4px solid #d88a00;padding:12px 16px;border-radius:6px}
 #identity-error:empty{display:none}
 #identity-error{color:#b91c1c}
 </style></head>
@@ -54,12 +55,13 @@
 </template>
 <button type="button" id="add" class="secondary"><span aria-hidden="true">+</span> Añadir documento</button>
 </form></main>
-<dialog id="guard-confirm" class="guard-dialog" aria-labelledby="guard-confirm-title" aria-describedby="guard-confirm-text">
-<h2 id="guard-confirm-title">¿Generar la entrega y finalizar?</h2>
+<dialog id="guard-confirm" class="guard-dialog" aria-labelledby="guard-confirm-title" aria-describedby="guard-confirm-text replacement">
+<h2 id="guard-confirm-title">¿Quieres continuar con la entrega?</h2>
 <p id="guard-confirm-text">Los documentos quedarán bloqueados y se enviarán juntos. Espera la confirmación de recepción.</p>
+<p id="replacement"><strong id="limit"></strong> Este envío cuenta como un intento. Si ya has entregado esta práctica con este correo, se conservarán las entregas anteriores. <strong>Contará la nota más alta.</strong></p>
 <p id="summary"></p>
 <div class="actions"><button id="guard-confirm-cancel" class="secondary" type="button" autofocus>Cancelar</button>
-<button id="guard-confirm-ok" type="button">Confirmar</button></div>
+<button id="guard-confirm-ok" type="button">Sí, entregar</button></div>
 </dialog>
 <dialog id="receipt" class="guard-dialog" aria-labelledby="delivery-title">
 <section id="delivery-stage" class="card" data-state="idle">
@@ -227,6 +229,8 @@ form.onsubmit=event=>{
   documents=null;
   documents=collect();
   $('summary').textContent=[mail,...documents.map(d=>d.question)].join('\n');
+  const max=settings.entregas??1;
+  $('limit').textContent=max>1?'Máximo de '+max+' entregas por alumno.':'';
   confirmDialog.showModal();
  }catch(error){stage('error',error.message);}
 };
