@@ -29,6 +29,24 @@ La seguridad, la entrega y los estilos generales se cargan de `/base/motor/` (`s
 
 ## Crear una actividad
 
+### Entrega de documentos con entrega.html
+
+Para todas las actividades de este tipo, crea `actividades/modulo/actividad/config.json` con **10 entregas por alumno**. El receptor lee este límite de cada actividad. Al crear, copiar o enlazar una práctica documental, comprueba siempre que figure `"entregas": 10`, aunque la plantilla original tuviera otro valor. Usa un identificador propio para evitar cambiar el límite de un laboratorio o examen.
+
+```json
+{
+  "title": "Entrega de documentos",
+  "version": "1",
+  "unidad": 3,
+  "entregas": 10,
+  "restringirHorario": false
+}
+```
+
+Enlaza `/base4/entrega.html?a=modulo/actividad` y verifica el límite en el modal antes de publicar. Los documentos del mismo envío cuentan como una entrega.
+
+### Laboratorio
+
 1. Crear la carpeta `actividades/diw/NN-MM-nombre/` (o `dwec`, `ssii`), con NN el número de tema y MM el de la actividad, por ejemplo `actividades/diw/02-01-menu-responsive/`. Solo admite minúsculas, números y guiones.
 2. Añadir `config.json` con `title` (`"02-01-Menú responsive"`) y `version`, y `enunciado.html` con el texto.
 3. Añadir, si hacen falta, `codigo.html`, `codigo.css` y `codigo.js`. Los tres son opcionales: las pestañas CSS y JavaScript sin archivo empiezan vacías, y la pestaña HTML sin archivo (o con el archivo vacío) empieza con el esqueleto de `contenido/esqueleto.html`.
