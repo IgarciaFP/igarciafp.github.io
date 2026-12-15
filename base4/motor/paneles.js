@@ -19,7 +19,8 @@
   const bar=document.getElementById('practice-toolbar');
   const barBottom=bar&&!bar.hidden?bar.getBoundingClientRect().bottom+margin:edge;
   const top=Math.max(edge,Math.min(barBottom,edge+height));
-  return {left,top,width,height:Math.max(1,height-(top-edge)-(dock.hidden?0:dock.offsetHeight))};
+  const bottom=dock.hidden?edge+height:Math.min(edge+height,dock.getBoundingClientRect().top-6);
+  return {left,top,width,height:Math.max(1,bottom-top)};
  }
  function geometry(panel,rect){
   const b=bounds(panel.maximized||panel.floating);
@@ -51,7 +52,7 @@
    panel.pin.setAttribute('aria-label',panel.pin.title);
   }
   if(panel.task){
-   panel.task.textContent=name;
+   panel.task.querySelector('span').textContent=name;
    panel.task.title=text('Restaurar ','Restore ')+name;
    panel.task.setAttribute('aria-label',panel.task.title);
   }
@@ -124,7 +125,7 @@
   finishGesture();
   if(!panel.floating&&!panel.window){
    if(panel.element.tagName==='DETAILS'&&!panel.element.open){
-    panel.element.open=true;
+    panel.element.open=true;front(panel);
     return;
    }
    setFloating(panel,true);return;
@@ -146,8 +147,9 @@
   dock.hidden=!dock.childElementCount;
   if(focus){
    if(panel.floating||panel.window){
-    geometry(panel,panel.maximized?bounds(true):panel.rect);front(panel);
+    geometry(panel,panel.maximized?bounds(true):panel.rect);
    }else panel.header.scrollIntoView({block:'nearest'});
+   front(panel);
    panel.header.focus({preventScroll:true});
   }
   scheduleFit();
@@ -157,6 +159,7 @@
   finishGesture();
   const task=document.createElement('button');
   task.type='button';task.className='workspace-task';
+  task.innerHTML=icon('M14 4h6v6M20 4l-9 9M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4')+'<span></span>';
   task.dataset.panel=panel.pin?.id||panel.element.id;
   task.addEventListener('click',()=>showPanel(panel,true));
   panel.task=task;translate(panel);
