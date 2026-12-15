@@ -58,7 +58,7 @@
 <dialog id="guard-confirm" class="guard-dialog" aria-labelledby="guard-confirm-title" aria-describedby="guard-confirm-text replacement">
 <h2 id="guard-confirm-title">Confirmar entrega</h2>
 <p id="guard-confirm-text">Los documentos quedarán bloqueados y se enviarán juntos. Espera la confirmación de recepción.</p>
-<p id="replacement"><span id="limit"></span> <strong>La nueva entrega anula las anteriores.</strong> ¿Quieres continuar?</p>
+<p id="replacement"><strong>La nueva entrega anula las anteriores.</strong> ¿Quieres continuar?</p>
 <p id="summary"></p>
 <div class="actions"><button id="guard-confirm-cancel" class="secondary" type="button" autofocus>Cancelar</button>
 <button id="guard-confirm-ok" type="button">Sí, entregar</button></div>
@@ -209,14 +209,14 @@ async function init(){
  email.disabled=false;email.oninput=checkIdentity;checkIdentity();email.focus();
 }
 async function envelope(job,start){
- const {mail,id,token,number,documents}=job;
+ const {mail,id,token,documents}=job;
  const answers=start?[{question:'sin-cambios',answer:'',status:'pending'}]:
  documents;
  const huella=await hash(JSON.stringify([base.exam,mail,answers]));
  const sello=await json(server+'/sello',{a:identity,email:mail,huella,clave:params.get('clave')||undefined});
  if(sello.huella!==huella||!/^[a-f0-9]{64}$/.test(sello.firma))throw Error('No se pudo sellar la entrega.');
  const presentationOrder=answers.map(a=>a.question);
- const payload=JSON.stringify({...base,deliveryForm:1,attemptId:id,attemptNumber:number,email:mail,name:mail.split('@')[0],
+ const payload=JSON.stringify({...base,deliveryForm:1,attemptId:id,email:mail,name:mail.split('@')[0],
  finishedAt:new Date().toISOString(),seconds:Math.floor((Date.now()-opened)/1000),presentationOrder,answers,
  modified:start?[]:presentationOrder,parameters:{},parameterLocks:{},group:'',checked:{},hints:{},notes:'',revisionReason:'',
  finishReason:start?'start':'voluntary',sello,audit:{}});
@@ -229,8 +229,6 @@ form.onsubmit=event=>{
   documents=null;
   documents=collect();
   $('summary').textContent=[mail,...documents.map(d=>d.question)].join('\n');
-  const max=settings.entregas??1;
-  $('limit').textContent=max>1?'Máximo de '+max+' entregas por alumno.':'';
   confirmDialog.showModal();
  }catch(error){stage('error',error.message);}
 };
@@ -254,12 +252,12 @@ async function send(){
   }
   tell('Registrando la entrega en Base4…');
   if(!pending.registered){
-   const result=await LabDelivery.start(delivery,pending.initial);
-   pending.number=result.number;pending.registered=true;
+   await LabDelivery.start(delivery,pending.initial);
+   pending.registered=true;
   }
   pending.final??=await envelope(pending,false);
   const receipt=await LabDelivery.send(delivery,pending.final);
-  const details=[base.module+' · '+base.activityTitle,pending.mail,...pending.documents.map(d=>d.question),'Entrega '+pending.number,new Date(receipt.receivedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+' (Madrid)',receipt.submissionId].join('\n');
+  const details=[base.module+' · '+base.activityTitle,pending.mail,...pending.documents.map(d=>d.question),new Date(receipt.receivedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+' (Madrid)',receipt.submissionId].join('\n');
   $('receipt-details').textContent=details;
   download=document.createElement('a');download.href=URL.createObjectURL(new Blob([details+'\n\n'+(pending.final.payload+'\nCódigo de comprobación: SSII3-'+receipt.submissionId)],{type:'text/plain;charset=utf-8'}));
   download.download=base.exam+'-'+pending.mail.split('@')[0]+'.txt';
