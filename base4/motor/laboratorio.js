@@ -342,6 +342,28 @@ lineGutter.append(lineList);
 $('answer-fields').insertBefore(lineGutter,$('html'));
 let lastLineCount=0;
 const codeEditor=window.createBaseEditor?.(()=>!!guard?.canEdit());
+
+// Los botones de CodeMirror conservan sus acciones y usan los mismos SVG que el editor.
+function styleCodeTools(bar){
+ const paths={
+  'Rehacer':'M15 3l5 5-5 5M20 8H10a6 6 0 0 0 0 12',
+  'Buscar y reemplazar':'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6',
+  'Ir a línea':'M3 5h18M3 19h18M3 12h10M9 8l4 4-4 4M17 12h4',
+  'Comentar selección':'M4 4h16v13H9l-5 4ZM10 8l-2 5M15 8l-2 5',
+  'Ajustar sangría':'M3 4h18M3 20h18M12 9h9M12 15h9M3 9l4 3-4 3',
+  'Plegar bloques':'M3 12h18M8 4l4 4 4-4M8 20l4-4 4 4',
+  'Desplegar bloques':'M3 12h18M8 8l4-4 4 4M8 16l4 4 4-4',
+  'Ajustar líneas':'M3 5h18M3 11h14a3 3 0 0 1 0 6h-4M3 17h5M15 15l-2 2 2 2',
+  'Cambiar tema':'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18ZM12 3v18M16 5v14M19 8v8'
+ };
+ for(const button of bar.querySelectorAll(':scope > button')){
+  const name=button.title.split(' / ')[0],path=paths[name];
+  if(!path)continue;
+  button.classList.add('editor-icon');
+  button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+ }
+}
+if(codeEditor)styleCodeTools(document.querySelector('.code-tools'));
 function focusEditor(el){if(codeEditor)codeEditor.focus(el);else el.focus();}
 function syncLineScroll(){
  window.LabSyntax?.sync();

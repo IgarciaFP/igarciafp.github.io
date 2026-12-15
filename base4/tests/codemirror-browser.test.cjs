@@ -30,6 +30,13 @@ const input=page.locator('.cm-content:visible');
 const value=id=>page.locator('#'+id).inputValue();
 const tool=title=>page.locator('.code-tools button[title^="'+title+'"]').click();
 const type=async text=>{await input.click();await page.keyboard.press('Control+a');await page.keyboard.insertText(text);await page.waitForTimeout(100)};
+const toolbar=page.locator('.code-tools');
+assert.equal(await toolbar.locator('#editor-undo').count(),1);
+assert.equal(await toolbar.locator('button.editor-icon > svg').count(),11);
+assert.equal(await toolbar.locator('button').evaluateAll(buttons=>new Set(buttons.map(b=>b.querySelector('path').getAttribute('d'))).size),11);
+assert.equal(await toolbar.locator('button').evaluateAll(buttons=>new Set(buttons.map(b=>{
+ const style=getComputedStyle(b);return [style.width,style.height,style.backgroundColor,style.border,style.borderRadius,style.color].join('|');
+})).size),1);
 const sample='<main>\n  <b>España</b>\n</main>';
 await type(sample);assert.equal(await value('html'),sample);
 await tool('Plegar');assert.ok(await page.locator('.cm-foldPlaceholder').count());assert.equal(await value('html'),sample);
