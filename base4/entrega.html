@@ -36,7 +36,15 @@ input[readonly],textarea[readonly]{background:#f7f9fb;color:#53647a}
 button:focus-visible,a:focus-visible{outline:3px solid #67a8a4;outline-offset:4px}
 small,.muted{color:var(--muted)}
 small{display:block;font-size:.75rem;margin-top:8px}
-#count{text-align:right;font-variant-numeric:tabular-nums}
+.document{min-width:0;margin:0 0 16px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#f7fafb}
+.document legend{color:var(--accent);font-weight:700;padding:0 7px}
+.document input{max-width:26rem;height:40px;padding:8px 12px}
+.document .name-row{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.name-row input{flex:1 1 12rem;min-width:0}
+.name-row button{margin-left:auto;min-height:38px;padding:8px 12px}
+#add{display:flex;margin:0 auto;gap:8px;border:1px dashed var(--accent);color:var(--accent)}
+#add span{font-size:1.45rem;line-height:1}
+.count{text-align:right;font-variant-numeric:tabular-nums}
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:24px}
 #form>.actions{border-top:1px solid #edf0f5;padding-top:24px;margin-top:24px;justify-content:flex-end}
 button,.button{display:inline-flex;justify-content:center;align-items:center;min-height:46px;font:inherit;font-size:.875rem;font-weight:650;border:1px solid transparent;border-radius:10px;padding:12px 21px;background:var(--accent);color:#fff;cursor:pointer;text-decoration:none;transition:background .15s,box-shadow .15s,transform .15s;text-align:center}
@@ -84,7 +92,18 @@ dialog::backdrop{background:#12243a80;backdrop-filter:blur(4px)}
 <p id="setup" class="notice" hidden>El docente debe conectar esta página con Google Sheets antes de recibir entregas.</p>
 <form id="form" class="card">
 <div class="identity"><div><label for="email">Email</label><input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="nombre@g.educaand.es" aria-describedby="email-help"><small id="email-help">Usa tu dirección terminada en @g.educaand.es.</small></div><div><label for="practice-name">Nombre de la práctica</label><input id="practice-name" readonly placeholder="Cargando actividad…"></div></div>
-<label for="text">Texto de la práctica</label><textarea id="text" required placeholder="Pega aquí el contenido que quieres entregar…" aria-describedby="count"></textarea><small id="count">0 / 10 000 caracteres</small>
+<div id="documents"></div>
+<template id="panel">
+<fieldset class="document">
+<legend></legend>
+<label>Nombre del documento</label>
+<div class="name-row"><input type="text" required maxlength="90" autocomplete="off" placeholder="Ej.: index.html"><button type="button" class="secondary">Quitar</button></div>
+<label>Texto del documento</label>
+<textarea required placeholder="Pega aquí el contenido del documento…"></textarea>
+<small class="count"></small>
+</fieldset>
+</template>
+<button type="button" id="add" class="secondary"><span aria-hidden="true">+</span> Añadir documento</button>
 <div class="actions"><button id="submit" disabled type="submit">Entregar práctica</button><button id="edit" type="button" class="secondary" hidden>Preparar otra entrega</button></div>
 </form>
 <p id="status" class="notice" role="status" aria-live="polite" hidden></p>
@@ -109,7 +128,7 @@ dialog::backdrop{background:#12243a80;backdrop-filter:blur(4px)}
 <script>
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id),form=$('form'),email=$('email'),input=$('text'),button=$('submit');
+const $=id=>document.getElementById(id),form=$('form'),email=$('email'),list=$('documents'),add=$('add'),button=$('submit');
 const params=new URLSearchParams(location.search),key=(params.get('a')||'').trim().toLowerCase();
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 const random=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -120,13 +139,52 @@ const json=async(url,data)=>{
  return r.json();
 };
 const tell=s=>{$('status').hidden=false;$('status').textContent=s;};
-let busy=false,pending,ready=false,settings,delivery,server,identity,base,reuse,domain;
+let busy=false,pending,ready=false,settings,delivery,server,identity,base,domain;
 const opened=Date.now();
-function count(){
- const encrypted=input.value.trim().startsWith('SSII4E1.');
- $('count').textContent=input.value.length+' / '+(encrypted?'45 000 · Documento cifrado de Base4':'10 000 caracteres');
+let serial=0;
+function refresh(){
+ const n=list.children.length;
+ add.disabled=n>=10;
+ add.lastChild.textContent=n>=10?' Máximo de 10 documentos':' Añadir documento';
+ Array.from(list.children).forEach((panel,i)=>{
+  panel.querySelector('legend').textContent='Documento '+(i+1);
+  panel.querySelector('button').hidden=n===1;
+ });
 }
-input.oninput=count;
+function appendPanel(focus){
+ if(list.children.length>=10)return;
+ const panel=$('panel').content.firstElementChild.cloneNode(true);
+ const name=panel.querySelector('input'),body=panel.querySelector('textarea'),count=panel.querySelector('small');
+ serial++;
+ name.id='name-'+serial;body.id='text-'+serial;count.id='count-'+serial;
+ panel.querySelectorAll('label').forEach((label,i)=>label.htmlFor=i?body.id:name.id);
+ body.setAttribute('aria-describedby',count.id);
+ body.oninput=()=>{count.textContent=body.value.length+' / 10 000 caracteres';};
+ body.oninput();
+ panel.querySelector('button').onclick=()=>{
+  if((name.value||body.value)&&!confirm('¿Quitar este documento y su contenido?'))return;
+  panel.remove();refresh();add.focus();
+ };
+ list.append(panel);refresh();
+ if(focus)name.focus();
+}
+add.onclick=()=>appendPanel(true);
+appendPanel(false);
+function lock(value){
+ email.readOnly=value;
+ for(const panel of list.children)panel.disabled=value;
+ add.disabled=value||list.children.length>=10;
+}
+function collect(){
+ return Array.from(list.children,(panel,i)=>{
+  const name=panel.querySelector('input').value.trim(),answer=panel.querySelector('textarea').value;
+  const label='Documento '+(i+1);
+  if(!name||!answer.trim())throw Error(label+' · Completa el nombre y el texto.');
+  if(answer.trimStart().startsWith('SSII4E1.'))throw Error(label+' · No se admiten documentos ya cifrados. Pega el texto original.');
+  if(answer.length>10000)throw Error(label+' · El texto supera los 10 000 caracteres.');
+  return {question:(i+1)+'. '+name,answer,status:'teacher-review'};
+ });
+}
 async function init(){
  if(!/^(diw|dwec|ssii)\/[a-z0-9][a-z0-9-]{0,59}$/.test(key))throw Error('Falta una actividad válida en el enlace. Usa ?a=modulo/actividad.');
  const route=LabActivityRoutes.resolve(key);
@@ -138,7 +196,7 @@ async function init(){
  if(!LabDelivery.configured(delivery))throw Error('El receptor de Base4 no está configurado.');
  const access=await json(server+'/acceso?a='+identity);
  if(!access.ok||access.policy!=='base4-prefix2-v1')throw Error('Conéctate desde la red autorizada de Base4.');
- reuse=access.reuseEncrypted===true;
+
  settings=await json('actividades/'+route.key+'/config.json');
  if(settings.cifrado)throw Error('Esta actividad protegida requiere entrar desde el laboratorio de Base4.');
  const activityTitle=settings.title?.trim().replace(new RegExp('^'+mod+'\\s*','i'),'').trim()||settings.title;
@@ -151,10 +209,9 @@ async function init(){
  ready=true;button.disabled=false;
 }
 async function envelope(job,start){
- const {mail,id,token,number,value,encrypted}=job;
+ const {mail,id,token,number,documents}=job;
  const answers=start?[{question:'sin-cambios',answer:'',status:'pending'}]:
- encrypted?value.match(/.{1,10000}/g).map((answer,i)=>({question:'base4-code-'+(i+1),answer,status:'teacher-review'})):
- [{question:'txt',answer:value,status:'teacher-review'}];
+ documents;
  const huella=await hash(JSON.stringify([base.exam,mail,answers]));
  const sello=await json(server+'/sello',{a:identity,email:mail,huella,clave:params.get('clave')||undefined});
  if(sello.huella!==huella||!/^[a-f0-9]{64}$/.test(sello.firma))throw Error('No se pudo sellar la entrega.');
@@ -171,21 +228,19 @@ form.onsubmit=async event=>{
  busy=true;button.disabled=true;
  try{
   if(!pending){
-   const mail=email.value.trim().toLowerCase(),trimmed=input.value.trim(),encrypted=trimmed.startsWith('SSII4E1.');
-   if(!mail.endsWith('@'+domain)||!trimmed)throw Error('Indica tu correo de EDUCAAND y el contenido de la práctica.');
+   const mail=email.value.trim().toLowerCase();
+   if(!mail.endsWith('@'+domain))throw Error('Indica tu correo de EDUCAAND.');
    if(settings.usuariosPermitidos!==undefined&&(!Array.isArray(settings.usuariosPermitidos)||!settings.usuariosPermitidos.includes(mail.split('@')[0])))throw Error('El correo no está autorizado para esta actividad.');
-   if(encrypted&&!reuse)throw Error('El servidor aún no admite reutilizar documentos cifrados. No se ha enviado nada.');
-   if(encrypted&&!/^SSII4E1\.[A-Za-z0-9_-]{60,44992}$/.test(trimmed))throw Error('Código de Base4 incompleto, dañado o demasiado largo.');
-   if(!encrypted&&input.value.length>10000)throw Error('El texto supera los 10 000 caracteres.');
-   email.readOnly=input.readOnly=true;
+   const documents=collect();
+   lock(true);
    tell('Comprobando la actividad y las entregas anteriores…');
    const state=await LabDelivery.status(delivery,{practiceId:base.exam,email:mail,activityTitle:base.activityTitle,url:base.url});
-   const job={mail,value:encrypted?trimmed:input.value,encrypted,id:random(16),token:random(32),number:state.used+1};
-   if(encrypted){
-    tell('Verificando el documento cifrado…');
-    const check=await envelope(job,false);
-    const response=await fetch(server+'/cifrar',{method:'POST',body:JSON.stringify({payload:check.payload,submissionId:check.submissionId}),signal:AbortSignal.timeout(20000)});
-    if(!response.ok||(await response.json()).code!==trimmed)throw Error('Documento no válido para este correo, actividad o versión. No se ha reservado ningún intento.');
+   const job={mail,documents,id:random(16),token:random(32),number:state.used+1};
+   if(documents.length>1&&typeof CompressionStream==='function'){
+    const sample=await envelope(job,false);
+    const stream=new Blob([sample.payload+'\nCódigo de comprobación: SSII3-'+sample.submissionId]).stream().pipeThrough(new CompressionStream('gzip'));
+    const bytes=(await new Response(stream).arrayBuffer()).byteLength;
+    if(bytes+44>33700)throw Error('El conjunto supera la capacidad de una entrega de Base4. Reduce el contenido antes de enviarlo.');
    }
    job.initial=await envelope(job,true);
    pending=job;
@@ -197,14 +252,14 @@ form.onsubmit=async event=>{
   }
   pending.final??=await envelope(pending,false);
   const receipt=await LabDelivery.send(delivery,pending.final);
-  const details=[base.module+' · '+base.activityTitle,pending.mail,'Entrega '+pending.number,new Date(receipt.receivedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+' (Madrid)',receipt.submissionId].join('\n');
+  const details=[base.module+' · '+base.activityTitle,pending.mail,...pending.documents.map(d=>d.question),'Entrega '+pending.number,new Date(receipt.receivedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+' (Madrid)',receipt.submissionId].join('\n');
   $('receipt-details').textContent=details;
-  $('download').href=URL.createObjectURL(new Blob([details+'\n\n'+(pending.encrypted?pending.value:pending.final.payload+'\nCódigo de comprobación: SSII3-'+receipt.submissionId)],{type:'text/plain;charset=utf-8'}));
+  $('download').href=URL.createObjectURL(new Blob([details+'\n\n'+(pending.final.payload+'\nCódigo de comprobación: SSII3-'+receipt.submissionId)],{type:'text/plain;charset=utf-8'}));
   $('download').download=base.exam+'-'+pending.mail.split('@')[0]+'.txt';
   $('receipt').dataset.outcome='success';$('receipt-result').hidden=false;
   ready=false;tell('Entrega registrada. '+details);$('edit').hidden=false;$('receipt').showModal();
  }catch(error){
-  if(!pending)email.readOnly=input.readOnly=false;
+  if(!pending)lock(false);
   else button.textContent='Reintentar la misma entrega';
   tell('Entrega sin confirmar. '+error.message);
  }finally{busy=false;button.disabled=!ready;}
