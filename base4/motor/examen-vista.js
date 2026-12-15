@@ -44,6 +44,40 @@ window.createSectionView=function(sections,hooks){
    input.setAttribute('aria-label',q.text+' · '+text('Hueco','Blank')+' '+(i+1));input.style.width=Math.max(7,Math.min(40,input.value.length+2))+'ch';line.append(input);
   });pre.append(line);box.append(pre);
  }
+ // Measure the rendered section, including wrapped labels and the check button.
+ const notebook=$('cuaderno'),lab=$('lab'),toolbar=$('practice-toolbar');
+ let fitFrame=0;
+ function fitPairs(){
+  fitFrame=0;
+  if(!notebook?.classList.contains('fit-pairs')||!notebook.getClientRects().length)return;
+  const root=document.documentElement;
+  const top=Math.max(toolbar?.getBoundingClientRect().height||0,notebook.getBoundingClientRect().top+window.scrollY);
+  const height=root.clientHeight-top-3;
+  if(height<=0)return;
+  function fits(scale){
+   lab.style.zoom=String(scale);
+   return notebook.getBoundingClientRect().height<=height&&lab.scrollWidth<=lab.clientWidth+1;
+  }
+  if(fits(1))return;
+  let lo=0,hi=1;
+  for(let n=0;n<10;n++){
+   const mid=(lo+hi)/2;
+   if(fits(mid))lo=mid;else hi=mid;
+  }
+  lab.style.zoom=String(lo||hi);
+ }
+ function scheduleFit(){
+  if(!fitFrame&&notebook?.classList.contains('fit-pairs'))fitFrame=requestAnimationFrame(fitPairs);
+ }
+ if(notebook&&lab&&sections.some(s=>s.type==='emparejar')){
+  window.addEventListener('resize',scheduleFit);
+  document.addEventListener('fullscreenchange',scheduleFit);
+  document.fonts?.ready.then(scheduleFit);
+  if(typeof ResizeObserver==='function'){
+   const observer=new ResizeObserver(scheduleFit);
+   for(const el of [notebook,lab,toolbar])if(el)observer.observe(el);
+  }
+ }
  function renderPairs(s){
   const node=(tag,cls)=>{const el=document.createElement(tag);el.className=cls;if(tag==='button')el.type='button';return el;};
   const bank=node('div','pair-bank'),grid=node('div','pair-grid'),bar=node('div','pair-bar'),status=node('output','pair-progress');
@@ -106,7 +140,8 @@ window.createSectionView=function(sections,hooks){
     if(drag?.id!==e.pointerId)return;
     if(!suppress&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
     suppress=true;ghost.textContent=drag.name;ghost.hidden=false;
-    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+    const zoom=Number(lab?.style.zoom)||1;
+    ghost.style.left=e.clientX/zoom+'px';ghost.style.top=e.clientY/zoom+'px';
     if(hover)hover.card.classList.remove('pair-over');
     hover=target(e);hover?.card.classList.add('pair-over');
    });
@@ -145,6 +180,11 @@ window.createSectionView=function(sections,hooks){
  }
  function render(){
   const s=active();state=model.sanitize(sections,state);
+  if(notebook&&lab){
+   notebook.classList.toggle('fit-pairs',s.type==='emparejar');
+   if(s.type==='emparejar')scheduleFit();
+   else lab.style.removeProperty('zoom');
+  }
   window.LabPanels?.setEnabled(s.type==='webcode');
   $('activity-text').innerHTML=s.statement;$('section-heading').textContent=s.title+(Number.isFinite(s.points)?' · '+pointsText(s.points):'');$('section-heading').tabIndex=-1;nav.hidden=sections.length===1;
   nav.replaceChildren(...sections.map(section=>{const button=document.createElement('button');button.type='button';button.textContent=section.title;button.setAttribute('aria-current',String(section.id===s.id));button.disabled=!enabled;button.addEventListener('click',()=>navigate(section.id));return button;}));
