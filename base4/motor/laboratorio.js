@@ -558,7 +558,7 @@ function previewDocument(html,css,js,token){
  const body=','+JSON.stringify(TEMP_ALLOW_INSPECTION)+','+JSON.stringify(allowEditingShortcuts)+')<\/script><style>'+css.replace(/<\/style/gi,'<\\/style')+'</style>'+html+'<script>';
  return head+(lines(head)+lines(body)+1)+body+js.replace(/<\/script/gi,'<\\/script')+'<\/script>';
 }
-let previewToken='',pingId=0,pongId=0,noticeLoads=0,previewTimer=null,ranJs=null,shown={html:null,css:null,js:null},previewFocusOwner=null;
+let previewToken='',pingId=0,pongId=0,previewTimer=null,ranJs=null,shown={html:null,css:null,js:null},previewFocusOwner=null;
 const value=id=>$(id).value;
 // El HTML del alumno con <script> propio se trata como JavaScript: solo se ejecuta al pulsar Ejecutar.
 const ownScript=html=>(/<script\b|\son[a-z]+\s*=|(?:href|action|formaction)\s*=\s*["']?\s*javascript:/i.test(html))&&html!==start.html;
@@ -578,22 +578,24 @@ function previewStatus(){
  $('preview-run').classList.toggle('pendiente',pending);
 }
 function renderPreview(html,css,js,focusResult=false){
+ previewDeferred=false;
  previewFocusOwner=focusResult?document.activeElement:null;
  clearTimeout(previewTimer);previewTimer=null;clearConsole();
  previewToken=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
- noticeLoads=0;
  const source=previewDocument(html,css,js,previewToken);
  frame.srcdoc=window.Lab.transformPreview?window.Lab.transformPreview(source):source;
  shown={html,css,js};previewStatus();
 }
 function previewNotice(text){
+ previewDeferred=false;
  clearTimeout(previewTimer);previewTimer=null;clearConsole();
- previewToken='';previewFocusOwner=null;noticeLoads=1;
+ previewToken='';previewFocusOwner=null;
  frame.srcdoc='<!doctype html><meta charset="utf-8"><body style="font:15px/1.6 system-ui,sans-serif;color:#56657b;padding:24px;margin:0">'+attr(text)+'</body>';
  shown={html:null,css:null,js:null};previewStatus();
 }
 // Actualización automática: HTML y CSS al escribir, con el último JavaScript ejecutado.
 function autoPreview(){
+ if(!previewVisible()){previewDeferred=true;queuePreview();return;}
  if(ownScript(value('html'))){previewStatus();return;}
  renderPreview(value('html'),value('css'),ranJs??'');
 }
@@ -626,21 +628,39 @@ async function runPreview(){
   $('console-box').open=true;previewStatus();
  }finally{checkingJavaScript=false;$('preview-run').disabled=false;}
 }
-// Al cargar o recuperar un intento solo se ejecuta sin pedirlo el JavaScript del ejercicio.
-// Un marco cargado mientras el taller está oculto puede quedarse en blanco al mostrarlo:
-// en ese caso se deja pendiente y se genera cuando el taller pasa a ser visible.
-let previewDeferred=false;
+// Un intento puede recuperarse antes de que el panel tenga dimensiones.
+// Conservar solo la última petición y resolverla al mostrarse el marco.
+let previewDeferred=false,previewFrame=0;
+function cancelPreviewWork(){
+ clearTimeout(previewTimer);previewTimer=null;
+ cancelAnimationFrame(previewFrame);previewFrame=0;
+ previewDeferred=false;previewToken='';previewFocusOwner=null;
+}
+function stopPreview(){
+ cancelPreviewWork();frame.srcdoc='';
+}
+function previewVisible(){
+ return !$('cuaderno').hidden&&!document.hidden&&frame.clientWidth>0&&frame.clientHeight>0;
+}
+function queuePreview(){
+ if(!previewDeferred||previewFrame||$('cuaderno').hidden||document.hidden)return;
+ previewFrame=requestAnimationFrame(()=>{
+  previewFrame=0;
+  if(!previewDeferred||!previewVisible()||sectionView&&!sectionView.isWeb())return;
+  if(ownScript(value('html')))previewNotice(tr('pendingRun'));
+  else renderPreview(value('html'),value('css'),ranJs??'',true);
+ });
+}
+if(typeof ResizeObserver==='function')new ResizeObserver(queuePreview).observe(frame);
+document.addEventListener('visibilitychange',queuePreview);
+window.addEventListener('resize',queuePreview);
 function resetPreview(){
- if(sectionView&&!sectionView.isWeb()){previewDeferred=false;clearTimeout(previewTimer);frame.srcdoc='';return;}
+ if(sectionView&&!sectionView.isWeb()){stopPreview();return;}
+ cancelPreviewWork();
+ // Solo el JS original se ejecuta automáticamente al recuperar un documento.
  ranJs=value('js')===start.js?value('js'):null;
- if($('cuaderno').hidden){
-  previewDeferred=true;clearTimeout(previewTimer);previewTimer=null;
-  shown={html:null,css:null,js:null};previewStatus();
-  return;
- }
- previewDeferred=false;
- if(ownScript(value('html')))previewNotice(tr('pendingRun'));
- else renderPreview(value('html'),value('css'),ranJs??'',true);
+ shown={html:null,css:null,js:null};previewStatus();
+ previewDeferred=true;queuePreview();
 }
 // Actualizar: vuelve a cargar el resultado tal como se mostró por última vez (reinicia su estado).
 // No ejecuta JavaScript nuevo, ni toca el editor, el guardado, el reloj o las incidencias.
@@ -675,7 +695,7 @@ frame.addEventListener('load',()=>{
   frame.focus({preventScroll:true});
   frame.contentWindow.postMessage({labFocus:previewToken},'*');
  }
- if(noticeLoads>0){noticeLoads--;return;}
+ if(!previewToken)return;
  verifyFrame(2);
 });
 
@@ -770,7 +790,9 @@ function afterRender(state,ctx){
  $('active-status').hidden=true;
  $('event-details').hidden=false;
  $('cuaderno').hidden=loading||!active||needsRecovery;$('cuaderno').inert=loading||!active||needsRecovery;
- if(previewDeferred&&!$('cuaderno').hidden)resetPreview();
+ if((paused||ctx.restoring)&&(!sectionView||sectionView.isWeb())){
+  cancelPreviewWork();previewDeferred=true;
+ }else queuePreview();
  $('delivery-stage').hidden=!!state.awaitingTimeChoice||(!submitted&&!recoveryMode);
  $('delivery-back').hidden=true;
  $('delivery-abandon').hidden=!panelEntered||deliveryComplete||!!lastDelivery?.receipt;
@@ -1270,7 +1292,7 @@ if(sectionMode){
   canEdit:()=>!!guard?.canEdit(),
   readCode:()=>Object.fromEntries(LANGS.map(id=>[id,$(id).value])),
   writeCode:(initial,values)=>{Object.assign(start,initial);for(const id of LANGS)$(id).value=values[id];codeEditor?.reset();countChars();resetPreview();},
-  stopPreview:()=>{clearTimeout(previewTimer);previewDeferred=false;frame.srcdoc='';},
+  stopPreview,
   save:()=>{invalidate();guard.saveEdit();}
  });
 }
