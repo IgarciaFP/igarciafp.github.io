@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),T=require('../motor/herramientas.js');
-const defaults=T.settings({},'diw','02-01-prueba');assert.ok(Object.values(defaults.enabled).every(Boolean));assert.equal(defaults.notes,'/ciclos/diw/u02_es.html');
+const defaults=T.settings({},'diw','02-01-prueba');assert.ok(Object.entries(defaults.enabled).every(([key,on])=>on===(key!=='atajosTeclado')));assert.equal(defaults.notes,'/ciclos/diw/u02_es.html');
 assert.equal(defaults.rubric,null);
 const rubric=require('../actividades/dwec/02-02-mover-cuadrado-con-teclado/rubrica.json');
 const withRubric=T.settings({},'dwec','02-02-mover-cuadrado-con-teclado',rubric);
@@ -18,5 +18,5 @@ for(const [expression,result] of [['2^8-2','254'],['2**8','256'],['2^3^2','512']
 for(const expression of ['2^','2***3','0^-1','(-2)^0.5','10^1000'])assert.throws(()=>T.calculate(expression),undefined,expression);
 console.log('OK: tools, conversions and calculator precedence, powers and invalid results.');
 
-assert.equal(defaults.enabled.atajosTeclado,true);
+assert.equal(T.settings({herramientas:{atajosTeclado:true}},'diw','03-02').enabled.atajosTeclado,false);
 assert.equal(T.settings({herramientas:{atajosTeclado:false}},'dwec','02-02').enabled.atajosTeclado,false);

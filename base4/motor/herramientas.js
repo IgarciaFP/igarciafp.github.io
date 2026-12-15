@@ -19,7 +19,10 @@ function settings(activity,module,slug,rubricData=null){
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!KEYS.includes(k))||Object.values(value).some(v=>typeof v!=='boolean'))throw Error('herramientas solo admite opciones booleanas: '+KEYS.join(', '));
  const unit=activity.unidad??Number(/^(\d{2})-/.exec(slug)?.[1]||0);
  if(activity.unidad!==undefined&&(!Number.isInteger(unit)||unit<1||unit>99))throw Error('unidad debe ser un número entre 1 y 99.');
- return {enabled:Object.fromEntries(KEYS.map(k=>[k,value[k]??true])),rubric:rubric(rubricData),notes:unit>0?'/ciclos/'+module+'/u'+String(unit).padStart(2,'0')+'_es.html':null};
+ const enabled=Object.fromEntries(KEYS.map(k=>[k,value[k]??true]));
+ // Suspensión global temporal, incluso para actividades que lo activan expresamente.
+ enabled.atajosTeclado=false;
+ return {enabled,rubric:rubric(rubricData),notes:unit>0?'/ciclos/'+module+'/u'+String(unit).padStart(2,'0')+'_es.html':null};
 }
 function convert(value,from,to){
  const text=String(value).trim();
