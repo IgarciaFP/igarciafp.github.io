@@ -30,7 +30,8 @@ root.LabFileDelivery={init({config,decode,validEmail,recover,hasDraft=()=>false,
    if(!/^[a-f0-9]{32}$/.test(data.attempt?.id||'')||!/^[a-f0-9]{64}$/.test(data.attempt?.token||''))throw Error(text('El archivo no contiene la identificación completa del intento.','The file does not contain the full attempt identity.'));
    if(!Number.isFinite(data.elapsed)||data.elapsed<0||!Number.isFinite(data.durationMs)||data.durationMs<=0)throw Error(text('El archivo no contiene un tiempo válido.','The file does not contain valid timing data.'));
    // La duración actual del profesor prevalece sobre la guardada en el archivo.
-   data.durationMs=config.durationMs;
+   const extra=data.extraMs;
+   data.durationMs=config.durationMs+(Number.isSafeInteger(extra)&&extra>0&&extra%600000===0&&extra<=data.elapsed+600000?extra:0);
    const remaining=Math.max(0,data.durationMs-data.elapsed);
    if(!remaining)throw Error(text('Esta práctica ya ha agotado su tiempo de actividad.','This practice has no working time remaining.'));
    // El tiempo fuera de la práctica no se descuenta al recuperar el archivo.

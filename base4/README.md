@@ -111,7 +111,7 @@ Abrir `http://localhost:8000/base4/?a=diw/01-01-tarjeta-de-presentacion`.
 
 Los controles de ventana de «Resultado» permiten maximizar la vista previa, restaurar su tamaño o devolverla a su posición original con minimizar o cerrar, sin recargar el resultado. El CSS responde al ancho del propio resultado. Consulta «Organizar los paneles en base4» para el resto de paneles y herramientas.
 
-Cada pérdida de foco, visibilidad o pantalla completa abre un margen de 3 segundos para regresar. Al agotarse, el mismo aviso muestra un campo de contraseña. El profesor introduce la clave diaria y pulsa Desbloquear para reanudar el intento en pantalla completa. El reloj de la actividad sigue en marcha durante el bloqueo y al finalizar su duración se entrega el trabajo.
+Cada pérdida de foco, visibilidad o pantalla completa abre un margen de 3 segundos para regresar. Al agotarse, el mismo aviso muestra un campo de contraseña. El profesor introduce la clave diaria y pulsa Desbloquear para reanudar el intento en pantalla completa. El reloj de la actividad sigue en marcha durante el bloqueo y al finalizar su duración aparece el aviso de entrega.
 
 El receptor actualizado y `profesor.html` reconocen `guardPolicy: "return-timeout"` y `finishReason: "return-timeout"`. Actualiza la implementación de Apps Script para que la hoja muestre el nuevo motivo de cierre y el contador sin «/3».
 
@@ -162,7 +162,7 @@ Cada actividad puede ajustar estos valores. Por ejemplo, `diw/02-01-prueba-css-a
 
 ### Duración y entrega
 
-El contador muestra el tiempo restante desde Empezar. Al quedar un minuto se pone rojo y aparece un aviso. A cero se bloquea el editor y se entrega automáticamente. El margen acumulado para volver a pantalla completa es independiente. Si guardar está habilitado, pausar conserva el borrador local y detiene el tiempo de trabajo; recuperar conserva lo consumido.
+El contador muestra el tiempo restante desde Empezar. Al quedar un minuto se pone rojo y aparece un aviso. A cero se bloquea la edición y se conserva el intento hasta elegir **Entregar ahora** o **Solicitar 10 minutos extra**. El profesor autoriza cada prórroga con la misma clave diaria que permite volver de un bloqueo. La espera no consume la prórroga. Al reanudar en pantalla completa se dispone de diez minutos completos. Si vuelve a agotarse el tiempo se muestra el mismo aviso. Escape no lo cancela. El margen acumulado para volver a pantalla completa es independiente. Si guardar está habilitado, pausar conserva el borrador local y detiene el tiempo de trabajo; recuperar conserva lo consumido.
 
 ## Registro inicial y panel definitivo
 
@@ -203,7 +203,7 @@ Los archivos declarados deben existir. Los errores temporales de carga se reinte
 
 Si aparece RECEIVER_VERSION, comprueba la implementación existente de Apps Script: debe publicar Code.gs con iniciarEntrega y Bridge.html con LAB_START y capabilities. Guardar archivos en el editor o ejecutar configurar no actualiza la versión servida por /exec. Si creas una implementación distinta con otra URL, hay que cambiar delivery.endpoint en contenido/config.json.
 
-Las confirmaciones de entrega manual, limpieza de caché y abandono se muestran mediante modales HTML con Aceptar/Cancelar (Escape cancela). El reloj continúa durante el aviso previo; si vence, se cierra ese aviso y sigue la entrega automática. Solo el aviso de cerrar o recargar la pestaña usa el diálogo obligatorio del navegador.
+Las confirmaciones de entrega manual, limpieza de caché y abandono se muestran mediante modales HTML con Aceptar/Cancelar (Escape cancela). El reloj continúa durante el aviso previo; si vence, el aviso de tiempo agotado sustituye a la confirmación previa. Solo el aviso de cerrar o recargar la pestaña usa el diálogo obligatorio del navegador.
 
 
 ### Organizar los paneles en base4

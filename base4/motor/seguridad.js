@@ -127,6 +127,7 @@
         returnRemainingMs: Number.isFinite(s.returnRemainingMs) ? Math.max(0, Math.min(penaltyEnabled?allowanceFor(Number.isSafeInteger(s.returnPenalties)&&s.returnPenalties>=0?s.returnPenalties:0):CONFIG.returnSeconds*1000, s.returnRemainingMs)) : CONFIG.returnSeconds * 1000, clipboardBlocked: s.clipboardBlocked,
         attemptAudit:sanitizeAudit(s.attemptAudit),
         recoveries: Number.isInteger(s.recoveries)&&s.recoveries>=0&&s.recoveries<=s.count?s.recoveries:0,
+        awaitingTimeChoice: s.phase==='closing' && s.closingReason==='duration-limit' && s.awaitingTimeChoice===true && !!adapter.grantExtraTime,
         closingAt: stamp(s.closingAt) ? s.closingAt : null,
         closingReason: ['voluntary','duration-limit','return-timeout','incident-limit'].includes(s.closingReason) ? s.closingReason : null,
         actionCounts: Object.fromEntries(Object.entries(s.actionCounts || {}).filter(([k,v]) => /^[A-Za-z0-9+_-]{1,48}$/.test(k) && Number.isSafeInteger(v) && v >= 0).slice(0,300)),
@@ -320,7 +321,8 @@
       if(warning.open)warning.close();
       if(confirmBox.open)confirmBox.close();
       confirmation=null;
-      log('Duración de la práctica agotada: entrega automática con respuestas conservadas.');
+      state.awaitingTimeChoice=!!(passwordGuard&&adapter.grantExtraTime);
+      log(state.awaitingTimeChoice?'Tiempo agotado. Respuestas bloqueadas hasta decidir la entrega.':'Duración de la práctica agotada: entrega automática con respuestas conservadas.');
       if(persist()){render();void finalizeForced();}
       return true;
     }
@@ -810,8 +812,33 @@
     function reportContext(reason,finishedAt=state.closingAt||Date.now()) {
       return {durationSeconds:adapter.timeLimitMs?adapter.timeLimitMs()/1000:null,guardPolicy: timed ? 'return-timeout' : 'incident-limit', returnSeconds: CONFIG.returnSeconds, returnRemainingMs: state.returnRemainingMs, attemptStartedAt:state.attemptAudit.startedAt===null?null:new Date(state.attemptAudit.startedAt).toISOString(),attemptFinishedAt:new Date(finishedAt).toISOString(),timeZone:'Europe/Madrid',ipSamples:structuredClone(state.attemptAudit.ipSamples),finishReason:reason, recoveries:state.recoveries, incidents:state.count, actionCounts:structuredClone(state.actionCounts), actions:structuredClone(state.actions)};
     }
+    // La decisión persiste con el intento. Recargar no concede tiempo ni envía dos veces.
+    let decidingTime=false;
+    async function decideTime(extend){
+      if(decidingTime||forcedBusy||fatal||problem||state.phase!=='closing'||!state.awaitingTimeChoice)return false;
+      if(!extend){
+        state.awaitingTimeChoice=false;
+        log('Entrega confirmada al agotarse el tiempo.');
+        if(!persist())return false;
+        render();void finalizeForced();return true;
+      }
+      if(!adapter.checkUnlockPassword(true))return false;
+      decidingTime=true;
+      try{
+        await fullscreen();
+        if(problem||fatal||!state.awaitingTimeChoice)return false;
+        adapter.grantExtraTime();
+        state.awaitingTimeChoice=false;
+        state.phase='active';state.closingAt=state.closingReason=state.attemptAudit.finishedAt=null;
+        state.passwordLockedAt=null;state.returnRemainingMs=CONFIG.returnSeconds*1000;
+        log('Prórroga de 10 minutos autorizada con la clave de desbloqueo.');
+        adapter.startClock();state.data=adapter.snapshot();
+        if(!persist())return false;
+        render();return true;
+      }finally{decidingTime=false;}
+    }
     async function finalizeForced() {
-      if (forcedBusy || fatal || problem || state.phase !== 'closing') return;
+      if (state.awaitingTimeChoice || forcedBusy || fatal || problem || state.phase !== 'closing') return;
       forcedBusy = true;
       try {
         const report = await adapter.makeReport(metadata(), true, state.closingAt || Date.now(), reportContext(state.closingReason || (timed ? 'return-timeout' : 'incident-limit')));
@@ -913,7 +940,7 @@
     $('guard-boot').hidden = true;
     render();
     if (state.phase === 'closing') setTimeout(() => void finalizeForced(), 0);
-    return Object.freeze({ canEdit, canDownloadReport, auditAction, saveEdit, metadata, render, resetProcess, finalizeForced, pausePractice, recoverPractice, exportPractice, importPractice, beginFileRecovery, endFileRecovery, ask });
+    return Object.freeze({ decideTime, canEdit, canDownloadReport, auditAction, saveEdit, metadata, render, resetProcess, finalizeForced, pausePractice, recoverPractice, exportPractice, importPractice, beginFileRecovery, endFileRecovery, ask });
   };
 })();
 
