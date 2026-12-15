@@ -842,6 +842,15 @@ function afterRender(state,ctx){
   $('guard-password-label').textContent=english?'Unlock password':'Contraseña de desbloqueo';
   $('guard-continue').textContent=needsPassword?(english?'Unlock':'Desbloquear'):(english?'Continue in full screen':'Continuar en pantalla completa');
  }
+ // El modal abierto queda por encima del indicador general del entorno.
+ const resuming=needsPassword&&ctx.busy&&!ctx.problem;
+ const resumeButton=$('guard-continue');
+ resumeButton.classList.toggle('is-resuming',resuming);
+ passwordInput.readOnly=resuming;
+ if(resuming){
+  resumeButton.disabled=true;
+  resumeButton.textContent=english?'Resuming activity…':'Reanudando práctica…';
+ }
  // Última entrega: accesible desde la pantalla de identificación.
  $('utility-actions').hidden=loading||recoveryMode||phase!=='ready';
  // El login no muestra entregas ya completadas ni sus comprobantes.
