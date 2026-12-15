@@ -321,9 +321,9 @@ function dailyUnlockCode(date){
  return (hex('year')+hex('day')+hex('month')).toUpperCase();
 }
 function checkUnlockPassword(extension=false){
- const input=$(extension?'time-key':'guard-password');
+ const input=$(extension==='reopen'?'file-key':extension?'time-key':'guard-password');
  if(input.value.trim().toUpperCase()===dailyUnlockCode(new Date(Date.now())))return true;
- $(extension?'time-error':'guard-warning-error').textContent=uiLanguage==='en'?'Incorrect unlock password.':'Contraseña de desbloqueo incorrecta.';
+ $(extension==='reopen'?'file-error':extension?'time-error':'guard-warning-error').textContent=uiLanguage==='en'?'Incorrect unlock password.':'Contraseña de desbloqueo incorrecta.';
  input.focus();input.select();return false;
 }
 $('guard-password').addEventListener('keydown',event=>{
@@ -1335,11 +1335,71 @@ window.addEventListener('error',showError);
 window.addEventListener('unhandledrejection',showError);
 rememberIdentity();guard.render();
 void checkOpportunities();
+// El justificante online contiene el estado y, dentro de él, el informe comprimido.
+// Validar el informe con la misma comprobación que se usa al enviarlo.
+async function readRecoveryFile(raw){
+ const decoded=await decodePracticeDocument(raw);
+ let doc;
+ try{doc=JSON.parse(decoded);}catch{
+  if(!fileMode)throw Error('Selecciona el justificante TXT completo de Base4.');
+  const report=JSON.parse((await deliveryEnvelope({code:raw})).payload);
+  const data=empty();
+  data.values.student=report.email;
+  data.elapsed=report.seconds*1000;
+  data.extraMs=validExtraTime({extraMs:report.durationSeconds*1000-config.durationMs});
+  data.report=raw;
+  if(sectionMode)data.sections=window.LabSections.unpack(report.answers);
+  else for(const {question,answer} of report.answers){
+   if(LANGS.includes(question))data.values[question]=question==='txt'?answer.replace(/^\/\*\n|\n\*\/$/g,''):answer;
+  }
+  doc={format:config.format.save,version:1,practiceId:config.id,activityVersion:config.version,state:{phase:'submitted',data}};
+ }
+ if(doc?.format!==config.format.save||doc.version!==1||doc.practiceId&&doc.practiceId!==config.id||
+    !['paused','submitted'].includes(doc.state?.phase))throw Error('Elige una pausa o un justificante de esta actividad.');
+ const submitted=doc.state.phase==='submitted';
+ if(submitted&&!doc.state.data?.report)throw Error('Falta el informe de la entrega finalizada.');
+ if((submitted||doc.activityVersion!==undefined)&&String(doc.activityVersion)!==String(config.version))throw Error('El archivo corresponde a otra versión de la actividad.');
+ const data=doc.state.data;
+ if(submitted){
+  const report=JSON.parse((await deliveryEnvelope({code:data.report})).payload);
+  if((!fileMode&&(!data.attempt||report.attemptId!==data.attempt.id))||
+     report.email!==data.values.student.trim().toLowerCase()||report.finishReason==='start')throw Error('El justificante no coincide con la entrega.');
+  if(sectionMode){
+   const sectionsData=window.LabSections.unpack(report.answers);
+   if(!sectionsData)throw Error('Faltan las respuestas de la entrega.');
+   data.sections=sectionsData;
+  }else if(!fileMode){
+   const answers=new Map(report.answers.map(a=>[a.question,a.answer]));
+   for(const id of LANGS){
+    const value=data.values[id];
+    if(answers.has(id)?answers.get(id)!==(id==='txt'?noteComment(value):value):value!==code[id]&&!(id==='txt'&&!value))throw Error('Las respuestas no coinciden con el justificante.');
+   }
+  }
+  if(fileMode&&Number.isSafeInteger(report.attemptNumber))data.previousNumber=report.attemptNumber;
+  doc.state.closingReason=report.finishReason;
+ }
+ return doc;
+}
+async function checkRecoveryLimit(data,submitted){
+ const email=data.values.student.trim().toLowerCase();
+ clearTimeout(opportunityTimer);
+ const result=fileMode?cachedOpportunity():await window.LabDelivery.status(config.delivery,{
+  practiceId:config.id,email,activityTitle:config.activityTitle,url:receiverUrl,
+  attemptId:data.attempt.id,attemptToken:data.attempt.token
+ });
+ if(!Number.isSafeInteger(result.used)||result.used<0||!Number.isSafeInteger(result.limit)||result.limit<0)throw Error('No se pudieron comprobar los intentos.');
+ if(fileMode&&data.previousNumber>result.used){result.used=data.previousNumber;saveOpportunity(email,result.used);}
+ if(result.used>=result.limit)throw Error(exhaustedMessage);
+ if(!fileMode&&result.attemptStatus!==(submitted?'submitted':'started'))throw Error('El estado del archivo no coincide con el intento registrado.');
+}
 let recoveredLoginText=null;
-fileRecoveryControl=window.LabFileDelivery?.init({config,decode:decodePracticeDocument,validEmail,
+fileRecoveryControl=window.LabFileDelivery?.init({config,readRecoveryFile,checkRecoveryLimit,validEmail,
+ reopen(data,minutes){
+  return guard.reopenPractice(data,minutes);
+ },
  hasDraft:()=>{try{return !!browserDrafts?.peek($('student').value.trim().toLowerCase());}catch{return false;}},canRecover:()=>phase==='ready'&&!recoveryMode,
  recover(text){
-  // La recuperación solo admite pausas, aunque se invoque fuera del selector.
+  // Las pausas siguen usando la reserva original. Los justificantes pasan por reopenPractice.
   if(JSON.parse(text).state?.phase!=='paused')throw Error('Una entrega finalizada no se puede reabrir. Selecciona un archivo de pausa.');
   if(recoveredLoginText!==text){
    guard.importPractice(text);

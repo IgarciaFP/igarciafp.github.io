@@ -66,9 +66,11 @@ Desde la revisión del 26/11/2026, el comprobante descargado es texto plano (JSO
 
 El borrador editable se guarda en localStorage por correo, actividad y versión. Se conserva el guardado de cambios y se añade una copia silenciosa cada cinco minutos mientras la práctica está activa. Si falla el almacenamiento, se muestra el error para no dar por guardado un trabajo que solo está en memoria.
 
-Pausar, cuando la actividad habilita `guardar`, conserva las respuestas, tiempo consumido, identificación del intento e incidencias, descarga `entrega.txt` y vuelve al login. No entrega la práctica. Al pulsar Empezar después de identificarse, se recupera automáticamente la copia local correspondiente. Si no hay borrador del alumno o se ha borrado la caché, aparece Recuperar para abrir el archivo de pausa. El tiempo con la página cerrada no se descuenta. La recuperación conserva la reserva del intento y queda registrada. Los archivos de otra actividad, versión o correo y los comprobantes finalizados se rechazan.
+Pausar, cuando la actividad habilita `guardar`, conserva las respuestas, tiempo consumido, identificación del intento e incidencias, descarga `entrega.txt` y vuelve al login. No entrega la práctica. Al pulsar Empezar después de identificarse, se recupera automáticamente la copia local correspondiente. Si no hay borrador del alumno o se ha borrado la caché, aparece Recuperar para abrir el archivo de pausa. El tiempo con la página cerrada no se descuenta. La recuperación conserva la reserva del intento y queda registrada. Los archivos de otra actividad, versión o correo se rechazan.
 
-Al generar una entrega manual o automática se elimina el borrador editable. El justificante y un posible envío pendiente se guardan por separado para poder consultar o reintentar la recepción sin reabrir el editor. Un comprobante finalizado no se puede importar para seguir trabajando.
+Al generar una entrega manual o automática se elimina el borrador editable. El justificante y un posible envío pendiente se guardan por separado para poder consultar o reintentar la recepción sin reabrir el editor. Para modificar una entrega, selecciona **Recuperar** en el login y abre el justificante TXT de esa actividad. El profesor debe introducir su clave de desbloqueo y elegir los minutos extra (10 por defecto). Al confirmar se reserva un intento nuevo con un identificador y una fila propios. Las respuestas y el tiempo restante se conservan y se añaden los minutos autorizados. La entrega y la calificación anteriores permanecen intactas.
+
+Si no quedan intentos o no se pueden consultar, se impide la reapertura. El límite se comprueba de nuevo al reservar. Abrir el archivo, cancelar o introducir una clave incorrecta no reserva ningún intento. Una pausa sin tiempo restante también necesita autorización y un intento disponible. El justificante se puede seleccionar aunque la actividad no permita pausar.
 
 La hoja es la autoridad del límite de intentos. El receptor comprueba el límite al reservar y al recibir; borrar la caché no permite saltárselo. Para autorizar otra oportunidad, el profesor elimina manualmente una fila completa de ese alumno y actividad en Entregas; esa fila y sus calificaciones dejan de conservarse. Vaciar una celda no basta, porque los metadatos de la reserva continúan en la fila. El alumno vuelve a entrar: la consulta actualizada permite el nuevo intento. Reanudar una reserva pendiente no consume otra oportunidad.
 
@@ -102,7 +104,7 @@ for respuesta in informe["answers"]:
     print(respuesta["answer"])
 ```
 
-Los archivos históricos `practica-….txt` pueden recuperar un intento pausado. El botón Pausar actual no descarga archivos: conserva el borrador local. Un comprobante finalizado no reabre el editor.
+Los archivos históricos `practica-….txt` pueden recuperar un intento pausado. Los justificantes de entregas finalizadas siguen el proceso de autorización descrito en «Pausa, recuperación e intentos».
 
 ## Vista previa
 

@@ -78,5 +78,5 @@ async function loseFocus(app,ms){
   assert.equal(restored.data.elapsed,347375,'Conserva ambos descuentos; el tiempo cerrado no se descuenta');assert.equal(restored.data.attempt.id,original.attempt.id);assert.equal(restored.data.attempt.token,original.attempt.token);assert.deepEqual(restored.data.values,original.values);assert.deepEqual(restored.data.sections,original.sections);assert.equal(restored.returnPenalties,2);assert.equal(restored.returnRemainingMs,4000);assert.equal(restored.recoveries,paused.state.recoveries+1);assert.deepEqual(app.errors,[]);app.close();
   console.log('OK: '+module+' · '+kind+' · entrega.txt, caché presente/borrada, respuestas, reloj, intento y margen conservados.');
  }
- const app=await boot('dwec','mixta',{pause:false});assert.equal(app.$('file-delivery-open').hidden,true);assert.equal(app.$('practice-save').hidden,true);app.close();console.log('OK: pausa desactivada sin botón de recuperación.');
+ const app=await boot('dwec','mixta',{pause:false});app.login();assert.equal(app.$('file-delivery-open').hidden,false);assert.equal(app.$('practice-save').hidden,true);app.close();console.log('OK: sin pausa se permite presentar justificante.');
 })().catch(e=>{console.error(e);process.exit(1);});

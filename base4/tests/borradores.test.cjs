@@ -11,12 +11,12 @@ const delivery={configured:()=>true,
  start:async(_,request)=>{if(startGate)await startGate;const data=JSON.parse(request.payload),existing=attempts.get(data.attemptId);if(existing)return {number:1,limit:1,status:existing.status};if(used(data.email)>=1)throw Error('ATTEMPTS_EXHAUSTED');attempts.set(data.attemptId,{email:data.email,status:'started'});return {number:1,limit:1,status:'started'};},
  send:async(_,request)=>{if(failSend)throw Error('NETWORK');sends++;attempts.get(JSON.parse(request.payload).attemptId).status='submitted';return {submissionId:request.submissionId,receivedAt:new Date(now).toISOString()};}
 };
-async function boot(saved={}){
+async function boot(saved={},receiver=delivery){
  const errors=[],downloads=[],intervals=[];
  const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Not implemented: window.scrollTo/.test(e.message))errors.push(e.message);});
  class Resources extends ResourceLoader{fetch(url){const p=path.join(repo,new URL(url).pathname);if(!fs.existsSync(p))return null;let text=fs.readFileSync(p,'utf8');if(p.endsWith(path.join('base','motor','entregas.js')))text+='\nwindow.LabDelivery=window.__delivery;';return Promise.resolve(Buffer.from(text));}}
  const dom=new JSDOM(fs.readFileSync(path.join(repo,'base4/index.html'),'utf8'),{url:'https://igarciafp.github.io/base4/?a='+activity,resources:new Resources(),runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
-  Object.defineProperty(w,'crypto',{value:webcrypto});Object.assign(w,{CompressionStream,DecompressionStream,Response,Blob,TextEncoder,TextDecoder,AbortSignal,structuredClone,__delivery:delivery});
+  Object.defineProperty(w,'crypto',{value:webcrypto});Object.assign(w,{CompressionStream,DecompressionStream,Response,Blob,TextEncoder,TextDecoder,AbortSignal,structuredClone,__delivery:receiver});
   w.Date=class extends Date{static now(){return now;}};
   w.ResizeObserver=class{observe(){}disconnect(){}};
   w.setInterval=(fn,ms)=>{intervals.push({fn,ms});return intervals.length;};w.clearInterval=()=>{};w.scrollTo=()=>{};
@@ -46,7 +46,8 @@ async function boot(saved={}){
  function edit(value){const el=$('js');el.dispatchEvent(new w.InputEvent('beforeinput',{bubbles:true,cancelable:true,inputType:'insertText'}));el.value=value;el.dispatchEvent(new w.InputEvent('input',{bubbles:true,inputType:'insertText'}));}
  return {w,d,$,key,storage,login,start,pause,edit,downloads,intervals,errors,close:()=>w.close()};
 }
-(async()=>{
+module.exports={boot,until,tick,advance:ms=>{now+=ms;}};
+if(require.main===module)(async()=>{
  const email='alumno@g.educaand.es';let app=await boot();await app.login(email);
  failStatus=true;await new Promise(r=>setTimeout(r,600));assert.equal(app.$('attempt-status').textContent,'');
  app.$('guard-start').click();await until(()=>app.$('attempt-status').textContent.includes('No se pudieron comprobar'));

@@ -20,7 +20,7 @@ async function recover(minutes,oldMinutes,spent){
  vm.runInNewContext(recovery,{window,document:{getElementById:el,documentElement:{lang:'es'}},Event});
  const saved={format:'SAVE',version:1,activityVersion:'1',state:{phase:'paused',data:{values:{student:'a@example.com',txt:'Respuesta conservada'},attempt:{id:'a'.repeat(32),token:'b'.repeat(64)},durationMs:oldMinutes*60000,elapsed:spent*60000,started:123}}};
  let restored;
- window.LabFileDelivery.init({config:{allowSaveRecovery:true,format:{save:'SAVE'},version:'1',durationMs:minutes*60000,title:'Prueba'},decode:async x=>x,validEmail:()=>true,recover:async text=>{restored=JSON.parse(text);return true}});
+ window.LabFileDelivery.init({config:{allowSaveRecovery:true,format:{save:'SAVE'},version:'1',durationMs:minutes*60000,title:'Prueba'},readRecoveryFile:async x=>JSON.parse(x),checkRecoveryLimit:async()=>{throw Error('Intentos agotados')},validEmail:()=>true,recover:async text=>{restored=JSON.parse(text);return true}});
  el('file-delivery-input').files=[{size:100,name:'pausa.txt',text:async()=>JSON.stringify(saved)}];
  await el('file-delivery-input').listeners.change();
  if(!el('file-delivery-send').disabled)await el('file-delivery-send').listeners.click();

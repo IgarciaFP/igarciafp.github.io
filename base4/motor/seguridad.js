@@ -462,7 +462,7 @@
       log('Pausa máxima superada; se requiere la contraseña del profesor para continuar.');
       persist();render();return true;
     }
-    async function startOrResume(resume) {
+    async function startOrResume(resume,reopened=null) {
       if (checkReturnDeadline() || busy || problem || !supported || fatal) return;
       if(resume&&requirePausePassword())return 'password-required';
       const unlocking=resume && state.pending==='password';
@@ -499,12 +499,21 @@
           state.phase='active';
         } else if(resume) refreshPending();
         if (!resume) {
-          const keep = state.phase === 'ready';
-          const data = adapter.snapshot();
+          const data = reopened ? reopened.data : adapter.snapshot();
+          if(reopened&&drafts){
+            const email=data.values.student.trim().toLowerCase();
+            if(drafts.peek(email)!==null||email!==$('student').value.trim().toLowerCase()){
+              if(document.fullscreenElement===root)await document.exitFullscreen();
+              return false;
+            }
+            drafts.select(email);lastRaw=null;
+          }
           const backup = state.backup, events = state.events, attempt = state.attempt + 1;
           state = { ...fresh(), phase: 'active', attempt, data, backup, events };
           state.attemptAudit.startedAt=Date.now();recordIPUnavailable('start');
-          adapter.restore(data); await adapter.onAttemptStart?.(); log(`Comienzo del intento ${attempt}. Identificación completada.`);
+          adapter.restore(data);
+          if(reopened)log('Reapertura autorizada por el profesor. Minutos extra: '+reopened.minutes+'.');
+          await adapter.onAttemptStart?.(); log(`Comienzo del intento ${attempt}. Identificación completada.`);
         } else log('Intento reanudado en pantalla completa.');
         if(penalize){
           const remaining=CONFIG.returnPenaltyPercent?Math.max(0,adapter.timeLimitMs()-adapter.timeSpent()):0;
@@ -648,6 +657,18 @@
       fileRecovery=true;render();return true;
     }
     function endFileRecovery(){fileRecovery=false;render();}
+    function reopenPractice(saved,minutes){
+      if(state.phase!=='ready'||!adapter.beforeStart||!adapter.checkUnlockPassword?.('reopen'))return false;
+      const data=adapter.sanitize(saved);
+      const email=data.values.student.trim().toLowerCase();
+      if(!adapter.validEmail(email)||email!==$('student').value.trim().toLowerCase()||drafts?.peek(email))return false;
+      if(!Number.isSafeInteger(minutes)||minutes<1||!Number.isSafeInteger(Math.ceil(data.durationMs)+minutes*60000))return false;
+      // Una continuación reserva otro intento. No reutilizar token, informe ni reloj en marcha.
+      data.attempt=null;data.report='';data.started=null;
+      data.elapsed=Math.min(data.elapsed,data.durationMs);
+      data.extraMs+=minutes*60000;data.durationMs+=minutes*60000;
+      return startOrResume(false,{data,minutes});
+    }
     function recoverPractice(){
       if(!(state.phase==='paused'||(state.phase==='active'&&restoring)))return;
       return startOrResume(true);
@@ -953,7 +974,7 @@
     $('guard-boot').hidden = true;
     render();
     if (state.phase === 'closing') setTimeout(() => void finalizeForced(), 0);
-    return Object.freeze({ decideTime, canEdit, canDownloadReport, auditAction, saveEdit, metadata, render, resetProcess, finalizeForced, pausePractice, recoverPractice, exportPractice, importPractice, beginFileRecovery, endFileRecovery, ask });
+    return Object.freeze({ decideTime, canEdit, canDownloadReport, auditAction, saveEdit, metadata, render, resetProcess, finalizeForced, pausePractice, recoverPractice, reopenPractice, exportPractice, importPractice, beginFileRecovery, endFileRecovery, ask });
   };
 })();
 

@@ -23,7 +23,7 @@ async function check(key){
   assert.ok(w.Lab.sections.length>0);for(const section of w.Lab.sections){assert.ok(section.statement?.trim(),key+' / '+section.id);if(section.type!=='webcode')assert.ok(section.questions.length>0);}
   assert.equal(w.Lab.config.id,w.Lab.config.module+'-'+w.Lab.config.activity.toUpperCase());assert.equal(w.Lab.config.activity,key.split('/')[1]);assert.equal(w.Lab.config.localDrafts,true);
   assert.equal(w.Lab.config.guard.returnSeconds,12,key);assert.equal(w.Lab.config.guard.returnPenaltyPercent,25,key);assert.equal(w.Lab.config.guard.returnPenaltyMinutes,0,key);
-  assert.equal(d.getElementById('file-delivery-open').hidden,!w.Lab.config.allowSaveRecovery);assert.deepEqual(errors,[],key);
+  assert.equal(d.getElementById('file-delivery-open').hidden,false);assert.deepEqual(errors,[],key);
   console.log('OK: '+key+' · '+w.Lab.sections.map(s=>s.type).join(', '));
  }finally{w.close();}
 }
