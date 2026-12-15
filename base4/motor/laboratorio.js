@@ -254,6 +254,16 @@ function onAttemptStart(){
  if(browserDrafts)return ensureRegistration();
  void ensureRegistration().catch(()=>{/* Se reintenta con el mismo ID antes de enviar. */});
 }
+// El receptor identifica la reserva por ID y token, y la entrega por su huella.
+// Si falla el transporte, reenviar exactamente la misma petición una sola vez.
+async function retryTransport(send){
+ try{return await send();}
+ catch(error){
+  if(!['BUSY','NETWORK','TIMEOUT','NETWORK_UNVERIFIED'].includes(error.message))throw error;
+  await new Promise(resolve=>setTimeout(resolve,500+Math.random()*500));
+  return send();
+ }
+}
 async function ensureRegistration(){
  if(fileMode||attempt?.registered)return;
  if(!attempt)throw Error('NOT_STARTED');
@@ -263,7 +273,7 @@ async function ensureRegistration(){
  const source=initialEnvelopePromise;
  const job=(async()=>{
   const envelope=await source.catch(error=>{if(initialEnvelopePromise===source)initialEnvelopePromise=null;throw error;});
-  const result=await window.LabDelivery.start(config.delivery,envelope);
+  const result=await retryTransport(()=>window.LabDelivery.start(config.delivery,envelope));
    if(browserDrafts&&result.status==='submitted')throw Error('ALREADY_SUBMITTED');
   owner.number=result.number;owner.limit=result.limit;owner.registered=true;
   saveOpportunity(JSON.parse(envelope.payload).email.toLowerCase(),result.number);
@@ -945,13 +955,16 @@ async function makeReport(metadata,final,finishedAt=Date.now(),context={}){
  let sello=null;
  if(config.control){
   const email=$('student').value.trim().toLowerCase();
-  try{
-   const huella=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([config.id,email,answers])))),b=>b.toString(16).padStart(2,'0')).join('');
-   const response=await fetch(config.control.servidor+'/sello',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(8000),body:JSON.stringify({a:config.module.toLowerCase()+'/'+config.activity,email,huella,clave:config.control.clave||undefined})});
-   const stamp=response.ok?await response.json():null;
-   sello=stamp&&stamp.huella===huella&&typeof stamp.firma==='string'?stamp:{error:'sin-sello'};
-  }catch{sello={error:'sin-sello'};}
-  if(!sello||sello.error||!/^[a-f0-9]{64}$/.test(sello.firma||''))throw Error('NETWORK_UNVERIFIED');
+  const huella=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([config.id,email,answers])))),b=>b.toString(16).padStart(2,'0')).join('');
+  const body=JSON.stringify({a:config.module.toLowerCase()+'/'+config.activity,email,huella,clave:config.control.clave||undefined});
+  sello=await retryTransport(async()=>{
+   try{
+    const response=await fetch(config.control.servidor+'/sello',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(8000),body});
+    const stamp=response.ok?await response.json():null;
+    if(stamp?.huella===huella&&/^[a-f0-9]{64}$/.test(stamp.firma||''))return stamp;
+   }catch{}
+   throw Error('NETWORK_UNVERIFIED');
+  });
  }
  const data={...(sectionView?{sectionsVersion:1,sectionDefinitions:sections.map(s=>({id:s.id,type:s.type,title:s.title,questions:s.questions}))}:{}),attemptId:reportAttempt?.id,attemptNumber:reportAttempt?.number,exam:config.id,module:config.module,activity:config.activity,activityTitle:config.activityTitle,activityVersion:config.version,version:3,language,name:reportEmail.split('@')[0],email:reportEmail,finishedAt:new Date(finishedAt).toISOString(),seconds:Math.floor(timeSpent(finishedAt)/1000),presentationOrder:changed.length?changed:['sin-cambios'],answers,modified:changed,parameters:{},parameterLocks:{},group:'',checked:{},hints:{},notes:'',revisionReason:revisionReason.trim(),...context,sello,audit:metadata,url:receiverUrl,sourceUrl};
  const body=JSON.stringify(data);
@@ -1047,12 +1060,12 @@ async function deliver(item){
  try{
   const envelope=await deliveryEnvelope(item);
   if(JSON.parse(envelope.payload).attemptId===attempt?.id)await ensureRegistration();
-  item.receipt=await window.LabDelivery.send(config.delivery,envelope);
+  item.receipt=await retryTransport(()=>window.LabDelivery.send(config.delivery,envelope));
   persistDelivery(item);await recordSubmission(item);showDeliveryReceipt(item);
  }catch(error){
   setDeliveryState('error');
   // El código (TIMEOUT, ROUTE, SCHEMA, STORAGE…) indica al profesor qué ha fallado en el receptor.
-  const code=/^[A-Z_]{3,20}$/.test(error.message)?error.message:'ERROR';
+  const code=/^[A-Z_]{3,40}$/.test(error.message)?error.message:'ERROR';
   if(code==='REVISION_REASON'){
    revisionNeeded=true;
    if(attempt)attempt.limit=Math.min(attempt.limit,attempt.number-1);
@@ -1309,8 +1322,22 @@ if(sectionMode){
   save:()=>{invalidate();guard.saveEdit();}
  });
 }
-guard=window.createPracticeGuard({config,browserDrafts,beforeStart,checkUnlockPassword,grantExtraTime(minutes){durationMs+=minutes*60000;panelEntered=false;},pauseFileResult:ok=>{$('guard-action-status').textContent=tr(ok?'fileSaved':'fileError');},beforeResume:verifyReservation,startError(error){
- $('guard-action-status').textContent=error.message==='ATTEMPTS_EXHAUSTED'?exhaustedMessage:error.message==='ALREADY_SUBMITTED'?'Este intento ya fue entregado.':'No se pudo registrar el intento. Comprueba la conexión y vuelve a iniciar.';
+guard=window.createPracticeGuard({config,browserDrafts,beforeStart,checkUnlockPassword,grantExtraTime(minutes){durationMs+=minutes*60000;panelEntered=false;},pauseFileResult:ok=>{$('guard-action-status').textContent=tr(ok?'fileSaved':'fileError');},beforeResume:verifyReservation,retryRegistration:ensureRegistration,startError(error){
+ const details={
+  ATTEMPTS_EXHAUSTED:exhaustedMessage,ALREADY_SUBMITTED:'Este intento ya fue entregado.',
+  NOT_STARTED:'La hoja no contiene la reserva de este borrador. Consulta con el profesor antes de borrar datos.',
+  NETWORK_UNVERIFIED:'No se pudo obtener el sello del servidor. Vuelve a pulsar Empezar.',
+  BUSY:'El receptor está ocupado. Vuelve a pulsar Empezar.',
+  TIMEOUT:'El receptor no ha respondido a tiempo. Vuelve a pulsar Empezar.',
+  NETWORK:'No se pudo conectar con el receptor. Vuelve a pulsar Empezar.',
+  STORAGE:'El receptor no pudo acceder a la hoja de entregas. Avisa al profesor.',
+  SCHEMA:'Revisa las cabeceras de la hoja de entregas.',
+  ACTIVITY_CONFIG:'El receptor no pudo cargar la configuración de esta actividad.',
+  RECEIVER_VERSION:'La versión del receptor es incompatible con Base4.',
+  FULLSCREEN:'Activa la pantalla completa y mantén la pestaña en primer plano al pulsar Empezar.'
+ };
+ const code=/^[A-Z_]{3,40}$/.test(error.message)?error.message:(error.name||'ERROR');
+ $('guard-action-status').textContent=(details[code]||'No se pudo iniciar la práctica. Vuelve a pulsar Empezar.')+' ('+code+')';
 },preservePendingEdits:true,renderStartButton:renderStartIcon,deliveryPanel:true,allowSubmittedRecovery:!browserDrafts,onAttemptStart,confirmDelivery:()=>confirmActionModal('Vas a finalizar la práctica. Al aceptar no podrás volver al editor. ¿Entregar la práctica?',incompleteWarning(),true),timeSpent,timeLimitMs:()=>durationMs,validEmail,savePracticeDocument,refreshPendingParameters:()=>0,empty,sanitize,snapshot,restore,setEnabled,startClock,stopClock,downloadReport,makeReport,setReport,canStart,afterRender,confirmText,onReset,validateFinish,
  async saveBeforeReset(current){
   if(current==='paused')return savePracticeDocument();
@@ -1403,7 +1430,7 @@ async function reservationStatus(owner,email){
   attemptId:owner.id,attemptToken:owner.token
  });
  if(!Number.isSafeInteger(result.used)||result.used<0||!Number.isSafeInteger(result.limit)||result.limit<0)throw Error('No se pudieron comprobar los intentos.');
- if(!['started','submitted'].includes(result.attemptStatus))throw Error('No se encontró la reserva original. Consulta con tu profesor.');
+ if(!['started','submitted'].includes(result.attemptStatus))throw Error('NOT_STARTED');
  return result;
 }
 async function verifyReservation(){

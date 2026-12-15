@@ -464,12 +464,13 @@
     }
     async function startOrResume(resume,reopened=null) {
       if (checkReturnDeadline() || busy || problem || !supported || fatal) return;
-      if(resume&&requirePausePassword())return 'password-required';
+      const retryStart=resume&&state.registrationPending===true&&!!adapter.retryRegistration;
+      if(resume&&!retryStart&&requirePausePassword())return 'password-required';
       const unlocking=resume && state.pending==='password';
       if(unlocking && !adapter.checkUnlockPassword())return false;
       const penalize=!!(resume&&penaltyEnabled&&state.pending==='penalty');
       if (!resume && (!adapter.canStart() || !['ready','reset','review'].includes(state.phase))) return;
-      const recovery=resume&&(restoring||state.phase==='paused');
+      const recovery=resume&&!retryStart&&(restoring||state.phase==='paused');
       busy = true; $('guard-warning-error').textContent = ''; render();
       try {
         await fullscreen();
@@ -481,8 +482,13 @@
         }
         // Una tercera salida durante la petición no puede revivir el intento.
         if (resume && !['active','paused'].includes(state.phase)) return;
-        if(resume&&drafts)await adapter.beforeResume?.();
-        if(resume&&!unlocking&&requirePausePassword())return 'password-required';
+        if(retryStart){
+          // Repetir la reserva con el mismo ID y token también cubre una confirmación perdida.
+          await adapter.retryRegistration();
+          state.registrationPending=false;state.phase='active';
+          log('Registro del intento confirmado tras reintentar.');
+        }else if(resume&&drafts)await adapter.beforeResume?.();
+        if(resume&&!retryStart&&!unlocking&&requirePausePassword())return 'password-required';
         if(resume && (checkReturnDeadline() || (state.pending==='password' && !unlocking)))return false;
         if(recovery){
           state.count++;state.recoveries++;rerollPending=false;
@@ -513,7 +519,8 @@
           state.attemptAudit.startedAt=Date.now();recordIPUnavailable('start');
           adapter.restore(data);
           if(reopened)log('Reapertura autorizada por el profesor. Minutos extra: '+reopened.minutes+'.');
-          await adapter.onAttemptStart?.(); log(`Comienzo del intento ${attempt}. Identificación completada.`);
+          state.registrationPending=true;
+          await adapter.onAttemptStart?.();state.registrationPending=false; log(`Comienzo del intento ${attempt}. Identificación completada.`);
         } else log('Intento reanudado en pantalla completa.');
         if(penalize){
           const remaining=CONFIG.returnPenaltyPercent?Math.max(0,adapter.timeLimitMs()-adapter.timeSpent()):0;
@@ -542,7 +549,11 @@
           return false;
         }
         if(drafts){
-          if(!resume&&e.message==='ATTEMPTS_EXHAUSTED'){
+          // Un fallo de pantalla completa previo al inicio no genera un borrador sin ID.
+          if(!resume&&state.phase==='ready'&&!state.data.attempt){
+            adapter.startError?.(Error('FULLSCREEN'));return false;
+          }
+          if((!resume||retryStart)&&e.message==='ATTEMPTS_EXHAUSTED'){
             drafts.remove();returnToLogin();adapter.startError?.(e);
             if(document.fullscreenElement===root){try{await document.exitFullscreen();}catch{}}
             return false;
@@ -563,7 +574,16 @@
         const email=adapter.snapshot().values.student.trim().toLowerCase();
         drafts.select(email);lastRaw=readStored();
         if(lastRaw!==null){
-          state=validate(JSON.parse(lastRaw));
+          const stored=JSON.parse(lastRaw);
+          state=validate(stored);
+          // Versiones anteriores dejaban un inicio interrumpido como pausa sin evento de comienzo.
+          if(state.phase==='paused'&&state.attempt===0&&!state.data.attempt&&!state.attemptAudit.startedAt&&!state.data.elapsed&&!state.events.length){
+            state=fresh();state.data.values.student=email;adapter.restore(state.data);
+            return startOrResume(false);
+          }
+          if(state.phase==='paused'&&state.data.attempt&&stored.data.attempt.registered===false&&
+             (stored.registrationPending===true||(stored.registrationPending===undefined&&state.count===0&&
+              state.data.elapsed===0&&!state.events.length&&!state.pending)))state.registrationPending=true;
           if(state.data.values.student.trim().toLowerCase()!==email)throw Error('El borrador pertenece a otro correo.');
           if(passwordGuard && state.phase==='active' && ['resume','password'].includes(state.pending)){
             adapter.restore(state.data);
