@@ -126,8 +126,9 @@
         pending: passwordGuard && s.pending==='penalty' ? 'password' : s.pending, returnDeadline: stamp(s.returnDeadline) ? s.returnDeadline : null,
         returnRemainingMs: Number.isFinite(s.returnRemainingMs) ? Math.max(0, Math.min(penaltyEnabled?allowanceFor(Number.isSafeInteger(s.returnPenalties)&&s.returnPenalties>=0?s.returnPenalties:0):CONFIG.returnSeconds*1000, s.returnRemainingMs)) : CONFIG.returnSeconds * 1000, clipboardBlocked: s.clipboardBlocked,
         attemptAudit:sanitizeAudit(s.attemptAudit),
-        recoveries: Number.isInteger(s.recoveries)&&s.recoveries>=0&&s.recoveries<=s.count?s.recoveries:0,
-        awaitingTimeChoice: s.phase==='closing' && s.closingReason==='duration-limit' && s.awaitingTimeChoice===true && !!adapter.grantExtraTime,
+        priorIncidents:Number.isSafeInteger(s.priorIncidents)&&s.priorIncidents>0?s.priorIncidents:0,
+        recoveries: Number.isInteger(s.recoveries)&&s.recoveries>=0&&s.recoveries<=s.count+(s.priorIncidents||0)?s.recoveries:0,
+        awaitingTimeChoice: s.phase==='closing' && ['duration-limit','incident-limit','return-timeout'].includes(s.closingReason) && s.awaitingTimeChoice===true && !!adapter.grantExtraTime,
         closingAt: stamp(s.closingAt) ? s.closingAt : null,
         closingReason: ['voluntary','duration-limit','return-timeout','incident-limit'].includes(s.closingReason) ? s.closingReason : null,
         actionCounts: Object.fromEntries(Object.entries(s.actionCounts || {}).filter(([k,v]) => /^[A-Za-z0-9+_-]{1,48}$/.test(k) && Number.isSafeInteger(v) && v >= 0).slice(0,300)),
@@ -307,6 +308,10 @@
       if (state.returnDeadline !== null) state.returnRemainingMs = Math.max(0, Math.min(state.returnRemainingMs, state.returnDeadline - Date.now()));
       state.returnDeadline = null;
     }
+    function prepareChoice(reason){
+      state.closingReason=reason;
+      state.awaitingTimeChoice=!!(passwordGuard&&adapter.grantExtraTime);
+    }
     function checkDuration() {
       if (!adapter.timeLimitMs || state.phase !== 'active') return false;
       const excess=adapter.timeSpent()-adapter.timeLimitMs();
@@ -315,20 +320,19 @@
       // Si se agotó antes el margen de regreso, conserva ese motivo.
       if(!passwordGuard&&state.returnDeadline!==null&&state.returnDeadline<deadline)return false;
       clearReturnTimer();
-      state.closingAt=deadline;state.closingReason='duration-limit';state.attemptAudit.finishedAt=deadline;
+      state.closingAt=deadline;prepareChoice('duration-limit');state.attemptAudit.finishedAt=deadline;
       adapter.stopClock(deadline);state.data=adapter.snapshot();
       state.phase='closing';state.pending=null;state.episode=null;restoring=false;rerollPending=false;
       if(warning.open)warning.close();
       if(confirmBox.open)confirmBox.close();
       confirmation=null;
-      state.awaitingTimeChoice=!!(passwordGuard&&adapter.grantExtraTime);
       log(state.awaitingTimeChoice?'Tiempo agotado. Respuestas bloqueadas hasta decidir la entrega.':'Duración de la práctica agotada: entrega automática con respuestas conservadas.');
       if(persist()){render();void finalizeForced();}
       return true;
     }
     function finishReturnTimeout(deadline){
       clearReturnTimer();
-      state.closingAt = deadline; state.closingReason='return-timeout'; state.attemptAudit.finishedAt = deadline;
+      state.closingAt = deadline; prepareChoice('return-timeout'); state.attemptAudit.finishedAt = deadline;
       adapter.stopClock(deadline); state.data = adapter.snapshot();
       state.phase = 'closing'; state.pending = null; state.episode = null; restoring = false; rerollPending = false;
       if (warning.open) warning.close();
@@ -388,6 +392,7 @@
           if(passwordGuard)state.returnRemainingMs=CONFIG.returnSeconds*1000;
           state.pending = 'resume'; armReturnTimer();
         } else if (state.count >= CONFIG.limit) {
+          prepareChoice('incident-limit');
           state.closingAt = Date.now();state.attemptAudit.finishedAt=state.closingAt;
           adapter.stopClock(state.closingAt);
           state.data = adapter.snapshot();
@@ -484,6 +489,7 @@
           recordIPUnavailable('recovery');
           log('Recuperación guardada: incidencia '+state.count+(timed?'':'/'+CONFIG.limit)+'.');
           if(state.count>=CONFIG.limit){
+            prepareChoice('incident-limit');
             state.closingAt=Date.now();state.attemptAudit.finishedAt=state.closingAt;adapter.stopClock(state.closingAt);
             state.data=adapter.snapshot();state.phase='closing';state.pending=null;state.episode=null;restoring=false;
             if(warning.open)warning.close();
@@ -720,7 +726,7 @@
 
     // 7. FINALIZAR Y BORRAR. El adaptador descarga el TXT y envía la entrega al receptor configurado.
     function metadata() {
-      return [`Intento: ${state.attempt}`, timed ? `Incidencias de entorno: ${state.count}; plazo de regreso: ${penaltyEnabled?returnAllowance()/1000:CONFIG.returnSeconds} s` : `Incidencias de entorno: ${state.count}/${CONFIG.limit}`,
+      return [`Intento: ${state.attempt}`, timed ? `Incidencias de entorno: ${state.count}; plazo de regreso: ${penaltyEnabled?returnAllowance()/1000:CONFIG.returnSeconds} s` : `Incidencias de entorno: ${state.count}/${CONFIG.limit}. Anteriores a la prórroga: ${state.priorIncidents||0}`,
         ...(penaltyEnabled?['Penalizaciones de tiempo aceptadas: '+state.returnPenalties+'; descuento por incidencia: '+penaltyLabel()]:[]),
         'Acciones bloqueadas: ' + JSON.stringify(state.actionCounts),
         'Registro local orientativo; no acredita copia ni identidad.',
@@ -810,28 +816,35 @@
       finally { busy = false; render(); }
     }
     function reportContext(reason,finishedAt=state.closingAt||Date.now()) {
-      return {durationSeconds:adapter.timeLimitMs?adapter.timeLimitMs()/1000:null,guardPolicy: timed ? 'return-timeout' : 'incident-limit', returnSeconds: CONFIG.returnSeconds, returnRemainingMs: state.returnRemainingMs, attemptStartedAt:state.attemptAudit.startedAt===null?null:new Date(state.attemptAudit.startedAt).toISOString(),attemptFinishedAt:new Date(finishedAt).toISOString(),timeZone:'Europe/Madrid',ipSamples:structuredClone(state.attemptAudit.ipSamples),finishReason:reason, recoveries:state.recoveries, incidents:state.count, actionCounts:structuredClone(state.actionCounts), actions:structuredClone(state.actions)};
+      return {durationSeconds:adapter.timeLimitMs?adapter.timeLimitMs()/1000:null,guardPolicy: timed ? 'return-timeout' : 'incident-limit', returnSeconds: CONFIG.returnSeconds, returnRemainingMs: state.returnRemainingMs, attemptStartedAt:state.attemptAudit.startedAt===null?null:new Date(state.attemptAudit.startedAt).toISOString(),attemptFinishedAt:new Date(finishedAt).toISOString(),timeZone:'Europe/Madrid',ipSamples:structuredClone(state.attemptAudit.ipSamples),finishReason:reason, recoveries:state.recoveries, incidents:state.count+(state.priorIncidents||0), actionCounts:structuredClone(state.actionCounts), actions:structuredClone(state.actions)};
     }
     // La decisión persiste con el intento. Recargar no concede tiempo ni envía dos veces.
     let decidingTime=false;
-    async function decideTime(extend){
+    async function decideTime(extend,minutes=10){
       if(decidingTime||forcedBusy||fatal||problem||state.phase!=='closing'||!state.awaitingTimeChoice)return false;
       if(!extend){
         state.awaitingTimeChoice=false;
-        log('Entrega confirmada al agotarse el tiempo.');
+        log('Entrega confirmada tras el aviso de cierre automático.');
         if(!persist())return false;
         render();void finalizeForced();return true;
       }
+      if(!Number.isSafeInteger(minutes)||minutes<1||!Number.isSafeInteger(Math.ceil(adapter.timeLimitMs())+minutes*60000))return false;
       if(!adapter.checkUnlockPassword(true))return false;
       decidingTime=true;
       try{
         await fullscreen();
         if(problem||fatal||!state.awaitingTimeChoice)return false;
-        adapter.grantExtraTime();
+        adapter.grantExtraTime(minutes);
+        if(state.closingReason==='incident-limit'){
+          state.priorIncidents=(state.priorIncidents||0)+state.count;
+          state.count=0;
+        }
+        if(state.closingReason==='return-timeout'&&penaltyEnabled)state.returnPenalties=0;
+        state.episode=null;state.pending=null;restoring=false;rerollPending=false;
         state.awaitingTimeChoice=false;
         state.phase='active';state.closingAt=state.closingReason=state.attemptAudit.finishedAt=null;
         state.passwordLockedAt=null;state.returnRemainingMs=CONFIG.returnSeconds*1000;
-        log('Prórroga de 10 minutos autorizada con la clave de desbloqueo.');
+        log('Prórroga autorizada por el profesor (minutos): '+minutes+'.');
         adapter.startClock();state.data=adapter.snapshot();
         if(!persist())return false;
         render();return true;

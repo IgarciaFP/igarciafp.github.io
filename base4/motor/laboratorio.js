@@ -693,7 +693,7 @@ function sanitize(data){
 }
 function validExtraTime(data){
  const ms=data.extraMs;
- return Number.isSafeInteger(ms)&&ms>0&&ms%600000===0&&ms<=data.elapsed+600000?ms:0;
+ return Number.isSafeInteger(ms)&&ms>0&&ms%60000===0&&Number.isSafeInteger(Math.ceil(config.durationMs)+ms)?ms:0;
 }
 function snapshot(){
  return {...(sectionView?{sections:sectionView.snapshot()}:{}),attempt,values:Object.fromEntries(ids.map(id=>[id,$(id).value])),elapsed,started,durationMs,extraMs:durationMs-config.durationMs,language,report:$('report').value,reportEncoding:'gzip-base64url'};
@@ -815,10 +815,10 @@ function afterRender(state,ctx){
  if(panelEntered){$('practice-save').hidden=true;$('practice-reset').hidden=true;}
  if(!$('revision-delivery').hidden)$('delivery-retry').disabled=true;
  syncDeliveryActions();
- renderTimeChoice(state.awaitingTimeChoice&&!ctx.problem);
+ renderTimeChoice(state.awaitingTimeChoice&&!ctx.problem,state.closingReason);
  $('toolbar-count').textContent=(uiLanguage==='en'?'Incidents: ':'Incidencias: ')+state.count+(uiLanguage==='en'?' · Allowance: ':' · Margen: ')+ctx.remainingSeconds+' s';
 }
-function renderTimeChoice(show){
+function renderTimeChoice(show,reason){
  const dialog=$('time-choice');
  if(!show){
   if(dialog.open)dialog.close();
@@ -826,10 +826,18 @@ function renderTimeChoice(show){
  }
  if(dialog.open)return;
  const en=uiLanguage==='en';
- $('time-title').textContent=en?'Time is up':'Tiempo agotado';
- $('time-message').textContent=en?'Your work is ready to submit. Your answers are saved and locked. You can submit now or ask your teacher for 10 extra minutes.':'Se va a entregar la actividad. Tus respuestas están guardadas y bloqueadas. Puedes entregar ahora o pedir al profesor 10 minutos extra.';
+ const reasons={
+  'duration-limit':['Tiempo de la actividad agotado','Activity time is up'],
+  'incident-limit':['Límite de incidencias alcanzado','Incident limit reached'],
+  'return-timeout':['Plazo para volver a pantalla completa agotado','Time to return to full screen has expired']
+ };
+ $('time-title').textContent=en?'Automatic submission':'Entrega automática';
+ $('time-reason').textContent=(en?'Reason: ':'Motivo: ')+reasons[reason][en?1:0];
+ $('time-minutes-box').hidden=true;$('time-minutes').value='10';
+ $('time-minutes-label').textContent=en?'Extra minutes':'Minutos extra';
+ $('time-message').textContent=en?'Your work is ready to submit. Your answers are saved and locked. You can submit now or ask your teacher for extra time.':'Se va a entregar la actividad. Tus respuestas están guardadas y bloqueadas. Puedes entregar ahora o pedir al profesor tiempo extra.';
  $('time-submit').textContent=en?'Submit now':'Entregar ahora';
- $('time-extend').textContent=en?'Request 10 extra minutes':'Solicitar 10 minutos extra';
+ $('time-extend').textContent=en?'Request extra time':'Solicitar tiempo extra';
  $('time-key-label').textContent=en?'Teacher unlock password':'Clave de desbloqueo del profesor';
  $('time-key-box').hidden=true;$('time-key').value='';$('time-error').textContent='';
  dialog.showModal();
@@ -839,14 +847,21 @@ $('time-submit').addEventListener('click',()=>guard.decideTime(false));
 $('time-extend').addEventListener('click',async()=>{
  const btn=$('time-extend'),en=uiLanguage==='en';
  if($('time-key-box').hidden){
-  $('time-key-box').hidden=false;btn.textContent=en?'Authorize 10 minutes':'Autorizar 10 minutos';
+  $('time-key-box').hidden=$('time-minutes-box').hidden=false;
+  btn.textContent=en?'Authorize extra time':'Autorizar prórroga';
   $('time-key').focus();return;
  }
- $('time-error').textContent='';btn.disabled=$('time-submit').disabled=true;
- try{await guard.decideTime(true);}
+ const field=$('time-minutes'),minutes=field.valueAsNumber;
+ if(!Number.isSafeInteger(minutes)||minutes<1||!Number.isSafeInteger(Math.ceil(durationMs)+minutes*60000)){
+  $('time-error').textContent=en?'Enter a valid whole number of minutes (at least 1).':'Introduce un número entero de minutos válido, como mínimo 1.';
+  field.focus();return;
+ }
+ $('time-error').textContent='';field.disabled=btn.disabled=$('time-submit').disabled=true;
+ try{await guard.decideTime(true,minutes);}
  catch{ $('time-error').textContent=en?'Return to full screen and try again.':'Vuelve a pantalla completa e inténtalo de nuevo.'; }
- finally{btn.disabled=$('time-submit').disabled=false;$('time-key').value='';}
+ finally{field.disabled=btn.disabled=$('time-submit').disabled=false;$('time-key').value='';}
 });
+$('time-minutes').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('time-key').focus();}});
 $('time-key').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('time-extend').click();}});
 function confirmText(kind){
  revisionNeeded=kind==='finish'&&requiresReason();
@@ -1237,7 +1252,7 @@ if(sectionMode){
   save:()=>{invalidate();guard.saveEdit();}
  });
 }
-guard=window.createPracticeGuard({config,browserDrafts,beforeStart,checkUnlockPassword,grantExtraTime(){durationMs+=600000;panelEntered=false;},pauseFileResult:ok=>{$('guard-action-status').textContent=tr(ok?'fileSaved':'fileError');},beforeResume:()=>ensureRegistration(),startError(error){
+guard=window.createPracticeGuard({config,browserDrafts,beforeStart,checkUnlockPassword,grantExtraTime(minutes){durationMs+=minutes*60000;panelEntered=false;},pauseFileResult:ok=>{$('guard-action-status').textContent=tr(ok?'fileSaved':'fileError');},beforeResume:()=>ensureRegistration(),startError(error){
  $('guard-action-status').textContent=error.message==='ATTEMPTS_EXHAUSTED'?exhaustedMessage:error.message==='ALREADY_SUBMITTED'?'Este intento ya fue entregado.':'No se pudo registrar el intento. Comprueba la conexión y vuelve a iniciar.';
 },preservePendingEdits:true,renderStartButton:renderStartIcon,deliveryPanel:true,allowSubmittedRecovery:!browserDrafts,onAttemptStart,confirmDelivery:()=>confirmActionModal('Vas a finalizar la práctica. Al aceptar no podrás volver al editor. ¿Entregar la práctica?',incompleteWarning(),true),timeSpent,timeLimitMs:()=>durationMs,validEmail,savePracticeDocument,refreshPendingParameters:()=>0,empty,sanitize,snapshot,restore,setEnabled,startClock,stopClock,downloadReport,makeReport,setReport,canStart,afterRender,confirmText,onReset,validateFinish,
  async saveBeforeReset(current){
