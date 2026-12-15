@@ -217,3 +217,16 @@ El tema (Apuntes de la unidad) se abre siempre flotante, permite seguir trabajan
 Base4 mantiene el receptor de Apps Script y comparte los intentos con Base5 por correo y actividad. El archivo público `config.json` de Base4 determina las entregas y la restricción horaria del receptor. El informe identifica la página de origen en `sourceUrl`.
 
 En todos los modos, incluidas las preguntas y los tests, arrastra un lateral para ajustar el ancho, el borde superior o inferior para ajustar la altura o cualquiera de las cuatro esquinas para cambiar ambos. Al redimensionar, el panel pasa a flotante desde su posición y tamaño visibles, incluso si estaba maximizado. Se respetan los límites de la pantalla y la barra superior.
+
+### Emparejar
+
+Usa `"tipo": "emparejar"` en la actividad o en un apartado. En su carpeta, añade enunciado.html y preguntas.json con 2 a 50 elementos como los de este ejemplo.
+
+```json
+[
+  {"id":"a","enunciado":"Indica la ruta de navegación","pareja":"Migas de pan","comprobar":true},
+  {"id":"b","enunciado":"Divide un listado en páginas","pareja":"Paginación","comprobar":true}
+]
+```
+
+Cada nombre debe ser único. Puedes añadir `imagen` con un nombre de archivo local SVG, PNG, JPEG o WebP. Los nombres se barajan por intento. Elegir un nombre ocupado intercambia las respuestas. Para habilitar la autocorrección, indica `comprobar: true` en todas las parejas. La clave está en el cliente, por lo que este formato se recomienda para prácticas. La entrega conserva los nombres elegidos para revisión docente.

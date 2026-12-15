@@ -9,6 +9,11 @@ function presentation(sections,seed=''){
  for(const s of sections){
   if(s.type==='webcode')continue;
   const ids=s.questions.map(q=>q.id);order.questions[s.id]=s.type==='test'&&seed?shuffled(ids,seed+'|'+s.id):ids;
+  if(s.type==='emparejar'){
+   const names=s.questions.map(q=>q.pair),choices=shuffled(names,seed+'|pairs|'+s.id);
+   if(choices.every((name,i)=>name===names[i]))choices.push(choices.shift());
+   order.options[s.id]=choices;
+  }
   if(s.type==='test')order.options[s.id]=Object.fromEntries(s.questions.map(q=>[q.id,seed?shuffled([0,1,2,3],seed+'|'+s.id+'|'+q.id):[0,1,2,3]]));
  }return order;
 }
@@ -28,7 +33,7 @@ function questions(value,kind){return originalQuestions(value,kind).map((q,i)=>{
 });}
 async function load(activity,folder,read,optional){
  const sections=await originalLoad(activity,folder,read,optional);
- await Promise.all(sections.filter(s=>s.type!=='webcode').map(async s=>{s.questions=questions(await read(folder+s.path+'preguntas.json').then(r=>r.json()),s.type);}));return sections;
+ await Promise.all(sections.filter(s=>s.type!=='webcode').map(async s=>{if(s.type==='emparejar')s.imageFolder=folder+s.path;s.questions=questions(await read(folder+s.path+'preguntas.json').then(r=>r.json()),s.type);}));return sections;
 }
 function initial(sections){return {...originalInitial(sections),presentationSeed:'',presentation:presentation(sections)};}
 function sanitize(sections,data){

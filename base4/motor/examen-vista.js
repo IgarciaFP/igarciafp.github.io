@@ -44,6 +44,49 @@ window.createSectionView=function(sections,hooks){
    input.setAttribute('aria-label',q.text+' · '+text('Hueco','Blank')+' '+(i+1));input.style.width=Math.max(7,Math.min(40,input.value.length+2))+'ch';line.append(input);
   });pre.append(line);box.append(pre);
  }
+ function renderPairs(s){
+  const grid=document.createElement('div'),status=document.createElement('output'),rows=[];
+  grid.className='pair-grid';
+  status.className='pair-progress';
+  status.setAttribute('aria-live','polite');
+  const update=(check=false)=>{
+   let count=0,score=0;
+   for(const {q,select,result,card} of rows){
+    const value=select.value,correct=value===q.pair;
+    if(value)count++;
+    if(correct)score++;
+    card.dataset.mark=check&&value?(correct?'ok':'retry'):'';
+    result.textContent=!check?'':!value?text('Pendiente','Pending'):correct?text('✓ Correcta','✓ Correct'):text('Revisa esta pareja','Try again');
+   }
+   status.textContent=check?score+' / '+rows.length+text(' correctas',' correct'):count+' / '+rows.length+text(' emparejadas',' matched');
+  };
+  for(const q of s.questions){
+   const card=document.createElement('label'),select=document.createElement('select'),result=document.createElement('strong');
+   card.className='pair-card';
+   if(q.image){
+    const image=document.createElement('img');image.src=s.imageFolder+q.image;image.alt='';card.append(image);
+   }
+   const caption=document.createElement('span');caption.textContent=q.text;card.append(caption);
+   select.dataset.question=q.id;
+   select.add(new Option(text('Elige un nombre…','Choose a name…'),''));
+   for(const name of state.presentation.options[s.id])select.add(new Option(name,name));
+   select.value=state.values[s.id][q.id];
+   select.addEventListener('input',()=>{
+    const previous=state.values[s.id][q.id];
+    if(!hooks.canEdit()){select.value=previous;return;}
+    const other=select.value&&rows.find(row=>row.select!==select&&row.select.value===select.value);
+    if(other)other.select.value=previous;
+    update();
+   });
+   rows.push({q,select,result,card});card.append(select,result);grid.append(card);
+  }
+  const bar=document.createElement('div');bar.className='pair-bar';bar.append(status);
+  if(s.questions.every(q=>q.check)){
+   const button=document.createElement('button');button.type='button';button.textContent=text('Comprobar','Check answers');
+   button.addEventListener('click',()=>{if(hooks.canEdit())update(true);});bar.append(button);
+  }
+  fields.append(grid,bar);update();
+ }
  function render(){
   const s=active();state=model.sanitize(sections,state);
   window.LabPanels?.setEnabled(s.type==='webcode');
@@ -53,7 +96,8 @@ window.createSectionView=function(sections,hooks){
   if(s.type==='webcode')hooks.writeCode(s.code,state.values[s.id]);
   else{
    hooks.stopPreview();
-   for(const id of state.presentation.questions[s.id]){
+   if(s.type==='emparejar')renderPairs(s);
+   else for(const id of state.presentation.questions[s.id]){
     const q=s.questions.find(q=>q.id===id),box=document.createElement('fieldset'),legend=document.createElement('legend');box.className='exam-question';box.dataset.panelKey=s.id+':'+q.id;
     const heading=document.createElement('span');heading.className='question-label';heading.textContent=q.text;legend.append(heading);
     if(Number.isFinite(q.points)){const score=document.createElement('span');score.className='question-points';score.textContent=pointsText(q.points);legend.append(score);}
@@ -84,7 +128,7 @@ window.createSectionView=function(sections,hooks){
  fields.addEventListener('input',edited);fields.addEventListener('change',edited);
  return {hasNext,next,snapshot:capture,
   startAttempt(attemptId){
-   if(!sections.some(section=>section.type==='test'))return;
+   if(!sections.some(section=>section.type==='test'||section.type==='emparejar'))return;
    state.presentationSeed=attemptId;
    render();
   },restore(data){state=model.sanitize(sections,data);render();},

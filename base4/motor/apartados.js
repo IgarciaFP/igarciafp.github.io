@@ -6,7 +6,7 @@ const MAX_SERIALIZED=90000;
 const fail=message=>{throw Error(message);};
 function type(value='webcode'){
  const result=String(value).toLowerCase();
- return ['webcode','qa','test'].includes(result)?result:fail('Tipo de apartado desconocido: '+value);
+ return ['webcode','qa','test','emparejar'].includes(result)?result:fail('Tipo de apartado desconocido: '+value);
 }
 function definitions(activity){
  const explicit=activity.apartados!==undefined;
@@ -25,11 +25,20 @@ function definitions(activity){
 }
 function questions(value,kind){
  if(!Array.isArray(value)||!value.length||value.length>50)fail('preguntas.json debe contener entre 1 y 50 preguntas.');
+ const pairs=new Set();
+ if(kind==='emparejar'&&value.length<2)fail('Se necesitan al menos dos parejas.');
  const ids=new Set();
  return value.map(q=>{
   if(!q||!ID.test(q.id)||ids.has(q.id))fail('Cada pregunta necesita un id único.');
   ids.add(q.id);
   if(typeof q.enunciado!=='string'||!q.enunciado.trim()||q.enunciado.length>2000)fail('Enunciado de pregunta inválido.');
+  if(kind==='emparejar'){
+   const pair=typeof q.pareja==='string'?q.pareja.trim():'';
+   if(!pair||pair.length>200||pairs.has(pair))fail('Cada pareja necesita un nombre único de hasta 200 caracteres.');
+   if(q.imagen!==undefined&&!/^[a-z0-9_-]+\.(svg|png|webp|jpe?g)$/i.test(q.imagen))fail('Imagen de pareja inválida.');
+   pairs.add(pair);
+   return {id:q.id,text:q.enunciado,pair,image:q.imagen,check:q.comprobar===true};
+  }
   if(kind==='test'&&(!Array.isArray(q.opciones)||q.opciones.length!==4||q.opciones.some(v=>typeof v!=='string'||!v.trim()||v.length>1000)||new Set(q.opciones).size!==4))fail('Cada pregunta de Test necesita cuatro alternativas distintas.');
   return {id:q.id,text:q.enunciado,...(kind==='test'?{options:q.opciones.slice()}:{})};
  });
@@ -57,10 +66,12 @@ function sanitize(sections,data){
  for(const s of sections){
   const values=data.values[s.id];
   if(!values||typeof values!=='object')fail('Faltan respuestas del apartado '+s.id);
+  const available=s.type==='emparejar'?new Set(s.questions.map(q=>q.pair)):null;
   for(const key of Object.keys(out.values[s.id])){
    const value=values[key];
    if(typeof value!=='string'||value.length>(s.type==='test'?1:key==='txt'?9900:10000))fail('Respuesta inválida en '+s.id+'/'+key);
    if(s.type==='test'&&!/^$|^[0-3]$/.test(value))fail('Alternativa inválida.');
+   if(available&&value&&!available.delete(value))fail('Pareja desconocida o repetida.');
    out.values[s.id][key]=value;
   }
  }
