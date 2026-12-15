@@ -229,4 +229,4 @@ Usa `"tipo": "emparejar"` en la actividad o en un apartado. En su carpeta, añad
 ]
 ```
 
-Cada nombre debe ser único. Puedes añadir `imagen` con un nombre de archivo local SVG, PNG, JPEG o WebP. Los nombres se barajan por intento. Elegir un nombre ocupado intercambia las respuestas. Para habilitar la autocorrección, indica `comprobar: true` en todas las parejas. La clave está en el cliente, por lo que este formato se recomienda para prácticas. La entrega conserva los nombres elegidos para revisión docente.
+Cada nombre debe ser único. Puedes añadir `imagen` con un nombre de archivo local SVG, PNG, JPEG o WebP. Los nombres se barajan por intento. Arrastra cada etiqueta hasta su destino o selecciona ambos por turnos. Arrastrar una etiqueta colocada sobre otra intercambia las respuestas. Para habilitar la autocorrección, indica `comprobar: true` en todas las parejas. La clave está en el cliente, por lo que este formato se recomienda para prácticas. La entrega conserva los nombres elegidos para revisión docente.

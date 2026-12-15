@@ -45,47 +45,100 @@ window.createSectionView=function(sections,hooks){
   });pre.append(line);box.append(pre);
  }
  function renderPairs(s){
-  const grid=document.createElement('div'),status=document.createElement('output'),rows=[];
-  grid.className='pair-grid';
-  status.className='pair-progress';
+  const node=(tag,cls)=>{const el=document.createElement(tag);el.className=cls;if(tag==='button')el.type='button';return el;};
+  const bank=node('div','pair-bank'),grid=node('div','pair-grid'),bar=node('div','pair-bar'),status=node('output','pair-progress');
+  const rows=[],tiles=new Map(),ghost=node('span','pair-ghost');
+  let chosen='',drag=null,hover=null;
   status.setAttribute('aria-live','polite');
-  const update=(check=false)=>{
-   let count=0,score=0;
-   for(const {q,select,result,card} of rows){
-    const value=select.value,correct=value===q.pair;
-    if(value)count++;
+  ghost.hidden=true;
+  const empty=text('Suelta aquí','Drop here');
+  function update(check=false){
+   const used=new Set();
+   let score=0;
+   for(const {q,input,slot,result,card} of rows){
+    const value=input.value,correct=value===q.pair;
+    if(value)used.add(value);
     if(correct)score++;
+    slot.textContent=value||empty;
+    slot.dataset.full=String(!!value);
+    slot.setAttribute('aria-label',q.text+' · '+(value||empty));
     card.dataset.mark=check&&value?(correct?'ok':'retry'):'';
     result.textContent=!check?'':!value?text('Pendiente','Pending'):correct?text('✓ Correcta','✓ Correct'):text('Revisa esta pareja','Try again');
    }
-   status.textContent=check?score+' / '+rows.length+text(' correctas',' correct'):count+' / '+rows.length+text(' emparejadas',' matched');
-  };
-  for(const q of s.questions){
-   const card=document.createElement('label'),select=document.createElement('select'),result=document.createElement('strong');
-   card.className='pair-card';
-   if(q.image){
-    const image=document.createElement('img');image.src=s.imageFolder+q.image;image.alt='';card.append(image);
+   for(const [name,tile] of tiles){
+    tile.hidden=used.has(name);
+    tile.setAttribute('aria-pressed',String(chosen===name));
    }
-   const caption=document.createElement('span');caption.textContent=q.text;card.append(caption);
-   select.dataset.question=q.id;
-   select.add(new Option(text('Elige un nombre…','Choose a name…'),''));
-   for(const name of state.presentation.options[s.id])select.add(new Option(name,name));
-   select.value=state.values[s.id][q.id];
-   select.addEventListener('input',()=>{
-    const previous=state.values[s.id][q.id];
-    if(!hooks.canEdit()){select.value=previous;return;}
-    const other=select.value&&rows.find(row=>row.select!==select&&row.select.value===select.value);
-    if(other)other.select.value=previous;
-    update();
-   });
-   rows.push({q,select,result,card});card.append(select,result);grid.append(card);
+   bank.hidden=used.size===rows.length;
+   status.textContent=check?score+' / '+rows.length+text(' correctas',' correct'):used.size+' / '+rows.length+text(' emparejadas',' matched');
   }
-  const bar=document.createElement('div');bar.className='pair-bar';bar.append(status);
+  function place(row,name){
+   if(!hooks.canEdit())return;
+   const source=name&&rows.find(r=>r.input.value===name);
+   if(source)source.input.value=row.input.value;
+   row.input.value=name;chosen='';
+   try{capture();update();hooks.save();}
+   catch(error){render();$('section-status').textContent=error.message;}
+  }
+  function target(e){
+   const el=document.elementFromPoint(e.clientX,e.clientY);
+   return rows.find(r=>r.card.contains(el));
+  }
+  function clearDrag(){
+   if(hover)hover.card.classList.remove('pair-over');
+   hover=drag=null;ghost.hidden=true;
+  }
+  function draggable(button,value,activate){
+   let suppress=false;
+   button.addEventListener('click',e=>{
+    if(e.detail&&suppress)return;
+    if(hooks.canEdit())activate();
+   });
+   button.addEventListener('pointerdown',e=>{
+    suppress=false;
+    if(drag||!e.isPrimary||e.button!==0||!value()||!hooks.canEdit())return;
+    button.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,name:value()};
+   });
+   button.addEventListener('pointermove',e=>{
+    if(drag?.id!==e.pointerId)return;
+    if(!suppress&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+    suppress=true;ghost.textContent=drag.name;ghost.hidden=false;
+    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+    if(hover)hover.card.classList.remove('pair-over');
+    hover=target(e);hover?.card.classList.add('pair-over');
+   });
+   button.addEventListener('pointerup',e=>{
+    if(drag?.id!==e.pointerId)return;
+    const name=drag.name,row=target(e);
+    clearDrag();
+    if(suppress&&row)place(row,name);
+   });
+   for(const type of ['pointercancel','lostpointercapture'])button.addEventListener(type,e=>{if(drag?.id===e.pointerId)clearDrag();});
+  }
+  for(const name of state.presentation.options[s.id]){
+   const tile=node('button','pair-tile');tile.textContent=name;
+   draggable(tile,()=>name,()=>{chosen=chosen===name?'':name;update();});
+   tiles.set(name,tile);bank.append(tile);
+  }
+  for(const q of s.questions){
+   const card=node('div','pair-card'),input=node('input','pair-value'),slot=node('button','pair-slot'),result=node('strong','pair-result');
+   input.type='hidden';input.dataset.question=q.id;input.value=state.values[s.id][q.id];
+   if(q.image){
+    const image=node('img','pair-image');image.src=s.imageFolder+q.image;image.alt='';image.draggable=false;card.append(image);
+   }
+   const caption=node('span','pair-caption');caption.textContent=q.text;
+   const row={q,card,input,slot,result};rows.push(row);
+   draggable(slot,()=>input.value,()=>place(row,chosen));
+   card.addEventListener('click',e=>{if(chosen&&e.target!==slot)place(row,chosen);});
+   card.append(caption,input,slot,result);grid.append(card);
+  }
+  bar.append(status);
   if(s.questions.every(q=>q.check)){
-   const button=document.createElement('button');button.type='button';button.textContent=text('Comprobar','Check answers');
+   const button=node('button','pair-check');button.textContent=text('Comprobar','Check answers');
    button.addEventListener('click',()=>{if(hooks.canEdit())update(true);});bar.append(button);
   }
-  fields.append(grid,bar);update();
+  fields.append(bank,grid,bar,ghost);update();
  }
  function render(){
   const s=active();state=model.sanitize(sections,state);
