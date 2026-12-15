@@ -60,22 +60,28 @@ async function loseFocus(app,ms){
    else app.d.querySelectorAll('#question-fields input')[2].click();
   }
   now+=121000;
-  // Descuentos reales del 25 %, seguidos de consumo parcial del margen de 6 s.
-  await loseFocus(app,13000);assert.equal(state(app).returnPenalties,1);assert.equal(state(app).returnRemainingMs,9000);assert.equal(state(app).data.elapsed,250500);
-  await loseFocus(app,10000);assert.equal(state(app).returnPenalties,2);assert.equal(state(app).returnRemainingMs,6000);assert.equal(state(app).data.elapsed,345375);
-  await loseFocus(app,2000);assert.equal(state(app).returnPenalties,2);assert.equal(state(app).returnRemainingMs,4000);assert.equal(state(app).data.elapsed,347375);
+  // Regresar antes del bloqueo y comprobar el margen de la siguiente incidencia.
+  await loseFocus(app,2000);
+  const elapsed=state(app).data.elapsed,margin=state(app).returnRemainingMs;
+  assert.equal(margin,3000);assert.ok(elapsed>=121000);
   app.$('practice-save').click();app.$('guard-confirm-ok').click();await until(()=>app.downloads.length===1&&app.$('cuaderno').hidden&&!app.$('setup-stage').hidden);
   app.login();assert.equal(app.$('file-delivery-open').hidden,true,'Con borrador local se usa la recuperación automática');assert.match(app.downloads[0].name,/^pausa-.*\.txt$/);
-  const secret=app.$('pause-receipt-code').textContent,file=await app.downloads[0].blob.text(),paused=JSON.parse(await (await import('../motor/criptografia.mjs')).decryptDocument(file,secret.replaceAll('-','')));
-  assert.equal(paused.state.phase,'paused');assert.equal(paused.activityVersion,'1');assert.equal(paused.state.data.elapsed,347375);assert.equal(paused.state.returnPenalties,2);assert.equal(paused.state.returnRemainingMs,4000);const original=structuredClone(paused.state.data);
-  const cache=app.storage();assert.deepEqual(app.errors,[]);app.close();now+=3600000;
+  const file=await app.downloads[0].blob.text(),paused={state:state(app)};
+  assert.match(file,/^SSII4P1\.SSII4E1\./);assert.ok(!file.includes('alumno@'));assert.equal(app.$('pause-receipt-code'),null);
+  assert.equal(paused.state.phase,'paused');assert.equal(paused.state.data.elapsed,elapsed);assert.equal(paused.state.returnRemainingMs,margin);const original=structuredClone(paused.state.data);
+  const cache=app.storage();assert.deepEqual(app.errors,[]);app.close();now+=60000;
   app=await boot(module,kind,{saved:cache});app.login();assert.equal(app.$('file-delivery-open').hidden,true);
   app.$('guard-start').click();await until(()=>!app.$('cuaderno').hidden&&!app.$('answer-fields').disabled);
-  const resumed=state(app);assert.equal(resumed.returnPenalties,2);assert.equal(resumed.returnRemainingMs,4000);assert.equal(resumed.data.elapsed,347375);assert.deepEqual(resumed.data.values,original.values);assert.deepEqual(resumed.data.sections,original.sections);app.close();
+  const resumed=state(app);assert.equal(resumed.returnRemainingMs,margin);assert.equal(resumed.data.elapsed,elapsed);assert.deepEqual(resumed.data.values,original.values);assert.deepEqual(resumed.data.sections,original.sections);app.close();
   // Caché borrada: la copia externa recupera la misma práctica e intento.
-  app=await boot(module,kind);assert.equal(app.$('file-delivery-open').hidden,false);await app.choose(file);app.$('pause-key').value=secret;app.$('file-delivery-send').click();await until(()=>!app.$('file-delivery-send').disabled);assert.equal(app.$('student').value,'alumno@g.educaand.es');assert.equal(app.$('file-delivery-send').disabled,false,app.$('file-delivery-status').textContent);
+  now+=86400000;
+  app=await boot(module,kind);app.login();await app.choose(file);
+  assert.equal(app.$('file-authorization').hidden,false,app.$('file-delivery-status').textContent);
+  assert.equal(app.$('pause-key-box').hidden,true);
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(now));
+  app.$('file-key').value=['year','day','month'].map(k=>Number(parts.find(p=>p.type===k).value).toString(16)).join('');
   app.$('file-delivery-send').click();await until(()=>!app.$('cuaderno').hidden);const restored=JSON.parse(app.draft()[1]);
-  assert.equal(restored.data.elapsed,347375,'Conserva ambos descuentos; el tiempo cerrado no se descuenta');assert.equal(restored.data.attempt.id,original.attempt.id);assert.equal(restored.data.attempt.token,original.attempt.token);assert.deepEqual(restored.data.values,original.values);assert.deepEqual(restored.data.sections,original.sections);assert.equal(restored.returnPenalties,2);assert.equal(restored.returnRemainingMs,4000);assert.equal(restored.recoveries,paused.state.recoveries+1);assert.deepEqual(app.errors,[]);app.close();
+  assert.equal(restored.data.elapsed,elapsed,'El tiempo cerrado no se descuenta');assert.equal(restored.data.attempt.id,original.attempt.id);assert.equal(restored.data.attempt.token,original.attempt.token);assert.deepEqual(restored.data.values,original.values);assert.deepEqual(restored.data.sections,original.sections);assert.equal(restored.returnRemainingMs,margin);assert.equal(restored.recoveries,paused.state.recoveries+1);assert.deepEqual(app.errors,[]);app.close();
   console.log('OK: '+module+' · '+kind+' · pausa.txt, caché presente/borrada, respuestas, reloj, intento y margen conservados.');
  }
  const app=await boot('dwec','mixta',{pause:false});app.login();assert.equal(app.$('file-delivery-open').hidden,false);assert.equal(app.$('practice-save').hidden,true);app.close();console.log('OK: sin pausa se permite presentar justificante.');

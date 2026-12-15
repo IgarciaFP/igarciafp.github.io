@@ -6,6 +6,7 @@ root.LabFileDelivery={init({config,readRecoveryFile,checkRecoveryLimit,reopen,va
  const dialog=$('file-delivery-dialog'),input=$('file-delivery-input'),resume=$('file-delivery-send'),status=$('file-delivery-status');
  const text=(es,en)=>document.documentElement.lang==='en'?en:es;
  const extension=$('file-extension'),minutes=$('file-minutes'),key=$('file-key'),errorBox=$('file-error');
+ const authorization=$('file-authorization');
  const unlockBox=$('pause-key-box'),unlockKey=$('pause-key');
  let encrypted=null;
  unlockKey.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();resume.click();}});
@@ -27,7 +28,7 @@ root.LabFileDelivery={init({config,readRecoveryFile,checkRecoveryLimit,reopen,va
  });
  async function inspect(file,secret){
   busy=true;documentText=null;resume.disabled=true;
-  reopening=null;extension.hidden=true;minutes.value='10';key.value='';errorBox.textContent='';
+  reopening=null;extension.hidden=true;authorization.hidden=true;minutes.value='10';key.value='';errorBox.textContent='';
   dialog.dataset.state='idle';if(!dialog.open)dialog.showModal();status.textContent=text('Comprobando archivo…','Checking file…');
   try{
    if(file.size>3000000)throw Error(text('El archivo es demasiado grande.','The file is too large.'));
@@ -87,6 +88,8 @@ root.LabFileDelivery={init({config,readRecoveryFile,checkRecoveryLimit,reopen,va
    }else{
     status.textContent=info+text('\nSe conservarán tus respuestas y se registrará la recuperación como incidencia.','\nYour answers will be kept and the recovery recorded as an incident.');
    }
+   authorization.hidden=false;
+   if(!reopening)key.focus();
    documentText=JSON.stringify(saved);
    resume.disabled=false;
   }catch(error){
@@ -112,7 +115,6 @@ root.LabFileDelivery={init({config,readRecoveryFile,checkRecoveryLimit,reopen,va
   try{
    // Invocar desde el clic mantiene la activación necesaria para pantalla completa.
    if(hasDraft()&&reopening)throw Error(text('Ya hay un borrador de esta actividad.','A draft already exists.'));
-   if(!reopening)dialog.close();
    const pending=newAttempt?reopen(reopening,minutes.valueAsNumber):recover(documentText,reopening?minutes.valueAsNumber:undefined);
    if(pending===false&&errorBox.textContent)return;
    if(dialog.open)dialog.close();key.value='';

@@ -1147,20 +1147,13 @@ async function savePracticeDocument(){
  let url;
  try{
   const {encryptDocument}=await import('./criptografia.mjs');
-  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const password=Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>alphabet[b%32]).join('');
-  const documentCode=await encryptDocument(guard.exportPractice(),password);
+  const raw=guard.exportPractice();
+  const email=JSON.parse(raw).state.data.values.student;
+  const documentCode='SSII4P1.'+await encryptDocument(raw,pauseKey(email));
   if(documentCode.length>1000000)throw Error('DOCUMENT_TOO_LARGE');
   url=URL.createObjectURL(new Blob([documentCode],{type:'text/plain;charset=utf-8'}));
   const link=document.createElement('a');link.href=url;link.download='pausa-'+config.filePrefix+'.txt';
   document.body.append(link);link.click();link.remove();
-  const en=uiLanguage==='en',dialog=$('pause-receipt');
-  $('pause-receipt-title').textContent=en?'Practice paused':'Práctica pausada';
-  $('pause-receipt-info').textContent=en?'Save this code separately from the downloaded TXT. If you clear this browser or change computers, you will need both to recover your work.':'Guarda este código por separado del TXT descargado. Si borras los datos del navegador o cambias de equipo, necesitarás ambos para recuperar la práctica.';
-  $('pause-receipt-code').textContent=password.match(/.{4}/g).join('-');
-  $('pause-receipt-close').textContent=en?'I saved the code':'He guardado el código';
-  dialog.addEventListener('close',()=>{$('pause-receipt-code').textContent='';},{once:true});
-  dialog.showModal();
   fileStatus('fileSaved');return true;
  }catch{fileStatus('fileError');return false;}
  finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),60000);}
@@ -1348,7 +1341,19 @@ rememberIdentity();guard.render();
 void checkOpportunities();
 // El justificante online contiene el estado y, dentro de él, el informe comprimido.
 // Validar el informe con la misma comprobación que se usa al enviarlo.
+// Vincula la copia al ID de acceso. La autorización del profesor se comprueba al importar.
+function pauseKey(email){
+ return JSON.stringify(['SSII4P1',config.id,email.trim().toLowerCase()]);
+}
 async function readRecoveryFile(raw){
+ raw=raw.trim();
+ if(raw.startsWith('SSII4P1.')){
+  const email=$('student').value.trim();
+  if(!validEmail(email))throw Error(uiLanguage==='en'?'Enter your school email at sign-in before choosing the TXT.':'Introduce tu correo en el inicio antes de seleccionar el TXT.');
+  const {decryptDocument}=await import('./criptografia.mjs');
+  try{raw=await decryptDocument(raw.slice('SSII4P1.'.length),pauseKey(email));}
+  catch{throw Error(uiLanguage==='en'?'Check the email, activity and pause file.':'Comprueba el correo, la actividad y el archivo de pausa.');}
+ }
  const decoded=await decodePracticeDocument(raw);
  let doc;
  try{doc=JSON.parse(decoded);}catch{
@@ -1430,7 +1435,13 @@ fileRecoveryControl=window.LabFileDelivery?.init({config,readRecoveryFile,checkR
  hasDraft:()=>{try{return !!browserDrafts?.peek($('student').value.trim().toLowerCase());}catch{return false;}},canRecover:()=>phase==='ready'&&!recoveryMode,
  recover(text,minutes){
   if(recoveredLoginText!==text||phase==='ready'){
-   if(guard.importPractice(text,minutes)===false)return false;
+   if(minutes===undefined){
+    if(!checkUnlockPassword('reopen'))return false;
+    // La autorización de esta importación cubre también una pausa prolongada.
+    const doc=JSON.parse(text);
+    doc.state.pausedAt=Date.now();doc.state.passwordLockedAt=null;
+    guard.importPractice(JSON.stringify(doc));
+   }else if(guard.importPractice(text,minutes)===false)return false;
    recoveredLoginText=text;
   }
   panelEntered=false;deliveryComplete=false;lastDelivery=null;recoveryMode=false;
