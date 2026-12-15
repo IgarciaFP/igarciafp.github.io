@@ -138,4 +138,19 @@
     justify.addEventListener('change', updateFlex);
     updateFlex();
   }
+
+  document.querySelectorAll('.ui-catalog').forEach(catalog => {
+    const buttons = [...catalog.querySelectorAll('.ui-filter-btn')];
+    const groups = [...catalog.querySelectorAll('.ui-comp-group')];
+    if (!buttons.length || !groups.length) return;
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        const selected = button.dataset.filter;
+        buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        groups.forEach(group => {
+          group.hidden = selected !== 'all' && group.dataset.group !== selected;
+        });
+      });
+    });
+  });
 })();
