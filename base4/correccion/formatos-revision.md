@@ -72,3 +72,9 @@ El análisis del enlace es una copia individual. El profesor consulta la columna
 La columna nueva es opcional para leer entregas históricas. El receptor actualizado la devuelve como `analisisNota` y conserva los demás campos del protocolo. Al guardar una nota, genera el enlace con el análisis de la misma entrega ganadora. El origen cifrado y la calificación manual permanecen intactos.
 
 Después de actualizar `receptor/Code.gs` hay que publicar una versión nueva de la aplicación web de Apps Script, conservando su URL e implementación. Publicar archivos en GitHub no actualiza por sí solo el código que Google ejecuta.
+
+## Emparejar
+
+El laboratorio admite `emparejar`. El validador de soluciones y análisis de `motor/revision-modelo.js` solo acepta `webcode`, `qa` y `test`. En actividades que incluyen parejas, conserva los tipos originales y registra la corrección por separado hasta que el formato admita todos los apartados.
+
+Para cada tarjeta, indica el apartado, el identificador de la pregunta, la etiqueta elegida, la etiqueta esperada y el resultado según la rúbrica. Busca la solución en `pareja` del `preguntas.json` de la misma versión. Una respuesta vacía queda sin responder. El orden de presentación y el botón **Comprobar** no intervienen en la comparación.

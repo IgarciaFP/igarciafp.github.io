@@ -1,6 +1,15 @@
 # Actividades, apartados y herramientas
 
-Una actividad puede pedir que el alumno construya una página, explique sus decisiones y responda a un test. Los tres trabajos pertenecen al mismo intento: comparten identificación, tiempo y entrega, pero cada apartado conserva sus propias respuestas.
+Cada actividad del laboratorio admite de 1 a 20 apartados. Comparten identificación, reloj e intento y se entregan juntos. Cada apartado conserva sus respuestas.
+
+| Tipo | Actividad | Archivos junto a `enunciado.html` |
+|---|---|---|
+| `webcode` | Programar y probar el resultado | `codigo.html`, `codigo.css` y `codigo.js` según se necesiten |
+| `qa` | Responder por escrito o completar huecos | `preguntas.json` con las preguntas |
+| `test` | Elegir una alternativa | `preguntas.json` con cuatro opciones distintas por pregunta |
+| [`emparejar`](#emparejar) | Asociar etiquetas a tarjetas | `preguntas.json` con 2 a 50 parejas e imágenes locales opcionales |
+
+Para un solo apartado, indica `tipo` en la raíz de `config.json` y coloca sus archivos junto a él. Para combinar o repetir tipos, define `apartados` y crea una carpeta por identificador. El formulario de [entrega de documentos](README.md#entrega-de-documentos-con-entregahtml) se configura por separado.
 
 La configuración y los contenidos se guardan dentro de `actividades/MODULO/ACTIVIDAD/`. No hay que modificar el motor para añadir actividades.
 
@@ -10,7 +19,7 @@ Si `config.json` no contiene `apartados` ni `tipo`, se interpreta como un único
 
 `webcode` conserva los tres paneles actuales: instrucciones, editor y resultado. Las pestañas de código y las notas TXT son independientes para cada apartado.
 
-El icono de pin de «Resultado» abre la vista previa en un modal redimensionable. Arrastra su esquina inferior derecha o utiliza las flechas con el control de tamaño enfocado. Esc o el botón de cierre devuelven el resultado a su posición sin recargarlo; el indicador muestra el ancho y el alto reales de la vista previa. El modal es común a todas las actividades; los apartados QA y Test conservan su propia vista.
+En `webcode`, **Restaurar** abre un panel flotante. La chincheta lo devuelve a su posición original y **Minimizar** lo lleva a la barra inferior. La consola permanece dentro de Resultado.
 
 ## Cifrado opcional por actividad
 
@@ -52,7 +61,8 @@ La lista `apartados` determina el orden. Cada `id` coincide con el nombre de una
   "apartados": [
     {"id": "tarjeta", "titulo": "Diseña tu tarjeta", "tipo": "webcode", "archivos": ["html", "css", "js"]},
     {"id": "explicacion", "titulo": "Explica tus decisiones", "tipo": "qa"},
-    {"id": "comprobacion", "titulo": "Comprueba tus conocimientos", "tipo": "test"}
+    {"id": "comprobacion", "titulo": "Comprueba tus conocimientos", "tipo": "test"},
+    {"id": "componentes", "titulo": "Identifica los componentes", "tipo": "emparejar"}
   ]
 }
 ```
@@ -69,14 +79,17 @@ La lista `apartados` determina el orden. Cada `id` coincide con el nombre de una
     ├── explicacion/
     │   ├── enunciado.html
     │   └── preguntas.json
-    └── comprobacion/
+    ├── comprobacion/
+    │   ├── enunciado.html
+    │   └── preguntas.json
+    └── componentes/
         ├── enunciado.html
         └── preguntas.json
 ```
 
 Con `apartados` definido, el motor lee el contenido de esas subcarpetas. Los archivos antiguos que permanezcan en la raíz no se utilizan para mostrar los apartados. Conviene declarar `archivos` en los apartados `webcode`: así el navegador no solicita ficheros inexistentes. Si falta HTML de partida, se utiliza `contenido/esqueleto.html`.
 
-Para una actividad sencilla de un único tipo también se puede escribir `"tipo": "qa"` o `"tipo": "test"` directamente en el `config.json`, sin `apartados`. En ese caso, `enunciado.html` y `preguntas.json` están en la carpeta principal.
+Para una actividad sencilla de preguntas o parejas, puedes escribir `"tipo": "qa"`, `"tipo": "test"` o `"tipo": "emparejar"` directamente en `config.json`, sin `apartados`. En ese caso, `enunciado.html` y `preguntas.json` van en la carpeta principal.
 
 ## QA: respuestas abiertas
 
@@ -107,7 +120,58 @@ Cada pregunta tiene exactamente cuatro alternativas distintas y admite una únic
 ]
 ```
 
-Esta primera implementación registra las respuestas para revisión del profesor; no realiza autocorrección. No se publican soluciones en los JSON del alumno. Tanto en QA como en Test, las instrucciones generales del apartado se escriben en `enunciado.html`.
+En QA y Test, escribe las instrucciones generales en `enunciado.html`. La entrega registra las respuestas para revisión docente. Mantén las soluciones fuera del JSON del alumno.
+
+## Emparejar
+
+El alumno relaciona cada tarjeta con una etiqueta. Puede arrastrarla al hueco o pulsar primero la etiqueta y luego el hueco. Al pulsar una respuesta colocada, la devuelve al banco de etiquetas. Al arrastrarla a un hueco ocupado, intercambia las respuestas. Base4 baraja las etiquetas en cada intento.
+
+### Ejemplo de un solo apartado
+
+Crea estos tres archivos dentro de la carpeta de la actividad.
+
+**`config.json`**
+
+```json
+{
+  "title": "Componentes de una interfaz web",
+  "version": "1",
+  "unidad": 3,
+  "duracion": 30,
+  "entregas": 2,
+  "guardar": true,
+  "tipo": "emparejar"
+}
+```
+
+**`enunciado.html`**
+
+```html
+<p>Asocia cada descripción con el componente correspondiente. Arrastra la etiqueta
+o pulsa la etiqueta y después el hueco. Pulsa Comprobar para revisar tus respuestas.</p>
+```
+
+**`preguntas.json`**
+
+```json
+[
+  {"id": "ruta", "enunciado": "Muestra la ruta desde el inicio hasta la página actual.", "pareja": "Breadcrumbs", "comprobar": true},
+  {"id": "buscar", "enunciado": "Permite introducir términos para localizar contenido.", "pareja": "Search bar", "comprobar": true},
+  {"id": "paginas", "enunciado": "Permite pasar de una página de resultados a otra.", "pareja": "Pagination", "comprobar": true}
+]
+```
+
+### Reglas de cada apartado
+
+- Incluye entre 2 y 50 parejas. Usa un `id` estable y único de 1 a 40 caracteres. Se admiten letras minúsculas sin acentos, números y guiones. Empieza por una letra o un número.
+- Escribe la descripción en `enunciado` (hasta 2.000 caracteres) y la etiqueta correcta en `pareja` (hasta 200). Cada etiqueta debe ser única dentro del apartado.
+- Para ilustrar una tarjeta, añade por ejemplo `"imagen": "ui-1.svg"` y guarda la imagen junto a `preguntas.json`. Se admiten SVG, PNG, JPG, JPEG y WebP. Usa un nombre de archivo sin ruta, con letras sin acentos, números, guiones o guiones bajos.
+- **Comprobar** aparece solo si todas las parejas incluyen `"comprobar": true`. El botón muestra el recuento de aciertos y colorea las respuestas. El alumno puede seguir modificándolas hasta entregar.
+- Al entregar se guarda la etiqueta elegida para cada `id`. La solución viaja al navegador en `pareja`, incluso si ocultas **Comprobar**. Usa este formato para practicar cuando el alumnado pueda conocer las soluciones.
+
+### Ejemplo con varios apartados
+
+[Componentes de una interfaz web · DIW, unidad 3](https://igarciafp.github.io/base4/?a=diw/03-02-emparejar-componentes) combina cuatro apartados de emparejamiento en 30 minutos. Consulta su [configuración](actividades/diw/03-02-emparejar-componentes/config.json) y las [tarjetas con imágenes del primer apartado](actividades/diw/03-02-emparejar-componentes/apartados/buscar/preguntas.json). Cada apartado tiene su propio banco de etiquetas.
 
 ## Herramientas por actividad
 
@@ -166,13 +230,13 @@ También comprueba los scripts y manejadores escritos en HTML. El análisis ocur
 
 ### Continuidad y entrega
 
-Cambiar de apartado conserva el código, las respuestas abiertas y las alternativas seleccionadas. El guardado y la entrega incluyen todos los apartados, también las preguntas sin responder. El tiempo es común y no se reinicia al navegar. Las actividades con apartados usan un espacio de guardado propio de `base4` para no interpretar los borradores antiguos como respuestas nuevas.
+Cambiar de apartado conserva el código, las respuestas abiertas, las alternativas seleccionadas y las etiquetas colocadas. El guardado y la entrega incluyen todos los apartados, también las preguntas sin responder. El tiempo es común y no se reinicia al navegar. Las actividades con apartados usan un espacio de guardado propio de `base4` para no interpretar los borradores antiguos como respuestas nuevas.
 
 El botón de la barra muestra Siguiente mientras quedan apartados y avanza conservando las respuestas. En el último apartado muestra Entregar. Una actividad de un solo apartado muestra Entregar directamente.
 
-Al pulsar Entregar, la confirmación muestra un aviso rojo si hay preguntas QA vacías, preguntas Test sin selección o apartados webcode sin cambios en HTML, CSS o JavaScript. Las notas TXT no cuentan como cambios de código. Este aviso detecta trabajo pendiente, no comprueba si la solución es correcta; permite cancelar y revisar o entregar igualmente.
+Al pulsar Entregar, la confirmación muestra un aviso rojo si hay preguntas QA vacías, preguntas Test sin selección, tarjetas de Emparejar sin etiqueta o apartados webcode sin cambios en HTML, CSS o JavaScript. Las notas TXT no cuentan como cambios de código. Este aviso detecta trabajo pendiente, no comprueba si la solución es correcta; permite cancelar y revisar o entregar igualmente.
 
-Para revisar estos archivos utiliza **`base4/profesor.html`**. El visor muestra una navegación por apartados: código y resultado para `webcode`, respuestas escritas para QA y alternativa elegida para Test.
+Para revisar estos archivos utiliza **`base4/profesor.html`**. El visor muestra una navegación por apartados: código y resultado para `webcode`, respuestas escritas para QA y alternativa elegida para Test. Para Emparejar, compara la etiqueta guardada con `pareja` por identificador. Consulta los [límites del formato de revisión](correccion/formatos-revision.md#emparejar).
 
 Al corregir se genera y verifica una solución de referencia antes de evaluar al alumnado. Se publica como `solucion.json` dentro de la actividad, con copias por revisión y versión. Es JSON sin contraseña, también en actividades cifradas. Los dos prompts de corrección indican el procedimiento y [los formatos de revisión](correccion/formatos-revision.md) definen sus campos.
 

@@ -1,16 +1,23 @@
-> **base4:** consulta [Apartados y herramientas](README-apartados.md) para configurar webcode, QA, Test y los paneles de la barra superior. Las actividades sin apartados conservan el funcionamiento descrito a continuación.
+# Base4 · Actividades y entregas
 
-# Laboratorio de taller de código (base4)
+Base4 admite cuatro tipos de apartado en el laboratorio. Una actividad puede usar uno solo o combinarlos en un mismo intento. Consulta la [guía de apartados y herramientas](README-apartados.md) para ver los archivos necesarios y los ejemplos.
 
-Variante de [`/base/`](../base/README.md) para ejercicios de HTML, CSS y JavaScript. Mantiene la barra, las incidencias y el guardado de la plantilla común, con estas diferencias:
+| Tipo en `config.json` | Qué hace el alumno |
+|---|---|
+| `webcode` | Edita HTML, CSS y JavaScript y prueba el resultado. Es el tipo predeterminado. |
+| `qa` | Redacta respuestas abiertas o completa huecos en código. |
+| `test` | Elige una de cuatro alternativas por pregunta. |
+| [`emparejar`](README-apartados.md#emparejar) | Arrastra etiquetas a las tarjetas o selecciona una etiqueta y su hueco. |
+
+Para recoger documentos ya preparados, usa [entrega.html](#entrega-de-documentos-con-entregahtml). Es un formulario independiente y no se indica en `tipo`.
+
+## Acceso al laboratorio
 
 - Hay un solo laboratorio para todas las actividades. La actividad y su módulo se eligen en la dirección: `…/base4/?a=MODULO/ACTIVIDAD`, con módulo `diw`, `dwec` o `ssii`.
 - La identificación pide únicamente el correo del centro. Las actividades pueden aportar una versión en inglés.
-- Bajo la barra aparece el enunciado, en una tarjeta desplegable que empieza abierta.
-- Debajo hay dos paneles: a la izquierda el editor con pestañas HTML, CSS y JavaScript, que empiezan con el código de partida y tienen un botón para restaurarlo, más una pestaña TXT para notas; a la derecha el resultado y una consola.
-- La entrega, por defecto, es un único archivo TXT descargado con el código modificado; el envío a Google Sheets es opcional.
-
-Las instrucciones detalladas están en el comentario inicial de `index.html`.
+- En `webcode`, bajo la barra aparece el enunciado, en una tarjeta desplegable que empieza abierta.
+- En `webcode` hay dos paneles: a la izquierda el editor con pestañas HTML, CSS y JavaScript, que empiezan con el código de partida y tienen un botón para restaurarlo, más una pestaña TXT para notas; a la derecha el resultado y una consola.
+- La configuración común de `contenido/config.json` determina el modo de entrega.
 
 ## Organización
 
@@ -46,6 +53,10 @@ Para todas las actividades de este tipo, crea `actividades/modulo/actividad/conf
 Enlaza `/base4/entrega.html?a=modulo/actividad` y verifica el límite en el modal antes de publicar. Los documentos del mismo envío cuentan como una entrega.
 
 ### Laboratorio
+
+Elige el tipo en `config.json` o define una lista de [apartados](README-apartados.md#combinar-varios-apartados). Para **Emparejar**, consulta la [plantilla y el ejemplo de DIW](README-apartados.md#emparejar).
+
+#### Ejemplo de WebDev (`webcode`)
 
 1. Crear la carpeta `actividades/diw/NN-MM-nombre/` (o `dwec`, `ssii`), con NN el número de tema y MM el de la actividad, por ejemplo `actividades/diw/02-01-menu-responsive/`. Solo admite minúsculas, números y guiones.
 2. Añadir `config.json` con `title` (`"02-01-Menú responsive"`) y `version`, y `enunciado.html` con el texto.
@@ -239,16 +250,3 @@ El tema (Apuntes de la unidad) se abre siempre flotante, permite seguir trabajan
 Base4 mantiene el receptor de Apps Script y comparte los intentos con Base5 por correo y actividad. El archivo público `config.json` de Base4 determina las entregas y la restricción horaria del receptor. El informe identifica la página de origen en `sourceUrl`.
 
 En todos los modos, incluidas las preguntas y los tests, arrastra un lateral para ajustar el ancho, el borde superior o inferior para ajustar la altura o cualquiera de las cuatro esquinas para cambiar ambos. Al redimensionar, el panel pasa a flotante desde su posición y tamaño visibles, incluso si estaba maximizado. Se respetan los límites de la pantalla y la barra superior.
-
-### Emparejar
-
-Usa `"tipo": "emparejar"` en la actividad o en un apartado. En su carpeta, añade enunciado.html y preguntas.json con 2 a 50 elementos como los de este ejemplo.
-
-```json
-[
-  {"id":"a","enunciado":"Indica la ruta de navegación","pareja":"Migas de pan","comprobar":true},
-  {"id":"b","enunciado":"Divide un listado en páginas","pareja":"Paginación","comprobar":true}
-]
-```
-
-Cada nombre debe ser único. Puedes añadir `imagen` con un nombre de archivo local SVG, PNG, JPEG o WebP. Los nombres se barajan por intento. Arrastra cada etiqueta hasta su destino o selecciona ambos por turnos. Arrastrar una etiqueta colocada sobre otra intercambia las respuestas. Para habilitar la autocorrección, indica `comprobar: true` en todas las parejas. La clave está en el cliente, por lo que este formato se recomienda para prácticas. La entrega conserva los nombres elegidos para revisión docente.
