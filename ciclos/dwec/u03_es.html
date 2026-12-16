@@ -922,12 +922,33 @@ for (let i = 0; i &lt; conceptos.length; i++) {
   console.log(`${indice + 1}. ${concepto}`);
 }
 </code></pre>
-<p><strong>3. <code>forEach()</code>: un método que recorre por ti.</strong> Le pasamos una función, y <code>forEach()</code> la ejecuta una vez por cada elemento:</p>
+<p><strong>3. <code>forEach()</code>: un método que recorre por ti.</strong> En lugar de escribir un bucle, le entregas al array una función con lo que quieres hacer en cada vuelta, y <code>forEach()</code> la ejecuta una vez por cada elemento.</p>
+<p>Para verlo claro, sepáralo en dos pasos:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">// 1. Defines qué quieres hacer con UNA línea
+function mostrarLinea(linea, indice) {
+  console.log(`${indice}: ${linea.concepto}`);
+}
+
+// 2. Se la pasas a forEach (sin paréntesis: no la llamas tú)
+factura.lineas.forEach(mostrarLinea);
+</code></pre>
+<p>Por detrás, <code>forEach()</code> hace algo equivalente a este bucle clásico:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">for (let i = 0; i &lt; factura.lineas.length; i++) {
+  mostrarLinea(factura.lineas[i], i, factura.lineas);
+}
+</code></pre>
+<p>Lo habitual es escribir la función directamente dentro de <code>forEach(...)</code> como función flecha, sin darle nombre aparte:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">factura.lineas.forEach((linea, indice) =&gt; {
   console.log(`${indice}: ${linea.concepto}`);
 });
 </code></pre>
-<p>La función que le pasamos se llama <strong>callback</strong>: no la llamamos nosotros, sino el método, una vez por cada elemento. En cada llamada le entrega tres datos, por este orden: el elemento, su índice y el array completo. Solo declaramos los que vamos a usar; aquí, <code>linea</code> e <code>indice</code>.</p>
+<p>La función que le pasamos se llama <strong>callback</strong> porque no la llamamos nosotros, sino <code>forEach()</code> en cada elemento. ¿De dónde salen <code>linea</code> e <code>indice</code>? Te los entrega <code>forEach()</code> automáticamente en cada vuelta y <strong>siempre en este orden</strong>:</p>
+<ul>
+<li><strong>1.º parámetro</strong> (<code>linea</code>): el elemento actual.</li>
+<li><strong>2.º parámetro</strong> (<code>indice</code>): su posición (<code>0</code>, <code>1</code>, <code>2</code>…).</li>
+<li><strong>3.º parámetro</strong> (opcional): el array completo.</li>
+</ul>
+<p>El nombre de los parámetros lo eliges tú, y solo declaras los que vayas a usar. Por ejemplo, si únicamente necesitas el elemento, basta con <code>factura.lineas.forEach(linea =&gt; console.log(linea.concepto))</code>.</p>
 <p>Dos limitaciones de <code>forEach()</code>:</p>
 <ul>
 <li>No sirve para obtener resultados: siempre devuelve <code>undefined</code>. Para construir un array nuevo usaremos <code>map()</code> (apartado 2.4).</li>

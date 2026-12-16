@@ -922,16 +922,37 @@ for (let i = 0; i &lt; conceptos.length; i++) {
   console.log(`${indice + 1}. ${concepto}`);
 }
 </code></pre>
-<p><strong>3. <code>forEach()</code>: a method that runs through you.</strong> We passed him a show, and <code>forEach()</code> executes it once for each item:</p>
+<p><strong>3. <code>forEach()</code>: a method that loops for you.</strong> Instead of writing a loop yourself, you give the array a function with what you want to do on each iteration, and <code>forEach()</code> runs it once for each element.</p>
+<p>To see it clearly, split it into two steps:</p>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">// 1. Define what you want to do with ONE line
+function mostrarLinea(linea, indice) {
+  console.log(`${indice}: ${linea.concepto}`);
+}
+
+// 2. Pass it to forEach (without parentheses: you don't call it yourself)
+factura.lineas.forEach(mostrarLinea);
+</code></pre>
+<p>Under the hood, <code>forEach()</code> does something equivalent to this classic loop:</p>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">for (let i = 0; i &lt; factura.lineas.length; i++) {
+  mostrarLinea(factura.lineas[i], i, factura.lineas);
+}
+</code></pre>
+<p>Usually, the function is written directly inside <code>forEach(...)</code> as an arrow function, without giving it a separate name:</p>
 <pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">factura.lineas.forEach((linea, indice) =&gt; {
   console.log(`${indice}: ${linea.concepto}`);
 });
 </code></pre>
-<p>The function we passed on is called <strong>callback</strong>: we do not call it ourselves, but the method, once for each element. In each call you give three data, in this order: the element, its index and the entire array. We only declare the ones we are going to use; here, <code>linea</code> e <code>indice</code>.</p>
+<p>The function we pass is called a <strong>callback</strong> because we do not call it ourselves—<code>forEach()</code> calls it for each element. Where do <code>linea</code> and <code>indice</code> come from? <code>forEach()</code> passes them automatically on every iteration, <strong>always in this order</strong>:</p>
+<ul>
+<li><strong>1st parameter</strong> (<code>linea</code>): the current element.</li>
+<li><strong>2nd parameter</strong> (<code>indice</code>): its position (<code>0</code>, <code>1</code>, <code>2</code>…).</li>
+<li><strong>3rd parameter</strong> (optional): the full array.</li>
+</ul>
+<p>You choose the parameter names, and you only declare the ones you need. For example, if you only need the element, <code>factura.lineas.forEach(linea =&gt; console.log(linea.concepto))</code> is enough.</p>
 <p>Two limitations of <code>forEach()</code>:</p>
 <ul>
-<li>Not for results: always returns <code>undefined</code>To build a new array we will use <code>map()</code> (paragraph 2.4).</li>
-<li>Cannot stop: does not admit <code>break</code>and a <code>return</code> within the callback only ends the call of that element; the path continues with the next one.</li>
+<li>Not for obtaining results: it always returns <code>undefined</code>. To build a new array we will use <code>map()</code> (section 2.4).</li>
+<li>Cannot be stopped: it does not allow <code>break</code>, and a <code>return</code> inside the callback only exits the call for that element; the loop continues with the next one.</li>
 </ul>
 <p><strong>Don't use <code>for...in</code> to travel arrays.</strong> <code>for...in</code> is intended for objects: it runs through property names (such as text) and may include added or inherited properties that are not elements.</p>
 <div aria-label="Ways to travel an array" class="table-scroll" role="region" tabindex="0"><table>
