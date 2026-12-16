@@ -262,11 +262,11 @@
   </div>
 </main>
 
-<script src="motor/revision-modelo.js?v=20261201122004-base4"></script>
+<script src="motor/revision-modelo.js?v=tarjetas-1"></script>
 <script src="motor/revision-detallada.js?v=20261201201500-base4"></script>
 <script src="motor/rutas-actividades.js?v=20261201122004-base4"></script>
-<script src="motor/apartados.js?v=20261215-pares"></script>
-<script src="motor/examen-modelo.js"></script>
+<script src="motor/apartados.js?v=tarjetas-1"></script>
+<script src="motor/examen-modelo.js?v=tarjetas-1"></script>
 <script src="motor/contenido-cifrado.js"></script>
 <script src="motor/herramientas.js?v=20261201122004-base4"></script>
 <script src="motor/correo-profesor.js?v=20261201122004-base4"></script>
@@ -410,7 +410,7 @@ function reviewSections(item){
   const sameVersion=String(item.activityVersion)===String(item.known?.version);
   return {...s,path:published?.path||s.path,statement:published?.statement,baselineKnown:!!published&&sameVersion,
    code:published?.code||EMPTY,
-   ...(s.type==='webcode'?{}:{questions:window.LabSections.questions((defs[i].questions||[]).map(q=>({id:q.id,enunciado:q.text,opciones:q.options,pareja:q.pair,codigo:q.code,formato:q.format})),s.type)})};
+   ...(s.type==='webcode'?{}:{questions:window.LabSections.questions((defs[i].questions||[]).map(q=>({id:q.id,enunciado:s.type==='ordenar'?q.pair:q.text,categoria:q.category,opciones:q.options,pareja:q.pair,codigo:q.code,formato:q.format})),s.type)})};
  });
 }
 async function parse(text){
@@ -668,7 +668,7 @@ function renderSections(item,chosen){
   return answered+'/'+section.questions.length+' respondidas';
  };
  for(const [index,section] of sections.entries()){
-  const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=(index+1)+'. '+section.title+' · '+(section.type==='emparejar'?'Emparejar':section.type==='qa'?'QA':section.type==='test'?'Test':'webcode')+' · '+progress(section);
+  const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=(index+1)+'. '+section.title+' · '+(section.type==='ordenar'?'Ordenar':section.type==='clasificar'?'Clasificar':section.type==='emparejar'?'Emparejar':section.type==='qa'?'QA':section.type==='test'?'Test':'webcode')+' · '+progress(section);
   button.dataset.section=section.id;button.setAttribute('aria-current',String(section.id===selected.id));
   button.addEventListener('click',()=>renderSections(item,section.id));nav.append(button);
  }
@@ -691,7 +691,12 @@ function renderSections(item,chosen){
    // En test la opción elegida ya está marcada y en «completar» el código completado ya se muestra arriba.
    answer.textContent=!value.trim()?'Sin responder':selected.type==='test'||q.format==='gaps'&&q.code?'':value;
    if(!value.trim())answer.className='unanswered';
-   answer.style.whiteSpace='pre-wrap';if(answer.textContent)article.append(answer);questions.append(article);window.ReviewDetailed?.question(article,item,selected,q);
+   answer.style.whiteSpace='pre-wrap';if(answer.textContent)article.append(answer);if(['clasificar','ordenar','emparejar'].includes(selected.type)){
+    const expected=q.category||q.pair,feedback=document.createElement('p');
+    feedback.textContent=value===expected?'✓ Correcta':'Respuesta esperada · '+expected;
+    article.append(feedback);
+   }
+   questions.append(article);window.ReviewDetailed?.question(article,item,selected,q);
   }
  }
 }

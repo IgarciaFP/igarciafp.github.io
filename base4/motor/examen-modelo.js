@@ -9,8 +9,8 @@ function presentation(sections,seed=''){
  for(const s of sections){
   if(s.type==='webcode')continue;
   const ids=s.questions.map(q=>q.id);order.questions[s.id]=s.type==='test'&&seed?shuffled(ids,seed+'|'+s.id):ids;
-  if(s.type==='emparejar'){
-   const names=s.questions.map(q=>q.pair),choices=shuffled(names,seed+'|pairs|'+s.id);
+  if(['emparejar','ordenar','clasificar'].includes(s.type)){
+   const names=s.questions.map(q=>s.type==='clasificar'?q.text:q.pair),choices=shuffled(names,seed+'|pairs|'+s.id);
    if(choices.every((name,i)=>name===names[i]))choices.push(choices.shift());
    order.options[s.id]=choices;
   }

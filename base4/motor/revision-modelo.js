@@ -19,7 +19,7 @@ function analysis(value,binding={}){
  const a=activity(value.activity);bound(a,binding);
  if(!Array.isArray(value.sections)||!value.sections.length||value.sections.length>20)fail();
  const sections=unique(value.sections.map(section=>{
-  if(!['webcode','qa','test'].includes(section.type)||!Array.isArray(section.items)||!section.items.length||section.items.length>100)fail();
+  if(!['webcode','qa','test','clasificar','ordenar','emparejar'].includes(section.type)||!Array.isArray(section.items)||!section.items.length||section.items.length>100)fail();
   const items=unique(section.items.map(item=>{
    if(!['correct','partial','incorrect','unanswered','unverified'].includes(item.status))fail();
    return {id:item.id,title:text(item.title||item.id,2000),status:item.status,score:score(item.score),summary:text(item.summary||'',8000),positives:list(item.positives),errors:list(item.errors),improvements:list(item.improvements),evidence:list(item.evidence)};
@@ -37,7 +37,7 @@ function solution(value,binding={}){
  const a=activity(value.activity);bound(a,binding);
  if(!Array.isArray(value.sections)||!value.sections.length||value.sections.length>20)fail();
  const sections=unique(value.sections.map(section=>{
-  if(!['webcode','qa','test'].includes(section.type))fail();
+  if(!['webcode','qa','test','clasificar','ordenar','emparejar'].includes(section.type))fail();
   if(section.type==='webcode')return {id:section.id,type:section.type,explanation:text(section.explanation||''),code:Object.fromEntries(['html','css','js'].map(key=>[key,text(section.code?.[key]||'')]))};
   if(!Array.isArray(section.questions)||section.questions.length>100)fail();
   return {id:section.id,type:section.type,questions:unique(section.questions.map(question=>{

@@ -8,6 +8,8 @@ Cada actividad del laboratorio admite de 1 a 20 apartados. Comparten identificac
 | `qa` | Responder por escrito o completar huecos | `preguntas.json` con las preguntas |
 | `test` | Elegir una alternativa | `preguntas.json` con cuatro opciones distintas por pregunta |
 | [`emparejar`](#emparejar) | Asociar etiquetas a tarjetas | `preguntas.json` con 2 a 50 parejas e imágenes locales opcionales |
+| [`clasificar`](#clasificar) | Agrupar tarjetas | `preguntas.json` con una categoría por tarjeta |
+| [`ordenar`](#ordenar) | Reconstruir una secuencia | `preguntas.json` con los pasos en el orden correcto |
 
 Para un solo apartado, indica `tipo` en la raíz de `config.json` y coloca sus archivos junto a él. Para combinar o repetir tipos, define `apartados` y crea una carpeta por identificador. El formulario de [entrega de documentos](README.md#entrega-de-documentos-con-entregahtml) se configura por separado.
 
@@ -89,7 +91,7 @@ La lista `apartados` determina el orden. Cada `id` coincide con el nombre de una
 
 Con `apartados` definido, el motor lee el contenido de esas subcarpetas. Los archivos antiguos que permanezcan en la raíz no se utilizan para mostrar los apartados. Conviene declarar `archivos` en los apartados `webcode`: así el navegador no solicita ficheros inexistentes. Si falta HTML de partida, se utiliza `contenido/esqueleto.html`.
 
-Para una actividad sencilla de preguntas o parejas, puedes escribir `"tipo": "qa"`, `"tipo": "test"` o `"tipo": "emparejar"` directamente en `config.json`, sin `apartados`. En ese caso, `enunciado.html` y `preguntas.json` van en la carpeta principal.
+Para una actividad sencilla de preguntas o parejas, puedes escribir `"tipo": "qa"`, `"tipo": "test"`, `"tipo": "emparejar"`, `"tipo": "clasificar"` u `"tipo": "ordenar"` directamente en `config.json`, sin `apartados`. En ese caso, `enunciado.html` y `preguntas.json` van en la carpeta principal.
 
 ## QA: respuestas abiertas
 
@@ -173,6 +175,41 @@ o pulsa la etiqueta y después el hueco. Pulsa Comprobar para revisar tus respue
 
 [Componentes de una interfaz web · DIW, unidad 3](https://igarciafp.github.io/base4/?a=diw/03-02-emparejar-componentes) combina cuatro apartados de emparejamiento en 30 minutos. Consulta su [configuración](actividades/diw/03-02-emparejar-componentes/config.json) y las [tarjetas con imágenes del primer apartado](actividades/diw/03-02-emparejar-componentes/apartados/buscar/preguntas.json). Cada apartado tiene su propio banco de etiquetas.
 
+## Clasificar
+
+Usa `"tipo": "clasificar"`. Cada tarjeta se guarda por su ID con la categoría elegida. Repite el nombre exacto de la categoría en las tarjetas del mismo grupo. Define al menos dos categorías de hasta 100 caracteres cada una.
+
+```json
+[
+  {"id":"editor","enunciado":"Editor de fotos","categoria":"Aplicación","comprobar":true},
+  {"id":"driver","enunciado":"Controlador de audio","categoria":"Sistema","comprobar":true},
+  {"id":"navegador","enunciado":"Navegador web","categoria":"Aplicación","comprobar":true}
+]
+```
+
+Arrastra una tarjeta al grupo o selecciona la tarjeta y pulsa el nombre del grupo. Para cambiarla, arrástrala a otro grupo o púlsala para devolverla al banco.
+
+## Ordenar
+
+Usa `"tipo": "ordenar"`. Escribe los pasos de `preguntas.json` en la secuencia correcta. Cada ID identifica una posición y su respuesta es el texto que el alumno coloca en ella. Elige procesos que tengan un orden inequívoco.
+
+```json
+[
+  {"id":"inicio","enunciado":"El usuario solicita abrir el archivo.","comprobar":true},
+  {"id":"lectura","enunciado":"El sistema lee los datos solicitados.","comprobar":true},
+  {"id":"fin","enunciado":"El editor muestra el contenido leído.","comprobar":true}
+]
+```
+
+El alumno arrastra las tarjetas barajadas a los pasos numerados. También puede pulsar una tarjeta y luego el hueco, intercambiar dos tarjetas arrastrando una sobre otra o pulsar una colocada para devolverla.
+
+### Reglas comunes de Clasificar y Ordenar
+
+- Incluye `enunciado.html` y de 2 a 50 tarjetas en `preguntas.json`. Usa ID estables y textos distintos de hasta 300 caracteres.
+- El orden inicial de las tarjetas depende del intento. Con teclado, usa Tab para recorrer los botones y Espacio o Intro para activarlos.
+- Activa `"comprobar": true` en todas las tarjetas del apartado para mostrar **Comprobar**. La solución está en el navegador aunque ocultes el botón.
+- [Ejemplo de SSII](actividades/ssii/03-01-sistemas-operativos/config.json) con cuatro retos sobre los apartados 3.1 y 3.2.
+
 ## Herramientas por actividad
 
 ### Rúbrica opcional
@@ -234,9 +271,9 @@ Cambiar de apartado conserva el código, las respuestas abiertas, las alternativ
 
 El botón de la barra muestra Siguiente mientras quedan apartados y avanza conservando las respuestas. En el último apartado muestra Entregar. Una actividad de un solo apartado muestra Entregar directamente.
 
-Al pulsar Entregar, la confirmación muestra un aviso rojo si hay preguntas QA vacías, preguntas Test sin selección, tarjetas de Emparejar sin etiqueta o apartados webcode sin cambios en HTML, CSS o JavaScript. Las notas TXT no cuentan como cambios de código. Este aviso detecta trabajo pendiente, no comprueba si la solución es correcta; permite cancelar y revisar o entregar igualmente.
+Al pulsar Entregar, la confirmación muestra un aviso rojo si hay preguntas QA vacías, preguntas Test sin selección, tarjetas pendientes en Emparejar, Clasificar u Ordenar o apartados webcode sin cambios en HTML, CSS o JavaScript. Las notas TXT no cuentan como cambios de código. Este aviso detecta trabajo pendiente, no comprueba si la solución es correcta; permite cancelar y revisar o entregar igualmente.
 
-Para revisar estos archivos utiliza **`base4/profesor.html`**. El visor muestra una navegación por apartados: código y resultado para `webcode`, respuestas escritas para QA y alternativa elegida para Test. Para Emparejar, compara la etiqueta guardada con `pareja` por identificador. Consulta los [límites del formato de revisión](correccion/formatos-revision.md#emparejar).
+Para revisar estos archivos utiliza **`base4/profesor.html`**. El visor muestra una navegación por apartados: código y resultado para `webcode`, respuestas escritas para QA y alternativa elegida para Test. Para los tableros, consulta los [criterios de revisión](correccion/formatos-revision.md#tableros).
 
 Al corregir se genera y verifica una solución de referencia antes de evaluar al alumnado. Se publica como `solucion.json` dentro de la actividad, con copias por revisión y versión. Es JSON sin contraseña, también en actividades cifradas. Los dos prompts de corrección indican el procedimiento y [los formatos de revisión](correccion/formatos-revision.md) definen sus campos.
 

@@ -73,8 +73,6 @@ La columna nueva es opcional para leer entregas históricas. El receptor actuali
 
 Después de actualizar `receptor/Code.gs` hay que publicar una versión nueva de la aplicación web de Apps Script, conservando su URL e implementación. Publicar archivos en GitHub no actualiza por sí solo el código que Google ejecuta.
 
-## Emparejar
+## Tableros
 
-El laboratorio admite `emparejar`. El validador de soluciones y análisis de `motor/revision-modelo.js` solo acepta `webcode`, `qa` y `test`. En actividades que incluyen parejas, conserva los tipos originales y registra la corrección por separado hasta que el formato admita todos los apartados.
-
-Para cada tarjeta, indica el apartado, el identificador de la pregunta, la etiqueta elegida, la etiqueta esperada y el resultado según la rúbrica. Busca la solución en `pareja` del `preguntas.json` de la misma versión. Una respuesta vacía queda sin responder. El orden de presentación y el botón **Comprobar** no intervienen en la comparación.
+Los formatos de solución y análisis admiten `emparejar`, `clasificar` y `ordenar`. Identifica cada respuesta por apartado e ID de pregunta. En la solución, guarda como `answer` la etiqueta esperada (`pareja`), la categoría (`categoria`) o el texto del paso correspondiente (`enunciado` en el orden original). En el análisis incluye un elemento por tarjeta o posición, también cuando esté vacía. Usa la versión de la actividad que corresponde a la entrega.

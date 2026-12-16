@@ -1,6 +1,6 @@
 # Base4 · Actividades y entregas
 
-Base4 admite cuatro tipos de apartado en el laboratorio. Una actividad puede usar uno solo o combinarlos en un mismo intento. Consulta la [guía de apartados y herramientas](README-apartados.md) para ver los archivos necesarios y los ejemplos.
+Base4 admite seis tipos de apartado en el laboratorio. Una actividad puede usar uno solo o combinarlos en un mismo intento. Consulta la [guía de apartados y herramientas](README-apartados.md) para ver los archivos necesarios y los ejemplos.
 
 | Tipo en `config.json` | Qué hace el alumno |
 |---|---|
@@ -8,6 +8,10 @@ Base4 admite cuatro tipos de apartado en el laboratorio. Una actividad puede usa
 | `qa` | Redacta respuestas abiertas o completa huecos en código. |
 | `test` | Elige una de cuatro alternativas por pregunta. |
 | [`emparejar`](README-apartados.md#emparejar) | Arrastra etiquetas a las tarjetas o selecciona una etiqueta y su hueco. |
+| [`clasificar`](README-apartados.md#clasificar) | Distribuye varias tarjetas entre categorías. |
+| [`ordenar`](README-apartados.md#ordenar) | Coloca tarjetas en una secuencia de pasos. |
+
+[Ejemplo de Clasificar y Ordenar en SSII · Unidad 3](actividades/ssii/03-01-sistemas-operativos/config.json)
 
 Para recoger documentos ya preparados, usa [entrega.html](#entrega-de-documentos-con-entregahtml). Es un formulario independiente y no se indica en `tipo`.
 
