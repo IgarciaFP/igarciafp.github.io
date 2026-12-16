@@ -11,6 +11,8 @@
 #practice-toolbar .toolbar-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;flex-wrap:nowrap}
 #practice-finish{flex:none}#account{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .document{min-width:0}
+#slides select,#slides input{display:block;width:100%;margin:6px 0 16px;padding:12px;border:1px solid #aebaca;border-radius:9px;font:inherit;color:inherit;background:inherit}
+#slides .note{margin:0 0 14px}
 .document legend{font-weight:750;color:var(--blue);padding:0 8px}
 .name-row{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
 .name-row input{min-width:0;max-width:28rem}
@@ -42,6 +44,15 @@
 <header id="practice-toolbar" hidden><div class="toolbar-actions"><span id="account"></span><button type="submit" form="form" id="practice-finish">Entregar práctica</button></div></header>
 <main><form id="form" class="stages" hidden>
 <h1 id="practice-name" class="lab-title" tabindex="-1"></h1>
+<fieldset id="slides" class="document card" hidden disabled>
+<legend>Presentación individual</legend>
+<label for="system-choice">Sistema operativo</label>
+<select id="system-choice" required><option value="">Elige el sistema que has investigado</option></select>
+<label for="pdf-link">Enlace al PDF</label>
+<input id="pdf-link" type="url" required maxlength="2048" placeholder="https://…" aria-describedby="pdf-help">
+<p class="note" id="pdf-help">Comparte el PDF con el profesor con permiso de lectura. Comprueba que el enlace abre la presentación antes de entregar.</p>
+<a id="preview-link" target="_blank" rel="noopener noreferrer" hidden>Abrir el PDF para comprobarlo ↗</a>
+</fieldset>
 <div id="documents"></div>
 <template id="panel">
 <fieldset class="document card">
@@ -174,13 +185,42 @@ function appendPanel(focus){
  if(focus)name.focus();
 }
 add.onclick=()=>appendPanel(true);
-appendPanel(false);
+const slides=$('slides'),systemChoice=$('system-choice'),pdfLink=$('pdf-link');
+function validLink(value){
+ try{
+  const url=new URL(value);
+  return /^https:\/\//i.test(value)&&url.protocol==='https:'&&!url.username&&!url.password;
+ }catch{return false;}
+}
+function checkLink(){
+ const value=pdfLink.value.trim(),ok=validLink(value),preview=$('preview-link');
+ pdfLink.setCustomValidity(!value||ok?'':'Pega un enlace HTTPS válido al PDF.');
+ preview.hidden=!ok;
+ if(ok)preview.href=value;else preview.removeAttribute('href');
+}
+function setupDelivery(){
+ if(!settings.presentacionPDF){appendPanel(false);return;}
+ const choices=settings.presentacionPDF.sistemas;
+ if(!Array.isArray(choices)||!choices.length||choices.some(n=>typeof n!=='string'||!n.trim()||n.length>90))throw Error('Revisa la lista de sistemas operativos.');
+ for(const choice of choices)systemChoice.add(new Option(choice,choice));
+ slides.hidden=slides.disabled=false;
+ list.hidden=add.hidden=true;
+ pdfLink.oninput=checkLink;
+ $('guard-confirm-text').textContent='Se enviará el enlace de lectura al PDF. Comprueba que el profesor puede abrirlo.';
+ $('back').textContent='Volver a la presentación';
+}
 function lock(value){
+ if(settings.presentacionPDF)slides.disabled=value;
  email.readOnly=value;
  for(const panel of list.children)panel.disabled=value;
  add.disabled=value||list.children.length>=10;
 }
 function collect(){
+ if(settings.presentacionPDF){
+  const name=systemChoice.value,answer=pdfLink.value.trim();
+  if(!settings.presentacionPDF.sistemas.includes(name)||!validLink(answer))throw Error('Elige el sistema operativo e indica un enlace HTTPS válido.');
+  return [{question:'PDF · '+name,answer,status:'teacher-review'}];
+ }
  return Array.from(list.children,(panel,i)=>{
   const name=panel.querySelector('input').value.trim(),answer=panel.querySelector('textarea').value;
   const label='Documento '+(i+1);
@@ -212,6 +252,7 @@ async function init(){
  $('lab-title').textContent=$('practice-name').textContent=module+' · '+activityTitle;
  document.title='Entrega · '+activityTitle;
  $('hint').textContent='Introduce tu correo de @'+domain+' para empezar.';
+ setupDelivery();
  email.disabled=false;email.oninput=checkIdentity;checkIdentity();email.focus();
 }
 // Apps Script acepta diez respuestas de 10.000 unidades UTF-16 por entrega.
@@ -251,7 +292,7 @@ form.onsubmit=event=>{
  try{
   documents=null;
   documents=collect();
-  $('summary').textContent=[mail,...documents.map(d=>d.question)].join('\n');
+  $('summary').textContent=[mail,...documents.map(d=>settings.presentacionPDF?d.question+'\n'+d.answer:d.question)].join('\n');
   confirmDialog.showModal();
  }catch(error){stage('error',error.message);}
 };
