@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Unidad 4 de DWEC: TypeScript para desarrollo web en entorno cliente. Entorno de trabajo, sistema de tipos, funciones, objetos, interfaces, uniones, POO, genéricos, módulos y DOM tipado.">
+<title>UD04 TypeScript — 2º DAW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/apuntes.css">
+<script>try { var tema = localStorage.getItem('apuntes-tema') || localStorage.getItem('dwec-u04-theme'); if (tema === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (error) {}</script>
+<noscript><style>.tb-toc,.tb-lupa,.tb-search{display:none!important}.sidebar-toc,.sidebar-toc:hover,.sidebar-toc:focus-within{position:static;transform:none;visibility:visible;width:100%;height:auto;max-height:none;margin-bottom:24px;border:1px solid var(--border-color);border-radius:8px;box-shadow:none}</style></noscript>
+<script src="/assets/prism.min.js" defer></script>
+<script src="/assets/apuntes.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="tb-brand" href="#top" aria-label="DWEC · UD04, ir al principio"><span class="tb-brand-mod">DWEC · </span>UD04</a>
+  <span class="tb-current" aria-hidden="true"></span>
+  <form class="tb-search" role="search" aria-label="Buscar en la unidad">
+    <label class="sr-only" for="unit-search-input">Buscar en la unidad</label>
+    <input id="unit-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar en la unidad" aria-controls="unit-search-panel" aria-describedby="unit-search-status">
+    <kbd class="tb-kbd" aria-hidden="true">/</kbd>
+    <div class="tb-drop" id="unit-search-panel">
+      <p id="unit-search-status" role="status" aria-live="polite"></p>
+      <ol id="unit-search-results"></ol>
+    </div>
+  </form>
+  <div class="tb-tools">
+    <div class="tb-seg" role="group" data-unit-theme aria-label="Tema">
+      <button type="button" aria-pressed="true" aria-label="Tema claro" title="Tema claro"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button>
+      <button type="button" aria-pressed="false" aria-label="Tema oscuro" title="Tema oscuro"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg></button>
+    </div>
+    <div class="tb-seg" role="group" data-unit-level="shared" aria-label="Contenido">
+      <button type="button" aria-pressed="false" aria-label="Contenido básico" title="Contenido básico"><svg class="seg-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 4.5h8M4 8h8M4 11.5h5"/></svg><span class="seg-txt">Básico</span></button>
+      <button type="button" aria-pressed="true" aria-label="Contenido ampliado" title="Contenido ampliado"><svg class="seg-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2.5 4.5h7M2.5 8h7M2.5 11.5h4.5M12.5 6.5v5M10 9h5"/></svg><span class="seg-txt">Ampliado</span></button>
+    </div>
+  </div>
+  <button class="tb-btn tb-lupa" type="button" aria-label="Buscar en la unidad" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg></button>
+  <button class="tb-btn tb-toc" type="button" aria-expanded="false" aria-controls="unit-toc"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12"/></svg><span>Contenidos</span></button>
+</header>
+
+<nav class="sidebar-toc" id="unit-toc" aria-label="Contenidos de la unidad">
+  <h4>Contenidos</h4>
+  <ul>
+    <li><details class="toc-group" open><summary><a href="#sec1">1. Introducción a TypeScript y entorno de trabajo</a></summary>
+      <ul>
+        <li><a href="#sec1_1" class="subsection-link">1.1. ¿Por qué TypeScript?</a></li>
+        <li><a href="#sec1_2" class="subsection-link">1.2. Transpilación: <code>tsc</code> y Vite</a></li>
+        <li><a href="#sec1_3" class="subsection-link">1.3. Configuración: <code>tsconfig.json</code> y <code>strict</code></a></li>
+        <li><a href="#sec1_4" class="subsection-link">1.4. VS Code y <em>source maps</em></a></li>
+        <li><a href="#sec1_rep" class="subsection-link">1.5. Repaso y ejercicios</a></li>
+      </ul>
+    </details></li>
+    <li><details class="toc-group"><summary><a href="#sec2">2. Tipos básicos, inferencia y funciones</a></summary>
+      <ul>
+        <li><a href="#sec2_1" class="subsection-link">2.1. Anotaciones e inferencia</a></li>
+        <li><a href="#sec2_2" class="subsection-link">2.2. Primitivos, arrays y tuplas</a></li>
+        <li><a href="#sec2_3" class="subsection-link">2.3. <code>any</code>, <code>unknown</code>, <code>void</code> y <code>never</code></a></li>
+        <li><a href="#sec2_4" class="subsection-link">2.4. Tipado de funciones</a></li>
+        <li><a href="#sec2_5" class="subsection-link">2.5. Tipos de función y <em>callbacks</em></a></li>
+        <li><a href="#sec2_rep" class="subsection-link">2.6. Repaso y ejercicios</a></li>
+      </ul>
+    </details></li>
+    <li><details class="toc-group"><summary><a href="#sec3">3. Objetos, alias de tipos e interfaces</a></summary>
+      <ul>
+        <li><a href="#sec3_1" class="subsection-link">3.1. Objetos, opcionales y <code>readonly</code></a></li>
+        <li><a href="#sec3_2" class="subsection-link">3.2. <code>type</code> frente a <code>interface</code></a></li>
+        <li><a href="#sec3_3" class="subsection-link">3.3. Intersecciones y extensión</a></li>
+        <li><a href="#sec3_4" class="subsection-link">3.4. Tipado estructural</a></li>
+        <li><a href="#sec3_5" class="subsection-link">3.5. Firmas de índice y <code>Record</code> — Ampliación</a></li>
+        <li><a href="#sec3_rep" class="subsection-link">3.6. Repaso y cierre del Bloque 1</a></li>
+      </ul>
+    </details></li>
+    <li><details class="toc-group"><summary><a href="#sec4">4. Uniones, literales y estrechamiento</a></summary>
+      <ul>
+        <li><a href="#sec4" class="subsection-link">Bloque 2 (en preparación)</a></li>
+      </ul>
+    </details></li>
+    <li><details class="toc-group"><summary><a href="#sec5">5. Clases e interfaces en TypeScript</a></summary>
+      <ul>
+        <li><a href="#sec5" class="subsection-link">Bloque 2 (en preparación)</a></li>
+      </ul>
+    </details></li>
+    <li><details class="toc-group"><summary><a href="#sec6">6. Genéricos y tipos de utilidad</a></summary>
+      <ul>
+        <li><a href="#sec6" class="subsection-link">Bloque 2 (en preparación)</a></li>
+      </ul>
+    </details></li>
+    <li><details class="toc-group"><summary><a href="#sec7">7. Módulos y declaraciones de tipos</a></summary>
+      <ul>
+        <li><a href="#sec7" class="subsection-link">Bloque 3 (en preparación)</a></li>
+      </ul>
+    </details></li>
+    <li><details class="toc-group"><summary><a href="#sec8">8. DOM, eventos, formularios y datos externos</a></summary>
+      <ul>
+        <li><a href="#sec8" class="subsection-link">Bloque 3 (en preparación)</a></li>
+      </ul>
+    </details></li>
+    <li><details class="toc-group"><summary><a href="#sec9">9. Proyecto integrador con Vite y TypeScript</a></summary>
+      <ul>
+        <li><a href="#sec9" class="subsection-link">Bloque 3 (en preparación)</a></li>
+      </ul>
+    </details></li>
+    <li><a href="#sec_vol">Actividades voluntarias</a></li>
+  </ul>
+</nav>
+
+<div class="document-wrapper" id="top">
+<main class="document-container">
+<header class="header-banner">
+  <span class="module-tag">Desarrollo Web en Entorno Cliente • 2º DAW</span>
+  <h1>UD04. TypeScript</h1>
+  <p class="header-subtitle">JavaScript tipado para detectar errores antes de ejecutar el código</p>
+</header>
+
+<aside class="card" data-kind="key" aria-label="Cómo trabajar esta unidad">
+  <p><strong>Practica escribiendo el código y leyendo los errores del compilador.</strong> En TypeScript los avisos rojos de Visual Studio Code forman parte del aprendizaje: no te limites a «quitar el subrayado», lee qué tipo esperaba el compilador y qué tipo le has dado.</p>
+  <p><strong>Dos formas de probar los ejemplos.</strong> Puedes crear un proyecto rápido con <code>npm create vite@latest</code> (plantilla <em>Vanilla</em> + <em>TypeScript</em>) para ejecutar en el navegador, o probar fragmentos sueltos en el <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener noreferrer">TypeScript Playground</a> con el modo <code>strict</code> activado. En proyectos locales, recuerda comprobar los tipos con <code>npx tsc --noEmit</code>.</p>
+  <p><strong>Cómo está organizada la unidad.</strong> Los recuadros <em>Predice el resultado</em> te piden anticipar si un fragmento compila o qué error produce antes de desplegar la solución. Cada sección termina con un <em>Repaso y ejercicios</em>. Los apartados marcados como <span class="badge-ampliacion">Ampliación</span> profundizan en el tema y puedes ocultarlos con el selector <em>Básico / Ampliado</em> de la barra superior.</p>
+</aside>
+
+<!-- ========================================================================= -->
+<!-- SECCIÓN 1                                                                 -->
+<!-- ========================================================================= -->
+<section aria-labelledby="sec1">
+<h2 id="sec1">1. Introducción a TypeScript y entorno de trabajo</h2>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto">
+  <p>En JavaScript, un nombre de propiedad mal escrito o un número que llega como texto no avisan hasta que el usuario pulsa un botón en producción. En esta sección vamos a preparar un entorno con <strong>TypeScript</strong> y <strong>Vite</strong> para que esos fallos salten en el propio editor antes de abrir el navegador.</p>
+</div>
+
+<h3 id="sec1_1">1.1. ¿Por qué TypeScript? Errores en compilación frente a errores en ejecución</h3>
+<p>En la unidad anterior comprobaste lo potente que es JavaScript para construir aplicaciones web. Sin embargo, cuando un proyecto pasa de cien líneas a varios miles y participan varias personas, su <strong>tipado dinámico</strong> tiene un precio: el lenguaje solo descubre ciertos errores cuando esa línea concreta llega a ejecutarse.</p>
+<p>Observa este ejemplo válido en JavaScript:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function calcularTotal(precio, unidades) {
+  return precio * unidades;
+}
+
+const producto = { nombre: "Monitor 27\"", precio: 240 };
+
+console.log(calcularTotal(producto.preico, 2)); // NaN (errata silenciosa)
+console.log(calcularTotal("240 €", 2));         // NaN (texto en lugar de número)
+</code></pre>
+<p>JavaScript no protesta al escribir el código ni al cargar el archivo: ejecuta el programa y devuelve <code>NaN</code>. Si esa función solo se llamase al pulsar el botón «Confirmar pedido», el fallo podría llegar sin avisar hasta el usuario final.</p>
+<p><strong>TypeScript</strong> es un <strong>superconjunto tipado de JavaScript</strong> creado por Microsoft. Eso significa dos cosas fundamentales:</p>
+<ul>
+  <li>Todo código JavaScript moderno es, en lo esencial, la base sobre la que trabaja TypeScript: las estructuras de control, funciones, objetos, arrays, clases y módulos que ya dominas siguen funcionando igual.</li>
+  <li>TypeScript añade un <strong>sistema de tipos estático</strong> que comprueba tu código <em>antes</em> de ejecutarlo (en <strong>tiempo de compilación</strong> y mientras escribes en el editor).</li>
+</ul>
+<p>Mira la misma función escrita en TypeScript:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function calcularTotal(precio: number, unidades: number): number {
+  return precio * unidades;
+}
+
+const producto = { nombre: "Monitor 27\"", precio: 240 };
+
+// Error TS2551: Property 'preico' does not exist on type '{ nombre: string; precio: number; }'.
+// Did you mean 'precio'?
+calcularTotal(producto.preico, 2);
+
+// Error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+calcularTotal("240 €", 2);
+</code></pre>
+<p>El navegador no ejecuta TypeScript directamente: el compilador traduce el código <code>.ts</code> a JavaScript estándar (<code>.js</code>) y <strong>elimina todas las anotaciones de tipo</strong>. En tiempo de ejecución no queda ningún rastro de los tipos, así que no añade sobrecarga de rendimiento al navegador.</p>
+
+<div class="table-scroll" role="region" aria-label="Comparativa JavaScript frente a TypeScript" tabindex="0">
+<table>
+  <thead>
+    <tr><th>Aspecto</th><th>JavaScript</th><th>TypeScript</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Comprobación de tipos</th><td>Dinámica (en ejecución)</td><td>Estática (en edición y compilación)</td></tr>
+    <tr><th scope="row">Ejecución en navegador</th><td>Directa</td><td>Requiere transpilación a <code>.js</code></td></tr>
+    <tr><th scope="row">Autocompletado y refactorización</th><td>Limitado a inferencia parcial</td><td>Preciso en todo el proyecto</td></tr>
+    <tr><th scope="row">Documentación del código</th><td>Depende de comentarios (JSDoc)</td><td>Los propios tipos documentan el contrato</td></tr>
+    <tr><th scope="row">Coste en tiempo de ejecución</th><td>Ninguno</td><td>Ninguno (los tipos se borran al compilar)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="card" data-kind="key" data-label="Idea clave" role="note" aria-label="Idea clave">
+  <p><strong>Los tipos solo existen en desarrollo.</strong> TypeScript protege tu código mientras lo escribes y lo compilas, pero no valida datos que llegan en tiempo de ejecución desde el exterior (un formulario, <code>localStorage</code> o una API). Cuando trabajes con datos externos seguirás necesitando validarlos en JavaScript.</p>
+</div>
+
+<h3 id="sec1_2">1.2. Transpilación de <code>.ts</code> a <code>.js</code>: compilador <code>tsc</code> y flujo de trabajo con Vite</h3>
+<p>Convertir código de un lenguaje de alto nivel a otro equivalente (de TypeScript a JavaScript) se llama <strong>transpilación</strong>. Existen dos formas habituales de trabajar en desarrollo web:</p>
+
+<h4>Opción A: el compilador oficial (<code>tsc</code>)</h4>
+<p>El paquete <code>typescript</code> incluye el comando <code>tsc</code> (<em>TypeScript Compiler</em>). Sirve para aprender la configuración básica o para proyectos pequeños de consola o librería:</p>
+<pre tabindex="0" aria-label="Comandos de consola"><code class="language-text">mkdir mi-proyecto-ts
+cd mi-proyecto-ts
+npm init -y
+npm install -D typescript
+npx tsc --init
+</code></pre>
+<p>Con <code>npx tsc</code> se compilan todos los archivos <code>.ts</code> según las reglas de <code>tsconfig.json</code>, y con <code>npx tsc --watch</code> el compilador permanece atento y vuelve a compilar cada vez que guardas un archivo.</p>
+
+<h4>Opción B: flujo moderno de frontend con Vite (recomendado en DWEC)</h4>
+<p>Para aplicaciones web que se ejecutan en el navegador, <strong>Vite</strong> crea el servidor de desarrollo, recarga la página al instante y empaqueta el proyecto para producción:</p>
+<pre tabindex="0" aria-label="Comandos de consola"><code class="language-text">npm create vite@latest mi-app-ts -- --template vanilla-ts
+cd mi-app-ts
+npm install
+npm run dev
+</code></pre>
+<p>La estructura generada tiene este aspecto:</p>
+<pre tabindex="0" aria-label="Estructura de carpetas"><code class="language-text">mi-app-ts/
+├── index.html          &lt;-- carga /src/main.ts como módulo
+├── package.json        &lt;-- scripts: dev, build, preview
+├── tsconfig.json       &lt;-- configuración de TypeScript
+└── src/
+    ├── main.ts         &lt;-- punto de entrada en TypeScript
+    └── style.css
+</code></pre>
+
+<div class="card" data-kind="key" data-label="Muy importante" role="note" aria-label="Muy importante">
+  <p><strong>Vite transpila, pero NO comprueba tipos en desarrollo.</strong> Para ser ultrarrápido, Vite solo elimina las anotaciones de TypeScript con <em>esbuild</em> sin verificar si los tipos son correctos. Por eso, en <code>package.json</code> el script de compilación suele ser <code>"build": "tsc &amp;&amp; vite build"</code>. Durante el desarrollo, acostúmbrate a mirar los avisos de VS Code y a ejecutar <code>npx tsc --noEmit</code> para asegurarte de que no hay errores de tipos en ningún archivo.</p>
+</div>
+
+<h3 id="sec1_3">1.3. Configuración del proyecto: <code>tsconfig.json</code> y el modo <code>strict</code></h3>
+<p>El archivo <code>tsconfig.json</code>, situado en la raíz del proyecto, indica a <code>tsc</code> y a Visual Studio Code qué archivos analizar y con qué nivel de rigor hacerlo. Esta es una configuración limpia y moderna para aplicaciones cliente con Vite:</p>
+<pre tabindex="0" aria-label="Ejemplo de tsconfig.json"><code class="language-json">{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "sourceMap": true
+  },
+  "include": ["src"]
+}
+</code></pre>
+<p>Estas son las opciones que conviene conocer desde el primer día:</p>
+<div class="table-scroll" role="region" aria-label="Opciones principales de tsconfig.json" tabindex="0">
+<table>
+  <thead>
+    <tr><th>Opción</th><th>Qué controla</th><th>Valor habitual</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>target</code></td><td>Versión de JavaScript a la que se transpila el código.</td><td><code>"ES2022"</code></td></tr>
+    <tr><td><code>module</code></td><td>Sistema de módulos del código generado (<code>import</code>/<code>export</code>).</td><td><code>"ESNext"</code></td></tr>
+    <tr><td><code>lib</code></td><td>APIs globales disponibles (ES moderno, <code>document</code>, <code>window</code>…).</td><td><code>["ES2022", "DOM", "DOM.Iterable"]</code></td></tr>
+    <tr><td><code>strict</code></td><td>Activa todas las comprobaciones estrictas del compilador.</td><td><code>true</code> (siempre en este curso)</td></tr>
+    <tr><td><code>noEmit</code></td><td>Comprueba tipos sin generar archivos <code>.js</code> (cuando empaqueta Vite).</td><td><code>true</code> con Vite / <code>false</code> con <code>tsc</code> solo</td></tr>
+    <tr><td><code>outDir</code> / <code>rootDir</code></td><td>Carpeta de salida (<code>dist</code>) y de origen (<code>src</code>) cuando emite <code>tsc</code>.</td><td><code>"dist"</code> / <code>"src"</code></td></tr>
+    <tr><td><code>noUnusedLocals</code></td><td>Marca como error las variables locales declaradas y no usadas.</td><td><code>true</code></td></tr>
+    <tr><td><code>sourceMap</code></td><td>Genera mapas para depurar directamente sobre los archivos <code>.ts</code>.</td><td><code>true</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p>¿Qué activa exactamente <code>"strict": true</code>? Es un atajo que enciende varias banderas a la vez; las dos que notarás inmediatamente son:</p>
+<ul>
+  <li><code>noImplicitAny</code>: prohíbe que un parámetro o variable acabe con tipo <code>any</code> por olvido. Si TypeScript no puede deducir el tipo, te obliga a declararlo.</li>
+  <li><code>strictNullChecks</code>: trata <code>null</code> y <code>undefined</code> como tipos separados. No puedes leer propiedades de algo que podría ser <code>null</code> sin comprobarlo antes (esto evita los clásicos <code>Cannot read properties of null</code>).</li>
+</ul>
+
+<h3 id="sec1_4">1.4. Integración en VS Code y depuración con <em>source maps</em></h3>
+<p>Visual Studio Code incluye soporte nativo para TypeScript sin instalar extensiones adicionales. Aprovecha estas cuatro ayudas desde hoy:</p>
+<ol>
+  <li><strong>Inspeccionar tipos al vuelo:</strong> pasa el cursor por encima de cualquier variable o función para ver el tipo exacto que TypeScript ha inferido.</li>
+  <li><strong>Leer los códigos de error:</strong> cada error incluye un código (como <code>TS2322</code> para asignación incompatible o <code>TS2339</code> para propiedad inexistente) y una frase concreta. Léela de abajo arriba cuando haya varios niveles anidados.</li>
+  <li><strong>Refactorización segura:</strong> pulsa <kbd>F2</kbd> sobre una variable, propiedad o función para renombrarla en todos los archivos del proyecto sin romper referencias.</li>
+  <li><strong>Depuración con <em>source maps</em>:</strong> aunque el navegador ejecuta JavaScript, los archivos <code>.map</code> (o los mapas en memoria de Vite) relacionan cada línea del <code>.js</code> con su línea original en <code>.ts</code>. Así puedes poner puntos de interrupción en DevTools directamente sobre tu código TypeScript.</li>
+</ol>
+
+<h3 id="sec1_rep">1.5. Repaso y ejercicios</h3>
+<h4>Resumen de la sección</h4>
+<div class="table-scroll" role="region" aria-label="Resumen de la sección 1" tabindex="0">
+<table>
+  <thead>
+    <tr><th>Si necesitas…</th><th>Usa…</th><th>Ejemplo</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Crear un proyecto web con TypeScript listo para el navegador</td><td>Vite con plantilla <code>vanilla-ts</code></td><td><code>npm create vite@latest app -- --template vanilla-ts</code></td></tr>
+    <tr><td>Comprobar que no hay errores de tipos sin generar <code>.js</code></td><td><code>tsc --noEmit</code></td><td><code>npx tsc --noEmit</code></td></tr>
+    <tr><td>Exigir rigor en nulos y evitar <code>any</code> implícitos</td><td>Modo estricto en <code>tsconfig.json</code></td><td><code>"strict": true</code></td></tr>
+    <tr><td>Depurar código TypeScript en DevTools</td><td><em>Source maps</em></td><td><code>"sourceMap": true</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="card" data-kind="practice" data-label="Predice el resultado" role="note" aria-label="Predice el resultado">
+  <p>Con <code>"strict": true</code> en <code>tsconfig.json</code>, ¿qué ocurre al ejecutar <code>npx tsc --noEmit</code> sobre este archivo?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function saludar(nombre) {
+  return `Hola, ${nombre.toUpperCase()}`;
+}
+
+console.log(saludar("Lucía"));
+</code></pre>
+  <details><summary>Ver la respuesta</summary>
+    <p><strong>No compila.</strong> Aunque la llamada pasa un <code>string</code> válido, el parámetro <code>nombre</code> no tiene anotación de tipo. Con <code>strict: true</code> (que activa <code>noImplicitAny</code>), TypeScript lanza el error <code>TS7006: Parameter 'nombre' implicitly has an 'any' type</code>. Para corregirlo hay que escribir <code>function saludar(nombre: string)</code>.</p>
+  </details>
+</div>
+
+<h4>Ejercicios</h4>
+<ol class="exercise-list">
+  <li>
+    <p><strong>Primer proyecto con Vite y TypeScript.</strong> Crea un proyecto llamado <code>ud04-inicio</code> con <code>npm create vite@latest ud04-inicio -- --template vanilla-ts</code>. Revisa su <code>tsconfig.json</code> y verifica que <code>strict</code> está a <code>true</code>. Limpia <code>src/main.ts</code> para que muestre un saludo en consola, ejecuta <code>npm run dev</code> y comprueba los tipos con <code>npx tsc --noEmit</code>.</p>
+    <details><summary>Pista y pruebas</summary>
+      <p><strong>Pista:</strong> recuerda ejecutar <code>npm install</code> dentro de la carpeta antes de <code>npm run dev</code>.</p>
+      <p><strong>Pruebas:</strong> introduce adrede un error (por ejemplo, asignar un texto a una variable tipada como <code>number</code>). Comprueba que <code>npm run dev</code> sigue sirviendo la página pero <code>npx tsc --noEmit</code> y <code>npm run build</code> fallan señalando la línea exacta.</p>
+    </details>
+  </li>
+  <li>
+    <p><strong>Comprobar qué se transpila.</strong> En una carpeta aparte, inicializa un proyecto solo con <code>typescript</code> (<code>npm init -y</code>, <code>npm install -D typescript</code>, <code>npx tsc --init</code>). Configura <code>"rootDir": "src"</code>, <code>"outDir": "dist"</code> y <code>"noEmit": false</code>. Escribe una función tipada en <code>src/index.ts</code>, ejecuta <code>npx tsc</code> y compara <code>src/index.ts</code> con el archivo generado en <code>dist/index.js</code>.</p>
+    <details><summary>Pista y pruebas</summary>
+      <p><strong>Pista:</strong> en el <code>tsconfig.json</code> generado por <code>tsc --init</code> muchas opciones aparecen comentadas; descomenta <code>rootDir</code> y <code>outDir</code>.</p>
+      <p><strong>Pruebas:</strong> en <code>dist/index.js</code> no debe aparecer ninguna anotación de tipo (<code>: number</code>, <code>: string</code>…); el archivo resultante es JavaScript puro.</p>
+    </details>
+  </li>
+</ol>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SECCIÓN 2                                                                 -->
+<!-- ========================================================================= -->
+<section aria-labelledby="sec2">
+<h2 id="sec2">2. Tipos básicos, inferencia y funciones</h2>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto">
+  <p>Escribir tipos en absolutamente todas las variables hace el código pesado de leer; omitirlos donde importan deja huecos. En esta sección aprenderás a combinar la <strong>inferencia de TypeScript</strong> con anotaciones claras en variables, colecciones y funciones.</p>
+</div>
+
+<h3 id="sec2_1">2.1. Anotaciones de tipo e inferencia automática</h3>
+<p>Una <strong>anotación de tipo</strong> se escribe con dos puntos (<code>:</code>) detrás del nombre de la variable o parámetro:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let curso: string = "2º DAW";
+let horas: number = 126;
+let aprobado: boolean = true;
+</code></pre>
+<p>Sin embargo, en los tres casos anteriores la anotación es innecesaria: TypeScript observa el valor inicial y <strong>infiere el tipo automáticamente</strong>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let curso = "2º DAW"; // inferido: string
+let horas = 126;      // inferido: number
+let aprobado = true;  // inferido: boolean
+
+horas = "126";        // Error TS2322: Type 'string' is not assignable to type 'number'.
+</code></pre>
+<p>Fíjate en una diferencia sutil pero muy útil entre <code>let</code> y <code>const</code>: como una constante primitiva no puede reasignarse, TypeScript la infiere con su <strong>tipo literal exacto</strong> en vez del tipo general:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let moneda = "EUR";    // tipo inferido: string (puede cambiar a otro texto)
+const IVA = 0.21;      // tipo inferido: 0.21 (tipo literal, siempre valdrá 0.21)
+</code></pre>
+<p><strong>¿Cuándo debes escribir la anotación explícitamente?</strong></p>
+<ul>
+  <li>En todos los <strong>parámetros de una función</strong> (TypeScript no puede adivinar qué pasarán quienes la llamen).</li>
+  <li>Cuando declaras una variable <strong>sin valor inicial</strong> (<code>let mensaje: string;</code>).</li>
+  <li>Cuando inicializas un <strong>array vacío</strong> (<code>const tareas: string[] = [];</code>), ya que sin anotación TypeScript no sabe qué contendrá.</li>
+  <li>Cuando quieres dejar claro el contrato de una función o estructura compleja aunque pudiera inferirse.</li>
+</ul>
+
+<div class="card" data-kind="practice" data-label="Predice el resultado" role="note" aria-label="Predice el resultado">
+  <p>¿Qué tipo infiere TypeScript para cada variable y qué línea produce un error de compilación?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const modulo = "DWEC";
+let nota = 7.5;
+let comentarios;
+
+nota = 9;
+comentarios = "Buen trabajo";
+comentarios = 42;
+modulo = "DIW";
+</code></pre>
+  <details><summary>Ver la respuesta</summary>
+    <ul>
+      <li><code>modulo</code> tiene tipo literal <code>"DWEC"</code> y es constante: la línea <code>modulo = "DIW"</code> da error (<code>TS2588</code>, no se puede reasignar una <code>const</code>).</li>
+      <li><code>nota</code> se infiere como <code>number</code>, así que <code>nota = 9</code> es válido.</li>
+      <li><code>comentarios</code> se declara sin valor inicial ni tipo: TypeScript usa análisis de flujo de control y permite asignarle primero un <code>string</code> y luego un <code>number</code>, pero al no tener tipo declarado pierdes la protección. Lo correcto sería <code>let comentarios: string;</code>.</li>
+    </ul>
+  </details>
+</div>
+
+<h3 id="sec2_2">2.2. Primitivos, arrays y tuplas</h3>
+<h4>Tipos primitivos</h4>
+<p>Los tipos primitivos de TypeScript se escriben siempre en <strong>minúscula</strong> (<code>string</code>, <code>number</code>, <code>boolean</code>, <code>bigint</code>, <code>symbol</code>, <code>null</code>, <code>undefined</code>). No uses las versiones en mayúscula (<code>String</code>, <code>Number</code>, <code>Boolean</code>), que corresponden a los objetos envoltorio de JavaScript.</p>
+
+<h4>Arrays</h4>
+<p>Un array homogéneo se tipa de dos formas equivalentes. La primera es la más habitual en el día a día:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const etiquetas: string[] = ["typescript", "vite", "daw"];
+const puntuaciones: Array&lt;number&gt; = [8, 9.5, 7];
+
+etiquetas.push("frontend"); // correcto
+etiquetas.push(42);         // Error TS2345: 'number' no es asignable a 'string'
+</code></pre>
+<p>Si quieres impedir que una función modifique un array recibido (sin <code>push</code>, <code>pop</code> ni <code>sort</code>), márcalo como de solo lectura con <code>readonly</code>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const dias: readonly string[] = ["lunes", "martes", "miércoles"];
+dias.push("jueves"); // Error TS2339: Property 'push' does not exist on type 'readonly string[]'.
+</code></pre>
+
+<h4>Tuplas</h4>
+<p>Una <strong>tupla</strong> es un array de <strong>longitud fija</strong> en el que cada posición tiene su propio tipo. Resulta muy práctica para coordenadas, pares clave-valor o resultados con dos datos relacionados:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">// Tupla con etiquetas descriptivas (mejora la legibilidad en VS Code)
+let coordenada: [latitud: number, longitud: number] = [37.3891, -5.9845];
+
+const [lat, lng] = coordenada; // lat: number, lng: number
+coordenada = [40.4168, -3.7038]; // correcto
+coordenada = [40.4168];          // Error TS2322: faltan elementos
+coordenada = ["40.4", -3.7];     // Error TS2322: primer elemento debe ser number
+</code></pre>
+<p>Un detalle importante: por compatibilidad con JavaScript, TypeScript permite llamar a <code>.push()</code> sobre una tupla normal. Si quieres que su longitud sea realmente inmutable, declárala como <code>readonly [number, number]</code>.</p>
+
+<h3 id="sec2_3">2.3. Tipos especiales: <code>any</code>, <code>unknown</code>, <code>void</code> y <code>never</code></h3>
+<p>Además de los tipos de datos habituales, TypeScript introduce cuatro tipos especiales con papeles muy distintos:</p>
+<div class="table-scroll" role="region" aria-label="Tipos especiales en TypeScript" tabindex="0">
+<table>
+  <thead>
+    <tr><th>Tipo</th><th>Significado</th><th>Cuándo usarlo</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>any</code></td><td>Desactiva por completo la comprobación de tipos.</td><td>Evitarlo siempre que sea posible; solo como escape temporal al migrar código antiguo.</td></tr>
+    <tr><td><code>unknown</code></td><td>Valor de tipo desconocido, pero <strong>seguro</strong>: obliga a comprobar el tipo antes de operarlo.</td><td>Datos que llegan de fuera (<code>JSON.parse</code>, errores en <code>catch</code>, entradas sin validar).</td></tr>
+    <tr><td><code>void</code></td><td>La función no devuelve ningún valor útil.</td><td>Funciones con efecto secundario (mostrar en consola, actualizar el DOM).</td></tr>
+    <tr><td><code>never</code></td><td>Un valor que <strong>nunca</strong> llega a producirse.</td><td>Funciones que siempre lanzan un error o bucles infinitos; ramas imposibles.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4><code>any</code> frente a <code>unknown</code></h4>
+<p>Compara cómo se comportan ambos con un dato que llega sin garantías:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">let peligroso: any = "hola";
+peligroso.metodoQueNoExiste(); // Compila sin avisar... y revienta en ejecución
+
+let seguro: unknown = "hola";
+seguro.toUpperCase();          // Error TS18046: 'seguro' is of type 'unknown'.
+
+if (typeof seguro === "string") {
+  console.log(seguro.toUpperCase()); // Ahora sí: TypeScript sabe que es string
+}
+</code></pre>
+
+<h4><code>void</code> y <code>never</code></h4>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function registrarAviso(texto: string): void {
+  console.warn(`[AVISO] ${texto}`);
+}
+
+function lanzarError(mensaje: string): never {
+  throw new Error(mensaje);
+}
+</code></pre>
+<p>Observa la diferencia: <code>registrarAviso</code> termina su ejecución normalmente (devuelve <code>undefined</code>), mientras que <code>lanzarError</code> <strong>nunca</strong> devuelve el control a quien la llamó porque siempre interrumpe la ejecución con <code>throw</code>.</p>
+
+<div class="card" data-kind="practice" data-label="Predice el resultado" role="note" aria-label="Predice el resultado">
+  <p>De las siguientes tres líneas marcadas con <code>// (1)</code>, <code>// (2)</code> y <code>// (3)</code>, ¿cuáles compilan y cuáles dan error?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function procesarEntrada(dato: unknown): number {
+  if (typeof dato === "string") {
+    return dato.length;       // (1)
+  }
+  if (typeof dato === "number") {
+    return dato.toFixed(2);   // (2)
+  }
+  return dato;                // (3)
+}
+</code></pre>
+  <details><summary>Ver la respuesta</summary>
+    <ul>
+      <li><strong>(1) Compila:</strong> dentro del <code>if</code>, <code>dato</code> es <code>string</code> y <code>dato.length</code> es <code>number</code>.</li>
+      <li><strong>(2) Error (<code>TS2322</code>):</strong> <code>toFixed(2)</code> devuelve un <code>string</code>, pero la función promete devolver <code>number</code>.</li>
+      <li><strong>(3) Error (<code>TS2322</code>):</strong> fuera de los dos <code>if</code>, <code>dato</code> sigue siendo <code>unknown</code> y no puede devolverse donde se espera un <code>number</code>.</li>
+    </ul>
+  </details>
+</div>
+
+<h3 id="sec2_4">2.4. Tipado de funciones: parámetros, retornos, opcionales y valores por defecto</h3>
+<p>En TypeScript los parámetros de una función deben llevar tipo siempre. El tipo de retorno puede inferirse a partir de las sentencias <code>return</code>, pero escribirlo explícitamente en funciones públicas ayuda a detectar errores si cambias la implementación por accidente:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function aplicarDescuento(precio: number, porcentaje: number): number {
+  return precio * (1 - porcentaje / 100);
+}
+
+// Función flecha con el mismo tipado
+const redondearCentimos = (importe: number): number =&gt;
+  Math.round(importe * 100) / 100;
+</code></pre>
+
+<h4>Parámetros opcionales, valores por defecto y parámetros <em>rest</em></h4>
+<ul>
+  <li><strong>Opcional (<code>?</code>):</strong> si no se pasa, su valor es <code>undefined</code>. Debe ir siempre detrás de los parámetros obligatorios.</li>
+  <li><strong>Valor por defecto (<code>=</code>):</strong> hace que el parámetro sea opcional al llamar y TypeScript infiere su tipo del valor por defecto.</li>
+  <li><strong>Parámetro <em>rest</em> (<code>...</code>):</strong> recoge varios argumentos en un array tipado.</li>
+</ul>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">// Parámetro opcional: titulo tiene tipo string | undefined dentro de la función
+function formatearNombre(nombre: string, titulo?: string): string {
+  return titulo ? `${titulo} ${nombre}` : nombre;
+}
+
+formatearNombre("Ana");          // "Ana"
+formatearNombre("Ana", "Dra.");  // "Dra. Ana"
+
+// Valor por defecto: iva se infiere como number
+function precioConIva(base: number, iva = 0.21): number {
+  return base * (1 + iva);
+}
+
+precioConIva(100);       // 121
+precioConIva(100, 0.10); // 110
+
+// Parámetro rest
+function calcularMedia(...notas: number[]): number {
+  if (notas.length === 0) return 0;
+  const suma = notas.reduce((total, nota) =&gt; total + nota, 0);
+  return suma / notas.length;
+}
+
+calcularMedia(7, 8.5, 9); // 8.1666...
+</code></pre>
+
+<h3 id="sec2_5">2.5. Tipos de función y <em>callbacks</em></h3>
+<p>En JavaScript pasamos funciones como argumentos constantemente (en <code>map</code>, <code>filter</code>, temporizadores o manejadores de eventos). En TypeScript podemos describir la <strong>firma</strong> de una función con la sintaxis de flecha <code>(parametros) =&gt; retorno</code>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">// Tipo de una función que recibe dos números y devuelve un número
+type Operacion = (a: number, b: number) =&gt; number;
+
+const sumar: Operacion = (a, b) =&gt; a + b;
+const multiplicar: Operacion = (a, b) =&gt; a * b;
+
+// Función de orden superior que recibe un callback tipado
+function ejecutarOperacion(
+  x: number,
+  y: number,
+  operacion: Operacion
+): number {
+  return operacion(x, y);
+}
+
+ejecutarOperacion(4, 5, sumar);       // 9
+ejecutarOperacion(4, 5, multiplicar); // 20
+</code></pre>
+<p>Fíjate en un detalle cómodo: cuando asignas una función flecha a una variable tipada como <code>Operacion</code> (o la pasas directamente como <em>callback</em>), TypeScript infiere los tipos de <code>a</code> y <code>b</code> por contexto, sin que tengas que repetirlos.</p>
+<p>Por ejemplo, al escribir un <em>callback</em> que procesa un array de nombres:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function transformarLista(
+  elementos: readonly string[],
+  transformar: (texto: string, indice: number) =&gt; string
+): string[] {
+  return elementos.map(transformar);
+}
+
+const numerados = transformarLista(["HTML", "CSS", "TS"], (item, i) =&gt; `${i + 1}. ${item}`);
+// ["1. HTML", "2. CSS", "3. TS"]
+</code></pre>
+
+<h3 id="sec2_rep">2.6. Repaso y ejercicios</h3>
+<h4>Resumen de la sección</h4>
+<div class="table-scroll" role="region" aria-label="Resumen de la sección 2" tabindex="0">
+<table>
+  <thead>
+    <tr><th>Si necesitas…</th><th>Usa…</th><th>Ejemplo</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Dejar que TypeScript deduzca el tipo</td><td>Inferencia en inicializaciones</td><td><code>let intentos = 3;</code></td></tr>
+    <tr><td>Lista de elementos del mismo tipo</td><td><code>Tipo[]</code> o <code>readonly Tipo[]</code></td><td><code>const notas: number[] = [];</code></td></tr>
+    <tr><td>Colección de longitud y tipos fijos</td><td>Tupla</td><td><code>type Punto = readonly [number, number];</code></td></tr>
+    <tr><td>Recibir un valor sin confiar en su tipo</td><td><code>unknown</code> + comprobación</td><td><code>if (typeof v === "string") …</code></td></tr>
+    <tr><td>Parámetro que puede omitirse</td><td><code>?</code> o valor por defecto <code>=</code></td><td><code>function log(msg: string, nivel = "info")</code></td></tr>
+    <tr><td>Describir un <em>callback</em></td><td>Firma de función</td><td><code>(valor: number) =&gt; boolean</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4>Ejercicios</h4>
+<ol class="exercise-list">
+  <li>
+    <p><strong>Conversor de temperaturas tipado.</strong> Escribe dos funciones: <code>celsiusAFahrenheit(c: number): number</code> y <code>formatearTemperatura(valor: number, unidad?: "C" | "F"): string</code> (si no se indica unidad, usa <code>"C"</code> por defecto y muestra un decimal, por ejemplo <code>"21.5 °C"</code>).</p>
+    <details><summary>Pista y pruebas</summary>
+      <p><strong>Pista:</strong> la fórmula es <code>(c * 9) / 5 + 32</code>. Puedes usar un valor por defecto <code>unidad: "C" | "F" = "C"</code> y <code>valor.toFixed(1)</code>.</p>
+      <p><strong>Pruebas:</strong> <code>celsiusAFahrenheit(0)</code> → <code>32</code>; <code>celsiusAFahrenheit(100)</code> → <code>212</code>; <code>formatearTemperatura(21.54)</code> → <code>"21.5 °C"</code>; <code>formatearTemperatura(70, "F")</code> → <code>"70.0 °F"</code>. Pasar <code>"K"</code> debe producir un error de compilación.</p>
+    </details>
+  </li>
+  <li>
+    <p><strong>Tuplas y distancia entre puntos.</strong> Define el tipo <code>type Punto2D = readonly [x: number, y: number]</code> y escribe una función <code>distancia(a: Punto2D, b: Punto2D): number</code> que devuelva la distancia euclidiana entre ambos puntos usando <code>Math.hypot()</code>. Comprueba que intentar hacer <code>a.push(3)</code> falla en compilación.</p>
+    <details><summary>Pista y pruebas</summary>
+      <p><strong>Pista:</strong> desestructura <code>const [x1, y1] = a;</code> y calcula <code>Math.hypot(x2 - x1, y2 - y1)</code>.</p>
+      <p><strong>Pruebas:</strong> <code>distancia([0, 0], [3, 4])</code> devuelve <code>5</code>.</p>
+    </details>
+  </li>
+  <li>
+    <p><strong>Validación segura con <code>unknown</code>.</strong> Implementa <code>normalizarTexto(valor: unknown): string</code>. Si <code>valor</code> es un <code>string</code>, devuélvelo sin espacios en los extremos (<code>trim()</code>). Si es un <code>number</code> finito, devuélvelo convertido a texto con <code>String(valor)</code>. Para cualquier otro caso, lanza un <code>TypeError</code> usando una función auxiliar cuyo retorno sea <code>never</code>.</p>
+    <details><summary>Pista y pruebas</summary>
+      <p><strong>Pista:</strong> escribe <code>function fallar(mensaje: string): never { throw new TypeError(mensaje); }</code> y comprueba los tipos con <code>typeof</code> y <code>Number.isFinite()</code>.</p>
+      <p><strong>Pruebas:</strong> <code>normalizarTexto("  hola  ")</code> → <code>"hola"</code>; <code>normalizarTexto(42)</code> → <code>"42"</code>; <code>normalizarTexto(NaN)</code> y <code>normalizarTexto(null)</code> lanzan <code>TypeError</code>.</p>
+    </details>
+  </li>
+  <li>
+    <p><strong>Filtrado con <em>callback</em> tipado.</strong> Crea un tipo <code>type PredicadoNumero = (n: number) =&gt; boolean</code> y una función <code>contarCumplen(numeros: readonly number[], condicion: PredicadoNumero): number</code> que devuelva cuántos elementos del array cumplen la condición.</p>
+    <details><summary>Pista y pruebas</summary>
+      <p><strong>Pista:</strong> puedes resolverlo con <code>numeros.filter(condicion).length</code> o con un bucle <code>for...of</code>.</p>
+      <p><strong>Pruebas:</strong> <code>contarCumplen([3, 8, 12, 5], n =&gt; n &gt;= 8)</code> devuelve <code>2</code>.</p>
+    </details>
+  </li>
+</ol>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SECCIÓN 3                                                                 -->
+<!-- ========================================================================= -->
+<section aria-labelledby="sec3">
+<h2 id="sec3">3. Objetos, alias de tipos e interfaces</h2>
+<div class="card" data-kind="reto" data-label="Reto" role="note" aria-label="Reto">
+  <p>En aplicaciones reales casi todos los datos son objetos: libros, usuarios, pedidos, reservas… En esta sección aprenderás a describir la forma exacta de tus objetos con <code>type</code> e <code>interface</code>, combinar definiciones sin repetir código y entender cómo decide TypeScript si dos tipos son compatibles.</p>
+</div>
+
+<h3 id="sec3_1">3.1. Tipado de objetos, propiedades opcionales (<code>?</code>) y de solo lectura (<code>readonly</code>)</h3>
+<p>Podemos describir la forma de un objeto directamente en la anotación de una variable o parámetro:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function mostrarResumen(libro: { titulo: string; paginas: number }): string {
+  return `${libro.titulo} (${libro.paginas} págs.)`;
+}
+
+mostrarResumen({ titulo: "Clean Code", paginas: 464 });
+</code></pre>
+<p>Sobre las propiedades de un objeto existen dos modificadores muy frecuentes:</p>
+<ul>
+  <li><strong>Propiedades opcionales (<code>?</code>):</strong> indican que la propiedad puede no estar presente. Con <code>strictNullChecks</code> activado, TypeScript te obliga a comprobar que existe antes de usar métodos sobre ella.</li>
+  <li><strong>Propiedades de solo lectura (<code>readonly</code>):</strong> impiden reasignar esa propiedad después de crear el objeto.</li>
+</ul>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">type Usuario = {
+  readonly id: number;
+  nombre: string;
+  telefono?: string;
+};
+
+const alumna: Usuario = { id: 101, nombre: "Marta" };
+
+alumna.nombre = "Marta Ruiz"; // correcto
+alumna.id = 202;              // Error TS2540: Cannot assign to 'id' because it is a read-only property.
+
+// alumna.telefono es string | undefined: hay que proteger el acceso
+console.log(alumna.telefono?.trim() ?? "Sin teléfono");
+</code></pre>
+<div class="card" data-kind="key" data-label="Ojo con readonly" role="note" aria-label="Ojo con readonly">
+  <p><code>readonly</code> solo bloquea la reasignación de esa propiedad concreta (es superficial). Si una propiedad <code>readonly etiquetas: string[]</code> contiene un array, no podrás hacer <code>obj.etiquetas = []</code>, pero sí <code>obj.etiquetas.push("nueva")</code>, a menos que el array también sea <code>readonly string[]</code>.</p>
+</div>
+
+<h3 id="sec3_2">3.2. Alias de tipos (<code>type</code>) e interfaces (<code>interface</code>): diferencias y cuándo usar cada uno</h3>
+<p>Repetir la forma de un objeto en cada función es incómodo y propenso a errores. Para darle un nombre reutilizable tienes dos herramientas: <strong><code>type</code></strong> e <strong><code>interface</code></strong>.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">// Con interface
+interface Libro {
+  readonly isbn: string;
+  titulo: string;
+  autor: string;
+  disponible: boolean;
+}
+
+// Con type (alias de tipo)
+type Prestamo = {
+  readonly codigo: string;
+  isbnLibro: string;
+  persona: string;
+  dias: number;
+};
+</code></pre>
+<p>Para describir objetos sencillos, ambos funcionan de forma casi idéntica. Conviene conocer sus diferencias reales:</p>
+<div class="table-scroll" role="region" aria-label="Diferencias entre type e interface" tabindex="0">
+<table>
+  <thead>
+    <tr><th>Característica</th><th><code>interface</code></th><th><code>type</code></th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Describir la forma de objetos y clases</th><td>Sí (su propósito principal)</td><td>Sí</td></tr>
+    <tr><th scope="row">Primitivos, uniones (<code>|</code>) y tuplas</th><td>No</td><td>Sí (<code>type Id = string | number</code>)</td></tr>
+    <tr><th scope="row">Ampliar definiciones</th><td>Con <code>extends</code></td><td>Con intersección (<code>&amp;</code>)</td></tr>
+    <tr><th scope="row">Fusión de declaraciones (<em>declaration merging</em>)</th><td>Sí: dos <code>interface</code> con el mismo nombre se combinan</td><td>No: declarar el mismo <code>type</code> dos veces da error</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Regla práctica para este curso:</strong> usa <code>interface</code> cuando modeles entidades u objetos que puedan extenderse o implementarse en clases, y usa <code>type</code> para uniones, tuplas, firmas de función o composiciones de tipos. Lo más importante en un proyecto es <strong>ser consistente</strong>.</p>
+
+<h3 id="sec3_3">3.3. Composición de tipos: intersecciones (<code>&amp;</code>) y extensión (<code>extends</code>)</h3>
+<p>En lugar de copiar y pegar propiedades entre modelos parecidos, puedes construir tipos nuevos a partir de otros más pequeños.</p>
+
+<h4>Extensión de interfaces con <code>extends</code></h4>
+<p>Una interfaz puede heredar las propiedades de una o varias interfaces:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">interface Recurso {
+  readonly id: string;
+  titulo: string;
+}
+
+interface Etiquetable {
+  etiquetas: readonly string[];
+}
+
+interface LibroDigital extends Recurso, Etiquetable {
+  formato: "epub" | "pdf";
+  tamanoMb: number;
+}
+
+const guia: LibroDigital = {
+  id: "L-01",
+  titulo: "TypeScript práctico",
+  etiquetas: ["daw", "frontend"],
+  formato: "epub",
+  tamanoMb: 4.2
+};
+</code></pre>
+
+<h4>Intersección de tipos con <code>&amp;</code></h4>
+<p>El operador <code>&amp;</code> combina dos o más tipos en uno que exige cumplir <strong>todos a la vez</strong>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">type DatosBasicos = {
+  readonly id: number;
+  nombre: string;
+};
+
+type Metadatos = {
+  creadoEn: string;
+  activo: boolean;
+};
+
+type RegistroCompleto = DatosBasicos &amp; Metadatos;
+
+const cliente: RegistroCompleto = {
+  id: 1,
+  nombre: "Elena Gómez",
+  creadoEn: "2026-10-15",
+  activo: true
+};
+</code></pre>
+<p>Una precaución con las intersecciones: si combinas dos tipos que tienen la misma propiedad con tipos incompatibles (por ejemplo <code>id: number</code> y <code>id: string</code>), esa propiedad se convierte en <code>never</code> y no podrás crear ningún valor válido. Con <code>extends</code>, en cambio, TypeScript te avisa inmediatamente del conflicto en la propia declaración de la interfaz.</p>
+
+<h3 id="sec3_4">3.4. Tipado estructural (<em>duck typing</em>) y propiedades sobrantes</h3>
+<p>En lenguajes como Java o C#, el tipado es <strong>nominal</strong>: dos clases con exactamente las mismas propiedades pero distinto nombre no son compatibles entre sí. TypeScript, en cambio, utiliza <strong>tipado estructural</strong>: lo que importa es la <em>forma</em> (estructura) del objeto, no el nombre del tipo con el que se declaró.</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">interface Punto {
+  x: number;
+  y: number;
+}
+
+function imprimirPunto(p: Punto): void {
+  console.log(`(${p.x}, ${p.y})`);
+}
+
+const punto3D = { x: 10, y: 20, z: 30 };
+
+// Compila: punto3D tiene al menos x: number e y: number
+imprimirPunto(punto3D);
+</code></pre>
+
+<h4>Comprobación de propiedades sobrantes en literales</h4>
+<p>Ahora bien, si pasas un <strong>objeto literal directamente</strong> en la llamada (sin guardarlo antes en una variable), TypeScript activa una comprobación extra llamada <em>excess property check</em> para detectar erratas:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">// Error TS2353: Object literal may only specify known properties, and 'z' does not exist in type 'Punto'.
+imprimirPunto({ x: 10, y: 20, z: 30 });
+</code></pre>
+<p>Esta comprobación te salva de escribir <code>{ x: 10, y: 20, z: 30 }</code> o una propiedad opcional mal escrita como <code>{ titulo: "TS", autor: "Ana", disponibel: true }</code> sin darte cuenta.</p>
+
+<div class="card" data-kind="practice" data-label="Predice el resultado" role="note" aria-label="Predice el resultado">
+  <p>¿Cuál de las dos llamadas a <code>registrarCurso</code> compila y cuál falla?</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">interface Curso {
+  codigo: string;
+  titulo: string;
+  creditos?: number;
+}
+
+function registrarCurso(curso: Curso): void {
+  console.log(curso.codigo, curso.titulo);
+}
+
+const datos = { codigo: "DWEC", titulo: "Cliente", credito: 6 };
+
+registrarCurso(datos);                                                 // (1)
+registrarCurso({ codigo: "DWEC", titulo: "Cliente", credito: 6 });     // (2)
+</code></pre>
+  <details><summary>Ver la respuesta</summary>
+    <ul>
+      <li><strong>(1) Compila:</strong> por tipado estructural, <code>datos</code> cumple todas las propiedades obligatorias de <code>Curso</code> (<code>codigo</code> y <code>titulo</code>). Que tenga una propiedad extra llamada <code>credito</code> no impide asignarlo a <code>Curso</code>.</li>
+      <li><strong>(2) Falla (<code>TS2353</code>):</strong> al pasar un objeto literal directamente, TypeScript comprueba propiedades sobrantes y detecta que <code>credito</code> (sin «s») no existe en <code>Curso</code>.</li>
+    </ul>
+  </details>
+</div>
+
+<h3 id="sec3_5" data-extra-section>3.5. Firmas de índice y diccionarios tipados (<code>Record</code>) <span class="badge-ampliacion">Ampliación</span></h3>
+<p>A veces no conoces de antemano el nombre de todas las propiedades de un objeto porque actúa como un <strong>diccionario</strong> (por ejemplo, un mapa de códigos de producto a sus unidades en stock, o traducciones por idioma). Para eso existen las <strong>firmas de índice</strong>:</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">interface StockPorCodigo {
+  [codigo: string]: number;
+}
+
+const stock: StockPorCodigo = {
+  "LIB-01": 4,
+  "LIB-02": 0
+};
+
+stock["LIB-03"] = 7;      // correcto
+stock["LIB-04"] = "ocho"; // Error TS2322: Type 'string' is not assignable to type 'number'.
+</code></pre>
+<p>La forma más concisa e idiomática de expresar lo mismo es el tipo de utilidad <code>Record&lt;Clave, Valor&gt;</code> (que ampliaremos en la sección 6):</p>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">type Traducciones = Record&lt;string, string&gt;;
+
+const mensajes: Traducciones = {
+  guardar: "Guardar cambios",
+  cancelar: "Cancelar"
+};
+</code></pre>
+<p>Ten presente un matiz: con la configuración por defecto, TypeScript asume que <code>stock["INEXISTENTE"]</code> es de tipo <code>number</code> aunque en ejecución valga <code>undefined</code>. Si activas <code>"noUncheckedIndexedAccess": true</code> en <code>tsconfig.json</code>, el compilador te obligará a comprobar <code>undefined</code> al leer claves dinámicas (una práctica muy recomendable en proyectos grandes).</p>
+
+<h3 id="sec3_rep">3.6. Repaso y cierre del Bloque 1</h3>
+<h4>Resumen de la sección</h4>
+<div class="table-scroll" role="region" aria-label="Resumen de la sección 3" tabindex="0">
+<table>
+  <thead>
+    <tr><th>Si necesitas…</th><th>Usa…</th><th>Ejemplo</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Propiedad que puede faltar</td><td>Modificador <code>?</code></td><td><code>telefono?: string;</code></td></tr>
+    <tr><td>Propiedad que no debe reasignarse</td><td>Modificador <code>readonly</code></td><td><code>readonly id: number;</code></td></tr>
+    <tr><td>Contrato reutilizable de un objeto</td><td><code>interface</code> o <code>type</code></td><td><code>interface Libro { … }</code></td></tr>
+    <tr><td>Ampliar una interfaz con nuevas propiedades</td><td><code>extends</code></td><td><code>interface Ebook extends Libro { … }</code></td></tr>
+    <tr><td>Combinar varios tipos en uno</td><td>Intersección <code>&amp;</code></td><td><code>type Completo = Base &amp; Extra;</code></td></tr>
+    <tr><td>Objeto usado como diccionario clave → valor</td><td>Firma de índice o <code>Record</code></td><td><code>Record&lt;string, number&gt;</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="card" data-kind="project" data-label="Cierre del Bloque 1" id="practica-bloque-1">
+  <p class="card-title">3.6. Práctica de cierre del Bloque 1 · Catálogo de biblioteca tipado</p>
+  <p>Crea un proyecto nuevo con Vite y TypeScript (<code>ud04-biblioteca-b1</code>) con <code>strict: true</code> y programa la lógica tipada de un catálogo de biblioteca en <code>src/main.ts</code> (sin manipular el DOM todavía; muestra los resultados en consola):</p>
+  <ol>
+    <li>Define una interfaz <code>Libro</code> con <code>readonly isbn: string</code>, <code>titulo: string</code>, <code>autor: string</code>, <code>paginas: number</code>, <code>disponible: boolean</code> y una propiedad opcional <code>anio?: number</code>.</li>
+    <li>Define un tipo <code>EstadisticasCatalogo</code> con <code>total: number</code>, <code>disponibles: number</code> y <code>mediaPaginas: number</code>, y una tupla <code>type ResumenLibro = readonly [titulo: string, autor: string]</code>.</li>
+    <li>Crea un array tipado <code>catalogo: Libro[]</code> con al menos cuatro libros (alguno sin <code>anio</code>).</li>
+    <li>Implementa estas funciones completamente tipadas:
+      <ul>
+        <li><code>buscarPorIsbn(libros: readonly Libro[], isbn: string): Libro | undefined</code></li>
+        <li><code>filtrarLibros(libros: readonly Libro[], criterio: (libro: Libro) =&gt; boolean): Libro[]</code></li>
+        <li><code>obtenerResumenes(libros: readonly Libro[]): ResumenLibro[]</code></li>
+        <li><code>calcularEstadisticas(libros: readonly Libro[]): EstadisticasCatalogo</code></li>
+      </ul>
+    </li>
+    <li>Comprueba que <code>npx tsc --noEmit</code> termina sin errores ni advertencias y que <code>npm run build</code> genera la carpeta <code>dist/</code> correctamente.</li>
+  </ol>
+</div>
+
+<h4>Refuerzo: ejercicios</h4>
+<ol class="exercise-list">
+  <li>
+    <p><strong>Modelado de pedidos con composición.</strong> Define una interfaz <code>Identificable</code> (<code>readonly id: number</code>), una interfaz <code>LineaPedido</code> (<code>producto: string</code>, <code>cantidad: number</code>, <code>precioUnitario: number</code>) y una interfaz <code>Pedido</code> que extienda de <code>Identificable</code> y contenga <code>cliente: string</code>, <code>lineas: readonly LineaPedido[]</code> y <code>observaciones?: string</code>. Escribe <code>calcularImportePedido(pedido: Pedido): number</code>.</p>
+    <details><summary>Pista y pruebas</summary>
+      <p><strong>Pista:</strong> recorre <code>pedido.lineas</code> con <code>reduce()</code> sumando <code>linea.cantidad * linea.precioUnitario</code>.</p>
+      <p><strong>Pruebas:</strong> un pedido con 2 unidades a 15&nbsp;€ y 1 unidad a 9.5&nbsp;€ debe devolver <code>39.5</code>. Intentar hacer <code>pedido.id = 99</code> o <code>pedido.lineas.push(...)</code> debe dar error en compilación.</p>
+    </details>
+  </li>
+  <li>
+    <p><strong>Tipado estructural en práctica.</strong> Crea una interfaz <code>Nombrable</code> con una sola propiedad <code>nombre: string</code> y una función <code>ordenarPorNombre(elementos: readonly Nombrable[]): string[]</code> que devuelva un nuevo array con los nombres ordenados alfabéticamente con <code>localeCompare("es")</code>. Pruébala pasándole primero un array de objetos de tipo <code>Persona</code> (<code>{ nombre, edad }</code>) y después uno de tipo <code>Ciudad</code> (<code>{ nombre, poblacion, pais }</code>).</p>
+    <details><summary>Pista y pruebas</summary>
+      <p><strong>Pista:</strong> extrae los nombres con <code>elementos.map(e =&gt; e.nombre)</code> y ordena el array resultante con <code>.sort((a, b) =&gt; a.localeCompare(b, "es"))</code>.</p>
+      <p><strong>Pruebas:</strong> ambas llamadas compilan sin modificar <code>Persona</code> ni <code>Ciudad</code> gracias al tipado estructural, y el array original no se muta.</p>
+    </details>
+  </li>
+</ol>
+</section>
+
+<!-- ========================================================================= -->
+<!-- BLOQUE 2 (EN PREPARACIÓN)                                                 -->
+<!-- ========================================================================= -->
+<section aria-labelledby="sec4">
+<h2 id="sec4">4. Uniones, tipos literales y estrechamiento (<em>narrowing</em>)</h2>
+<p><em>Contenido del Bloque 2 en preparación.</em></p>
+</section>
+
+<section aria-labelledby="sec5">
+<h2 id="sec5">5. Clases e interfaces en TypeScript</h2>
+<p><em>Contenido del Bloque 2 en preparación.</em></p>
+</section>
+
+<section aria-labelledby="sec6">
+<h2 id="sec6">6. Genéricos y tipos de utilidad</h2>
+<p><em>Contenido del Bloque 2 en preparación.</em></p>
+</section>
+
+<!-- ========================================================================= -->
+<!-- BLOQUE 3 (EN PREPARACIÓN)                                                 -->
+<!-- ========================================================================= -->
+<section aria-labelledby="sec7">
+<h2 id="sec7">7. Módulos y declaraciones de tipos</h2>
+<p><em>Contenido del Bloque 3 en preparación.</em></p>
+</section>
+
+<section aria-labelledby="sec8">
+<h2 id="sec8">8. DOM, eventos, formularios y datos externos con TypeScript</h2>
+<p><em>Contenido del Bloque 3 en preparación.</em></p>
+</section>
+
+<section aria-labelledby="sec9">
+<h2 id="sec9">9. Proyecto integrador: aplicación web completa con Vite y TypeScript</h2>
+<p><em>Contenido del Bloque 3 en preparación.</em></p>
+</section>
+
+<footer class="document-footer">
+  <p>DAW / DWEC · © Ignacio García</p>
+  <section aria-labelledby="sec_vol">
+    <h2 id="sec_vol">Actividades voluntarias</h2>
+    <p><em>Actividades voluntarias en preparación.</em></p>
+  </section>
+  <nav class="unit-navigation" aria-label="Navegación de unidades">
+    <a href="u03_es.html">← UD03. Objetos, estructuras de datos y eventos</a>
+    <a href="#sec1">Volver al inicio de la unidad</a>
+  </nav>
+</footer>
+</main>
+</div>
+</body>
+</html>
