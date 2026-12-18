@@ -204,7 +204,7 @@ function paintSolution(){
  const box=dialog('review-solution-dialog','Solución modelo'),body=box.querySelector('.review-dialog-body'),section=codeEntry&&webcode(codeEntry).solution;
  body.replaceChildren();if(!section){body.append(element('p','No hay solución publicada para este apartado.','review-detail-note'));return;}
  const tabs=element('div',undefined,'pestanas review-dialog-tabs');tabs.setAttribute('role','tablist');
- for(const [key,label] of [['html','HTML'],['css','CSS'],['js','JavaScript']]){
+ for(const [key,label] of [['html','HTML'],['css','CSS'],['js',section.language==='ts'||codeEntry.item.typescript?'TypeScript':'JavaScript']]){
   const button=element('button',label);button.type='button';button.setAttribute('role','tab');button.dataset.solutionTab=key;button.setAttribute('aria-selected',String(key===solutionTab));
   if(!section.code[key])button.classList.add('review-tab-empty');
   button.addEventListener('click',()=>{solutionTab=key;paintSolution();});tabs.append(button);

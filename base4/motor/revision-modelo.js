@@ -38,7 +38,12 @@ function solution(value,binding={}){
  if(!Array.isArray(value.sections)||!value.sections.length||value.sections.length>20)fail();
  const sections=unique(value.sections.map(section=>{
   if(!['webcode','qa','test','clasificar','ordenar','emparejar'].includes(section.type))fail();
-  if(section.type==='webcode')return {id:section.id,type:section.type,explanation:text(section.explanation||''),code:Object.fromEntries(['html','css','js'].map(key=>[key,text(section.code?.[key]||'')]))};
+  if(section.type==='webcode'){
+   const source=section.code||{},ts=source.ts!==undefined||section.language==='ts';
+   if(source.ts!==undefined&&source.js)fail();
+   return {id:section.id,type:section.type,...(ts?{language:'ts'}:{}),explanation:text(section.explanation||''),
+    code:{html:text(source.html||''),css:text(source.css||''),js:text(source.ts??source.js??'')}};
+  }
   if(!Array.isArray(section.questions)||section.questions.length>100)fail();
   return {id:section.id,type:section.type,questions:unique(section.questions.map(question=>{
    if(question.correctOption!==undefined&&(!Number.isInteger(question.correctOption)||question.correctOption<0||question.correctOption>3))fail();

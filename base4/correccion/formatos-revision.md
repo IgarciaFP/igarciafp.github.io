@@ -76,3 +76,7 @@ Después de actualizar `receptor/Code.gs` hay que publicar una versión nueva de
 ## Tableros
 
 Los formatos de solución y análisis admiten `emparejar`, `clasificar` y `ordenar`. Identifica cada respuesta por apartado e ID de pregunta. En la solución, guarda como `answer` la etiqueta esperada (`pareja`), la categoría (`categoria`) o el texto del paso correspondiente (`enunciado` en el orden original). En el análisis incluye un elemento por tarjeta o posición, también cuando esté vacía. Usa la versión de la actividad que corresponde a la entrega.
+
+## TypeScript en webcode
+
+Guarda el original del modelo en `code.ts` en lugar de `code.js`. El validador marca el lenguaje como `ts` y usa la pestaña interna `js` en ambos visores. Los números de línea del análisis se refieren al TypeScript entregado. En entregas simples la pregunta se llama `ts`. En apartados empaquetados consulta `sectionDefinitions[i].language` y el original en `values[id].js`. No sustituyas la entrega por el JavaScript emitido.
