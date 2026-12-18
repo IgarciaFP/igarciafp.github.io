@@ -19,8 +19,11 @@ function definitions(activity){
   const title=s.titulo??('Apartado '+(i+1));
   if(typeof title!=='string'||!title.trim()||title.length>200)fail('Título de apartado inválido.');
   const files=s.archivos;
-  if(files!==undefined&&(!Array.isArray(files)||files.some(x=>!LANGS.slice(0,3).includes(x))||new Set(files).size!==files.length))fail('archivos debe ser una lista sin duplicados con html, css o js.');
-  return {id:s.id,type:type(s.tipo),title,files,path:explicit?'apartados/'+s.id+'/':''};
+  if(files!==undefined&&(!Array.isArray(files)||files.some(x=>!["html","css","js","ts"].includes(x))||new Set(files).size!==files.length))fail('archivos debe ser una lista sin duplicados con html, css, js o ts.');
+  const ts=files?.includes('ts');
+  if(ts&&(files.includes('js')||type(s.tipo)!=='webcode'))fail('Usa ts solo en webcode y sin js.');
+  const options={...activity.typescript,...s.typescript,files};
+  return {id:s.id,type:type(s.tipo),title,files,...(ts?{typescript:options}:{}),path:explicit?'apartados/'+s.id+'/':''};
  });
 }
 function questions(value,kind){
@@ -61,7 +64,7 @@ async function load(activity,folder,read,optional){
  const sections=await Promise.all(defs.map(async s=>{
   const path=folder+s.path,statement=await read(path+'enunciado.html').then(r=>r.text());
   if(s.type!=='webcode')return {...s,statement,questions:questions(await read(path+'preguntas.json').then(r=>r.json()),s.type)};
-  const values=await Promise.all(LANGS.slice(0,3).map(ext=>s.files===undefined?optional(path+'codigo.'+ext):s.files.includes(ext)?read(path+'codigo.'+ext).then(r=>r.text()):''));
+  const values=await Promise.all(["html","css",s.typescript?"ts":"js"].map(ext=>s.files===undefined?optional(path+'codigo.'+ext):s.files.includes(ext)?read(path+'codigo.'+ext).then(r=>r.text()):''));
   if(!values[0].trim())values[0]=await optional('contenido/esqueleto.html');
   if(values.some(v=>v.length>10000))fail('El código de partida supera los 10000 caracteres por archivo.');
   return {...s,statement,code:{html:values[0],css:values[1],js:values[2],txt:''}};

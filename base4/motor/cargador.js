@@ -158,6 +158,7 @@
     await script('motor/paneles.js');
     await script('motor/borradores.js');
     await script('motor/comprobar-js.js');
+    if(sections.some(s=>s.typescript))await script('motor/typescript.js');
     await script('motor/laboratorio.js');
     if(!window.Lab.ready)throw Error('No se pudo completar el inicio. Recarga la página con Ctrl + F5.');
   } catch(error) {

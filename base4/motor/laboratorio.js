@@ -342,7 +342,15 @@ $('guard-password').addEventListener('keydown',event=>{
 
 // ---------------------------------------------------------------- Editor
 const editorTabs=[...document.querySelectorAll('[data-editor]')];
-let currentEditor='html';
+let currentEditor='html',tsOptions=null,ranSource=null;
+function setCodeMode(section){
+ tsOptions=section.typescript||null;
+ NAMES.js=tsOptions?'TypeScript':'JavaScript';
+ window.BaseTS?.setup(tsOptions,()=>!!guard?.canEdit());
+}
+setCodeMode(sections[0]);
+const answerKey=id=>tsOptions&&id==='js'?'ts':id;
+const editorKey=id=>tsOptions&&id==='ts'?'js':id;
 // Una columna visual compartida: nunca forma parte del código guardado o entregado.
 const lineGutter=document.createElement('div');
 lineGutter.className='editor-line-numbers';
@@ -413,6 +421,7 @@ function syncRestore(){
 }
 function countChars(){const el=$(currentEditor);$('editor-count').textContent=NAMES[currentEditor]+' · '+el.value.length+' / '+el.maxLength+tr('chars');syncRestore();syncLineNumbers();}
 function showEditor(lang,focus=false){
+ if(tsOptions&&['html','css'].includes(lang)&&!tsOptions.files.includes(lang))lang='js';
  currentEditor=lang;
  for(const tab of editorTabs)tab.setAttribute('aria-selected',String(tab.dataset.editor===lang));
  for(const id of LANGS)$(id).hidden=id!==lang;
@@ -427,7 +436,7 @@ function edited(id){
  if(sectionView&&!sectionView.acceptCode())return;
  invalidate();guard.saveEdit();countChars();
  if(id==='txt')return; // Las notas no cambian el resultado.
- if(id==='js')previewStatus();else schedulePreview();
+ if(id==='js'){if(tsOptions)window.BaseTS.edit();previewStatus();}else schedulePreview();
 }
 function insertText(el,text){clipboard?.insert(el,text);}
 $('editor-undo').addEventListener('mousedown',e=>e.preventDefault());
@@ -447,7 +456,7 @@ $('editor-restore').addEventListener('click',async()=>{
  if(sectionView&&!sectionView.acceptCode())return;
  invalidate();guard.saveEdit();countChars();
  // El JavaScript de partida es del profesor: se ejecuta sin esperar a «Ejecutar».
- if(id==='js')ranJs=start.js;
+ if(id==='js'){ranJs=tsOptions?null:start.js;ranSource=null;window.BaseTS?.reset();}
  if(id!=='txt')autoPreview();
  focusEditor($(id));
 });
@@ -583,7 +592,7 @@ function consoleLine(kind,text){
  list.scrollTop=list.scrollHeight;
 }
 function previewStatus(){
- const pending=value('js')!==(ranJs??'')||shown.html!==value('html')||shown.css!==value('css');
+ const pending=value('js')!==(tsOptions?ranSource:(ranJs??''))||shown.html!==value('html')||shown.css!==value('css');
  $('preview-status').textContent=pending?tr('pendingRun'):'';
  $('preview-run').classList.toggle('pendiente',pending);
 }
@@ -624,17 +633,28 @@ async function runPreview(){
  if(checkingJavaScript||!guard?.canEdit())return;
  const input={html:value('html'),css:value('css'),js:value('js'),section:sectionView?.snapshot().active};
  checkingJavaScript=true;$('preview-run').disabled=true;
- $('preview-status').textContent=uiLanguage==='en'?'Checking JavaScript…':'Comprobando JavaScript…';
+ $('preview-status').textContent=tsOptions?'TypeScript…':uiLanguage==='en'?'Checking JavaScript…':'Comprobando JavaScript…';
  try{
-  const messages=await window.LabJSCheck.check(input.html,input.js);
+  let compiled=input.js;
+  if(tsOptions){
+   const result=await window.BaseTS.run(input.js);
+   if(!result){previewStatus();return;}
+   if(result.js===null){
+    clearConsole();$('console-box').open=true;
+    $('preview-status').textContent=uiLanguage==='en'?'Check TypeScript errors':'Revisa los errores de TypeScript';
+    return;
+   }
+   compiled=result.js+(result.tests||"");
+  }
+  const messages=await window.LabJSCheck.check(input.html,compiled);
   if(!guard.canEdit()||input.html!==value('html')||input.css!==value('css')||input.js!==value('js')||input.section!==sectionView?.snapshot().active){previewStatus();return;}
   if(messages.length){
    clearConsole();for(const message of messages)consoleLine('error',lintMessage(message));
    $('console-box').open=true;$('preview-status').textContent=uiLanguage==='en'?'Not executed: review the JavaScript messages.':'Sin ejecutar: revisa los avisos de JavaScript.';return;
   }
-  ranJs=input.js;renderPreview(input.html,input.css,input.js,true);
+  ranSource=input.js;ranJs=compiled;renderPreview(input.html,input.css,compiled,true);
  }catch{
-  clearConsole();consoleLine('error',uiLanguage==='en'?'JavaScript could not be checked. Nothing was executed; try again.':'No se pudo comprobar el JavaScript. No se ha ejecutado; vuelve a intentarlo.');
+  clearConsole();consoleLine('error',tsOptions?'TypeScript no disponible. Comprueba la conexión y vuelve a ejecutar.':uiLanguage==='en'?'JavaScript could not be checked. Nothing was executed; try again.':'No se pudo comprobar el JavaScript. No se ha ejecutado; vuelve a intentarlo.');
   $('console-box').open=true;previewStatus();
  }finally{checkingJavaScript=false;$('preview-run').disabled=false;}
 }
@@ -668,7 +688,8 @@ function resetPreview(){
  if(sectionView&&!sectionView.isWeb()){stopPreview();return;}
  cancelPreviewWork();
  // Solo el JS original se ejecuta automáticamente al recuperar un documento.
- ranJs=value('js')===start.js?value('js'):null;
+ window.BaseTS?.reset();ranSource=null;
+ ranJs=!tsOptions&&value('js')===start.js?value('js'):null;
  shown={html:null,css:null,js:null};previewStatus();
  previewDeferred=true;queuePreview();
 }
@@ -948,8 +969,8 @@ async function makeReport(metadata,final,finishedAt=Date.now(),context={}){
  if(typeof CompressionStream!=='function'){$('reportStatus').textContent=tr('compressionError');return null;}
  // Solo se entregan las pestañas que difieren del código de partida. El receptor exige al
  // menos una respuesta: si no cambió nada, se envía una única respuesta vacía «sin-cambios».
- const changed=sectionView?sections.map(s=>s.id):LANGS.filter(id=>$(id).value!==start[id]);
- const answers=sectionView?sectionView.answers():changed.length?changed.map(id=>({question:id,answer:id==='txt'?noteComment($(id).value):$(id).value,status:$(id).value.trim()?'teacher-review':'pending'})):[{question:'sin-cambios',answer:'',status:'pending'}];
+ const changed=sectionView?sections.map(s=>s.id):LANGS.filter(id=>$(id).value!==start[id]).map(answerKey);
+ const answers=sectionView?sectionView.answers():changed.length?changed.map(id=>({question:id,answer:id==='txt'?noteComment($(id).value):$(editorKey(id)).value,status:$(editorKey(id)).value.trim()?'teacher-review':'pending'})):[{question:'sin-cambios',answer:'',status:'pending'}];
  // Sello del servidor: IP real, hora del servidor y si la entrega cumple red y horario.
  // La red ya se comprobó al entrar: aquí se exige el sello, no repetir el acceso.
  let sello=null;
@@ -966,7 +987,7 @@ async function makeReport(metadata,final,finishedAt=Date.now(),context={}){
    throw Error('NETWORK_UNVERIFIED');
   });
  }
- const data={...(sectionView?{sectionsVersion:1,sectionDefinitions:sections.map(s=>({id:s.id,type:s.type,title:s.title,questions:s.questions}))}:{}),attemptId:reportAttempt?.id,attemptNumber:reportAttempt?.number,exam:config.id,module:config.module,activity:config.activity,activityTitle:config.activityTitle,activityVersion:config.version,version:3,language,name:reportEmail.split('@')[0],email:reportEmail,finishedAt:new Date(finishedAt).toISOString(),seconds:Math.floor(timeSpent(finishedAt)/1000),presentationOrder:changed.length?changed:['sin-cambios'],answers,modified:changed,parameters:{},parameterLocks:{},group:'',checked:{},hints:{},notes:'',revisionReason:revisionReason.trim(),...context,sello,audit:metadata,url:receiverUrl,sourceUrl};
+ const data={...(sectionView?{sectionsVersion:1,sectionDefinitions:sections.map(s=>({id:s.id,type:s.type,title:s.title,questions:s.questions,...(s.typescript?{language:'ts'}:{})}))}:{}),attemptId:reportAttempt?.id,attemptNumber:reportAttempt?.number,exam:config.id,module:config.module,activity:config.activity,activityTitle:config.activityTitle,activityVersion:config.version,version:3,language,name:reportEmail.split('@')[0],email:reportEmail,finishedAt:new Date(finishedAt).toISOString(),seconds:Math.floor(timeSpent(finishedAt)/1000),presentationOrder:changed.length?changed:['sin-cambios'],answers,modified:changed,parameters:{},parameterLocks:{},group:'',checked:{},hints:{},notes:'',revisionReason:revisionReason.trim(),...context,sello,audit:metadata,url:receiverUrl,sourceUrl};
  const body=JSON.stringify(data);
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body))),b=>b.toString(16).padStart(2,'0')).join('');
  return encodeReport(body+'\nCódigo de comprobación: '+config.format.checksum+hash);
@@ -1151,7 +1172,7 @@ function onReset(){
  $('statement').open=true;
  emailTouched=false;recoveryMode=false;$('practice-file-status').hidden=true;
  $('delivery-retry').textContent=tr('copyOpen');$('delivery-status').textContent='';$('receipt-status').textContent='';
- codeEditor?.reset();showEditor('html');window.scrollTo(0,0);
+ codeEditor?.reset();showEditor(tsOptions?'js':'html');window.scrollTo(0,0);
 }
 
 // ---------------------------------------------------------------- Guardar y recuperar en archivo
@@ -1289,7 +1310,7 @@ window.addEventListener('resize',syncToolbarHeight);
 $('lab').addEventListener('submit',e=>e.preventDefault());
 setInterval(clock,1000);
 try{const item=JSON.parse(localStorage.getItem(RECOVERY));if(item&&typeof item.code==='string'&&item.code.length<2000000&&typeof item.name==='string'&&item.language===language)lastDelivery=item;}catch{}
-showEditor('html');
+showEditor(tsOptions?'js':'html');
 // Errores de JavaScript. El controlador común bloquea el laboratorio ante cualquier error de
 // la página. Antes de que lo vea se descartan los que no son de este laboratorio: avisos
 // benignos del navegador y errores de extensiones (frecuentes en perfiles gestionados por el
@@ -1317,7 +1338,7 @@ if(sectionMode){
   changed:syncFinishAction,
   canEdit:()=>!!guard?.canEdit(),
   readCode:()=>Object.fromEntries(LANGS.map(id=>[id,$(id).value])),
-  writeCode:(initial,values)=>{Object.assign(start,initial);for(const id of LANGS)$(id).value=values[id];codeEditor?.reset();countChars();resetPreview();},
+  writeCode:(initial,values,section)=>{setCodeMode(section);Object.assign(start,initial);for(const id of LANGS)$(id).value=values[id];codeEditor?.reset();showEditor(tsOptions?'js':currentEditor);resetPreview();},
   stopPreview,
   save:()=>{invalidate();guard.saveEdit();}
  });
@@ -1393,7 +1414,7 @@ async function readRecoveryFile(raw){
   data.report=raw;
   if(sectionMode)data.sections=window.LabSections.unpack(report.answers);
   else for(const {question,answer} of report.answers){
-   if(LANGS.includes(question))data.values[question]=question==='txt'?answer.replace(/^\/\*\n|\n\*\/$/g,''):answer;
+   if(LANGS.includes(editorKey(question)))data.values[editorKey(question)]=question==='txt'?answer.replace(/^\/\*\n|\n\*\/$/g,''):answer;
   }
   doc={format:config.format.save,version:1,practiceId:config.id,activityVersion:config.version,state:{phase:'submitted',data}};
  }
@@ -1412,7 +1433,7 @@ async function readRecoveryFile(raw){
    if(!sectionsData)throw Error('Faltan las respuestas de la entrega.');
    data.sections=sectionsData;
   }else if(!fileMode){
-   const answers=new Map(report.answers.map(a=>[a.question,a.answer]));
+   const answers=new Map(report.answers.map(a=>[editorKey(a.question),a.answer]));
    for(const id of LANGS){
     const value=data.values[id];
     if(answers.has(id)?answers.get(id)!==(id==='txt'?noteComment(value):value):value!==code[id]&&!(id==='txt'&&!value))throw Error('Las respuestas no coinciden con el justificante.');

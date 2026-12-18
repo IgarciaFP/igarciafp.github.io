@@ -272,7 +272,7 @@ window.createSectionView=function(sections,hooks){
   nav.replaceChildren(...sections.map(section=>{const button=document.createElement('button');button.type='button';button.textContent=section.title;button.setAttribute('aria-current',String(section.id===s.id));button.disabled=!enabled;button.addEventListener('click',()=>{showSections(false);navigate(section.id);});return button;}));
   positionSections(s);
   web.hidden=s.type!=='webcode';fields.hidden=s.type==='webcode';fields.disabled=!enabled;fields.replaceChildren();
-  if(s.type==='webcode')hooks.writeCode(s.code,state.values[s.id]);
+  if(s.type==='webcode')hooks.writeCode(s.code,state.values[s.id],s);
   else{
    hooks.stopPreview();
    if(isBoard(s))renderPairs(s);
