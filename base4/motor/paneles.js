@@ -19,17 +19,26 @@
   const bar=document.getElementById('practice-toolbar');
   const barBottom=bar&&!bar.hidden?bar.getBoundingClientRect().bottom+margin:edge;
   const top=Math.max(edge,Math.min(barBottom,edge+height));
-  const bottom=dock.hidden?edge+height:Math.min(edge+height,dock.getBoundingClientRect().top-6);
+  const bottom=edge+height;
   return {left,top,width,height:Math.max(1,bottom-top)};
  }
  function geometry(panel,rect){
   const b=bounds(panel.maximized||panel.floating);
   const width=clamp(rect.width,Math.min(260,panel.minW??260,b.width),b.width),height=clamp(rect.height,Math.min(170,panel.minH??170,b.height),b.height);
-  const left=clamp(rect.left,b.left,b.left+b.width-width),top=clamp(rect.top,b.top,b.top+b.height-height);
+  // Se conserva visible al menos el 25 %; nunca se rebasa el límite superior.
+  const overflow=panel.maximized?0:.75;
+  const left=clamp(rect.left,b.left-width*overflow,b.left+b.width-width*(1-overflow));
+  const top=clamp(rect.top,b.top,b.top+b.height-height*(1-overflow));
   Object.assign(panel.element.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
   panel.rect={left,top,width,height};
  }
  function front(panel){
+  // Mantener todas las ventanas por debajo de los botones de restauración (9999).
+  if(topLayer>=9998){
+   const ordered=[...panels.values()].sort((a,b)=>(Number(a.element.style.zIndex)||0)-(Number(b.element.style.zIndex)||0));
+   topLayer=100;
+   for(const item of ordered)item.element.style.zIndex=String(++topLayer);
+  }
   panel.element.style.zIndex=String(++topLayer);
  }
  function fitAll(){
