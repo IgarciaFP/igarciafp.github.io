@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- traduccion-origen: b104f73ed9417142bea3f7d8e42684cf1ef01de91ba46f0216618f9a125c74b7 -->
+<!-- traduccion-origen: 6863d1a94aa281a71f5087e8a49e31f8f8b333fc5354ea09f8c3a753fb413ff5 -->
 
 <html lang="en">
 <head>
@@ -60,8 +60,9 @@
 <li><a class="subsection-link" href="#sec2_2">2.2. Primitives, arrays and tuples</a></li>
 <li><a class="subsection-link" href="#sec2_3">2.3. <code>any</code>, <code>unknown</code>, <code>void</code> y <code>never</code></a></li>
 <li><a class="subsection-link" href="#sec2_4">2.4. Typing of functions</a></li>
-<li><a class="subsection-link" href="#sec2_5">2.5. Types of function and <em>calls</em></a></li>
-<li><a class="subsection-link" href="#sec2_rep">2.6. Review and exercises</a></li>
+<li><a class="subsection-link" href="#sec2_5">2.5. Unions (<code>|</code>), literals and aliases <code>type</code></a></li>
+<li><a class="subsection-link" href="#sec2_6">2.6. Types of function and <em>calls</em></a></li>
+<li><a class="subsection-link" href="#sec2_rep">2.7. Review and exercise</a></li>
 </ul>
 </details></li>
 <li><details class="toc-group"><summary><a href="#sec3">3. Objects, aliases of types and interfaces</a></summary>
@@ -382,7 +383,7 @@ modulo = "DIW";
 <h4>Primitive types</h4>
 <p>Primitive TypeScript types are always written in <strong>lowercase</strong> (<code>string</code>, <code>number</code>, <code>boolean</code>, <code>bigint</code>, <code>symbol</code>, <code>null</code>, <code>undefined</code>). Do not use capital versions (<code>String</code>, <code>Number</code>, <code>Boolean</code>), which correspond to JavaScript wrapping objects.</p>
 <h4>Arrays</h4>
-<p>A homogenous array is typed in two equivalent forms. The first is the most common in day to day:</p>
+<p>A homogenous array is typed in two equivalent forms. The first is the most common in day to day (the second uses generic syntax, which we will study in depth in section 6):</p>
 <pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">const etiquetas: string[] = ["typescript", "vite", "daw"];
 const puntuaciones: Array&lt;number&gt; = [8, 9.5, 7];
 
@@ -502,8 +503,32 @@ function calcularMedia(...notas: number[]): number {
 
 calcularMedia(7, 8.5, 9); // 8.1666...
 </code></pre>
-<h3 id="sec2_5">2.5. Types of function and <em>calls</em></h3>
-<p>In JavaScript we pass functions as arguments constantly (in <code>map</code>, <code>filter</code>, timers or event handlers).In TypeScript we can describe the <strong>signature</strong> of a function with arrow syntax <code>(parametros) =&gt; retorno</code>:</p>
+<h3 id="sec2_5">2.5 First contact: unions (<code>|</code>), literal values and aliases (<code>type</code>)</h3>
+<p>In many parameters and variables, a single primitive type remains short or too broad. TypeScript offers three very light tools that you will constantly use from now on (and that we will expand in sections 3 and 4):</p>
+<ul>
+<li><strong>Type of binding (<code>|</code>):</strong> indicates that a value can be of a type <em>o</em> from another. <code>string | number</code> accepts both texts and numbers, and an optional parameter <code>titulo?: string</code> internal equivalent to <code>string | undefined</code>.</li>
+<li><strong>Verbatim values:</strong> instead of accepting any <code>string</code>, you can restrict a parameter to a specific set of exact values by combining them with <code>|</code>. If you also add a default value with <code>=</code>, the parameter supports only those values and has an initial value when omitted:</li>
+</ul>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">// Solo acepta "C" o "F"; si no se pasa, vale "C"
+function describirUnidad(unidad: "C" | "F" = "C"): string {
+  return unidad === "C" ? "grados Celsius" : "grados Fahrenheit";
+}
+
+describirUnidad();      // "grados Celsius"
+describirUnidad("F");   // "grados Fahrenheit"
+describirUnidad("K");   // Error TS2345: '"K"' no es asignable a '"C" | "F"'
+</code></pre>
+<ul>
+<li><strong>Type aliases (<code>type</code>):</strong> allows you to put a reusable name to any type (a union, a tuple, or a function signature) so as not to repeat it in several places:</li>
+</ul>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">type UnidadTemperatura = "C" | "F";
+type Punto2D = readonly [x: number, y: number];
+
+const unidadInicial: UnidadTemperatura = "C";
+const origen: Punto2D = [0, 0];
+</code></pre>
+<h3 id="sec2_6">2.6. Types of function and <em>calls</em></h3>
+<p>In JavaScript we pass functions as arguments constantly (in <code>map</code>, <code>filter</code>, timers or event handlers).In TypeScript we can describe the <strong>signature</strong> of a function with arrow syntax <code>(parametros) =&gt; retorno</code> and name it with <code>type</code>:</p>
 <pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">// Tipo de una función que recibe dos números y devuelve un número
 type Operacion = (a: number, b: number) =&gt; number;
 
@@ -534,7 +559,7 @@ ejecutarOperacion(4, 5, multiplicar); // 20
 const numerados = transformarLista(["HTML", "CSS", "TS"], (item, i) =&gt; `${i + 1}. ${item}`);
 // ["1. HTML", "2. CSS", "3. TS"]
 </code></pre>
-<h3 id="sec2_rep">2.6. Review and exercises</h3>
+<h3 id="sec2_rep">2.7. Review and exercise</h3>
 <h4>Summary of the section</h4>
 <div aria-label="Summary of section 2" class="table-scroll" role="region" tabindex="0">
 <table>
@@ -547,13 +572,15 @@ const numerados = transformarLista(["HTML", "CSS", "TS"], (item, i) =&gt; `${i +
 <tr><td>Collection of length and fixed rates</td><td>Tuple</td><td><code>type Punto = readonly [number, number];</code></td></tr>
 <tr><td>Receive a value without trusting your type</td><td><code>unknown</code> + Check</td><td><code>if (typeof v === "string") …</code></td></tr>
 <tr><td>Parameter that can be omitted</td><td><code>?</code> or default value <code>=</code></td><td><code>function log(msg: string, nivel = "info")</code></td></tr>
+<tr><td>Limiting a value to several specific options</td><td>Union of literals (<code>|</code>)</td><td><code>unidad: "C" | "F" = "C"</code></td></tr>
+<tr><td>Give a reusable name to a guy</td><td>Alias <code>type</code></td><td><code>type Operacion = (a: number, b: number) =&gt; number;</code></td></tr>
 <tr><td>Describe a <em>callback</em></td><td>Function signature</td><td><code>(valor: number) =&gt; boolean</code></td></tr>
 </tbody>
 </table>
 </div>
 <div class="card" data-kind="lab" data-label="Micro Challenge" id="lab-2-6">
-<p class="card-title">2.6. Micro Challenge · Typed Temperature Converter</p>
-<p>TypeScript implementation <code>celsiusAFahrenheit(c: number): number</code> y <code>formatearTemperatura(valor: number, unidad?: "C" | "F"): string</code> and checks all four cases in Base4.</p>
+<p class="card-title">2.7. Micro Challenge · Typed Temperature Converter</p>
+<p>TypeScript implementation <code>celsiusAFahrenheit(c: number): number</code> y <code>formatearTemperatura(valor: number, unidad: "C" | "F" = "C"): string</code> and checks all four cases in Base4.</p>
 <div class="resource-links"><a class="resource-link-btn" href="https://igarciafp.github.io/base4/?a=dwec/04-01-conversor-temperaturas" rel="noopener" target="_blank">Open Micro Challenge</a></div>
 </div>
 <h4>Exercises</h4>
@@ -666,7 +693,7 @@ interface Etiquetable {
 }
 
 interface LibroDigital extends Recurso, Etiquetable {
-  formato: "epub" | "pdf";
+  formato: string;
   tamanoMb: number;
 }
 
@@ -1690,7 +1717,7 @@ const input = document.querySelector("#titulo")! as HTMLInputElement;
 <p>The clean and professional alternative is to create a small auxiliary function that <strong>checks in progress with <code>instanceof</code></strong> and releases a descriptive error if the HTML does not match:</p>
 <pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">function obtenerElemento&lt;T extends Element&gt;(
   selector: string,
-  tipo: new () =&gt; T
+  tipo: new () =&gt; T // clase o constructor del elemento (p. ej., HTMLInputElement)
 ): T {
   const elemento = document.querySelector(selector);
   if (!(elemento instanceof tipo)) {
@@ -1746,7 +1773,7 @@ const selectorPrioridad = obtenerElemento("#prioridad", HTMLSelectElement);
 </div>
 <h3 id="sec8_4">8.4. JSON and <code>localStorage</code> insurance: validate external data with <code>unknown</code></h3>
 <p>Remember the golden rule in section 1: <strong>TypeScript disappears at runtime</strong>. When you read data from <code>localStorage</code>, <code>JSON.parse()</code> returns <code>any</code> for historical reasons of JavaScript. If you do <code>JSON.parse(raw) as Tarea[]</code> without checking anything, an old or corrupt data in the user's browser will break the application.</p>
-<p>The safe way is to treat the outcome of <code>JSON.parse()</code> as <code>unknown</code> and validate it with a <em>type guard</em> before incorporating it into the state:</p>
+<p>The safe way is to treat the outcome of <code>JSON.parse()</code> as <code>unknown</code> and validate it with a <em>type guard</em> before incorporating it into the state (the type of return <code>dato is Tarea</code> indicates to TypeScript that, if the function returns <code>true</code>, that value meets interface <code>Tarea</code>):</p>
 <pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">import type { Tarea } from "../modelo/tarea";
 
 const CLAVE_STORAGE = "ud04-tareas";
