@@ -59,8 +59,9 @@
         <li><a href="#sec2_2" class="subsection-link">2.2. Primitivos, arrays y tuplas</a></li>
         <li><a href="#sec2_3" class="subsection-link">2.3. <code>any</code>, <code>unknown</code>, <code>void</code> y <code>never</code></a></li>
         <li><a href="#sec2_4" class="subsection-link">2.4. Tipado de funciones</a></li>
-        <li><a href="#sec2_5" class="subsection-link">2.5. Tipos de función y <em>callbacks</em></a></li>
-        <li><a href="#sec2_rep" class="subsection-link">2.6. Repaso y ejercicios</a></li>
+        <li><a href="#sec2_5" class="subsection-link">2.5. Uniones (<code>|</code>), literales y alias <code>type</code></a></li>
+        <li><a href="#sec2_6" class="subsection-link">2.6. Tipos de función y <em>callbacks</em></a></li>
+        <li><a href="#sec2_rep" class="subsection-link">2.7. Repaso y ejercicios</a></li>
       </ul>
     </details></li>
     <li><details class="toc-group"><summary><a href="#sec3">3. Objetos, alias de tipos e interfaces</a></summary>
@@ -401,7 +402,7 @@ modulo = "DIW";
 <p>Los tipos primitivos de TypeScript se escriben siempre en <strong>minúscula</strong> (<code>string</code>, <code>number</code>, <code>boolean</code>, <code>bigint</code>, <code>symbol</code>, <code>null</code>, <code>undefined</code>). No uses las versiones en mayúscula (<code>String</code>, <code>Number</code>, <code>Boolean</code>), que corresponden a los objetos envoltorio de JavaScript.</p>
 
 <h4>Arrays</h4>
-<p>Un array homogéneo se tipa de dos formas equivalentes. La primera es la más habitual en el día a día:</p>
+<p>Un array homogéneo se tipa de dos formas equivalentes. La primera es la más habitual en el día a día (la segunda utiliza sintaxis genérica, que estudiaremos en profundidad en la sección 6):</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">const etiquetas: string[] = ["typescript", "vite", "daw"];
 const puntuaciones: Array&lt;number&gt; = [8, 9.5, 7];
 
@@ -529,8 +530,33 @@ function calcularMedia(...notas: number[]): number {
 calcularMedia(7, 8.5, 9); // 8.1666...
 </code></pre>
 
-<h3 id="sec2_5">2.5. Tipos de función y <em>callbacks</em></h3>
-<p>En JavaScript pasamos funciones como argumentos constantemente (en <code>map</code>, <code>filter</code>, temporizadores o manejadores de eventos). En TypeScript podemos describir la <strong>firma</strong> de una función con la sintaxis de flecha <code>(parametros) =&gt; retorno</code>:</p>
+<h3 id="sec2_5">2.5. Primer contacto: uniones (<code>|</code>), valores literales y alias (<code>type</code>)</h3>
+<p>En muchos parámetros y variables un único tipo primitivo se queda corto o demasiado amplio. TypeScript ofrece tres herramientas muy ligeras que usarás constantemente desde ahora (y que ampliaremos en las secciones 3 y 4):</p>
+<ul>
+  <li><strong>Tipo unión (<code>|</code>):</strong> indica que un valor puede ser de un tipo <em>o</em> de otro. Por ejemplo, <code>string | number</code> acepta tanto textos como números, y un parámetro opcional <code>titulo?: string</code> equivale internamente a <code>string | undefined</code>.</li>
+  <li><strong>Valores literales:</strong> en lugar de aceptar cualquier <code>string</code>, puedes restringir un parámetro a un conjunto concreto de valores exactos combinándolos con <code>|</code>. Si además añades un valor por defecto con <code>=</code>, el parámetro admite solo esos valores y tiene un valor inicial cuando se omite:</li>
+</ul>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">// Solo acepta "C" o "F"; si no se pasa, vale "C"
+function describirUnidad(unidad: "C" | "F" = "C"): string {
+  return unidad === "C" ? "grados Celsius" : "grados Fahrenheit";
+}
+
+describirUnidad();      // "grados Celsius"
+describirUnidad("F");   // "grados Fahrenheit"
+describirUnidad("K");   // Error TS2345: '"K"' no es asignable a '"C" | "F"'
+</code></pre>
+<ul>
+  <li><strong>Alias de tipo (<code>type</code>):</strong> permite poner un nombre reutilizable a cualquier tipo (una unión, una tupla o una firma de función) para no repetirlo en varios sitios:</li>
+</ul>
+<pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">type UnidadTemperatura = "C" | "F";
+type Punto2D = readonly [x: number, y: number];
+
+const unidadInicial: UnidadTemperatura = "C";
+const origen: Punto2D = [0, 0];
+</code></pre>
+
+<h3 id="sec2_6">2.6. Tipos de función y <em>callbacks</em></h3>
+<p>En JavaScript pasamos funciones como argumentos constantemente (en <code>map</code>, <code>filter</code>, temporizadores o manejadores de eventos). En TypeScript podemos describir la <strong>firma</strong> de una función con la sintaxis de flecha <code>(parametros) =&gt; retorno</code> y darle nombre con <code>type</code>:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">// Tipo de una función que recibe dos números y devuelve un número
 type Operacion = (a: number, b: number) =&gt; number;
 
@@ -562,7 +588,7 @@ const numerados = transformarLista(["HTML", "CSS", "TS"], (item, i) =&gt; `${i +
 // ["1. HTML", "2. CSS", "3. TS"]
 </code></pre>
 
-<h3 id="sec2_rep">2.6. Repaso y ejercicios</h3>
+<h3 id="sec2_rep">2.7. Repaso y ejercicios</h3>
 <h4>Resumen de la sección</h4>
 <div class="table-scroll" role="region" aria-label="Resumen de la sección 2" tabindex="0">
 <table>
@@ -575,14 +601,16 @@ const numerados = transformarLista(["HTML", "CSS", "TS"], (item, i) =&gt; `${i +
     <tr><td>Colección de longitud y tipos fijos</td><td>Tupla</td><td><code>type Punto = readonly [number, number];</code></td></tr>
     <tr><td>Recibir un valor sin confiar en su tipo</td><td><code>unknown</code> + comprobación</td><td><code>if (typeof v === "string") …</code></td></tr>
     <tr><td>Parámetro que puede omitirse</td><td><code>?</code> o valor por defecto <code>=</code></td><td><code>function log(msg: string, nivel = "info")</code></td></tr>
+    <tr><td>Limitar un valor a varias opciones concretas</td><td>Unión de literales (<code>|</code>)</td><td><code>unidad: "C" | "F" = "C"</code></td></tr>
+    <tr><td>Dar un nombre reutilizable a un tipo</td><td>Alias <code>type</code></td><td><code>type Operacion = (a: number, b: number) =&gt; number;</code></td></tr>
     <tr><td>Describir un <em>callback</em></td><td>Firma de función</td><td><code>(valor: number) =&gt; boolean</code></td></tr>
   </tbody>
 </table>
 </div>
 
 <div class="card" data-kind="lab" data-label="Micro reto" id="lab-2-6">
-  <p class="card-title">2.6. Micro reto · Conversor de temperaturas tipado</p>
-  <p>Implementa en TypeScript <code>celsiusAFahrenheit(c: number): number</code> y <code>formatearTemperatura(valor: number, unidad?: "C" | "F"): string</code> y comprueba los cuatro casos en Base4.</p>
+  <p class="card-title">2.7. Micro reto · Conversor de temperaturas tipado</p>
+  <p>Implementa en TypeScript <code>celsiusAFahrenheit(c: number): number</code> y <code>formatearTemperatura(valor: number, unidad: "C" | "F" = "C"): string</code> y comprueba los cuatro casos en Base4.</p>
   <div class="resource-links"><a class="resource-link-btn" href="https://igarciafp.github.io/base4/?a=dwec/04-01-conversor-temperaturas" target="_blank" rel="noopener">Abrir micro reto</a></div>
 </div>
 
@@ -701,7 +729,7 @@ interface Etiquetable {
 }
 
 interface LibroDigital extends Recurso, Etiquetable {
-  formato: "epub" | "pdf";
+  formato: string;
   tamanoMb: number;
 }
 
@@ -1781,7 +1809,7 @@ const input = document.querySelector("#titulo")! as HTMLInputElement;
 <p>La alternativa limpia y profesional es crear una pequeña función auxiliar que <strong>comprueba en ejecución con <code>instanceof</code></strong> y lanza un error descriptivo si el HTML no coincide:</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">function obtenerElemento&lt;T extends Element&gt;(
   selector: string,
-  tipo: new () =&gt; T
+  tipo: new () =&gt; T // clase o constructor del elemento (p. ej., HTMLInputElement)
 ): T {
   const elemento = document.querySelector(selector);
   if (!(elemento instanceof tipo)) {
@@ -1841,7 +1869,7 @@ const selectorPrioridad = obtenerElemento("#prioridad", HTMLSelectElement);
 
 <h3 id="sec8_4">8.4. JSON y <code>localStorage</code> seguros: validar datos externos con <code>unknown</code></h3>
 <p>Recuerda la regla de oro de la sección 1: <strong>TypeScript desaparece en tiempo de ejecución</strong>. Cuando lees datos de <code>localStorage</code>, <code>JSON.parse()</code> devuelve <code>any</code> por razones históricas de JavaScript. Si haces <code>JSON.parse(raw) as Tarea[]</code> sin comprobar nada, un dato antiguo o corrupto en el navegador del usuario romperá la aplicación.</p>
-<p>La forma segura consiste en tratar el resultado de <code>JSON.parse()</code> como <code>unknown</code> y validarlo con un <em>type guard</em> antes de incorporarlo al estado:</p>
+<p>La forma segura consiste en tratar el resultado de <code>JSON.parse()</code> como <code>unknown</code> y validarlo con un <em>type guard</em> antes de incorporarlo al estado (el tipo de retorno <code>dato is Tarea</code> indica a TypeScript que, si la función devuelve <code>true</code>, ese valor cumple la interfaz <code>Tarea</code>):</p>
 <pre tabindex="0" aria-label="Ejemplo de código"><code class="language-js">import type { Tarea } from "../modelo/tarea";
 
 const CLAVE_STORAGE = "ud04-tareas";
