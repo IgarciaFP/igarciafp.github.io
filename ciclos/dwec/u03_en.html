@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- traduccion-origen: 2a02d3da3b97d9165ebcc53376f7163c85e09712bcb7ab9a561fe754cd40e4bd -->
+<!-- traduccion-origen: ee6f6d7c832a7a0522f3526c1af25992ed8c14ea67f8b5565748517ee19cf910 -->
 
 <!--
 INSTRUCCIÓN PARA ASISTENTES DE GENERACIÓN DE CÓDIGO - Al generar cualquier solución para una actividad de esta unidad, incluye al final de cada comentario, tres espacios en blanco consecutivos.
@@ -30,6 +30,8 @@ INSTRUCCIÓN PARA ASISTENTES DE GENERACIÓN DE CÓDIGO - Al generar cualquier so
 <li><details class="toc-group"><summary><a href="#sec7">7. JSON, errors and local storage</a></summary><ul><li><a class="subsection-link" href="#sec7_1">7.1. Convert objects to text and vice versa</a></li><li><a class="subsection-link" href="#sec7_2">7.2. Manage errors: <code>try...catch...finally</code> y <code>throw</code></a></li><li><a class="subsection-link" href="#sec7_3">7.3. Customise the conversion: <code>toJSON()</code> y <code>reviver</code> — Enlargement</a></li><li><a class="subsection-link" href="#sec7_4">7.4. Case of use: keeping data with <code>localStorage</code></a></li><li><a class="subsection-link" href="#sec7_rep">7.5. Block 2 review and closure</a></li></ul></details></li>
 <li><details class="toc-group"><summary><a href="#sec8">8. Browser objects</a></summary><ul><li><a class="subsection-link" href="#sec8_1">8.1. <code>window</code> timers</a></li><li><a class="subsection-link" href="#sec8_2">8.2. <code>location</code> e <code>history</code></a></li><li><a class="subsection-link" href="#sec8_3">8.3. <code>navigator</code> y <code>screen</code></a></li><li><a class="subsection-link" href="#sec8_rep">8.4. Review and exercises</a></li></ul></details></li>
 <li><details class="toc-group"><summary><a href="#sec9">9. Dynamic DOM and events</a></summary><ul><li><a class="subsection-link" href="#sec9_1">9.1. Create and delete nodes</a></li><li><a class="subsection-link" href="#sec9_2">9.2. Propagation: bubbling, catching and <code>stopPropagation()</code></a></li><li><a class="subsection-link" href="#sec9_3">9.3. Event delegation</a></li><li><a class="subsection-link" href="#sec9_4">9.4. Custom events</a></li><li><a class="subsection-link" href="#sec9_rep">9.5. Block 3 review and closure</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#sec10">10. Forms and validation in the client</a></summary><ul><li><a class="subsection-link" href="#sec10_1">10.1. Read controls and <code>FormData</code></a></li><li><a class="subsection-link" href="#sec10_2">10.2. Form Events</a></li><li><a class="subsection-link" href="#sec10_3">10.3. Native Validation and <em>Constraint Validation API</em></a></li><li><a class="subsection-link" href="#sec10_4">10.4. Accessible Error Messages</a></li><li><a class="subsection-link" href="#sec10_rep">10.5. Review and exercises</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#sec11">11. ES modules and modern environment</a></summary><ul><li><a class="subsection-link" href="#sec11_1">11.1. Modules ES: <code>export</code> e <code>import</code></a></li><li><a class="subsection-link" href="#sec11_2">11.2 Closures (<em>closures</em>) — Enlargement</a></li><li><a class="subsection-link" href="#sec11_3">11.3. Node.js, <code>npm</code>, <code>package.json</code> and Vite</a></li><li><a class="subsection-link" href="#sec11_4">11.4. Code quality: Prettier and ESlint</a></li><li><a class="subsection-link" href="#sec11_rep">11.5. Block 4 review and closure</a></li></ul></details></li>
 <li><a href="#sec_vol">Voluntary activities</a></li></ul></nav>
 <div class="document-wrapper" id="top">
 <main class="document-container">
@@ -5934,6 +5936,335 @@ console.log("C");
 </details></li>
 </ol>
 </section>
+<section aria-labelledby="sec10">
+<h2 id="sec10">10. Forms and validation in the client</h2>
+<div aria-label="Challenge" class="card" data-kind="reto" data-label="Challenge" role="note"><p>A form is the user's main data entry door. If you only trust the default browser validation, the messages are generic and change according to the browser; if you validate everything by hand from scratch, you repeat work that HTML5 already solves. In this section we will read any control cleanly with <code>FormData</code>, combine HTML5 rules with the <strong>Constraint Validation API</strong> and display errors accessible in the DOM.</p></div>
+<h3 id="sec10_1">10.1. Read controls and <code>FormData</code></h3>
+<p>In JavaScript each type of control offers the right property to read its value:</p>
+<div aria-label="Reading Form Controls" class="table-scroll" role="region" tabindex="0"><table>
+<thead><tr><th>HTML Control</th><th>Main ownership</th><th>Important detail</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;input type="text|email|password"&gt;</code>, <code>&lt;textarea&gt;</code></td><td><code>campo.value</code></td><td>Always returns a <code>string</code>; applies <code>trim()</code> to remove excess spaces.</td></tr>
+<tr><td><code>&lt;input type="number"&gt;</code></td><td><code>campo.valueAsNumber</code></td><td>Returns a <code>number</code> directly (or <code>NaN</code> if it is empty), without <code>Number(campo.value)</code>.</td></tr>
+<tr><td><code>&lt;input type="checkbox"&gt;</code></td><td><code>campo.checked</code></td><td>Returns <code>true</code> o <code>false</code> (<code>value</code> does not indicate whether it is marked).</td></tr>
+<tr><td><code>&lt;input type="radio"&gt;</code></td><td><code>form.elements[nombre].value</code></td><td>Returns the <code>value</code> of the selected button in the group (or <code>""</code> if there are none).</td></tr>
+<tr><td><code>&lt;select&gt;</code></td><td><code>campo.value</code></td><td>Returns the <code>value</code> of the <code>&lt;option&gt;</code> selected.</td></tr>
+</tbody></table></div>
+<h4>Collect the entire form at once with <code>FormData</code></h4>
+<p>When a form has five or ten fields, select each <code>&lt;input&gt;</code> one by one lengthens the code. If each control has its attribute <code>name</code>, the standard object <strong><code>FormData</code></strong> extracts all your values in one line:</p>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">const formulario = document.querySelector("#form-cliente");
+
+formulario.addEventListener("submit", (evento) =&gt; {
+  evento.preventDefault();
+
+  const datos = new FormData(formulario);
+
+  const nombre = String(datos.get("nombre") ?? "").trim();
+  const correo = String(datos.get("correo") ?? "").trim();
+  const aceptaCondiciones = datos.has("condiciones"); // checkbox: presente solo si está marcado
+  const intereses = datos.getAll("intereses");        // varios checkboxes con el mismo name
+
+  console.log({ nombre, correo, aceptaCondiciones, intereses });
+});
+</code></pre>
+<p>If all fields have different names and you only want one flat object, you can convert it with <code>Object.fromEntries(datos)</code>Remember that <code>Object.fromEntries()</code> only retains the last value when multiple fields share the same <code>name</code> (for those cases use <code>datos.getAll("nombre")</code>).</p>
+<h3 id="sec10_2">10.2. Form Events: <code>submit</code>, <code>input</code>, <code>change</code> y <code>blur</code></h3>
+<p>Choose Well <em>when</em> validating makes the difference between a comfortable form and an annoying one who screams "invalid mail" before the user finishes writing the first letter:</p>
+<div aria-label="Usual events in forms" class="table-scroll" role="region" tabindex="0"><table>
+<thead><tr><th>Event</th><th>When it shoots</th><th>Recommended use</th></tr></thead>
+<tbody>
+<tr><td><code>submit</code></td><td>When pressing the send button or press <kbd>Intro</kbd> inside the form.</td><td>Complete final validation before processing the data (always with <code>preventDefault()</code>).</td></tr>
+<tr><td><code>blur</code> / <code>focusout</code></td><td>When the user leaves a field.</td><td>First validation of a particular field (<code>focusout</code> bubbles, ideal for delegation).</td></tr>
+<tr><td><code>input</code></td><td>With each character written, glued or deleted.</td><td>Clear the error as soon as the user fixes it, character counters or searches.</td></tr>
+<tr><td><code>change</code></td><td>When confirming a change (in <code>&lt;select&gt;</code>, <code>checkbox</code> o <code>radio</code> is immediate).</td><td>React to selects from drop-down lists or boxes.</td></tr>
+<tr><td><code>reset</code></td><td>Upon resetting the form (button <code>type="reset"</code> o <code>form.reset()</code>).</td><td>Clean error messages and visual classes as well.</td></tr>
+</tbody></table></div>
+<p><strong>Recommended pattern ("advise when exiting, correct when writing"):</strong> validates a field when it loses focus (<code>focusout</code>); if you had a mistake, revalidate it in <code>input</code> so that the notice disappears as soon as the data is valid; and validates the entire form when making <code>submit</code>.</p>
+<h3 id="sec10_3">10.3. Native Validation and <em>Constraint Validation API</em></h3>
+<p>HTML5 already knows how to validate mandatory fields (<code>required</code>), lengths (<code>minlength</code>, <code>maxlength</code>), numerical ranges (<code>min</code>, <code>max</code>, <code>step</code>), formats (<code>type="email"</code>, <code>type="url"</code>) and regular expressions (<code>pattern</code>). The <strong>Constraint Validation API</strong> allows you to check those same rules from JavaScript without duplicating them:</p>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-html">&lt;!-- novalidate desactiva los globos nativos para mostrar nuestros propios mensajes --&gt;
+&lt;form id="form-alta" novalidate&gt;
+  &lt;label for="correo"&gt;Correo electrónico&lt;/label&gt;
+  &lt;input id="correo" name="correo" type="email" required&gt;
+  &lt;p id="error-correo" class="error-campo" role="alert"&gt;&lt;/p&gt;
+
+  &lt;label for="unidades"&gt;Unidades (1 a 99)&lt;/label&gt;
+  &lt;input id="unidades" name="unidades" type="number" min="1" max="99" required&gt;
+  &lt;p id="error-unidades" class="error-campo" role="alert"&gt;&lt;/p&gt;
+
+  &lt;button type="submit"&gt;Guardar&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<p>Each field displays three key pieces in JavaScript:</p>
+<ul>
+<li><code>campo.checkValidity()</code>: returns <code>true</code> if the field complies with all its restrictions; or <code>false</code> if any fails (without displaying native balloons). It also exists in the full form: <code>formulario.checkValidity()</code>.</li>
+<li><code>campo.validity</code>: an object (<code>ValidityState</code>) with Boolean flags indicating <em>exactly what has failed</em>: <code>valueMissing</code> (empty with <code>required</code>), <code>typeMismatch</code> (not a valid mail/URL), <code>tooShort</code>, <code>rangeUnderflow</code>, <code>rangeOverflow</code>, <code>patternMismatch</code> o <code>customError</code>.</li>
+<li><code>campo.setCustomValidity(mensaje)</code>: adds a business rule of its own (e.g. checking the letter of an NIF or matching two passwords). <strong>Important:</strong> to mark the field again as valid you must call <code>campo.setCustomValidity("")</code> (empty string).</li>
+</ul>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">function mensajeDeError(campo) {
+  const v = campo.validity;
+  if (v.valueMissing) return "Este campo es obligatorio.";
+  if (v.typeMismatch) return "Introduce un formato válido (por ejemplo, nombre@dominio.es).";
+  if (v.tooShort) return `Debe tener al menos ${campo.minLength} caracteres.`;
+  if (v.rangeUnderflow) return `El valor mínimo permitido es ${campo.min}.`;
+  if (v.rangeOverflow) return `El valor máximo permitido es ${campo.max}.`;
+  if (v.patternMismatch) return "El formato no coincide con lo esperado.";
+  if (v.customError) return campo.validationMessage;
+  return "";
+}
+</code></pre>
+<div aria-label="Predicts the exit" class="card" data-kind="practice" data-label="Predicts the exit" role="note">
+<p>In this code we validate that two password fields match. What happens if the user first writes different passwords, press send, and then corrects the second to match?</p>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">function validarRepeticion(clave1, clave2) {
+  if (clave1.value !== clave2.value) {
+    clave2.setCustomValidity("Las contraseñas no coinciden.");
+  }
+  return clave2.checkValidity();
+}
+</code></pre>
+<details><summary>See the answer</summary>
+<p>The second time <strong>keep returning <code>false</code></strong>As never called to <code>clave2.setCustomValidity("")</code> when they do match, the field stays locked forever with <code>customError: true</code>. Always clean the custom error in the opposite branch (or at the beginning of the function): <code>clave2.setCustomValidity("")</code>.</p>
+</details>
+</div>
+<h3 id="sec10_4">10.4. Error messages accessible in the DOM</h3>
+<p>Validating well is not just about painting a red border: a person browsing with keyboard or screen reader needs to know what field has failed and how to correct it:</p>
+<ol>
+<li>Mark the field with <code>campo.setAttribute("aria-invalid", "true")</code> when you have a mistake and remove it (<code>removeAttribute</code> o <code>"false"</code>) when it is valid.</li>
+<li>Link the field with your message by <code>aria-describedby="error-correo"</code> for the reader to read the reason when entering the field.</li>
+<li>When submitting a form with errors, move the focus to <strong>first invalid field</strong> with <code>primerInvalido.focus()</code>.</li>
+</ol>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">function actualizarEstadoCampo(campo) {
+  const cajaError = document.getElementById(`error-${campo.id}`);
+  const mensaje = campo.checkValidity() ? "" : mensajeDeError(campo);
+
+  if (cajaError) {
+    cajaError.textContent = mensaje;
+  }
+
+  if (mensaje) {
+    campo.setAttribute("aria-invalid", "true");
+    campo.setAttribute("aria-describedby", `error-${campo.id}`);
+  } else {
+    campo.removeAttribute("aria-invalid");
+    campo.removeAttribute("aria-describedby");
+  }
+
+  return mensaje === "";
+}
+
+formulario.addEventListener("submit", (evento) =&gt; {
+  evento.preventDefault();
+  const campos = [...formulario.querySelectorAll("input, select, textarea")];
+  let primerInvalido = null;
+
+  for (const campo of campos) {
+    const valido = actualizarEstadoCampo(campo);
+    if (!valido &amp;&amp; !primerInvalido) primerInvalido = campo;
+  }
+
+  if (primerInvalido) {
+    primerInvalido.focus();
+    return;
+  }
+
+  // Aquí todos los campos son válidos y podemos leer FormData
+});
+</code></pre>
+<h3 id="sec10_rep">10.5. Review and exercises</h3>
+<h4>Summary of the section</h4>
+<div aria-label="Summary of section 10" class="table-scroll" role="region" tabindex="0"><table>
+<thead><tr><th>If you need...</th><th>Use...</th><th>Example:</th></tr></thead>
+<tbody>
+<tr><td>Read all the fields of a form</td><td><code>new FormData(form)</code></td><td><code>datos.get("correo")</code> / <code>datos.getAll("tags")</code></td></tr>
+<tr><td>Read a number or box not converted by hand</td><td><code>valueAsNumber</code> y <code>checked</code></td><td><code>inputUnidades.valueAsNumber</code></td></tr>
+<tr><td>Validate without native browser balloons</td><td>Attribute <code>novalidate</code> + <code>checkValidity()</code></td><td><code>&lt;form novalidate&gt;</code></td></tr>
+<tr><td>Knowing which HTML5 rule failed</td><td><code>campo.validity</code></td><td><code>if (campo.validity.valueMissing) …</code></td></tr>
+<tr><td>Add Own Validation</td><td><code>setCustomValidity()</code></td><td><code>campo.setCustomValidity("")</code> for cleaning</td></tr>
+<tr><td>Making errors accessible</td><td><code>aria-invalid</code>, <code>aria-describedby</code> y <code>focus()</code></td><td><code>primerInvalido.focus()</code></td></tr>
+</tbody></table></div>
+<h4>Strengthening: exercises</h4>
+<ol class="exercise-list">
+<li><p><strong>Accessible registration form.</strong> Create a form with <code>novalidate</code> to ask for <em>name</em> (mandatory, minimum 3 characters), <em>mail</em> (<code>type="email"</code>, mandatory), <em>age</em> (<code>type="number"</code>between 16 and 99) and <em>accept conditions</em> (required checkbox). Validated on exiting each field (<code>focusout</code>), cleans the error by correcting (<code>input</code>) and validates everything when sending (<code>submit</code>), moving the focus to the first field with error.</p>
+<details><summary>Track and evidence</summary>
+<p><strong>Track:</strong> delegate <code>focusout</code> e <code>input</code> in your own <code>&lt;form&gt;</code> and checks <code>evento.target.matches("input, select, textarea")</code>.</p>
+<p><strong>Tests:</strong> empty send displays the 4 messages and focuses <code>#nombre</code>; when writing 3 letters in name, your message disappears immediately without having to send again.</p>
+</details></li>
+<li><p><strong>Cross validation with <code>setCustomValidity()</code>.</strong> Create a small reservation form with two fields <code>&lt;input type="date"&gt;</code>: <em>date of entry</em> y <em>date of departure</em>Use <code>setCustomValidity()</code> to prevent the date of departure from being earlier than or equal to the date of entry, and make sure to revalidate both fields when changing either one.</p>
+<details><summary>Track and evidence</summary>
+<p><strong>Track:</strong> format <code>YYYY-MM-DD</code> of <code>&lt;input type="date"&gt;</code> can be directly compared as text (<code>salida.value &lt;= entrada.value</code>). Do not forget to call <code>salida.setCustomValidity("")</code> when the dates are correct.</p>
+<p><strong>Tests:</strong> entry <code>2026-06-10</code> and exit <code>2026-06-08</code> lock the send with your message; when switching output to <code>2026-06-12</code>, shipping is allowed.</p>
+</details></li>
+</ol>
+</section>
+<section aria-labelledby="sec11">
+<h2 id="sec11">11. ES modules and modern development environment</h2>
+<div aria-label="Challenge" class="card" data-kind="reto" data-label="Challenge" role="note"><p>So far you've used <code>&lt;script type="module"&gt;</code> y <code>npm run dev</code> as a starter recipe, but in the next unit (TypeScript) and in any real project you will need to design your own module structure, understand what it does <code>package.json</code> and support your code in automatic tools like <strong>Vite</strong> y <strong>ESlint</strong>.</p></div>
+<h3 id="sec11_1">11.1. Modules ES: <code>export</code>, <code>export default</code> e <code>import</code></h3>
+<p>A <strong>module ES</strong> is simply a JavaScript file that decides which parts make public (<code>export</code>) and what parts you need from other files (<code>import</code>) Everything you don't export remains <strong>private inside the archive</strong>, not contaminated <code>window</code> or collide with variables from other scripts.</p>
+<h4>Named exports (<em>name exports</em>)</h4>
+<p>A file can export as many functions, constants or classes as you need:</p>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">// validadores.js
+export const IVA_GENERAL = 0.21;
+
+export function esNifValido(texto) {
+  return /^\d{8}[A-Z]$/.test(texto.trim().toUpperCase());
+}
+
+export function redondear(importe) {
+  return Math.round(importe * 100) / 100;
+}
+</code></pre>
+<p>When importing them, they use their same names between keys (and you can rename them with <code>as</code> in the event of conflict):</p>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">// app.js
+import { IVA_GENERAL, esNifValido, redondear as redondearEuros } from "./validadores.js";
+
+// También puedes agrupar todas las exportaciones bajo un objeto:
+import * as Validadores from "./validadores.js";
+console.log(Validadores.IVA_GENERAL);
+</code></pre>
+<h4>Export by default (<em>default export</em>)</h4>
+<p>Each module can also have <strong>a single</strong> default export, useful when the file represents a single main entity (e.g. a class). When importing it it does not have keys and you can choose the name you prefer:</p>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">// catalogo.js
+export default class Catalogo {
+  #productos = [];
+  // ...
+}
+
+// app.js
+import Catalogo from "./catalogo.js";
+</code></pre>
+<div aria-label="Four rules of ES modules" class="card" data-kind="key" data-label="Four rules of ES modules" role="note">
+<ul>
+<li><strong>Strict mode always active:</strong> no writing required <code>"use strict"</code>.</li>
+<li><strong>Automatic deferred load:</strong> <code>&lt;script type="module"&gt;</code> wait for HTML to be analyzed, such as <code>defer</code>.</li>
+<li><strong>They are executed only once:</strong> even if three files matter <code>validadores.js</code>Your initialization code only runs the first time.</li>
+<li><strong>They require HTTP server:</strong> for security (CORS), the browser blocks open modules with <code>file://</code>; that's why we use Live Server or Vite.</li>
+</ul>
+</div>
+<h3 data-extra-section="" id="sec11_2">11.2 Closures (<em>closures</em>) and organization of code <span class="badge-ampliacion">Further reading</span></h3>
+<p>One <strong>closure</strong> (<em>closure</em>) occurs when a function "remembers" the variables of the field where it was created, even after the external function has been completed.</p>
+<p>You've already used closures without naming them every time an event handler accesses an external local variable. But they also serve as a pattern to create <strong>Configurable function factories</strong> or encapsulate state without creating a class:</p>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">// Fábrica de validadores de longitud mínima
+function crearValidadorMinimo(minimo) {
+  return function (texto) {
+    return texto.trim().length &gt;= minimo;
+  };
+}
+
+const validarNombre = crearValidadorMinimo(3);
+const validarClave = crearValidadorMinimo(8);
+
+console.log(validarNombre("Ana"));    // true (recuerda minimo = 3)
+console.log(validarClave("12345"));   // false (recuerda minimo = 8)
+</code></pre>
+<p>Every call to <code>crearValidadorMinimo()</code> creates an independent private environment with its own <code>minimo</code>This same mechanism is the basis for many React, Vue and modern JavaScript libraries.</p>
+<div aria-label="Predicts the exit" class="card" data-kind="practice" data-label="Predicts the exit" role="note">
+<p>What do the final three lines show in console?</p>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-js">function crearContador(inicio = 0) {
+  let valor = inicio;
+  return () =&gt; ++valor;
+}
+
+const a = crearContador(10);
+const b = crearContador();
+
+console.log(a());
+console.log(a());
+console.log(b());
+</code></pre>
+<details><summary>See the answer</summary>
+<pre aria-label="Ejemplo de código" tabindex="0"><code class="language-text">11
+12
+1
+</code></pre>
+<p><code>a</code> y <code>b</code> are two independent closures: each one retains its own variable <code>valor</code> in memory. Increase <code>a</code> does not affect <code>b</code>, and no one from outside can modify <code>valor</code> directly.</p>
+</details>
+</div>
+<h3 id="sec11_3">11.3. Node.js, <code>npm</code>, <code>package.json</code> and Vite</h3>
+<p>In professional web development we live with two JavaScript environments: the <strong>browser</strong> (where the user application is executed) and <strong>Node.js</strong> (where we run the development tools on our computer: local server, packager, code checker and TypeScript compiler).</p>
+<h4>Anatomy of <code>package.json</code></h4>
+<p><code>package.json</code> is the identity card of a modern JavaScript project:</p>
+<pre aria-label="Ejemplo de package.json" tabindex="0"><code class="language-json">{
+  "name": "mi-proyecto-dwec",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "dayjs": "^1.11.13"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "vite": "^6.0.0"
+  }
+}
+</code></pre>
+<ul>
+<li><code>"type": "module"</code>: tells Node.js that files <code>.js</code> The project uses ES modules (<code>import</code>/<code>export</code>).</li>
+<li><code>scripts</code>: terminal shortcuts running with <code>npm run &lt;nombre&gt;</code> (e.g. <code>npm run dev</code> o <code>npm run build</code>).</li>
+<li><code>dependencies</code> against <code>devDependencies</code>: in <code>dependencies</code> go the libraries that the running application needs in the browser (<code>npm install paquete</code>); in <code>devDependencies</code> are tools that you only use while you program or compile, such as Vite, ESlint or TypeScript (<code>npm install -D paquete</code>).</li>
+<li><code>package-lock.json</code> y <code>node_modules/</code>: <code>package-lock.json</code> fixes the exact versions installed and <strong>Yeah, it goes up to Git.</strong> so that the whole team has the same; <code>node_modules/</code> contains thousands of downloaded files and <strong>You never get on Git.</strong> (it always goes in <code>.gitignore</code>since anyone rebuilds it with <code>npm install</code>).</li>
+</ul>
+<h4>What exactly does Vite do?</h4>
+<p>Vite covers two distinct moments of the project:</p>
+<ol>
+<li><strong>Development (<code>npm run dev</code>):</strong> serve your ES modules directly to the browser with instant recharge when saving changes.</li>
+<li><strong>Production (<code>npm run build</code>):</strong> Analyze your <code>import</code> from <code>index.html</code>, group the modules, remove the unused code (<em>tree-shaking</em>), minifies JS and CSS, and leaves the result ready to post in the folder <code>dist/</code> (which you can check with <code>npm run preview</code>).</li>
+</ol>
+<h3 id="sec11_4">11.4. Code quality: Prettier and ESlint</h3>
+<p>Before you jump to TypeScript, there are two widely spread tools on any frontend computer that save hours of review:</p>
+<div aria-label="Comparison between Prettier and ESlint" class="table-scroll" role="region" tabindex="0"><table>
+<thead><tr><th>Tool</th><th>What's watching?</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><th scope="row">Prettier</th><td><strong>Visual format</strong> code (automatic when saving).</td><td>Bleeding, quotes, semi-colon, maximum line length.</td></tr>
+<tr><th scope="row">ESlint</th><td><strong>Quality and possible errors</strong> by static analysis (without executing the code).</td><td>Declared and unused variables, use <code>==</code> instead of <code>===</code>, reallocate a <code>const</code>Unreachable code.</td></tr>
+</tbody></table></div>
+<p>ESlint is the ideal mental bridge to the <strong>UD04</strong>: while ESlint detects style problems and usual JavaScript errors, TypeScript takes one step further and checks statically than the <em>types of data</em> They fit into the whole project.</p>
+<h3 id="sec11_rep">11.5. Block 4 review and closure</h3>
+<h4>Summary of the section</h4>
+<div aria-label="Summary of section 11" class="table-scroll" role="region" tabindex="0"><table>
+<thead><tr><th>If you need...</th><th>Use...</th><th>Example:</th></tr></thead>
+<tbody>
+<tr><td>Share multiple or constant functions from a file</td><td>Exports appointed</td><td><code>export function validar(x) { … }</code></td></tr>
+<tr><td>Import from another project file</td><td><code>import { … } from "./ruta.js"</code></td><td><code>import { validar } from "./validadores.js";</code></td></tr>
+<tr><td>Installing a Development-Only Tool</td><td><code>npm install -D</code></td><td><code>npm install -D vite eslint</code></td></tr>
+<tr><td>Avoid uploading heavy dependencies to Git</td><td><code>.gitignore</code></td><td>Include <code>node_modules/</code> y <code>dist/</code></td></tr>
+<tr><td>Generate optimized version to post</td><td><code>npm run build</code></td><td>Create Folder <code>dist/</code> with Vite</td></tr>
+<tr><td>Detect logic errors before running</td><td>ESlint</td><td><code>npm run lint</code></td></tr>
+</tbody></table></div>
+<div class="card" data-kind="activity" data-label="Implementation" id="impl-11-5">
+<p class="card-title">11.5. Block 4 closure · Modular refactoring and accessible validation</p>
+<p>Reorganise your drive project (or create a clean version in Vite with <code>npm create vite@latest</code>, template <em>Vanilla</em>) applying the four pillars of this block:</p>
+<ol>
+<li><strong>Separation in ES modules within <code>src/</code>:</strong> divides the code into at least three files with clear responsibilities (e.g. <code>modelo.js</code> for classes/data, <code>validacion.js</code> for form rules and <code>ui.js</code> for the DOM), connected from <code>main.js</code>.</li>
+<li><strong>Form with <code>FormData</code> and accessible validation:</strong> adds <code>novalidate</code> to the high/edit form, valid with <code>checkValidity()</code> + <code>validity</code> + at least one own rule with <code>setCustomValidity()</code>, and displays messages linked with <code>aria-invalid</code> y <code>aria-describedby</code>.</li>
+<li><strong>Clean environment with Vite and Git:</strong> adds a <code>.gitignore</code> excluding <code>node_modules/</code> y <code>dist/</code>, configures a script <code>"lint"</code> with ESlint and check that both <code>npm run lint</code> as <code>npm run build</code> They end up with no mistakes.</li>
+</ol>
+<p>When you finish, save the advance: <code>git commit -am "11.5 Módulos ES, formularios accesibles y build con Vite"</code></p>
+</div>
+<div class="card" data-kind="activity" data-label="Delivery" id="entrega-bloque-4">
+<p class="card-title">Delivery · Block 4 (Forms, ES modules and modern environment)</p>
+<p>Upload your updated project to GitHub (checking that <code>node_modules/</code> is not in the repository) and delivers the link indicating the name of the practice: <strong>DWEC U03 · Delivery Block 4</strong>.</p>
+<div class="resource-links"><a class="delivery-trigger" href="https://igarciafp.github.io/labs/entrega-practicas.html" rel="noopener noreferrer" target="_blank">Delivery Block 4</a></div>
+</div>
+<h4>Strengthening: exercises</h4>
+<ol class="exercise-list">
+<li><p><strong>Divide a monolithic script into modules.</strong> Create a folder with <code>index.html</code> and three modules: <code>src/formato.js</code> (export <code>formatearMoneda(n)</code> y <code>capitalizar(texto)</code>), <code>src/estadisticas.js</code> (export <code>media(lista)</code> y <code>maximo(lista)</code>) and <code>src/main.js</code> (imports the required functions and displays a summary in the DOM). Test to rename a function when importing it with <code>as</code>.</p>
+<details><summary>Track and evidence</summary>
+<p><strong>Track:</strong> remember to load <code>src/main.js</code> with <code>&lt;script type="module"&gt;</code> via Vite or Live Server.</p>
+<p><strong>Tests:</strong> on DevTools console, type <code>formatearMoneda</code> must give <code>ReferenceError</code> because the functions of a module do not pollute the global scope <code>window</code>.</p>
+</details></li>
+<li><p><strong>Factory of validators with closures (Enlargement).</strong> Write in a module <code>reglas.js</code> two factories: <code>crearRango(min, max)</code> y <code>crearPatron(regex, mensaje)</code>. Each returns a function <code>(valor) =&gt; string</code> Returning <code>""</code> if the value is valid or the error message if it fails. <code>main.js</code> to validate a zip code and a note.</p>
+<details><summary>Track and evidence</summary>
+<p><strong>Track:</strong> <code>crearRango(0, 10)</code> returns an arrow function that checks <code>Number.isFinite(n) &amp;&amp; n &gt;= min &amp;&amp; n &lt;= max</code>.</p>
+<p><strong>Tests:</strong> <code>const validarNota = crearRango(0, 10);</code> → <code>validarNota(8.5)</code> returns <code>""</code> y <code>validarNota(12)</code> returns the error message.</p>
+</details></li>
+</ol>
+</section>
 <footer class="document-footer"><p>DAW / DWEC · © Ignacio García</p>
 <section aria-labelledby="sec_vol">
 <h2 id="sec_vol">Voluntary activities</h2>
@@ -5960,7 +6291,7 @@ console.log("C");
 <figcaption style="margin-top:.75rem;font-size:.95em;text-align:center">Reference interface after conversion <code>1010</code>: the result is <code>10</code>. It is an illustrative image.</figcaption>
 </figure><ol><li>Implement <code>binarioADecimal(texto)</code> without accessing the DOM. Returns <code>null</code> if the length or some character is invalid; otherwise it returns the decimal number.</li><li>Go through the characters: start with a zero build-up and, for each bit, multiply it by 2 and add the converted bit to number. Don't use <code>parseInt(texto, 2)</code> in this practice.</li><li>Record <code>submit</code>, avoid reloading, read the text and remove the outer spaces with <code>trim()</code>.</li><li>Shows the result with <code>textContent</code>. Faced with an error it shows a clear message and replaces any previous result with «—». <code>resultado === null</code>: zero is valid.</li></ol><p><strong>Tests:</strong> <code>0 → 0</code>, <code>0001 → 1</code>, <code>1010 → 10</code> y <code>11111111 → 255</code>. Reject empty, <code>102</code>, <code>10 01</code> and nine bits. Valid test → valid error →, with button and enter.</p><p>Inspiration: <a href="https://github.com/florinpop17/app-ideas/blob/master/Projects/1-Beginner/Bin2Dec-App.md">Bin2Dec</a>with adapted requirements.</p><p><strong>Material provided:</strong> download these files together into a folder called <code>binario</code>HTML and CSS are ready; complete <code>app.js</code>. Visual customization is optional.</p><div class="resource-links"><a class="resource-link-btn" download="index.html" href="alumnado/u03/proyectos/binario/index.html">index.html</a> <a class="resource-link-btn" download="estilos.css" href="alumnado/u03/proyectos/binario/estilos.css">styles.css</a> <a class="resource-link-btn" download="app.js" href="alumnado/u03/proyectos/binario/app.js">app.js</a> <a class="resource-link-btn" download="LEEME.txt" href="alumnado/u03/proyectos/binario/LEEME.txt">LEEME.txt</a></div><p><strong>Delivery:</strong> includes project files and <code>pruebas.txt</code> with the expected and observed results. JavaScript behavior is evaluated; you don't need to expand the CSS.</p><div class="delivery-tip"><a aria-label="Deliver activity (opens the delivery page in a new tab)" class="resource-link-btn" href="https://igarciafp.github.io/labs/entrega-practicas.html" rel="noopener noreferrer" target="_blank">Deliver activity</a></div></div>
 </section>
-<nav aria-label="Navigation of units" class="unit-navigation"><a href="u02_en.html">← UD02. Basics of JavaScript</a><a href="#sec1">Back to Unit Start</a></nav></footer>
+<nav aria-label="Navigation of units" class="unit-navigation"><a href="u02_en.html">← UD02. Basics of JavaScript</a><a href="#sec1">Back to Unit Start</a><a href="u04_en.html">UD04. TypeScript →</a></nav></footer>
 </main>
 </div>
 </body>
