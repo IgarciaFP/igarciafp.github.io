@@ -67,5 +67,5 @@ window.addEventListener('review-selection',async event=>{
    :'No se pudo leer la hoja pública. Vuelve a seleccionar la entrega para reintentar.';
  }finally{clearTimeout(timer);}
 });
-$('review-close')?.addEventListener('click',()=>{++serial;controller?.abort();window.close();location.replace('about:blank');});
+
 })();
