@@ -53,15 +53,12 @@ function render(){
  const logged=!!session&&verified;
  $('login-page').hidden=logged;
  $('review-app').hidden=!logged;
- $('nota-logout').hidden=!logged;
- $('nota-session').textContent='';
  const valid=selected&&selected.intact&&!selected.draft;
  $('nota-value').disabled=busy||!logged||!valid||revision===null;
  $('nota-comments').disabled=$('nota-value').disabled;
  $('nota-email').disabled=$('nota-value').disabled;
  $('nota-save').disabled=busy||!logged||!valid||revision===null;
  $('nota-enter').disabled=busy;
- $('nota-logout').disabled=busy;
 }
 function request(data){
  if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(endpoint))return Promise.reject(Error('NOT_CONFIGURED'));
@@ -162,7 +159,6 @@ window.addEventListener('review-selection',async event=>{
 });
 $('nota-login').addEventListener('submit',e=>{e.preventDefault();void operate('login');});
 $('nota-save').addEventListener('click',()=>void operate('set'));
-$('nota-logout').addEventListener('click',()=>void operate('logout'));
 render();
 })();
 
